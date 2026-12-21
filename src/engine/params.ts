@@ -83,8 +83,12 @@ export const DEFAULT_PARAMS: Params = {
 
   // 射门
   shootRange: 30,
-  // 阵型默认站位对齐 5×5 格心后前锋更靠近球门，射门门槛相应上调以维持原有进球率
-  shootThresh: 0.245,
+  // 射门门槛必须低于 xG 的实际可达范围：原 0.245 高于禁区正面 xG 上限(~0.19)，
+  // 导致运动战几乎不射门，球员只会带球贴到门线才起脚。
+  // 门槛 0.10 + 极平缓的距离衰减(0.005)让射门点前移到 8–16m（<6m 占比从 63% 降到 44%）；
+  // conversionK=1.1 补偿进球率、otClose/otMid/otFar 提高射正让门将真实扑救；
+  // crowd/pressure 仍抑制勉强射门。
+  shootThresh: 0.10,
   shootPressBonus: 0.5,
   longShotRange: 30,
   longShotRate: 0.012,
@@ -92,7 +96,7 @@ export const DEFAULT_PARAMS: Params = {
   sightDist: 12,
   sightLane: 1.5,
   xgFree: 0.165,
-  xgDecay: 0.12,
+  xgDecay: 0.005,
   xgAngleNorm: 0.643,
   xgAngleMax: 1.15,
   xgPressured: 0.75,
@@ -101,14 +105,15 @@ export const DEFAULT_PARAMS: Params = {
   xgFkSlope: 0.0045,
   xgPenalty: 0.78,
   xgFinishing: 0.12,
-  conversionK: 0.92,
+  conversionK: 1.1,
   blockRadius: 1.7,
   blockBase: 0.16,
   blockPer: 0.12,
   blockMax: 0.6,
-  otClose: 0.36,
-  otMid: 0.25,
-  otFar: 0.16,
+  // 提高射正率：近距离射门更多打在门框内，门将才有真实扑救表现（不是把球打飞）
+  otClose: 0.50,
+  otMid: 0.38,
+  otFar: 0.24,
   shotSpeed: 27,
   parryRate: 0.55,
   blockOut: 0.6,
