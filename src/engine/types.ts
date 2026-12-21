@@ -48,7 +48,7 @@ export interface RoleMods {
   shootThresh: number;
 }
 
-/** 球队指令：心态 / 逼抢 / 节奏 / 宽度 / 防线 / 传球直接程度 */
+/** 球队指令：基础 6 项 + FM26 风格的阶段化指令（全部 0..1，0.5 为均衡/复现旧行为） */
 export interface Tactics {
   /** -2 死守 … +2 压上 */
   mentality: number;
@@ -62,6 +62,22 @@ export interface Tactics {
   line: number;
   /** 0..1 传球直接程度，0.5 为均衡 */
   directness: number;
+  /** 进攻转换：0 保持阵型 / 0.5 标准 / 1 快速反击 */
+  attackTransition: number;
+  /** 防守转换：0 退回站位 / 0.5 标准 / 1 就地反抢 */
+  defTransition: number;
+  /** 传中风格：0 高球 / 0.5 均衡 / 1 低平球 */
+  crossStyle: number;
+  /** 远射倾向：0 抑制 / 0.5 均衡 / 1 鼓励 */
+  longShots: number;
+  /** 盘带倾向：0 少盘带 / 0.5 均衡 / 1 多盘带 */
+  dribbleStyle: number;
+  /** 门将出球：0 短传 / 0.5 均衡 / 1 长传 */
+  gkDistribution: number;
+  /** 压迫陷阱：0 堵内(赶边) / 0.5 均衡 / 1 堵外(赶中) */
+  pressingTrap: number;
+  /** 防线行为：0 回收 / 0.5 均衡 / 1 造越位(压上) */
+  defLineBehavior: number;
 }
 
 export type PassKind = 'ground' | 'lofted' | 'cross' | 'throw' | 'clear';

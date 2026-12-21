@@ -4,6 +4,7 @@ import { attackX, dist, opp, toLocal, toWorld } from './geom';
 import { bestPass, launchPass } from './actions';
 import { clearIntents, kickBall, setIntent } from './ball';
 import { shoot } from './resolve';
+import { tacMods } from './tactics';
 import type { MatchState } from './types';
 
 /** 把双方摆回各自半场，准备开球 */
@@ -154,7 +155,7 @@ export function executeRestart(s: MatchState): void {
     }
   }
   // 球门球分配：有时直接找中前场的长传，有时交给后卫短传组织
-  if (r.type === 'goalkick' && taker.role === 'GK' && rng.chance(p.gkLongRate)) {
+  if (r.type === 'goalkick' && taker.role === 'GK' && rng.chance(tacMods(s, side).gkLongRate)) {
     const mates = s.players.filter(
       (q) => q.side === side && q.onPitch && q.id !== taker.id && q.role !== 'GK' && s.t >= q.stun,
     );

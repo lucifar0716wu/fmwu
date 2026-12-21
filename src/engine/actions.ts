@@ -71,7 +71,7 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
   // 反击窗口里更愿意向前传
   const progW =
     p.progW *
-    (s.t < s.counterUntil[side] ? p.counterProgK : 1) *
+    (s.t < s.counterUntil[side] ? p.counterProgK * tm.counterProgK : 1) *
     tm.progK *
     clamp(1 + rm.progBias, 0.5, 2);
   const [cu, cw] = toLocal(s, side, c.x, c.y);
@@ -122,14 +122,15 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   const m = ch.m;
   const d = dist(c.x, c.y, m.x, m.y);
   const air = ch.lofted || ch.cross || asThrow;
+  const tm = tacMods(s, c.side);
   let lowCross = false;
   if (ch.cross && !asThrow) {
     const [cu] = toLocal(s, c.side, c.x, c.y);
-    const lowP = clamp(p.lowCrossRate * (d < 22 ? 1.15 : 0.55) * (cu > 85 ? 1.2 : 1), 0, 0.9);
+    const lowP = clamp(tm.lowCrossRate * (d < 22 ? 1.15 : 0.55) * (cu > 85 ? 1.2 : 1), 0, 0.9);
     lowCross = s.rng.chance(lowP);
   }
   const highCross = ch.cross && !lowCross;
-  const speed = p.passSpeed * tacMods(s, c.side).passSpeedK * (air ? 0.78 : 1);
+  const speed = p.passSpeed * tm.passSpeedK * (air ? 0.78 : 1);
   const T = Math.max(0.4, d / speed);
   let tx = m.x + m.vx * T * 0.5;
   let ty = m.y + m.vy * T * 0.5;
@@ -274,7 +275,7 @@ export function decide(s: MatchState, c: Player): void {
     const long =
       dGoal < p.longShotRange &&
       crowd <= 1 &&
-      rng.chance(p.longShotRate * (c.traits?.includes('longShot') ? 2.2 : 1));
+      rng.chance(p.longShotRate * tm.longShotK * (c.traits?.includes('longShot') ? 2.2 : 1));
     if (xg >= thresh || long) {
       DBG.decideShots++;
       shoot(s, c, 'open');
@@ -298,6 +299,7 @@ export function decide(s: MatchState, c: Player): void {
       roleF *
       zoneF *
       (p.dribbleW * (0.35 + 0.5 * spaceAhead(s, c)) + p.dribbleProg * clamp((cu - 20) / 60, 0, 1)) *
+      tm.dribbleK *
       (c.traits?.includes('dribbler') ? 1.15 : 1) *
       clamp(1 + c.roleMods.dribbleBias, 0.3, 2);
   }

@@ -18,7 +18,7 @@ export { demoTeams, makeTeam } from './teams';
 export { flightPos } from './ball';
 export { FORMATIONS, ROLE_IDX } from './formations';
 export { setFormation, swapPositions, setPlayerZone, resetPlayerZone, resetAllZones, setTacticRole, lineupOf, benchOf, unavailableOf, FORMATION_NAMES } from './squad';
-export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS } from './tactics';
+export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS, TRANSITION_LABELS, DEF_TRANSITION_LABELS, CROSS_LABELS, SHOT_LABELS, DRIBBLE_LABELS, GK_LABELS, TRAP_LABELS, DEF_LINE_LABELS } from './tactics';
 export type { Slot } from './formations';
 export type { TacMods } from './tactics';
 
@@ -128,7 +128,7 @@ export function setTactics(s: MatchState, side: Side, patch: Partial<Tactics>): 
   const next = clampTactics(patch, s.tactics[side]);
   const prev = s.tactics[side];
   s.tactics[side] = next;
-  if (prev.mentality !== next.mentality || prev.pressing !== next.pressing || prev.tempo !== next.tempo) {
+  if (JSON.stringify(prev) !== JSON.stringify(next)) {
     emit(s, 'tactic', side, -1, `${s.teams[side].name} 调整战术`);
   }
   return next;

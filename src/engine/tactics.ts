@@ -9,10 +9,28 @@ export const DEFAULT_TACTICS: Tactics = {
   width: 0.5,
   line: 0.5,
   directness: 0.5,
+  attackTransition: 0.5,
+  defTransition: 0.5,
+  crossStyle: 0.5,
+  longShots: 0.5,
+  dribbleStyle: 0.5,
+  gkDistribution: 0.5,
+  pressingTrap: 0.5,
+  defLineBehavior: 0.5,
 };
 
 /** 战术面板能改的三个旋钮 */
 export const MENTALITY_LABELS = ['死守', '防守', '均衡', '进攻', '压上'] as const;
+
+/** 五段式标签（0/0.25/0.5/0.75/1） */
+export const TRANSITION_LABELS = ['保持阵型', '偏稳', '标准', '偏快', '快速反击'] as const;
+export const DEF_TRANSITION_LABELS = ['退回站位', '偏退', '标准', '偏抢', '就地反抢'] as const;
+export const CROSS_LABELS = ['高球', '偏高', '均衡', '偏低', '低平球'] as const;
+export const SHOT_LABELS = ['抑制', '少射', '均衡', '多射', '鼓励'] as const;
+export const DRIBBLE_LABELS = ['少盘带', '偏少', '均衡', '偏多', '多盘带'] as const;
+export const GK_LABELS = ['短传', '偏短', '均衡', '偏长', '长传'] as const;
+export const TRAP_LABELS = ['堵内赶边', '偏赶边', '均衡', '偏赶中', '堵外赶中'] as const;
+export const DEF_LINE_LABELS = ['回收', '偏收', '均衡', '偏压上', '造越位'] as const;
 
 export interface TacMods {
   /** 控球时整条线前压的米数 */
@@ -37,6 +55,33 @@ export interface TacMods {
   progK: number;
   /** 传球直接程度 -1..1，0 为均衡 */
   direct: number;
+  // —— 第一档：阶段化指令派生倍率（0.5 均衡时均为中性值）——
+  /** 反击窗口时长倍率 */
+  counterDurK: number;
+  /** 反击无球前插倍率 */
+  counterRunK: number;
+  /** 反击向前传球倍率 */
+  counterProgK: number;
+  /** 反击决策速度倍率（<1 更快） */
+  counterThinkK: number;
+  /** 反击窗口是否启用（0 保持阵型时为 0） */
+  counterOn: number;
+  /** 丢球后回收强度倍率（就地反抢档更小） */
+  dropK: number;
+  /** 围抢半径倍率（就地反抢档更大） */
+  engageK: number;
+  /** 低平传中概率覆盖（null 表示用全局基准） */
+  lowCrossRate: number;
+  /** 远射概率倍率 */
+  longShotK: number;
+  /** 盘带意愿倍率 */
+  dribbleK: number;
+  /** 门将长传概率覆盖 */
+  gkLongRate: number;
+  /** 逼抢横向诱导：-1 赶边 … +1 赶中，0 均衡 */
+  trapSide: number;
+  /** 防线联动强度倍率（造越位档更大） */
+  lineCompactK: number;
 }
 
 /**
@@ -53,23 +98,45 @@ export function gameStateShift(s: MatchState, side: Side): number {
   return -k * diff * (0.35 + 0.65 * progress);
 }
 
+/** 把 0..1 的旋钮映射成倍率：0.5→1（中性），两端按 span 缩放 */
+function knob(v: number, span: number): number {
+  return clamp(1 + (v - 0.5) * 2 * span, 0.1, 3);
+}
+
 export function tacMods(s: MatchState, side: Side): TacMods {
   const t = s.tactics[side];
   const m = clamp(t.mentality + gameStateShift(s, side), -2, 2);
   const lineShift = (t.line - 0.5) * 2; // -1 低防线 … +1 高防线
   const direct = (t.directness - 0.5) * 2; // -1 短传 … +1 直传
+  // 进攻转换：0 保持阵型（关反击）→ 0.5 标准 → 1 快速反击（更强更长）
+  const counterOn = t.attackTransition < 0.25 ? 0 : 1;
+  // 压迫陷阱：0 赶边 → 0.5 均衡 → 1 赶中
+  const trapSide = (t.pressingTrap - 0.5) * 2;
   return {
     push: s.p.pushAtt + 2.2 * m + lineShift * 3,
-    drop: s.p.dropDef - 1.5 * m - lineShift * 2.5,
+    drop: (s.p.dropDef - 1.5 * m - lineShift * 2.5) * knob(t.defTransition, 0.35),
     shootK: 1 + 0.12 * m,
     thinkK: 1.3 - 0.6 * t.tempo,
     passSpeedK: 0.9 + 0.25 * t.tempo,
-    coverDist: 12 - 9 * t.pressing,
+    coverDist: (12 - 9 * t.pressing) * knob(t.defTransition, 0.3),
     drainK: 0.8 + 0.6 * t.pressing,
     pressing: t.pressing,
     widthK: clamp(1 + (t.width - 0.5) * 0.5, 0.75, 1.25),
     progK: clamp(1 + direct * 0.6, 0.55, 1.45),
     direct,
+    counterDurK: knob(t.attackTransition, 0.5),
+    counterRunK: knob(t.attackTransition, 0.6),
+    counterProgK: knob(t.attackTransition, 0.5),
+    counterThinkK: 1 / knob(t.attackTransition, 0.4), // >1 时 <1 更快出球
+    counterOn,
+    dropK: knob(t.defTransition, 0.4),
+    engageK: knob(t.defTransition, 0.5),
+    lowCrossRate: clamp(s.p.lowCrossRate + (t.crossStyle - 0.5) * 1.4, 0, 0.95),
+    longShotK: knob(t.longShots, 0.8),
+    dribbleK: knob(t.dribbleStyle, 0.25),
+    gkLongRate: clamp(s.p.gkLongRate + (t.gkDistribution - 0.5) * 1.6, 0, 1),
+    trapSide,
+    lineCompactK: s.p.lineCompactK * knob(t.defLineBehavior, 0.8),
   };
 }
 
@@ -83,5 +150,13 @@ export function clampTactics(t: Partial<Tactics>, base: Tactics): Tactics {
     width: c(t.width, 0, 1, base.width),
     line: c(t.line, 0, 1, base.line),
     directness: c(t.directness, 0, 1, base.directness),
+    attackTransition: c(t.attackTransition, 0, 1, base.attackTransition),
+    defTransition: c(t.defTransition, 0, 1, base.defTransition),
+    crossStyle: c(t.crossStyle, 0, 1, base.crossStyle),
+    longShots: c(t.longShots, 0, 1, base.longShots),
+    dribbleStyle: c(t.dribbleStyle, 0, 1, base.dribbleStyle),
+    gkDistribution: c(t.gkDistribution, 0, 1, base.gkDistribution),
+    pressingTrap: c(t.pressingTrap, 0, 1, base.pressingTrap),
+    defLineBehavior: c(t.defLineBehavior, 0, 1, base.defLineBehavior),
   };
 }

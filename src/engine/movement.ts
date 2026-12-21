@@ -100,14 +100,14 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
   }
   // 防线联动：后卫向队内最靠后的后卫看齐，保持防线平整，避免参差送出越位或身后空当。
   // 只取一半差值，防止某个后卫被逼抢带偏时整条线被拉垮。
-  if (p.lineCompactK > 0 && ri === 1) {
+  if (tm.lineCompactK > 0 && ri === 1) {
     let backMost = mu;
     for (const m of s.players) {
       if (m.side !== side || !m.onPitch || m.role === 'GK' || m.slotRole !== 'DEF') continue;
       const [mU] = toLocal(s, side, m.x, m.y);
       if (mU < backMost) backMost = mU;
     }
-    mu += (backMost - mu) * p.lineCompactK * 0.5;
+    mu += (backMost - mu) * tm.lineCompactK * 0.5;
   }
   // 中卫互补位：搭档离位上抢/前插时，本中卫向中路收并稍回撤，补上身后空当。
   if (p.cbCoverK > 0 && pl.roleGroup === 'CB') {
@@ -195,7 +195,7 @@ export function updateMovement(s: MatchState): void {
       s.cover = c2;
       // 球附近的防守人（站在球和自家球门之间）一起上抢，避免持球人在禁区里无人看管
       const gxo = ownX(s, def);
-      const engage = p.engageDist * (0.6 + 0.8 * mods[def].pressing);
+      const engage = p.engageDist * (0.6 + 0.8 * mods[def].pressing) * mods[def].engageK;
       for (const o of s.players) {
         if (o.side !== def || !o.onPitch || o.role === 'GK') continue;
         if (dist(o.x, o.y, tx, ty) < engage && Math.abs(o.x - gxo) < Math.abs(tx - gxo)) engaged.add(o.id);
@@ -223,7 +223,7 @@ export function updateMovement(s: MatchState): void {
       for (const pl of s.players) {
         if (pl.side !== att || !pl.onPitch || pl.slotRole === 'GK' || pl.slotRole === 'DEF') continue;
         if (pl.intentKind !== '') continue;
-        if (!rng.chance(p.runRate * (counter ? p.counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runForward))) continue;
+        if (!rng.chance(p.runRate * (counter ? p.counterRunK * mods[att].counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runForward))) continue;
         const [pu, pw] = toLocal(s, att, pl.x, pl.y);
         if (!counter && pu < line - 12) continue;
         if (activeRuns >= MAX_RUNS) continue;
@@ -246,7 +246,7 @@ export function updateMovement(s: MatchState): void {
         const wide = pl.slotW < 16 || pl.slotW > PITCH_W - 16;
         if (!wide || pl.intentKind !== '') continue;
         if (Math.abs(bw - pl.slotW) > 22) continue;
-        if (!rng.chance(p.runWideRate * (counter ? p.counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runWide))) continue;
+        if (!rng.chance(p.runWideRate * (counter ? p.counterRunK * mods[att].counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runWide))) continue;
         if (activeRuns >= MAX_RUNS) continue;
         activeRuns++;
         const [wx, wy] = toWorld(
@@ -269,7 +269,7 @@ export function updateMovement(s: MatchState): void {
         if (
           !rng.chance(
             p.runBoxRate *
-              (counter ? p.counterRunK : 1) *
+              (counter ? p.counterRunK * mods[att].counterRunK : 1) *
               offBallK(pl) *
               roleRunK(pl, pl.roleMods.runBox) *
               (pl.traits?.includes('lateRun') ? 1.7 : 1),
@@ -313,7 +313,7 @@ export function updateMovement(s: MatchState): void {
         if (
           !rng.chance(
             p.runThirdRate *
-              (counter ? p.counterRunK : 1) *
+              (counter ? p.counterRunK * mods[att].counterRunK : 1) *
               offBallK(pl) *
               roleRunK(pl, pl.roleMods.runThird) *
               (pl.traits?.includes('lateRun') ? 1.7 : 1),
@@ -420,6 +420,14 @@ export function updateMovement(s: MatchState): void {
           const ul = Math.hypot(ux, uy) || 1;
           tx = b.x + (ux / ul) * 0.6;
           ty = b.y + (uy / ul) * 0.6;
+          // 压迫陷阱：赶边(trapSide<0)时逼抢者偏向中路一侧封堵内切线路，把持球人往边线赶；
+          // 赶中(trapSide>0)时偏向边线一侧，把持球人往中路赶。偏移沿"球→中路"方向。
+          const trap = mods[pl.side].trapSide;
+          if (trap !== 0) {
+            const toCenter = CENTER_Y - b.y;
+            const sideSign = Math.sign(toCenter) || 1;
+            ty += -sideSign * trap * 2.2;
+          }
         }
       } else if (pl.isCover) {
         const gxo = ownX(s, pl.side);

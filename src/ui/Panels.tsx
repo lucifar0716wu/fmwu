@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { benchOf, FORMATION_NAMES, lineupOf, MENTALITY_LABELS, rating, ROLE_IDX, unavailableOf } from '../engine/engine';
+import { benchOf, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, MENTALITY_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
 import { HALF_SEC } from '../engine/consts';
 import type { MatchEvent, MatchState, Player, Side, Tactics } from '../engine/types';
 import { useGame } from '../game/store';
@@ -428,6 +428,14 @@ export function TacticsPanel() {
       s?.tactics[side].width,
       s?.tactics[side].line,
       s?.tactics[side].directness,
+      s?.tactics[side].attackTransition,
+      s?.tactics[side].defTransition,
+      s?.tactics[side].crossStyle,
+      s?.tactics[side].longShots,
+      s?.tactics[side].dribbleStyle,
+      s?.tactics[side].gkDistribution,
+      s?.tactics[side].pressingTrap,
+      s?.tactics[side].defLineBehavior,
     ],
   );
   if (!s || !cur) return null;
@@ -524,6 +532,90 @@ export function TacticsPanel() {
         text={['短传', '偏短', '均衡', '偏直', '直传'][Math.round(cur.directness * 4)]}
         disabled={ended}
         onCommit={(v) => patch({ directness: v })}
+      />
+
+      <h3 className="sec">阶段指令 · 进攻</h3>
+      <Slider
+        label="进攻转换"
+        value={cur.attackTransition}
+        min={0}
+        max={1}
+        step={0.25}
+        text={TRANSITION_LABELS[Math.round(cur.attackTransition * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ attackTransition: v })}
+      />
+      <Slider
+        label="传中风格"
+        value={cur.crossStyle}
+        min={0}
+        max={1}
+        step={0.25}
+        text={CROSS_LABELS[Math.round(cur.crossStyle * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ crossStyle: v })}
+      />
+      <Slider
+        label="远射"
+        value={cur.longShots}
+        min={0}
+        max={1}
+        step={0.25}
+        text={SHOT_LABELS[Math.round(cur.longShots * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ longShots: v })}
+      />
+      <Slider
+        label="盘带"
+        value={cur.dribbleStyle}
+        min={0}
+        max={1}
+        step={0.25}
+        text={DRIBBLE_LABELS[Math.round(cur.dribbleStyle * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ dribbleStyle: v })}
+      />
+      <Slider
+        label="门将出球"
+        value={cur.gkDistribution}
+        min={0}
+        max={1}
+        step={0.25}
+        text={GK_LABELS[Math.round(cur.gkDistribution * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ gkDistribution: v })}
+      />
+
+      <h3 className="sec">阶段指令 · 防守</h3>
+      <Slider
+        label="防守转换"
+        value={cur.defTransition}
+        min={0}
+        max={1}
+        step={0.25}
+        text={DEF_TRANSITION_LABELS[Math.round(cur.defTransition * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ defTransition: v })}
+      />
+      <Slider
+        label="压迫陷阱"
+        value={cur.pressingTrap}
+        min={0}
+        max={1}
+        step={0.25}
+        text={TRAP_LABELS[Math.round(cur.pressingTrap * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ pressingTrap: v })}
+      />
+      <Slider
+        label="防线行为"
+        value={cur.defLineBehavior}
+        min={0}
+        max={1}
+        step={0.25}
+        text={DEF_LINE_LABELS[Math.round(cur.defLineBehavior * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ defLineBehavior: v })}
       />
 
       <h3 className="sec">位置角色</h3>

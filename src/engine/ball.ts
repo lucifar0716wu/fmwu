@@ -47,14 +47,16 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
     // 在本方半场/中场抢回球权：进入一段反击窗口
     const [wu] = toLocal(s, pl.side, s.ball.x, s.ball.y);
     s.counterUntil[lost] = 0;
-    if (wu < 60) {
-      s.counterUntil[pl.side] = s.t + p.counterDur;
+    const ctm = tacMods(s, pl.side);
+    if (wu < 60 && ctm.counterOn > 0) {
+      s.counterUntil[pl.side] = s.t + p.counterDur * ctm.counterDurK;
       DBG.counterStarts++;
     }
   }
-  let th = think ? s.rng.range(p.thinkMin, p.thinkMax) * tacMods(s, pl.side).thinkK : 0.3;
+  const tmHere = tacMods(s, pl.side);
+  let th = think ? s.rng.range(p.thinkMin, p.thinkMax) * tmHere.thinkK : 0.3;
   if (pl.role === 'GK') th += 0.8;
-  if (think && s.t < s.counterUntil[pl.side]) th *= p.counterThinkK;
+  if (think && s.t < s.counterUntil[pl.side]) th *= p.counterThinkK * tmHere.counterThinkK;
   s.decideAt = s.t + th;
   pl.intentKind = '';
   pl.intentUntil = 0;
