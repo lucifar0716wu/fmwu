@@ -22,3 +22,9 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  
