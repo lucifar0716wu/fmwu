@@ -480,7 +480,7 @@ function resolveShot(s: MatchState, f: Flight): void {
         b.y = clamp(f.y1, 4, PITCH_W - 4);
         ballOut(s);
       } else {
-        setRestart(s, 'goalkick', opp(side), f.x1, f.y1, 3.5);
+        setRestart(s, 'goalkick', opp(side), f.x1, f.y1, s.p.goalkickPause);
       }
   }
 }
@@ -527,8 +527,8 @@ export function foul(s: MatchState, by: Player, on: Player, behind: boolean): vo
     return;
   }
   if (boxFoul && rng.chance(p.penFoulRate)) {
-    setRestart(s, 'penalty', on.side, on.x, on.y, 4.5);
+    setRestart(s, 'penalty', on.side, on.x, on.y, s.p.penaltyPause);
   } else {
-    setRestart(s, 'freekick', on.side, on.x, on.y, 3.2);
+    setRestart(s, 'freekick', on.side, on.x, on.y, s.p.freekickPause);
   }
 }

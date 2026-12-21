@@ -63,7 +63,7 @@ export function setupKickoff(s: MatchState): void {
   b.mode = 'dead';
   b.owner = -1;
   b.flight = null;
-  s.restart = { type: 'kickoff', side, x: CENTER_X, y: CENTER_Y, taker: taker.id, at: s.t + 2.2 };
+  s.restart = { type: 'kickoff', side, x: CENTER_X, y: CENTER_Y, taker: taker.id, at: s.t + s.p.kickoffPause };
   s.phase = 'dead';
   s.possSide = side;
   s.chainPasses = 0;

@@ -155,6 +155,14 @@ export const DEFAULT_PARAMS: Params = {
   // 节奏
   goalPause: 7,
   halfPause: 5,
+  // 死球恢复时长：真实足球界外球15-25s/角球25-35s，但那是手机游戏，
+  // 取真实下限的约1/3作平衡——让净比赛占比从90%降到约75%，又不过度拖慢节奏。
+  throwinPause: 6,
+  cornerPause: 10,
+  goalkickPause: 8,
+  freekickPause: 9,
+  penaltyPause: 12,
+  kickoffPause: 5,
   logPasses: false,
 
   // 比分自适应

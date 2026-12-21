@@ -649,6 +649,14 @@ export interface Params {
   // —— 节奏 ——
   goalPause: number;
   halfPause: number;
+  /** 各类死球恢复时长（引擎秒）。原来是硬编码的 2.2-5s，仅为真实值的 1/5-1/10，
+   *  导致净比赛时间占比 90%（真实 60-72%）。参数化后可按游戏节奏取舍校准。 */
+  throwinPause: number;
+  cornerPause: number;
+  goalkickPause: number;
+  freekickPause: number;
+  penaltyPause: number;
+  kickoffPause: number;
   logPasses: boolean;
 
   // —— 比分自适应 ——

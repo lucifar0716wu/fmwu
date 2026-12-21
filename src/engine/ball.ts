@@ -398,8 +398,9 @@ export function setRestart(
   side: Side,
   x: number,
   y: number,
-  delay = 3.2,
+  delay?: number,
 ): void {
+  if (delay === undefined) delay = s.p.freekickPause;
   const b = s.ball;
   b.mode = 'dead';
   b.owner = -1;
@@ -523,14 +524,14 @@ export function ballOut(s: MatchState): void {
   const x = clamp(b.x, 0, PITCH_L);
   const y = clamp(b.y, 0, PITCH_W);
   if (b.y < 0 || b.y > PITCH_W) {
-    setRestart(s, 'throwin', opp(last), x, y, 2.2);
+    setRestart(s, 'throwin', opp(last), x, y, s.p.throwinPause);
     return;
   }
   // 防守 x=0 这条底线的是哪一队
   const leftSide: Side = s.dir[0] > 0 ? 0 : 1;
   const outSide: Side = x < PITCH_L / 2 ? leftSide : opp(leftSide);
-  if (last === outSide) setRestart(s, 'corner', opp(last), x, y, 5);
-  else setRestart(s, 'goalkick', outSide, x, y, 3.5);
+  if (last === outSide) setRestart(s, 'corner', opp(last), x, y, s.p.cornerPause);
+  else setRestart(s, 'goalkick', outSide, x, y, s.p.goalkickPause);
 }
 
 function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
