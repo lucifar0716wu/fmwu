@@ -47,6 +47,7 @@ export function LineupBoard({ side }: { side: Side }) {
   const preSwap = useGame((g) => g.preSwap);
   const preRole = useGame((g) => g.preRole);
   const preZone = useGame((g) => g.preZone);
+  const preResetZone = useGame((g) => g.preResetZone);
   const [sel, setSel] = useState(-1);
   const [zoneMode, setZoneMode] = useState(false);
   const [info, setInfo] = useState<{ kind: 'starter' | 'bench'; idx: number } | null>(null);
@@ -172,6 +173,21 @@ export function LineupBoard({ side }: { side: Side }) {
           </button>
         </div>
         <span className="zone-tip">{zoneMode ? '点球员 → 点格子' : '点球员换位 / 点替补换人'}</span>
+        {zoneMode && (
+          <button
+            className="reset-zone-btn"
+            onClick={() => {
+              if (preResetZone(side, sel)) {
+                setSel(-1);
+                setMsg('负责区域已恢复阵型初始站位');
+              } else {
+                setMsg(sel < 0 ? '先点一名球员，或直接恢复全队' : '该球员没有可恢复的区域调整');
+              }
+            }}
+          >
+            恢复初始站位{sel >= 0 ? '' : '（全队）'}
+          </button>
+        )}
       </div>
       <p className="pre-msg">{msg || (sel >= 0 ? `已选 ${team.players[sel].number} 号 ${team.players[sel].name}` : ' ') }</p>
 

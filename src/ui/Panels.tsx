@@ -166,6 +166,7 @@ export function PlayersPanel() {
   const sub = useGame((g) => g.sub);
   const swapPos = useGame((g) => g.swapPos);
   const setZone = useGame((g) => g.setZone);
+  const resetZone = useGame((g) => g.resetZone);
   const flash = useGame((g) => g.flash);
   const [zoneMode, setZoneMode] = useState(false);
 
@@ -261,6 +262,14 @@ export function PlayersPanel() {
           </button>
         </div>
         <span className="zone-tip">{zoneMode ? '点球员 → 点格子' : '点球员换位 / 点替补换人'}</span>
+        {zoneMode && (
+          <button
+            className="reset-zone-btn"
+            onClick={() => resetZone(selOff)}
+          >
+            恢复初始站位{selOff >= 0 ? '' : '（全队）'}
+          </button>
+        )}
       </div>
       <Hint />
 

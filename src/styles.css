@@ -1232,6 +1232,22 @@ code {
   text-align: right;
 }
 
+.reset-zone-btn {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reset-zone-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .plist {
   display: flex;
   flex-direction: column;

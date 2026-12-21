@@ -17,7 +17,7 @@ export { RNG } from './rng';
 export { demoTeams, makeTeam } from './teams';
 export { flightPos } from './ball';
 export { FORMATIONS, ROLE_IDX } from './formations';
-export { setFormation, swapPositions, setPlayerZone, setTacticRole, lineupOf, benchOf, unavailableOf, FORMATION_NAMES } from './squad';
+export { setFormation, swapPositions, setPlayerZone, resetPlayerZone, resetAllZones, setTacticRole, lineupOf, benchOf, unavailableOf, FORMATION_NAMES } from './squad';
 export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS } from './tactics';
 export type { Slot } from './formations';
 export type { TacMods } from './tactics';

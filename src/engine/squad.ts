@@ -45,6 +45,11 @@ function applyRoleForSlot(p: Player, group: RoleGroupId): void {
 export function setPlayerZone(s: MatchState, playerId: number, col: number, row: number): boolean {
   const p = s.players[playerId];
   if (!p || !p.onPitch || p.sentOff || p.role === 'GK') return false;
+  // 第一次调整前记下阵型初始站位，之后可以随时恢复回去
+  if (p.homeU == null || p.homeW == null) {
+    p.homeU = p.slotU;
+    p.homeW = p.slotW;
+  }
   const [u, w] = zoneCenter(col, row);
   p.slotU = u;
   p.slotW = w;
@@ -52,6 +57,36 @@ export function setPlayerZone(s: MatchState, playerId: number, col: number, row:
   p.intentKind = '';
   p.intentUntil = 0;
   reline(s, p.side);
+  return true;
+}
+
+/**
+ * 把一名球员的负责区域恢复成阵型初始站位。
+ * 没记录过初始站位（从未调整过）时无需改动，直接返回 true。
+ */
+export function resetPlayerZone(s: MatchState, playerId: number): boolean {
+  const p = s.players[playerId];
+  if (!p || !p.onPitch || p.role === 'GK') return false;
+  if (p.homeU == null || p.homeW == null) return true;
+  p.slotU = p.homeU;
+  p.slotW = p.homeW;
+  p.intentKind = '';
+  p.intentUntil = 0;
+  reline(s, p.side);
+  return true;
+}
+
+/** 把一支球队所有在场外场球员的负责区域恢复成阵型初始站位。 */
+export function resetAllZones(s: MatchState, side: Side): boolean {
+  for (const p of lineupOf(s, side)) {
+    if (p.role === 'GK') continue;
+    if (p.homeU == null || p.homeW == null) continue;
+    p.slotU = p.homeU;
+    p.slotW = p.homeW;
+    p.intentKind = '';
+    p.intentUntil = 0;
+  }
+  reline(s, side);
   return true;
 }
 
@@ -132,12 +167,16 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
     p.slotRole = sl.role;
     p.slotU = sl.u;
     p.slotW = sl.w;
+    p.homeU = sl.u;
+    p.homeW = sl.w;
     applyRoleForSlot(p, sl.group);
   }
   const gkSlot = slots.find((sl) => sl.role === 'GK')!;
   gk.slotRole = 'GK';
   gk.slotU = gkSlot.u;
   gk.slotW = gkSlot.w;
+  gk.homeU = gkSlot.u;
+  gk.homeW = gkSlot.w;
   applyRoleForSlot(gk, gkSlot.group);
   s.formation[side] = name;
   reline(s, side);
@@ -155,6 +194,8 @@ export function swapPositions(s: MatchState, aId: number, bId: number): boolean 
     r: a.slotRole,
     u: a.slotU,
     w: a.slotW,
+    hu: a.homeU,
+    hw: a.homeW,
     g: a.roleGroup,
     tr: a.tacticRole,
     d: a.duty,
@@ -163,6 +204,8 @@ export function swapPositions(s: MatchState, aId: number, bId: number): boolean 
   a.slotRole = b.slotRole;
   a.slotU = b.slotU;
   a.slotW = b.slotW;
+  a.homeU = b.homeU;
+  a.homeW = b.homeW;
   a.roleGroup = b.roleGroup;
   a.tacticRole = b.tacticRole;
   a.duty = b.duty;
@@ -170,6 +213,8 @@ export function swapPositions(s: MatchState, aId: number, bId: number): boolean 
   b.slotRole = t.r;
   b.slotU = t.u;
   b.slotW = t.w;
+  b.homeU = t.hu;
+  b.homeW = t.hw;
   b.roleGroup = t.g;
   b.tacticRole = t.tr;
   b.duty = t.d;

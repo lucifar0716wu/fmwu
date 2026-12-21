@@ -145,6 +145,9 @@ export interface PlayerDef {
   /** 阵型站位（进攻方向坐标）：u 0..105 自家球门→对方球门，w 0..68 */
   slotU: number;
   slotW: number;
+  /** 该阵型槽位的默认站位：负责区域调整只改 slotU/slotW，保留这里以便恢复初始位置 */
+  homeU?: number;
+  homeW?: number;
   /** 赛前调整阵容后「当前占的槽位角色」，没设就等于 role；换下后清空 */
   slotRole?: Role;
   /** 当前槽位所属的角色组（门将/中卫/边卫/后腰/中场/前腰/边路/翼卫/中锋） */

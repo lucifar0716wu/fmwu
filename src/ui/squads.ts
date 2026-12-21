@@ -102,6 +102,8 @@ export function swapStarterSlots(team: Team, aIdx: number, bIdx: number): Team |
     ...a,
     slotU: b.slotU,
     slotW: b.slotW,
+    homeU: b.homeU ?? b.slotU,
+    homeW: b.homeW ?? b.slotW,
     slotRole: b.slotRole ?? b.role,
     roleGroup: b.roleGroup,
     tacticRole: b.tacticRole,
@@ -111,6 +113,8 @@ export function swapStarterSlots(team: Team, aIdx: number, bIdx: number): Team |
     ...b,
     slotU: a.slotU,
     slotW: a.slotW,
+    homeU: a.homeU ?? a.slotU,
+    homeW: a.homeW ?? a.slotW,
     slotRole: a.slotRole ?? a.role,
     roleGroup: a.roleGroup,
     tacticRole: a.tacticRole,
@@ -235,7 +239,7 @@ function roleFieldsFor(p: PlayerDef, group: RoleGroupId, slotRole: Role, slotU: 
   const role: Pick<PlayerDef, 'roleGroup' | 'tacticRole' | 'duty'> = keep
     ? { roleGroup: group, tacticRole: p.tacticRole as TacticRoleId, duty: p.duty as Duty }
     : defaultRoleFields(group);
-  return { ...p, slotRole, slotU, slotW, ...role };
+  return { ...p, slotRole, slotU, slotW, homeU: slotU, homeW: slotW, ...role };
 }
 
 /**
@@ -255,6 +259,8 @@ export function preSubstitute(team: Team, starterIdx: number, benchIdx: number):
     ...b,
     slotU: a.slotU,
     slotW: a.slotW,
+    homeU: a.homeU ?? a.slotU,
+    homeW: a.homeW ?? a.slotW,
     slotRole: a.slotRole ?? a.role,
     roleGroup: a.roleGroup,
     tacticRole: a.tacticRole,

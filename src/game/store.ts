@@ -6,6 +6,8 @@ import {
   advance,
   createMatch,
   DEFAULT_PARAMS,
+  resetAllZones,
+  resetPlayerZone,
   runToEnd,
   setFormation,
   setPlayerZone,
@@ -209,8 +211,12 @@ interface GameState {
   preReset: () => void;
   /** 赛前修改一名首发的负责区域（5×5 格子，0-based） */
   preZone: (side: Side, starterIdx: number, col: number, row: number) => boolean;
+  /** 赛前把一名首发的负责区域恢复成阵型初始站位；starterIdx<0 表示全部首发 */
+  preResetZone: (side: Side, starterIdx: number) => boolean;
   /** 比赛中修改一名在场球员的负责区域 */
   setZone: (playerId: number, col: number, row: number) => boolean;
+  /** 比赛中把一名球员（或全队，playerId<0）的负责区域恢复成阵型初始站位 */
+  resetZone: (playerId: number) => boolean;
   formation: (side: Side, name: string) => boolean;
   tactics: (side: Side, patch: Partial<Tactics>) => void;
 }
@@ -648,12 +654,49 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!p || (p.slotRole ?? p.role) === 'GK') return false;
     const [u, w] = zoneCenter(col, row);
     const players = team.players.slice();
-    players[starterIdx] = { ...p, slotU: u, slotW: w };
+    players[starterIdx] = {
+      ...p,
+      // 第一次调整前记下阵型初始站位，之后可恢复
+      homeU: p.homeU ?? p.slotU,
+      homeW: p.homeW ?? p.slotW,
+      slotU: u,
+      slotW: w,
+    };
     const next: Team = { ...team, players };
     const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
     set((prev) => ({
       preview: { ...pv, teams },
       hint: `${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preResetZone: (side, starterIdx) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const team = pv.teams[side];
+    const players = team.players.slice();
+    let name = '';
+    if (starterIdx >= 0) {
+      const p = players[starterIdx];
+      if (!p || (p.slotRole ?? p.role) === 'GK' || p.homeU == null || p.homeW == null) return false;
+      players[starterIdx] = { ...p, slotU: p.homeU, slotW: p.homeW };
+      name = `${p.name} `;
+    } else {
+      for (let i = 0; i < players.length; i++) {
+        const p = players[i];
+        if ((p.slotRole ?? p.role) === 'GK' || p.homeU == null || p.homeW == null) continue;
+        players[i] = { ...p, slotU: p.homeU, slotW: p.homeW };
+      }
+      name = '全队 ';
+    }
+    const next: Team = { ...team, players };
+    const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
+    set((prev) => ({
+      preview: { ...pv, teams },
+      hint: `${name}负责区域已恢复阵型初始站位`,
       frame: prev.frame + 1,
     }));
     return true;
@@ -670,6 +713,22 @@ export const useGame = create<GameState>()((set, get) => ({
     }
     set((prev) => ({
       hint: `${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  resetZone: (playerId) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const ok = playerId < 0 ? resetAllZones(s, get().squadSide) : resetPlayerZone(s, playerId);
+    if (!ok) {
+      set({ hint: '门将不能调整负责区域' });
+      return false;
+    }
+    resync(s);
+    set((prev) => ({
+      hint: playerId < 0 ? '全队负责区域已恢复阵型初始站位' : `${s.players[playerId].name} 负责区域已恢复阵型初始站位`,
       frame: prev.frame + 1,
     }));
     return true;
