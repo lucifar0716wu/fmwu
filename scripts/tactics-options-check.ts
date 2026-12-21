@@ -89,6 +89,26 @@ ok(d1 === d2, '相同种子结果确定一致', `${d1.toFixed(2)} vs ${d2.toFixe
   ok(Math.abs(tm.gkLongRate - p.gkLongRate) < 1e-9, '均衡档 gkLongRate 用全局基准');
   ok(Math.abs(tm.trapSide) < 1e-9, '均衡档 trapSide = 0（无横向诱导）');
   ok(Math.abs(tm.lineCompactK - p.lineCompactK) < 1e-9, '均衡档 lineCompactK 用全局基准');
+  // 第二档中性值
+  ok(Math.abs(tm.spaceWeight - 1) < 1e-9, '均衡档 spaceWeight = 1', String(tm.spaceWeight));
+  ok(Math.abs(tm.channelBias) < 1e-9, '均衡档 channelBias = 0', String(tm.channelBias));
+  ok(Math.abs(tm.patienceK - 1) < 1e-9, '均衡档 patienceK = 1', String(tm.patienceK));
+  ok(Math.abs(tm.overlapK - 1) < 1e-9, '均衡档 overlapK = 1', String(tm.overlapK));
+}
+
+// 第二档开关生效
+{
+  const cases2: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
+    { name: '接球方式影响射门', field: 'passStyle', low: 0, high: 1, metric: shots, minDiff: 0.2 },
+    { name: '耐心影响射门', field: 'patience', low: 0, high: 1, metric: shots, minDiff: 0.2 },
+    { name: '推进通道影响射门', field: 'progChannel', low: 0, high: 1, metric: shots, minDiff: 0.1 },
+  ];
+  for (const c of cases2) {
+    const lo = run(3000, { [c.field]: c.low }, c.metric, 16);
+    const hi = run(3000, { [c.field]: c.high }, c.metric, 16);
+    const diff = Math.abs(hi - lo);
+    ok(diff >= c.minDiff, c.name, `低档=${lo.toFixed(2)} 高档=${hi.toFixed(2)} 差=${diff.toFixed(2)}`);
+  }
 }
 
 console.log(fail === 0 ? '\nALL PASS' : `\n${fail} FAILED`);

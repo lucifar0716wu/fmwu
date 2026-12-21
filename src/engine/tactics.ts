@@ -17,6 +17,10 @@ export const DEFAULT_TACTICS: Tactics = {
   gkDistribution: 0.5,
   pressingTrap: 0.5,
   defLineBehavior: 0.5,
+  passStyle: 0.5,
+  progChannel: 0.5,
+  patience: 0.5,
+  overlap: 0.5,
 };
 
 /** 战术面板能改的三个旋钮 */
@@ -31,6 +35,10 @@ export const DRIBBLE_LABELS = ['少盘带', '偏少', '均衡', '偏多', '多�
 export const GK_LABELS = ['短传', '偏短', '均衡', '偏长', '长传'] as const;
 export const TRAP_LABELS = ['堵内赶边', '偏赶边', '均衡', '偏赶中', '堵外赶中'] as const;
 export const DEF_LINE_LABELS = ['回收', '偏收', '均衡', '偏压上', '造越位'] as const;
+export const PASS_STYLE_LABELS = ['传脚下', '偏脚下', '均衡', '偏空间', '传空间'] as const;
+export const CHANNEL_LABELS = ['走中路', '偏中路', '均衡', '偏边路', '走边路'] as const;
+export const PATIENCE_LABELS = ['快速直传', '偏直接', '均衡', '偏耐心', '耐心渗透'] as const;
+export const OVERLAP_LABELS = ['内套', '偏内', '均衡', '偏套上', '套上'] as const;
 
 export interface TacMods {
   /** 控球时整条线前压的米数 */
@@ -82,6 +90,15 @@ export interface TacMods {
   trapSide: number;
   /** 防线联动强度倍率（造越位档更大） */
   lineCompactK: number;
+  // —— 第二档：传跑细节派生 ——
+  /** 传空间偏好：接球人空位在评分中的权重倍率（1 中性） */
+  spaceWeight: number;
+  /** 推进通道偏好：-1 中路 … +1 边路 */
+  channelBias: number;
+  /** 耐心渗透：向前传球权重倍率（<1 更有耐心） */
+  patienceK: number;
+  /** 边后卫套上概率倍率 */
+  overlapK: number;
 }
 
 /**
@@ -137,6 +154,10 @@ export function tacMods(s: MatchState, side: Side): TacMods {
     gkLongRate: clamp(s.p.gkLongRate + (t.gkDistribution - 0.5) * 1.6, 0, 1),
     trapSide,
     lineCompactK: s.p.lineCompactK * knob(t.defLineBehavior, 0.8),
+    spaceWeight: knob(t.passStyle, 0.7),
+    channelBias: (t.progChannel - 0.5) * 2,
+    patienceK: knob(t.patience, 0.55),
+    overlapK: knob(t.overlap, 0.7),
   };
 }
 
@@ -158,5 +179,9 @@ export function clampTactics(t: Partial<Tactics>, base: Tactics): Tactics {
     gkDistribution: c(t.gkDistribution, 0, 1, base.gkDistribution),
     pressingTrap: c(t.pressingTrap, 0, 1, base.pressingTrap),
     defLineBehavior: c(t.defLineBehavior, 0, 1, base.defLineBehavior),
+    passStyle: c(t.passStyle, 0, 1, base.passStyle),
+    progChannel: c(t.progChannel, 0, 1, base.progChannel),
+    patience: c(t.patience, 0, 1, base.patience),
+    overlap: c(t.overlap, 0, 1, base.overlap),
   };
 }

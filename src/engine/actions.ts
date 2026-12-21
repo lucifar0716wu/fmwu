@@ -73,6 +73,7 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
     p.progW *
     (s.t < s.counterUntil[side] ? p.counterProgK * tm.counterProgK : 1) *
     tm.progK *
+    tm.patienceK *
     clamp(1 + rm.progBias, 0.5, 2);
   const [cu, cw] = toLocal(s, side, c.x, c.y);
   const gx = attackX(s, side);
@@ -99,11 +100,16 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
       xgM = shotXg(s, side, m.x, m.y, 0);
       cross = (cw < 16 || cw > 52) && cu > 75 && dGm < 18 && Math.abs(mw - CENTER_Y) < 12;
     }
+    // 推进通道：channelBias>0 走边路时，边路接球人加权；<0 走中路时中路接球人加权
+    const centralness = 1 - clamp(Math.abs(mw - CENTER_Y) / (PITCH_W / 2), 0, 1);
+    const channelK = 1 - tm.channelBias * (centralness - 0.5) * 0.5;
+    // 接球方式：传空间(open 权重高) vs 传脚下(open 权重低、更看重接球成功率)
     let val =
       0.45 +
-      progW * prog * visionK +
+      progW * prog * visionK * channelK +
       p.xgW * xgM * visionK +
-      0.25 * open +
+      0.25 * open * tm.spaceWeight +
+      (tm.spaceWeight < 1 ? prob * (1 - tm.spaceWeight) * 0.3 : 0) +
       (cross ? p.crossBoost + rm.crossBias : 0) +
       (d > 24 ? tm.direct * 0.12 : 0);
     if (off) val *= 0.5;
@@ -132,7 +138,9 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   const highCross = ch.cross && !lowCross;
   const speed = p.passSpeed * tm.passSpeedK * (air ? 0.78 : 1);
   const T = Math.max(0.4, d / speed);
-  let tx = m.x + m.vx * T * 0.5;
+  // 传空间：落点朝进攻方向前移，让接球人跑向空当而不是原地等球
+  const lead = (tm.spaceWeight - 1) * 2.2 * s.dir[c.side];
+  let tx = m.x + m.vx * T * 0.5 + lead;
   let ty = m.y + m.vy * T * 0.5;
   const near = nearestOpp(s, c.side, c.x, c.y, false);
   const press = near ? clamp((p.pressureDist - near.d) / p.pressureDist, 0, 1) : 0;

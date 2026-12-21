@@ -18,7 +18,7 @@ export { demoTeams, makeTeam } from './teams';
 export { flightPos } from './ball';
 export { FORMATIONS, ROLE_IDX } from './formations';
 export { setFormation, swapPositions, setPlayerZone, resetPlayerZone, resetAllZones, setTacticRole, lineupOf, benchOf, unavailableOf, FORMATION_NAMES } from './squad';
-export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS, TRANSITION_LABELS, DEF_TRANSITION_LABELS, CROSS_LABELS, SHOT_LABELS, DRIBBLE_LABELS, GK_LABELS, TRAP_LABELS, DEF_LINE_LABELS } from './tactics';
+export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS, TRANSITION_LABELS, DEF_TRANSITION_LABELS, CROSS_LABELS, SHOT_LABELS, DRIBBLE_LABELS, GK_LABELS, TRAP_LABELS, DEF_LINE_LABELS, PASS_STYLE_LABELS, CHANNEL_LABELS, PATIENCE_LABELS, OVERLAP_LABELS } from './tactics';
 export type { Slot } from './formations';
 export type { TacMods } from './tactics';
 

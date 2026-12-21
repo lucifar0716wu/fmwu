@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { benchOf, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, MENTALITY_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
+import { benchOf, CHANNEL_LABELS, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, MENTALITY_LABELS, OVERLAP_LABELS, PASS_STYLE_LABELS, PATIENCE_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
 import { HALF_SEC } from '../engine/consts';
 import type { MatchEvent, MatchState, Player, Side, Tactics } from '../engine/types';
 import { useGame } from '../game/store';
@@ -436,6 +436,10 @@ export function TacticsPanel() {
       s?.tactics[side].gkDistribution,
       s?.tactics[side].pressingTrap,
       s?.tactics[side].defLineBehavior,
+      s?.tactics[side].passStyle,
+      s?.tactics[side].progChannel,
+      s?.tactics[side].patience,
+      s?.tactics[side].overlap,
     ],
   );
   if (!s || !cur) return null;
@@ -616,6 +620,48 @@ export function TacticsPanel() {
         text={DEF_LINE_LABELS[Math.round(cur.defLineBehavior * 4)]}
         disabled={ended}
         onCommit={(v) => patch({ defLineBehavior: v })}
+      />
+
+      <h3 className="sec">传跑细节</h3>
+      <Slider
+        label="接球方式"
+        value={cur.passStyle}
+        min={0}
+        max={1}
+        step={0.25}
+        text={PASS_STYLE_LABELS[Math.round(cur.passStyle * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ passStyle: v })}
+      />
+      <Slider
+        label="推进通道"
+        value={cur.progChannel}
+        min={0}
+        max={1}
+        step={0.25}
+        text={CHANNEL_LABELS[Math.round(cur.progChannel * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ progChannel: v })}
+      />
+      <Slider
+        label="耐心"
+        value={cur.patience}
+        min={0}
+        max={1}
+        step={0.25}
+        text={PATIENCE_LABELS[Math.round(cur.patience * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ patience: v })}
+      />
+      <Slider
+        label="边路套上"
+        value={cur.overlap}
+        min={0}
+        max={1}
+        step={0.25}
+        text={OVERLAP_LABELS[Math.round(cur.overlap * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ overlap: v })}
       />
 
       <h3 className="sec">位置角色</h3>

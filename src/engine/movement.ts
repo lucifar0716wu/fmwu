@@ -246,14 +246,17 @@ export function updateMovement(s: MatchState): void {
         const wide = pl.slotW < 16 || pl.slotW > PITCH_W - 16;
         if (!wide || pl.intentKind !== '') continue;
         if (Math.abs(bw - pl.slotW) > 22) continue;
-        if (!rng.chance(p.runWideRate * (counter ? p.counterRunK * mods[att].counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runWide))) continue;
+        if (!rng.chance(p.runWideRate * (counter ? p.counterRunK * mods[att].counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runWide) * mods[att].overlapK)) continue;
         if (activeRuns >= MAX_RUNS) continue;
         activeRuns++;
+        // 套上(overlap>0.5)更贴近边线；内套(<0.5)向中路收
+        const ov = mods[att].overlapK;
+        const wideShift = (ov - 1) * 5 * (pl.slotW < CENTER_Y ? -1 : 1);
         const [wx, wy] = toWorld(
           s,
           att,
           Math.min(PITCH_L - 6, line + rng.range(-3, 0.2)),
-          clamp(pl.slotW + rng.range(-3, 3), 4, PITCH_W - 4),
+          clamp(pl.slotW + rng.range(-3, 3) + wideShift, 4, PITCH_W - 4),
         );
         setIntent(s, pl, 'run', wx, wy, counter ? 3 : 2.4);
         DBG.runWide++;

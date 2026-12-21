@@ -78,6 +78,15 @@ export interface Tactics {
   pressingTrap: number;
   /** 防线行为：0 回收 / 0.5 均衡 / 1 造越位(压上) */
   defLineBehavior: number;
+  // —— 第二档：传跑细节 ——
+  /** 接球方式：0 传脚下 / 0.5 均衡 / 1 传空间 */
+  passStyle: number;
+  /** 推进通道：0 走中路 / 0.5 均衡 / 1 走边路 */
+  progChannel: number;
+  /** 耐心渗透：0 快速直传 / 0.5 均衡 / 1 耐心短传 */
+  patience: number;
+  /** 边路套上：0 内套 / 0.5 均衡 / 1 套上 */
+  overlap: number;
 }
 
 export type PassKind = 'ground' | 'lofted' | 'cross' | 'throw' | 'clear';
