@@ -2,6 +2,7 @@ import { HALF_SEC, TICK } from './consts';
 import { emit } from './events';
 import { attackX, dist } from './geom';
 import { updateCarrier } from './actions';
+import { updateAI } from './ai';
 import { updateBall } from './ball';
 import { updateDuels } from './duels';
 import { updateMovement } from './movement';
@@ -84,6 +85,8 @@ function tick(s: MatchState): void {
   }
   syncPhase(s);
   updateMovement(s);
+  // AI 球队自动换人/变阵（只对 aiSides=true 的一侧生效）
+  updateAI(s);
 
   // 延迟举旗：等一段时间再判越位；如果这段时间里射门进球，交给 resolveShot 的 VAR 处理
   if (s.offsidePending) {

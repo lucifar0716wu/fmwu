@@ -453,6 +453,10 @@ export interface MatchState {
   /** 已用换人名额 / 上限 */
   subsUsed: [number, number];
   maxSubs: number;
+  /** 各队是否由 AI 控制（true=AI 自动换人/变阵；false=玩家手控，引擎不干预） */
+  aiSides: [boolean, boolean];
+  /** AI 是否已因落后变过阵（每队一次性） */
+  aiFormationShifted: [boolean, boolean];
   /** 渲染层的时间累加器 */
   acc: number;
   /** 画面需要硬切（球员瞬移）时置 true，由渲染层消费 */

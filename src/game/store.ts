@@ -145,6 +145,8 @@ interface GameState {
   infos: TeamInfo[];
   homeKey: string;
   awayKey: string;
+  /** 玩家亲手控制的球队（0=主队 1=客队）；另一队由 AI 自动换人/变阵 */
+  controlledSide: Side;
 
   match: MatchState | null;
   warnings: string[];
@@ -185,6 +187,7 @@ interface GameState {
 
   load: () => Promise<void>;
   pick: (side: Side, key: string) => void;
+  setControlledSide: (side: Side) => void;
   swapSides: () => void;
   kickoff: () => void;
   again: () => void;
@@ -298,6 +301,7 @@ export const useGame = create<GameState>()((set, get) => ({
   infos: [],
   homeKey: DEFAULT_HOME,
   awayKey: DEFAULT_AWAY,
+  controlledSide: 0,
 
   match: null,
   warnings: [],
@@ -375,6 +379,8 @@ export const useGame = create<GameState>()((set, get) => ({
       };
     }),
 
+  setControlledSide: (side) => set({ controlledSide: side }),
+
   swapSides: () =>
     set((s) => {
       const homeKey = s.awayKey;
@@ -435,6 +441,8 @@ export const useGame = create<GameState>()((set, get) => ({
       st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles, st.preFormationOff);
     const teams = built.teams;
     const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
+    // 玩家手控选中的一侧，另一侧交给 AI 自动换人/变阵
+    s.aiSides = [st.controlledSide !== 0, st.controlledSide !== 1];
     startMatch(s);
     // 赛前配置了无球阵型的，开赛后生成相位快照
     for (const side of [0, 1] as Side[]) {
@@ -466,8 +474,8 @@ export const useGame = create<GameState>()((set, get) => ({
       selOff: -1,
       detailId: -1,
       replay: null,
-      squadSide: 0,
-      tacticSide: 0,
+      squadSide: st.controlledSide,
+      tacticSide: st.controlledSide,
       hint: '',
       frame: prev.frame + 1,
     }));

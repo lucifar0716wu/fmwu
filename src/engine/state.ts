@@ -174,6 +174,8 @@ export function createMatch(
     tactics: [{ ...DEFAULT_TACTICS }, { ...DEFAULT_TACTICS }],
     subsUsed: [0, 0],
     maxSubs: 5,
+    aiSides: [true, true],
+    aiFormationShifted: [false, false],
     acc: 0,
     cut: true,
     done: false,

@@ -106,6 +106,8 @@ export function SetupPage() {
   const dataStatus = useGame((s) => s.dataStatus);
   const homeKey = useGame((s) => s.homeKey);
   const awayKey = useGame((s) => s.awayKey);
+  const controlledSide = useGame((s) => s.controlledSide);
+  const setControlledSide = useGame((s) => s.setControlledSide);
   const infos = useGame((s) => s.infos);
   const preview = useGame((s) => s.preview);
   const openGuide = useGame((s) => s.openGuide);
@@ -159,6 +161,22 @@ export function SetupPage() {
               </button>
             </div>
             <TeamPicker side={1} />
+          </div>
+          <div className="control-side-pick">
+            <span className="control-side-label">你控制</span>
+            <button
+              className={`btn ${controlledSide === 0 ? 'primary' : 'ghost'}`}
+              onClick={() => setControlledSide(0)}
+            >
+              {nameOf(homeKey)}（主）
+            </button>
+            <button
+              className={`btn ${controlledSide === 1 ? 'primary' : 'ghost'}`}
+              onClick={() => setControlledSide(1)}
+            >
+              {nameOf(awayKey)}（客）
+            </button>
+            <span className="control-side-note">另一队由 AI 自动换人/变阵</span>
           </div>
           <div className="setup-foot">
             {same && <p className="note warn-note">主客选了同一支球队，两边会是同一套名单。</p>}

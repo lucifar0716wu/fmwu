@@ -370,6 +370,27 @@ code {
   padding-top: 4px;
 }
 
+.control-side-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #2a2f3a);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.control-side-label {
+  font-weight: 700;
+  opacity: 0.9;
+}
+.control-side-note {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
 .prep,
 .ready {
   width: 100%;
