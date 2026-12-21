@@ -46,6 +46,13 @@ export function substitute(s: MatchState, offId: number, onId: number, reason = 
   on.stun = 0;
   on.noBallUntil = 0;
   on.tackleReady = 0;
+  // 双阵型：把被换下球员的持球/无球快照都转移给替补，保证换人后相位镜像仍正确
+  for (const slots of [s.onSlots[off.side], s.offSlots[off.side]]) {
+    if (slots[offId]) {
+      slots[onId] = { ...slots[offId], roleMods: { ...slots[offId].roleMods } };
+      delete slots[offId];
+    }
+  }
   if (s.ball.owner === offId) s.ball.owner = onId;
   s.subsUsed[off.side]++;
   emit(s, 'sub', on.side, on.id, `${on.name} 换下 ${off.name}${reason ? `（${reason}）` : ''}`, on.x, on.y, 0, off.id);

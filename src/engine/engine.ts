@@ -5,6 +5,7 @@ import { updateCarrier } from './actions';
 import { updateBall } from './ball';
 import { updateDuels } from './duels';
 import { updateMovement } from './movement';
+import { syncPhase } from './phases';
 import { awardPendingOffside } from './resolve';
 import { executeRestart, setupKickoff } from './setpieces';
 import { clampTactics } from './tactics';
@@ -18,6 +19,7 @@ export { demoTeams, makeTeam } from './teams';
 export { flightPos } from './ball';
 export { FORMATIONS, ROLE_IDX } from './formations';
 export { setFormation, swapPositions, setPlayerZone, resetPlayerZone, resetAllZones, setTacticRole, lineupOf, benchOf, unavailableOf, FORMATION_NAMES } from './squad';
+export { setDualFormation, hasDualFormation, syncPhase } from './phases';
 export { clampTactics, DEFAULT_TACTICS, MENTALITY_LABELS, TRANSITION_LABELS, DEF_TRANSITION_LABELS, CROSS_LABELS, SHOT_LABELS, DRIBBLE_LABELS, GK_LABELS, TRAP_LABELS, DEF_LINE_LABELS, PASS_STYLE_LABELS, CHANNEL_LABELS, PATIENCE_LABELS, OVERLAP_LABELS } from './tactics';
 export type { Slot } from './formations';
 export type { TacMods } from './tactics';
@@ -79,6 +81,7 @@ function tick(s: MatchState): void {
       }
       break;
   }
+  syncPhase(s);
   updateMovement(s);
 
   // 延迟举旗：等一段时间再判越位；如果这段时间里射门进球，交给 resolveShot 的 VAR 处理

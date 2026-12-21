@@ -133,6 +133,19 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
   const slots = FORMATIONS[name];
   if (!slots) return false;
   if (s.formation[side] === name) return true;
+  // 双阵型：若当前处于无球相位，先还原持球镜像，换阵操作始终针对持球阵型
+  if (s.slotPhase[side] === 1 && Object.keys(s.onSlots[side]).length) {
+    for (const p of s.players) {
+      if (p.side !== side || !p.onPitch) continue;
+      const snap = s.onSlots[side][p.id];
+      if (snap) {
+        p.slotU = snap.slotU; p.slotW = snap.slotW; p.homeU = snap.homeU; p.homeW = snap.homeW;
+        p.slotRole = snap.slotRole ?? p.slotRole; p.roleGroup = snap.roleGroup;
+        p.tacticRole = snap.tacticRole; p.duty = snap.duty; p.roleMods = { ...snap.roleMods };
+      }
+    }
+    s.slotPhase[side] = 0;
+  }
   const lineup = lineupOf(s, side);
   const gk = lineup.find((p) => p.role === 'GK');
   if (!gk) return false; // 门将已被罚下，不让把外场球员塞进门将位
@@ -180,6 +193,18 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
   applyRoleForSlot(gk, gkSlot.group);
   s.formation[side] = name;
   reline(s, side);
+  // 双阵型：换持球阵型后刷新持球快照（此时球员已摆成新持球阵型）
+  if (s.formationOff[side] && Object.keys(s.onSlots[side]).length) {
+    for (const p of s.players) {
+      if (p.side === side && p.onPitch) {
+        s.onSlots[side][p.id] = {
+          slotU: p.slotU, slotW: p.slotW, homeU: p.homeU, homeW: p.homeW,
+          slotRole: p.slotRole, roleGroup: p.roleGroup, tacticRole: p.tacticRole,
+          duty: p.duty, roleMods: { ...p.roleMods },
+        };
+      }
+    }
+  }
   emit(s, 'tactic', side, -1, `${s.teams[side].name} 变阵 ${name}`);
   return true;
 }

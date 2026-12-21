@@ -10,6 +10,7 @@ import { LineupBoard } from './LineupEditor';
 export function PreMatchPrep({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const preview = useGame((g) => g.preview);
   const preFormation = useGame((g) => g.preFormation);
+  const preDualFormation = useGame((g) => g.preDualFormation);
   const [side, setSide] = useState<Side>(0);
   const [msg, setMsg] = useState('');
 
@@ -67,9 +68,35 @@ export function PreMatchPrep({ onBack, onNext }: { onBack: () => void; onNext: (
           ))}
         </div>
         <p className="note prep-note">换阵型会保留这 18 人，按新阵型重排首发、替补、位置角色和负责区域。</p>
+
+        <h3 className="sec">无球阵型（FM26 双阵型）</h3>
+        <div className="forms">
+          <button
+            className={`form ${!team.formationOff ? 'on' : ''}`}
+            onClick={() => {
+              preDualFormation(side, '');
+              setMsg('无球沿用持球阵型');
+            }}
+          >
+            同持球
+          </button>
+          {FORMATION_NAMES.map((name) => (
+            <button
+              key={name}
+              className={`form ${team.formationOff === name ? 'on' : ''}`}
+              onClick={() => {
+                preDualFormation(side, name);
+                setMsg(`无球阵型设为 ${name}`);
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <p className="note prep-note">设置后，比赛里丢球会自动切到无球站位，夺回球权切回持球站位。</p>
         {msg && <p className="pre-msg">{msg}</p>}
 
-        <LineupBoard key={`${side}-${team.formation}`} side={side} />
+        <LineupBoard key={`${side}-${team.formation}-${team.formationOff || ''}`} side={side} />
       </section>
 
       <div className="prep-actions">

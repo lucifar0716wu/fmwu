@@ -11,6 +11,7 @@ import {
   runToEnd,
   setFormation,
   setPlayerZone,
+  setDualFormation,
   setTacticRole,
   setTactics,
   startMatch,
@@ -208,6 +209,8 @@ interface GameState {
   preSub: (side: Side, starterIdx: number, benchIdx: number) => boolean;
   preSwap: (side: Side, aIdx: number, bIdx: number) => boolean;
   preFormation: (side: Side, name: string) => boolean;
+  /** 赛前设置/取消无球阵型（空字符串=取消） */
+  preDualFormation: (side: Side, offName: string) => boolean;
   preReset: () => void;
   /** 赛前修改一名首发的负责区域（5×5 格子，0-based） */
   preZone: (side: Side, starterIdx: number, col: number, row: number) => boolean;
@@ -218,6 +221,8 @@ interface GameState {
   /** 比赛中把一名球员（或全队，playerId<0）的负责区域恢复成阵型初始站位 */
   resetZone: (playerId: number) => boolean;
   formation: (side: Side, name: string) => boolean;
+  /** 设置/取消无球阵型（空字符串=取消双阵型） */
+  dualFormation: (side: Side, offName: string) => boolean;
   tactics: (side: Side, patch: Partial<Tactics>) => void;
 }
 
@@ -413,6 +418,10 @@ export const useGame = create<GameState>()((set, get) => ({
     const teams = built.teams;
     const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
     startMatch(s);
+    // 赛前配置了无球阵型的，开赛后生成相位快照
+    for (const side of [0, 1] as Side[]) {
+      if (s.formationOff[side]) setDualFormation(s, side, s.formationOff[side]);
+    }
     reset(s);
     s.cut = false;
     readPos = 0;
@@ -763,6 +772,22 @@ export const useGame = create<GameState>()((set, get) => ({
     return true;
   },
 
+  preDualFormation: (side, offName) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const teams: [Team, Team] = [pv.teams[0], pv.teams[1]];
+    teams[side] = { ...teams[side], formationOff: offName || undefined };
+    set((prev) => ({
+      preview: { ...pv, teams },
+      hint: offName
+        ? `${teams[side].name} 无球阵型设为 ${offName}（持球 ${teams[side].formation}）`
+        : `${teams[side].name} 取消双阵型`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
   preReset: () => {
     const st = get();
     const preSubs: [PreSub[], PreSub[]] = [[], []];
@@ -785,6 +810,19 @@ export const useGame = create<GameState>()((set, get) => ({
     set((prev) => ({
       feed: feedBuf.slice(),
       hint: ok ? '' : '无法变阵：门将已被罚下，或场上人数与阵型槽位对不上',
+      frame: prev.frame + 1,
+    }));
+    return ok;
+  },
+
+  dualFormation: (side, offName) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const ok = setDualFormation(s, side, offName);
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      hint: ok ? '' : '无法设置无球阵型：场上人数与阵型槽位对不上',
       frame: prev.frame + 1,
     }));
     return ok;

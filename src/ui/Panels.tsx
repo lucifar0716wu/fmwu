@@ -413,6 +413,7 @@ export function TacticsPanel() {
   const side = useGame((g) => g.tacticSide);
   const setTacticSide = useGame((g) => g.setTacticSide);
   const formation = useGame((g) => g.formation);
+  const dualFormation = useGame((g) => g.dualFormation);
   const tactics = useGame((g) => g.tactics);
   const openDetail = useGame((g) => g.openDetail);
   const setPlayerRole = useGame((g) => g.setPlayerRole);
@@ -440,6 +441,8 @@ export function TacticsPanel() {
       s?.tactics[side].progChannel,
       s?.tactics[side].patience,
       s?.tactics[side].overlap,
+      s?.formationOff[side],
+      s?.slotPhase[side],
     ],
   );
   if (!s || !cur) return null;
@@ -475,6 +478,32 @@ export function TacticsPanel() {
         ))}
       </div>
       <p className="note">换阵型会按新阵型重排并重置负责区域；5×5 负责区域可在「球员」页的阵型图上调整。</p>
+
+      <h3 className="sec">无球阵型（FM26 双阵型）</h3>
+      <div className="forms">
+        <button
+          className={`form ${!s.formationOff[side] ? 'on' : ''}`}
+          disabled={ended}
+          onClick={() => dualFormation(side, '')}
+        >
+          同持球
+        </button>
+        {FORMATION_NAMES.map((name) => (
+          <button
+            key={name}
+            className={`form ${s.formationOff[side] === name ? 'on' : ''}`}
+            disabled={ended}
+            onClick={() => dualFormation(side, name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="note">
+        {s.formationOff[side]
+          ? `持球用 ${s.formation[side]}、无球用 ${s.formationOff[side]}；球权切换时自动变换站位（FM26 风格）。`
+          : '未设置时无球沿用持球阵型。设置后，球队丢球会自动切到无球站位，夺回球权切回。'}
+      </p>
 
       <h3 className="sec">球队指令</h3>
       <Slider

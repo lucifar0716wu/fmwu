@@ -194,12 +194,27 @@ export interface PlayerMeta {
   source?: string;
 }
 
+/** 一名球员在某个相位（持球/无球）下的槽位配置，用于相位切换时镜像到球员实例 */
+export interface SlotSnapshot {
+  slotU: number;
+  slotW: number;
+  homeU?: number;
+  homeW?: number;
+  slotRole?: Role;
+  roleGroup?: RoleGroupId;
+  tacticRole?: TacticRoleId;
+  duty?: Duty;
+  roleMods: RoleMods;
+}
+
 export interface Team {
   name: string;
   short: string;
   color: string;
   color2: string;
   formation: string;
+  /** 无球阵型；未设或无球沿用持球时为空 */
+  formationOff?: string;
   strength: number;
   players: PlayerDef[];
   subs: PlayerDef[];
@@ -423,8 +438,16 @@ export interface MatchState {
   counterUntil: [number, number];
   /** 各位置线的阵型平均深度 [GK, DEF, MID, FWD] */
   lineU: [number[], number[]];
-  /** 当前阵型名（换阵型后更新） */
+  /** 当前阵型名（持球阵型，换阵型后更新） */
   formation: [string, string];
+  /** 无球阵型名；空字符串表示无球沿用持球阵型（默认，零行为变化） */
+  formationOff: [string, string];
+  /** 当前生效相位：0=持球镜像 1=无球镜像 */
+  slotPhase: [number, number];
+  /** 持球阵型的槽位快照（player id → 配置）；仅在配置了无球阵型时填充 */
+  onSlots: [Record<number, SlotSnapshot>, Record<number, SlotSnapshot>];
+  /** 无球阵型的槽位快照（player id → 配置）；未配置无球阵型时为空 */
+  offSlots: [Record<number, SlotSnapshot>, Record<number, SlotSnapshot>];
   /** 实时战术 */
   tactics: [Tactics, Tactics];
   /** 已用换人名额 / 上限 */
