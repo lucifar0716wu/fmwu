@@ -1,0 +1,604 @@
+export type Side = 0 | 1;
+export type Role = 'GK' | 'DEF' | 'MID' | 'FWD';
+
+/** 位置角色所属的大组：决定该位置可以选哪些角色 */
+export type RoleGroupId = 'GK' | 'CB' | 'FB' | 'DM' | 'CM' | 'AM' | 'WIDE' | 'WB' | 'ST';
+/** 位置角色：比 GK/DEF/MID/FWD 更细的战术角色 */
+export type TacticRoleId =
+  | 'GK'
+  | 'GKS'
+  | 'CB'
+  | 'CB_BALL'
+  | 'FB'
+  | 'WB'
+  | 'DM'
+  | 'DLP'
+  | 'CM'
+  | 'B2B'
+  | 'AM'
+  | 'AP'
+  | 'W'
+  | 'IF'
+  | 'ST'
+  | 'TM';
+/** 职责：防守 / 策应 / 进攻 */
+export type Duty = 'defend' | 'support' | 'attack';
+/** 一个位置所选的角色+职责 */
+export interface RoleSelection {
+  role: TacticRoleId;
+  duty: Duty;
+}
+
+/** 角色和职责最终叠加成的引擎修正，全部是相对默认职责的增量 */
+export interface RoleMods {
+  width: number;
+  push: number;
+  drop: number;
+  runForward: number;
+  runWide: number;
+  runBox: number;
+  runThird: number;
+  runFar: number;
+  dropRun: number;
+  press: number;
+  sweep: number;
+  crossBias: number;
+  progBias: number;
+  dribbleBias: number;
+  shootThresh: number;
+}
+
+/** 球队指令：心态 / 逼抢 / 节奏 / 宽度 / 防线 / 传球直接程度 */
+export interface Tactics {
+  /** -2 死守 … +2 压上 */
+  mentality: number;
+  /** 0..1 逼抢强度 */
+  pressing: number;
+  /** 0..1 传球节奏 */
+  tempo: number;
+  /** 0..1 阵型宽度，0.5 为均衡 */
+  width: number;
+  /** 0..1 防线高度，0.5 为均衡 */
+  line: number;
+  /** 0..1 传球直接程度，0.5 为均衡 */
+  directness: number;
+}
+
+export type PassKind = 'ground' | 'lofted' | 'cross' | 'throw' | 'clear';
+export type ShotKind = 'open' | 'header' | 'freekick' | 'penalty';
+export type ShotResult = 'goal' | 'saved' | 'off' | 'blocked';
+export type RestartType = 'kickoff' | 'throwin' | 'goalkick' | 'corner' | 'freekick' | 'penalty';
+export type Phase = 'dead' | 'play' | 'goal' | 'half' | 'full';
+export type EventType =
+  | 'kickoff'
+  | 'pass'
+  | 'shot'
+  | 'goal'
+  | 'save'
+  | 'miss'
+  | 'block'
+  | 'corner'
+  | 'throwin'
+  | 'goalkick'
+  | 'freekick'
+  | 'penalty'
+  | 'foul'
+  | 'card'
+  | 'offside'
+  | 'interception'
+  | 'clearance'
+  | 'sub'
+  | 'tactic'
+  | 'injury'
+  | 'var'
+  | 'advantage'
+  | 'half'
+  | 'full';
+
+export type IntentKind = '' | 'receive' | 'intercept' | 'run' | 'drop' | 'third' | 'far' | 'dive' | 'box' | 'wall' | 'celebrate';
+
+/** 属性 1..20 */
+export interface Attributes {
+  pace: number;
+  passing: number;
+  finishing: number;
+  dribbling: number;
+  defending: number;
+  keeping: number;
+  stamina: number;
+  strength: number;
+  /** —— 以下为第二批行为属性 —— */
+  /** 无球跑动：前插、回撤、后点包抄的意愿 */
+  offBall: number;
+  /** 停球：接球失误率和压力下的接球能力 */
+  firstTouch: number;
+  /** 传中：传中落点误差和传中质量 */
+  crossing: number;
+  /** 争顶：头球对抗、角球禁区选人 */
+  aerial: number;
+  /** 镇定：被压迫时射门/点球的质量 */
+  composure: number;
+  /** 视野：向前传球和高价值传球的倾向 */
+  vision: number;
+  /** 跑动积极性：逼抢、跑位频率和体能消耗 */
+  workRate: number;
+  /** 预判：拦截、抢断和防守站位 */
+  anticipation: number;
+}
+
+/** 球员习惯/特质：比属性更直接地改变某个具体行为 */
+export type TraitId =
+  | 'longShot'
+  | 'dribbler'
+  | 'cutInside'
+  | 'lateRun'
+  | 'presser'
+  | 'setPiece'
+  | 'aerialThreat'
+  | 'targetMan';
+
+export interface PlayerDef {
+  name: string;
+  number: number;
+  role: Role;
+  attr: Attributes;
+  /** 阵型站位（进攻方向坐标）：u 0..105 自家球门→对方球门，w 0..68 */
+  slotU: number;
+  slotW: number;
+  /** 赛前调整阵容后「当前占的槽位角色」，没设就等于 role；换下后清空 */
+  slotRole?: Role;
+  /** 当前槽位所属的角色组（门将/中卫/边卫/后腰/中场/前腰/边路/翼卫/中锋） */
+  roleGroup?: RoleGroupId;
+  /** 当前选择的战术角色 */
+  tacticRole?: TacticRoleId;
+  /** 当前选择的职责 */
+  duty?: Duty;
+  /** 球员习惯；没有则不显示也不触发 */
+  traits?: TraitId[];
+  /** 引擎不解释的外部元数据。目前只放五维图 id，UI 层凭它去数据源取图。 */
+  meta?: PlayerMeta;
+}
+
+export interface PlayerMeta {
+  /** 五维图数据源里的球员 id（字符串，兼容不同来源） */
+  radarId?: string;
+  /** 数据来源标记，便于界面区分「官方数值 / 推算数值 / 虚构」 */
+  source?: string;
+}
+
+export interface Team {
+  name: string;
+  short: string;
+  color: string;
+  color2: string;
+  formation: string;
+  strength: number;
+  players: PlayerDef[];
+  subs: PlayerDef[];
+}
+
+export interface PlayerStats {
+  goals: number;
+  assists: number;
+  shots: number;
+  onTarget: number;
+  xg: number;
+  passes: number;
+  passesOk: number;
+  keyPasses: number;
+  tackles: number;
+  interceptions: number;
+  clearances: number;
+  saves: number;
+  fouls: number;
+  fouled: number;
+  yellows: number;
+  reds: number;
+  touches: number;
+  miscontrols: number;
+  dribbles: number;
+  rating: number;
+}
+
+export interface Player extends PlayerDef {
+  id: number;
+  side: Side;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** 当前移动目标（持球时是带球方向） */
+  tx: number;
+  ty: number;
+  /** 阵型槽位上的角色。换阵型后会变，和天生位置 role 不同（门将永远是 GK） */
+  slotRole: Role;
+  /** 0..1 */
+  stamina: number;
+  /** 被过/被抢后短暂无法行动的时间戳 */
+  stun: number;
+  sentOff: boolean;
+  onPitch: boolean;
+  /** 本场是否出场过（含首发和替补登场）。换下后不能再次上场 */
+  played: boolean;
+  /** 伤病状态：out 无法坚持，knock 轻伤坚持中，'' 正常 */
+  injury: '' | 'knock' | 'out';
+  /** 轻伤影响结束的引擎时间（s.t） */
+  knockUntil: number;
+  /** 当前角色和职责换算出的引擎修正（默认角色/职责为全 0） */
+  roleMods: RoleMods;
+  intentKind: IntentKind;
+  intentX: number;
+  intentY: number;
+  intentUntil: number;
+  noBallUntil: number;
+  tackleReady: number;
+  isPresser: boolean;
+  isCover: boolean;
+  st: PlayerStats;
+}
+
+export interface ShotInfo {
+  shooter: number;
+  result: ShotResult;
+  xg: number;
+  kind: ShotKind;
+  gk: number;
+}
+
+export interface Flight {
+  kind: 'ground' | 'air';
+  t0: number;
+  T: number;
+  x0: number;
+  y0: number;
+  z0: number;
+  x1: number;
+  y1: number;
+  z1: number;
+  apex: number;
+  action: 'control' | 'loose' | 'header' | 'shot';
+  actor: number;
+  passKind: PassKind | '';
+  from: number;
+  to: number;
+  /** 传球时接球人处于越位位置 */
+  flagged: boolean;
+  /** 传球失误：到位但停不住 */
+  miscontrol: boolean;
+  /** 传中来自角球 */
+  corner: boolean;
+  shot: ShotInfo | null;
+}
+
+export interface Ball {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  mode: 'held' | 'flight' | 'loose' | 'dead';
+  owner: number;
+  flight: Flight | null;
+  lastTouchSide: Side;
+  lastTouchPlayer: number;
+}
+
+export interface Restart {
+  type: RestartType;
+  side: Side;
+  x: number;
+  y: number;
+  taker: number;
+  at: number;
+}
+
+export interface TeamStats {
+  goals: number;
+  shots: number;
+  onTarget: number;
+  xg: number;
+  blocked: number;
+  corners: number;
+  fouls: number;
+  yellows: number;
+  reds: number;
+  offsides: number;
+  passes: number;
+  passesOk: number;
+  tackles: number;
+  interceptions: number;
+  clearances: number;
+  saves: number;
+  penalties: number;
+}
+
+export interface MatchEvent {
+  id: number;
+  /** 引擎时间（秒） */
+  t: number;
+  /** 比赛时钟（秒） */
+  clock: number;
+  half: 1 | 2;
+  type: EventType;
+  side: Side;
+  player: number;
+  second: number;
+  x: number;
+  y: number;
+  xg: number;
+  card: '' | 'yellow' | 'red';
+  detail: string;
+}
+
+export interface RNGLike {
+  next(): number;
+  range(a: number, b: number): number;
+  int(a: number, b: number): number;
+  chance(p: number): boolean;
+  pick<T>(arr: readonly T[]): T;
+  gauss(): number;
+  weightedIndex(weights: readonly number[]): number;
+  shuffle<T>(arr: T[]): T[];
+}
+
+/** 延迟举旗中的越位：先让比赛继续，超时或进球时再处理 */
+export interface PendingOffside {
+  side: Side;
+  playerId: number;
+  x: number;
+  y: number;
+  at: number;
+  expires: number;
+}
+
+export interface MatchState {
+  rng: RNGLike;
+  p: Params;
+  teams: [Team, Team];
+  players: Player[];
+  /** 已进行的引擎秒数（含补时与中场休息） */
+  t: number;
+  /** 比赛时钟（秒）：上半场 0..2700+，下半场 2700..5400+ */
+  clock: number;
+  half: 1 | 2;
+  halfStartT: number;
+  halfEndClock: number;
+  /** 上下半场补时（分钟） */
+  added: [number, number];
+  /** 上下半场实际累积的补时秒数（事件驱动的补时基础） */
+  stoppage: [number, number];
+  /** 延迟举旗中的越位 */
+  offsidePending: PendingOffside | null;
+  phase: Phase;
+  phaseUntil: number;
+  /** 各队进攻方向：+1 向 +x，-1 向 -x */
+  dir: [number, number];
+  possSide: Side;
+  chainPasses: number;
+  lastPassFrom: number;
+  lastPassTo: number;
+  lastPassT: number;
+  decideAt: number;
+  ball: Ball;
+  restart: Restart | null;
+  stats: [TeamStats, TeamStats];
+  possTicks: [number, number];
+  /** 各队夺回球权的次数 */
+  chains: [number, number];
+  events: MatchEvent[];
+  presser: number;
+  cover: number;
+  nextKickoff: Side;
+  firstKick: Side;
+  /** 反击窗口截止时间（s.t），0 表示没有反击 */
+  counterUntil: [number, number];
+  /** 各位置线的阵型平均深度 [GK, DEF, MID, FWD] */
+  lineU: [number[], number[]];
+  /** 当前阵型名（换阵型后更新） */
+  formation: [string, string];
+  /** 实时战术 */
+  tactics: [Tactics, Tactics];
+  /** 已用换人名额 / 上限 */
+  subsUsed: [number, number];
+  maxSubs: number;
+  /** 渲染层的时间累加器 */
+  acc: number;
+  /** 画面需要硬切（球员瞬移）时置 true，由渲染层消费 */
+  cut: boolean;
+  done: boolean;
+}
+
+/** 引擎全部可调参数。校准脚本就是改这些数。 */
+export interface Params {
+  // —— 移动 ——
+  speedBase: number;
+  speedPerPace: number;
+  accel: number;
+  arriveGain: number;
+  ballSpeedFactor: number;
+  fatigueFloor: number;
+  staminaDrain: number;
+  staminaRecover: number;
+  looseDecel: number;
+  controlRadius: number;
+
+  // —— 阵型 ——
+  /** 后卫/中场/前锋线跟随皮球前后移动的幅度（0..1） */
+  kDef: number;
+  kMid: number;
+  kFwd: number;
+  pushAtt: number;
+  dropDef: number;
+  compact: number;
+  ballSideShift: number;
+  /** 无球防守人盯防身前对手的距离（米） */
+  markDist: number;
+  /** 盯防时把站位往对手身前拉的比例（0..1） */
+  markPull: number;
+  /** 每 tick 每名进攻球员前插跑动的概率 */
+  runRate: number;
+  /** 反击窗口时长（秒）：夺回球权后的一段时间内加快向前推进 */
+  counterDur: number;
+  /** 反击时无球前插概率倍率（相对 runRate） */
+  counterRunK: number;
+  /** 反击时传球向前权重倍率（越大越倾向直塞/向前传） */
+  counterProgK: number;
+  /** 反击时持球人决策间隔倍率（小于 1 表示更快出球/带球） */
+  counterThinkK: number;
+  /** 边后卫/边翼卫套上的无球跑动概率（每 tick） */
+  runWideRate: number;
+  /** 中场后插上进禁区的无球跑动概率（每 tick） */
+  runBoxRate: number;
+  /** 后场/中场持球时，中锋回撤到球前方接应的概率（每 tick） */
+  dropRate: number;
+  /** 中锋回撤后，中场第三人前插防线身后的概率（每 tick） */
+  runThirdRate: number;
+  /** 球到前场边路时，远端进攻球员插后点抢点的概率（每 tick） */
+  runFarRate: number;
+  /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
+  cutInsideRate: number;
+  /** 每次犯规导致伤病的概率 */
+  injuryRate: number;
+  /** 伤病中「无法坚持、必须换下」的比例 */
+  injurySevereRate: number;
+  /** 越位延迟举旗的等待时间（秒） */
+  offsideDelay: number;
+  /** 裁判掌握有利、不吹停犯规的概率（无牌且球权在手时） */
+  advantageRate: number;
+  /** 传中选择低平球而不是高球的比例 */
+  lowCrossRate: number;
+  /** 门将球门球选择长传的比例 */
+  gkLongRate: number;
+
+  // —— 传球 ——
+  passBase: number;
+  passDistSlope: number;
+  passSkill: number;
+  recvSkill: number;
+  passPressClose: number;
+  passPressNear: number;
+  recvTight: number;
+  recvNear: number;
+  laneTight: number;
+  laneNear: number;
+  loftPenalty: number;
+  fatigueErr: number;
+  passSpeed: number;
+  /** 落点误差 = passTemp × 距离 */
+  passTemp: number;
+  /** 往边线附近传球时，落点横向误差额外放大的倍数（逼抢下容易出界） */
+  wideErr: number;
+  /** 预定接球人比旁人能多够到的距离（米） */
+  recvStretch: number;
+  /** 到位时攻方与守方争抢，攻方的基础胜率 */
+  arriveMateBase: number;
+  /** 传球途中被断的基础概率（地面 / 高空） */
+  laneCutBase: number;
+  airCutBase: number;
+  progW: number;
+  xgW: number;
+  /** 球附近、站在球门一侧的防守人一起上抢的距离（米） */
+  engageDist: number;
+  /** 传球手看没看见队友越位：看见就不传 */
+  offsideAvoid: number;
+  crossBoost: number;
+  thinkMin: number;
+  thinkMax: number;
+  dribbleW: number;
+  /** 带球倾向里"越靠近对方禁区越想带"的那一项权重 */
+  dribbleProg: number;
+  /** 带球选择对球员盘带属性的敏感度：0=所有球员一样，越大越看个人盘带能力 */
+  dribbleSkillK: number;
+  /** 位置差异：前锋带球倾向为 1+K，后卫为 1-K，中场为 1 */
+  dribbleRoleK: number;
+  /** 靠近对方禁区时的带球倾向折扣（1=不折扣；越小越少在门前粘球） */
+  dribbleZoneK: number;
+  clearProb: number;
+  pressureDist: number;
+  miscontrolRate: number;
+
+  // —— 射门 ——
+  shootRange: number;
+  shootThresh: number;
+  shootPressBonus: number;
+  /** 远射的额外距离门槛与每 tick 概率（xG 不够也硬起脚） */
+  longShotRange: number;
+  longShotRate: number;
+  /** 射门线路上每多一个防守人，起脚门槛抬高的比例 */
+  shootCrowd: number;
+  /** 判定"挡住射门线路"的距离：防守人离射手多远、离线路多近 */
+  sightDist: number;
+  sightLane: number;
+  xgFree: number;
+  xgDecay: number;
+  xgAngleNorm: number;
+  xgAngleMax: number;
+  xgPressured: number;
+  xgHeader: number;
+  xgFkBase: number;
+  xgFkSlope: number;
+  xgPenalty: number;
+  xgFinishing: number;
+  /** xG 转换为实际进球的缩放系数（校准 xG/进球 与射门转化率） */
+  conversionK: number;
+  /** 防守人离射门线路多近算封堵 */
+  blockRadius: number;
+  blockBase: number;
+  blockPer: number;
+  blockMax: number;
+  otClose: number;
+  otMid: number;
+  otFar: number;
+  shotSpeed: number;
+  parryRate: number;
+  blockOut: number;
+  deflectOut: number;
+
+  // —— 对抗 ——
+  tackleRange: number;
+  tackleCooldown: number;
+  tackleBase: number;
+  tackleSkill: number;
+  tackleBehind: number;
+  tackleFront: number;
+  tackleClean: number;
+  /** 贴身时每 tick 真正下脚抢断的概率（其余时间是卡位/跟着走） */
+  tackleTry: number;
+  /** 在自家禁区内抢断成功率的额外加成（后卫在门前更敢下脚） */
+  tackleBox: number;
+  foulRate: number;
+  foulBehindBonus: number;
+  yellowRate: number;
+  /** 已经背了一张黄牌的人，再犯规时吃到第二张黄牌的概率系数（相对于 yellowRate） */
+  secondYellowK: number;
+  redRate: number;
+  penFoulRate: number;
+
+  // —— 定位球 ——
+  cornerHeader: number;
+  crossHeader: number;
+  /** 定位球防守时，盯人中卫站在进攻球员身后（更靠球门一侧）的距离（米） */
+  boxMarkGap: number;
+  fkShoot: number;
+  fkCross: number;
+  /** 解围直接出底线的概率 */
+  clearOut: number;
+
+  // —— 节奏 ——
+  goalPause: number;
+  halfPause: number;
+  logPasses: boolean;
+
+  // —— 比分自适应 ——
+  /** 落后一方自动压上、领先一方自动回收的强度（0 = 关闭）；按落后球数 × 比赛进度缩放 */
+  gameStateK: number;
+  /** 终场前多少分钟起，比分打平时双方进入「保平」模式（射门更谨慎） */
+  drawHoldMin: number;
+  /** 保平模式下射门门槛的倍率（1=关闭；>1 表示更少起脚） */
+  drawHoldK: number;
+  /** 主队（side 0）射门的 xG 乘数加成，0.08 = +8% */
+  homeAdv: number;
+  /** 主队（side 0）射门门槛的折扣，0.1 = 主队起脚的 xG 门槛低 10%（真实数据里主队射门数也更多） */
+  homeShotK: number;
+}

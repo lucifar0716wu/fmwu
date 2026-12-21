@@ -1,0 +1,51 @@
+import { emit } from './events';
+import type { MatchState } from './types';
+
+/**
+ * 换人：onId 顶替 offId 的位置。
+ * 换下过的球员（played=true）不能再被换上；伤退的球员也不能再上场。
+ * 名额用完、位置不合法或球员状态不合法时返回 false。
+ */
+export function substitute(s: MatchState, offId: number, onId: number, reason = ''): boolean {
+  const off = s.players[offId];
+  const on = s.players[onId];
+  if (!off || !on || off.side !== on.side || !off.onPitch || on.onPitch) return false;
+  if (off.sentOff || on.sentOff || on.played) return false;
+  if (on.injury === 'out') return false;
+  // 门将只能换门将
+  if ((off.role === 'GK') !== (on.role === 'GK')) return false;
+  if (s.subsUsed[off.side] >= s.maxSubs) return false;
+
+  off.onPitch = false;
+  if (off.injury === 'knock') {
+    off.injury = '';
+    off.knockUntil = 0;
+  }
+  on.onPitch = true;
+  on.played = true;
+  on.knockUntil = 0;
+  // 角色属于阵型槽位，替补上场继承被换下球员的位置角色
+  on.roleGroup = off.roleGroup;
+  on.tacticRole = off.tacticRole;
+  on.duty = off.duty;
+  on.roleMods = off.roleMods;
+  on.x = off.x;
+  on.y = off.y;
+  on.tx = off.x;
+  on.ty = off.y;
+  on.vx = 0;
+  on.vy = 0;
+  on.slotRole = off.slotRole;
+  on.slotU = off.slotU;
+  on.slotW = off.slotW;
+  on.stamina = 1;
+  on.intentKind = '';
+  on.intentUntil = 0;
+  on.stun = 0;
+  on.noBallUntil = 0;
+  on.tackleReady = 0;
+  if (s.ball.owner === offId) s.ball.owner = onId;
+  s.subsUsed[off.side]++;
+  emit(s, 'sub', on.side, on.id, `${on.name} 换下 ${off.name}${reason ? `（${reason}）` : ''}`, on.x, on.y, 0, off.id);
+  return true;
+}

@@ -1,0 +1,539 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { benchOf, FORMATION_NAMES, lineupOf, MENTALITY_LABELS, rating, ROLE_IDX, unavailableOf } from '../engine/engine';
+import { HALF_SEC } from '../engine/consts';
+import type { MatchEvent, MatchState, Player, Side, Tactics } from '../engine/types';
+import { useGame } from '../game/store';
+import { fmtClock, ratingColor, ROLE_LABEL, staminaColor } from './format';
+import { eventColor, eventTag, eventText, statRows } from './labels';
+import { FormationPitch } from './FormationPitch';
+import { RoleRow } from './RoleRow';
+
+/** 事件时钟：上下半场都显示成 0..45 / 45..90 的滚动钟 */
+function evClock(e: MatchEvent): string {
+  const cap = e.half === 1 ? HALF_SEC : 2 * HALF_SEC;
+  return fmtClock(Math.min(e.clock, cap));
+}
+
+function useMatch(): MatchState | null {
+  // frame 每变一次就重绘一次（时钟、比分、统计都在变）
+  useGame((g) => g.frame);
+  return useGame((g) => g.match);
+}
+
+function Hint() {
+  const hint = useGame((g) => g.hint);
+  if (!hint) return null;
+  return <p className="hint">{hint}</p>;
+}
+
+/* ───────────── 比赛：解说 ───────────── */
+
+export function MatchPanel() {
+  const s = useMatch();
+  const feed = useGame((g) => g.feed);
+  const box = useRef<HTMLDivElement | null>(null);
+  const stick = useRef(true);
+
+  useEffect(() => {
+    const el = box.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [feed]);
+
+  if (!s) return null;
+  const last = feed.length ? feed[feed.length - 1].e.id : -1;
+
+  return (
+    <div className="feed-wrap">
+      <Hint />
+      <div
+        className="feed"
+        ref={box}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+        }}
+      >
+        {feed.length === 0 && <p className="empty">比赛还没开始。</p>}
+        {feed.map(({ id, e }) => (
+          <div key={id} className={`ev ${e.type} ${id === last ? 'latest' : ''}`}>
+            <span className="ev-clock">{evClock(e)}</span>
+            <span className="ev-tag" style={{ background: eventColor(e) }}>
+              {eventTag(e)}
+            </span>
+            <span className="ev-text">{eventText(e, s)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── 数据 ───────────── */
+
+export function StatsPanel() {
+  const s = useMatch();
+  if (!s) return null;
+  const rows = statRows(s);
+  const [h, a] = s.teams;
+  return (
+    <div className="stats">
+      <div className="stats-head">
+        <span className="stats-team">
+          <i className="dot" style={{ background: h.color }} />
+          {h.name}
+        </span>
+        <span className="stats-team right">
+          {a.name}
+          <i className="dot" style={{ background: a.color }} />
+        </span>
+      </div>
+      {rows.map((r) => (
+        <div className="stat" key={r.label}>
+          <div className="stat-line">
+            <span className={`stat-v ${r.af >= r.bf ? 'lead' : ''}`}>{r.a}</span>
+            <span className="stat-l">{r.label}</span>
+            <span className={`stat-v right ${r.bf > r.af ? 'lead' : ''}`}>{r.b}</span>
+          </div>
+          <div className="stat-bar">
+            <i style={{ width: `${r.af * 100}%`, background: h.color }} />
+            <i style={{ width: `${r.bf * 100}%`, background: a.color }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ───────────── 球员（换人） ───────────── */
+
+function canSub(s: MatchState, off: Player | undefined, on: Player): { ok: boolean; why: string } {
+  if (!off) return { ok: false, why: '先点一名场上球员' };
+  if (s.subsUsed[on.side] >= s.maxSubs) return { ok: false, why: `换人名额已用完（${s.subsUsed[on.side]}/${s.maxSubs}）` };
+  if ((off.role === 'GK') !== (on.role === 'GK')) {
+    return { ok: false, why: off.role === 'GK' ? '门将只能换门将' : '外场球员不能换门将' };
+  }
+  return { ok: true, why: '' };
+}
+
+function Row({
+  p,
+  s,
+  selected,
+  onTap,
+  why,
+}: {
+  p: Player;
+  s: MatchState;
+  selected: boolean;
+  onTap: () => void;
+  why: string;
+}) {
+  const openDetail = useGame((g) => g.openDetail);
+  const rt = rating(p);
+  return (
+    <div className={`prow ${selected ? 'on' : ''} ${why ? 'dis' : ''}`}>
+      <button className="prow-main" onClick={onTap} title={why || undefined}>
+        <span className="pnum" style={{ borderColor: s.teams[p.side].color }}>
+          {p.number}
+        </span>
+        <span className="pname">{p.name}</span>
+        <span className="prole">{ROLE_LABEL[p.slotRole]}</span>
+        <span className="pstam">
+          <i style={{ width: `${Math.max(2, p.stamina * 100)}%`, background: staminaColor(p.stamina) }} />
+        </span>
+        <span className="prate" style={{ color: ratingColor(rt) }}>
+          {rt.toFixed(1)}
+        </span>
+        {p.st.yellows > 0 && <span className="pcard y" />}
+        {p.sentOff && <span className="pcard r" />}
+        {(p.injury === 'knock' || p.injury === 'out') && (
+          <span className="pcard inj" title={p.injury === 'knock' ? '轻伤坚持' : '伤退'} />
+        )}
+      </button>
+      <button className="pinfo" onClick={() => openDetail(p.id)} title="球员详情">
+        详情
+      </button>
+    </div>
+  );
+}
+
+export function PlayersPanel() {
+  const s = useMatch();
+  const side = useGame((g) => g.squadSide);
+  const setSquadSide = useGame((g) => g.setSquadSide);
+  const selOff = useGame((g) => g.selOff);
+  const selectOff = useGame((g) => g.selectOff);
+  const sub = useGame((g) => g.sub);
+  const swapPos = useGame((g) => g.swapPos);
+  const setZone = useGame((g) => g.setZone);
+  const flash = useGame((g) => g.flash);
+  const [zoneMode, setZoneMode] = useState(false);
+
+  useEffect(() => {
+    setZoneMode(false);
+  }, [side]);
+
+  if (!s) return null;
+  const lineup = lineupOf(s, side);
+  const bench = benchOf(s, side);
+  const off = selOff >= 0 ? s.players[selOff] : undefined;
+  const used = s.subsUsed[side];
+  const quota = used >= s.maxSubs;
+  const sentOff = s.players.filter((p) => p.side === side && p.sentOff);
+  const offPlayers = unavailableOf(s, side).filter((p) => !p.sentOff);
+
+  const setMode = (next: boolean): void => {
+    if (zoneMode === next) return;
+    setZoneMode(next);
+    selectOff(-1);
+  };
+
+  const pickOnPitch = (key: string | number): void => {
+    const id = Number(key);
+    if (zoneMode) {
+      const p = s.players[id];
+      if (p?.role === 'GK') {
+        flash('门将不能调整负责区域');
+        return;
+      }
+      selectOff(id);
+      return;
+    }
+    if (selOff < 0) {
+      selectOff(id);
+      return;
+    }
+    if (selOff === id) {
+      selectOff(id);
+      return;
+    }
+    const a = s.players[selOff];
+    const b = s.players[id];
+    if (a.role === 'GK' || b.role === 'GK') {
+      flash('门将不能和外场球员换位');
+      return;
+    }
+    if (!swapPos(a.id, b.id)) flash('换位失败');
+  };
+
+  const onZonePick = (col: number, row: number): void => {
+    if (!zoneMode) return;
+    if (selOff < 0) {
+      flash('先点一名场上球员，再点 5×5 格子');
+      return;
+    }
+    setZone(selOff, col, row);
+  };
+
+  return (
+    <div className="players">
+      <div className="side-switch">
+        {([0, 1] as Side[]).map((sd) => (
+          <button key={sd} className={side === sd ? 'on' : ''} onClick={() => setSquadSide(sd)}>
+            <i className="dot" style={{ background: s.teams[sd].color }} />
+            {s.teams[sd].name}
+          </button>
+        ))}
+      </div>
+      <div className="sub-bar">
+        <span>
+          换人 <b>{used}</b>/{s.maxSubs}
+        </span>
+        <span className="sub-tip">
+          {zoneMode
+            ? off
+              ? `已选 ${off.number} 号 ${off.name}：点 5×5 格子设置负责区域`
+              : '区域模式：先点场上球员，再点 5×5 格子'
+            : quota
+              ? '换人名额已用完（仍可点两名场上球员换位）'
+              : off
+                ? `已选 ${off.number} 号 ${off.name}：点另一名场上球员换位，或点替补换人`
+                : '点两名场上球员换位；点一名场上球员再点替补换人'}
+        </span>
+      </div>
+      <div className="zone-bar">
+        <div className="seg" role="group" aria-label="阵型调整模式">
+          <button className={`seg-btn ${!zoneMode ? 'on' : ''}`} onClick={() => setMode(false)}>
+            换人 / 换位
+          </button>
+          <button className={`seg-btn ${zoneMode ? 'on' : ''}`} onClick={() => setMode(true)}>
+            负责区域
+          </button>
+        </div>
+        <span className="zone-tip">{zoneMode ? '点球员 → 点格子' : '点球员换位 / 点替补换人'}</span>
+      </div>
+      <Hint />
+
+      <h3 className="sec">场上阵型（{lineup.length}）</h3>
+      <FormationPitch
+        title={s.formation[side]}
+        color={s.teams[side].color}
+        onPick={pickOnPitch}
+        zoneMode={zoneMode}
+        onZonePick={onZonePick}
+        players={lineup.map((p) => ({
+          key: p.id,
+          name: p.name,
+          number: p.number,
+          role: p.slotRole,
+          u: p.slotU,
+          w: p.slotW,
+          selected: p.id === selOff,
+        }))}
+      />
+      <h3 className="sec">场上球员（{lineup.length}）</h3>
+      <div className="plist">
+        {lineup.map((p) => (
+          <Row key={p.id} p={p} s={s} selected={p.id === selOff} why="" onTap={() => pickOnPitch(p.id)} />
+        ))}
+      </div>
+
+      <h3 className="sec">替补席（{bench.length}）</h3>
+      <div className="plist">
+        {bench.length === 0 && <p className="empty">替补席空了。</p>}
+        {bench.map((p) => {
+          const c = canSub(s, off, p);
+          return (
+            <Row
+              key={p.id}
+              p={p}
+              s={s}
+              selected={false}
+              why={c.ok ? '' : c.why}
+              onTap={() => {
+                if (zoneMode) {
+                  flash('先关闭“负责区域”模式，再换人');
+                  return;
+                }
+                if (!c.ok) {
+                  flash(c.why);
+                  return;
+                }
+                if (off) sub(off.id, p.id);
+              }}
+            />
+          );
+        })}
+      </div>
+
+      {sentOff.length > 0 && (
+        <>
+          <h3 className="sec">已罚下</h3>
+          <div className="plist">
+            {sentOff.map((p) => (
+              <Row key={p.id} p={p} s={s} selected={false} why="已被罚下" onTap={() => flash('已被罚下，不能换人')} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {offPlayers.length > 0 && (
+        <>
+          <h3 className="sec">已换下 / 伤退</h3>
+          <div className="plist">
+            {offPlayers.map((p) => {
+              const why = p.injury === 'out' ? '伤退，本场不能继续' : '已换下，本场不能重新上场';
+              return (
+                <Row
+                  key={p.id}
+                  p={p}
+                  s={s}
+                  selected={false}
+                  why={why}
+                  onTap={() => flash(why)}
+                />
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ───────────── 战术 ───────────── */
+
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  text,
+  disabled,
+  onCommit,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  text: string;
+  disabled: boolean;
+  onCommit: (v: number) => void;
+}) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const commit = (): void => {
+    if (v !== value) onCommit(v);
+  };
+  return (
+    <label className={`slider ${disabled ? 'dis' : ''}`}>
+      <span className="slider-l">
+        {label}
+        <b>{text}</b>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={v}
+        disabled={disabled}
+        onChange={(e) => setV(Number(e.target.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+      />
+    </label>
+  );
+}
+
+export function TacticsPanel() {
+  const s = useMatch();
+  const side = useGame((g) => g.tacticSide);
+  const setTacticSide = useGame((g) => g.setTacticSide);
+  const formation = useGame((g) => g.formation);
+  const tactics = useGame((g) => g.tactics);
+  const openDetail = useGame((g) => g.openDetail);
+  const setPlayerRole = useGame((g) => g.setPlayerRole);
+
+  const cur = useMemo(
+    () => (s ? s.tactics[side] : null),
+    [
+      s,
+      side,
+      s?.tactics[side].mentality,
+      s?.tactics[side].pressing,
+      s?.tactics[side].tempo,
+      s?.tactics[side].width,
+      s?.tactics[side].line,
+      s?.tactics[side].directness,
+    ],
+  );
+  if (!s || !cur) return null;
+  const ended = s.done;
+  const patch = (p: Partial<Tactics>): void => tactics(side, p);
+  const lineup = lineupOf(s, side)
+    .slice()
+    .sort((a, b) => ROLE_IDX[a.slotRole] - ROLE_IDX[b.slotRole] || a.slotW - b.slotW);
+
+  return (
+    <div className="tactics">
+      <div className="side-switch">
+        {([0, 1] as Side[]).map((sd) => (
+          <button key={sd} className={side === sd ? 'on' : ''} onClick={() => setTacticSide(sd)}>
+            <i className="dot" style={{ background: s.teams[sd].color }} />
+            {s.teams[sd].name}
+          </button>
+        ))}
+      </div>
+      <Hint />
+
+      <h3 className="sec">阵型</h3>
+      <div className="forms">
+        {FORMATION_NAMES.map((name) => (
+          <button
+            key={name}
+            className={`form ${s.formation[side] === name ? 'on' : ''}`}
+            disabled={ended}
+            onClick={() => formation(side, name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="note">换阵型会按新阵型重排并重置负责区域；5×5 负责区域可在「球员」页的阵型图上调整。</p>
+
+      <h3 className="sec">球队指令</h3>
+      <Slider
+        label="心态"
+        value={cur.mentality}
+        min={-2}
+        max={2}
+        step={1}
+        text={MENTALITY_LABELS[cur.mentality + 2] ?? '均衡'}
+        disabled={ended}
+        onCommit={(v) => patch({ mentality: v })}
+      />
+      <Slider
+        label="逼抢"
+        value={cur.pressing}
+        min={0}
+        max={1}
+        step={0.05}
+        text={`${Math.round(cur.pressing * 100)}%`}
+        disabled={ended}
+        onCommit={(v) => patch({ pressing: v })}
+      />
+      <Slider
+        label="节奏"
+        value={cur.tempo}
+        min={0}
+        max={1}
+        step={0.05}
+        text={`${Math.round(cur.tempo * 100)}%`}
+        disabled={ended}
+        onCommit={(v) => patch({ tempo: v })}
+      />
+      <Slider
+        label="宽度"
+        value={cur.width}
+        min={0}
+        max={1}
+        step={0.25}
+        text={['收缩', '偏窄', '均衡', '偏宽', '拉开'][Math.round(cur.width * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ width: v })}
+      />
+      <Slider
+        label="防线"
+        value={cur.line}
+        min={0}
+        max={1}
+        step={0.25}
+        text={['很低', '偏低', '均衡', '偏高', '很高'][Math.round(cur.line * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ line: v })}
+      />
+      <Slider
+        label="直传"
+        value={cur.directness}
+        min={0}
+        max={1}
+        step={0.25}
+        text={['短传', '偏短', '均衡', '偏直', '直传'][Math.round(cur.directness * 4)]}
+        disabled={ended}
+        onCommit={(v) => patch({ directness: v })}
+      />
+
+      <h3 className="sec">位置角色</h3>
+      <p className="note">
+        角色属于阵型位置，换位时随位置交换；替补上场会继承该位置的角色。改角色/职责不占换人名额；点「属性」查看球员能力。
+      </p>
+      <div className="role-list">
+        {lineup.map((p) => (
+          <RoleRow
+            key={p.id}
+            p={p}
+            color={s.teams[side].color}
+            disabled={ended}
+            onChange={(role, duty) => setPlayerRole(p.id, { role, duty })}
+            onInfo={() => openDetail(p.id)}
+          />
+        ))}
+      </div>
+      <p className="note">调整后下一 tick 生效，解说里会记一条战术变化。</p>
+    </div>
+  );
+}

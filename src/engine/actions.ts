@@ -1,0 +1,337 @@
+import { CENTER_Y, HALF_SEC, PITCH_L, PITCH_W } from './consts';
+import { emit, nm } from './events';
+import { attackX, clamp, dist, nearestOpp, segDist, toLocal } from './geom';
+import { clearBall, kickBall, setIntent } from './ball';
+import { DBG } from './debug';
+import { shoot } from './resolve';
+import { tacMods } from './tactics';
+import { shotXg } from './xg';
+import type { MatchState, Player, Side } from './types';
+
+/** 进攻方的越位线（局部 u 坐标）：球、倒数第二名防守人、中线三者取最靠前 */
+export function offsideLineU(s: MatchState, side: Side): number {
+  const [bu] = toLocal(s, side, s.ball.x, s.ball.y);
+  let a = 1e9;
+  let b2 = 1e9;
+  for (const o of s.players) {
+    if (o.side === side || !o.onPitch) continue;
+    const u = toLocal(s, side, o.x, o.y)[0];
+    if (u < a) {
+      b2 = a;
+      a = u;
+    } else if (u < b2) {
+      b2 = u;
+    }
+  }
+  return Math.max(bu, b2, PITCH_L / 2);
+}
+
+/** 传球手对成功率的估计（只用于决策；真实结果由场上几何决定） */
+export function passProb(s: MatchState, c: Player, m: Player, d: number, nd: number): number {
+  const p = s.p;
+  let pp = p.passBase - p.passDistSlope * d;
+  pp += (p.passSkill * (c.attr.passing - 10)) / 10 + (p.recvSkill * (m.attr.passing - 10)) / 10;
+  if (nd < 2.5) pp -= p.passPressClose;
+  else if (nd < 6) pp -= p.passPressNear;
+  let tight = 0;
+  let near = 0;
+  for (const o of s.players) {
+    if (o.side === c.side || !o.onPitch || o.role === 'GK') continue;
+    const sd = segDist(o.x, o.y, c.x, c.y, m.x, m.y);
+    if (sd.t < 0.05 || sd.t > 0.98) continue;
+    if (sd.d < 1.2) tight++;
+    else if (sd.d < 3) near++;
+  }
+  pp -= p.laneTight * tight + p.laneNear * near;
+  if (d > 28) pp -= p.loftPenalty;
+  pp -= p.fatigueErr * (1 - c.stamina);
+  const mo = nearestOpp(s, c.side, m.x, m.y, true);
+  if (mo) {
+    if (mo.d < 2.5) pp -= p.recvTight;
+    else if (mo.d < 6) pp -= p.recvNear;
+  }
+  return clamp(pp, 0.02, 0.98);
+}
+
+export interface PassChoice {
+  m: Player;
+  score: number;
+  prob: number;
+  off: boolean;
+  lofted: boolean;
+  cross: boolean;
+}
+
+export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD = 5): PassChoice | null {
+  const p = s.p;
+  const rng = s.rng;
+  const side = c.side;
+  const tm = tacMods(s, side);
+  const rm = c.roleMods;
+  // 反击窗口里更愿意向前传
+  const progW =
+    p.progW *
+    (s.t < s.counterUntil[side] ? p.counterProgK : 1) *
+    tm.progK *
+    clamp(1 + rm.progBias, 0.5, 2);
+  const [cu, cw] = toLocal(s, side, c.x, c.y);
+  const gx = attackX(s, side);
+  const line = offsideLineU(s, side);
+  const visionK = clamp(1 + 0.018 * (c.attr.vision - 10), 0.7, 1.3);
+  let best: PassChoice | null = null;
+  for (const m of s.players) {
+    if (m.side !== side || !m.onPitch || m.id === c.id) continue;
+    const d = dist(c.x, c.y, m.x, m.y);
+    if (d < minD || d > maxD) continue;
+    if (m.role === 'GK' && (nd < 12 || d > 35)) continue;
+    const [mu, mw] = toLocal(s, side, m.x, m.y);
+    const off = mu > line + 0.4;
+    if (off && rng.chance(p.offsideAvoid)) continue;
+    const prob = passProb(s, c, m, d, nd);
+    if (prob < 0.25) continue;
+    const mo = nearestOpp(s, side, m.x, m.y, false);
+    const open = clamp((mo ? mo.d : 20) / 10, 0, 1);
+    const prog = (mu - cu) / 30;
+    const dGm = dist(m.x, m.y, gx, CENTER_Y);
+    let xgM = 0;
+    let cross = false;
+    if (dGm < p.shootRange) {
+      xgM = shotXg(s, side, m.x, m.y, 0);
+      cross = (cw < 16 || cw > 52) && cu > 75 && dGm < 18 && Math.abs(mw - CENTER_Y) < 12;
+    }
+    let val =
+      0.45 +
+      progW * prog * visionK +
+      p.xgW * xgM * visionK +
+      0.25 * open +
+      (cross ? p.crossBoost + rm.crossBias : 0) +
+      (d > 24 ? tm.direct * 0.12 : 0);
+    if (off) val *= 0.5;
+    if (m.role === 'GK') val -= 0.6;
+    const score = prob * val + rng.range(-0.04, 0.04);
+    if (!best || score > best.score) {
+      best = { m, score, prob, off, lofted: d > 28, cross };
+    }
+  }
+  return best;
+}
+
+export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = false): void {
+  const p = s.p;
+  const rng = s.rng;
+  const m = ch.m;
+  const d = dist(c.x, c.y, m.x, m.y);
+  const air = ch.lofted || ch.cross || asThrow;
+  let lowCross = false;
+  if (ch.cross && !asThrow) {
+    const [cu] = toLocal(s, c.side, c.x, c.y);
+    const lowP = clamp(p.lowCrossRate * (d < 22 ? 1.15 : 0.55) * (cu > 85 ? 1.2 : 1), 0, 0.9);
+    lowCross = s.rng.chance(lowP);
+  }
+  const highCross = ch.cross && !lowCross;
+  const speed = p.passSpeed * tacMods(s, c.side).passSpeedK * (air ? 0.78 : 1);
+  const T = Math.max(0.4, d / speed);
+  let tx = m.x + m.vx * T * 0.5;
+  let ty = m.y + m.vy * T * 0.5;
+  const near = nearestOpp(s, c.side, c.x, c.y, false);
+  const press = near ? clamp((p.pressureDist - near.d) / p.pressureDist, 0, 1) : 0;
+  const crossK = ch.cross ? clamp(1 - 0.03 * (c.attr.crossing - 10), 0.55, 1.4) : 1;
+  const sig = p.passTemp * d * (1 + 1.2 * press) * (1 + p.fatigueErr * 4 * (1 - c.stamina)) * crossK;
+  tx += rng.gauss() * sig;
+  ty += rng.gauss() * sig;
+  // 往边路给的球，力量稍大就出界——界外球主要来自这里
+  const edge = clamp((9 - Math.min(ty, PITCH_W - ty)) / 9, 0, 1);
+  if (edge > 0 && rng.chance(p.wideErr * edge * (0.4 + 1.2 * press))) {
+    ty = ty < CENTER_Y ? -rng.range(1.5, 4) : PITCH_W + rng.range(1.5, 4);
+  }
+  const mo = nearestOpp(s, c.side, m.x, m.y, true);
+  let mis = false;
+  if (mo) {
+    const k = mo.d < 2.5 ? 2 : mo.d < 6 ? 1 : 0.3;
+    const touchK = clamp(1 - 0.035 * (m.attr.firstTouch - 10), 0.5, 1.5);
+    mis = rng.chance(p.miscontrolRate * k * touchK);
+  }
+  if (m.intentKind === 'drop') DBG.passToDrop++;
+  else if (m.intentKind === 'third') DBG.passToThird++;
+  else if (m.intentKind === 'far') DBG.passToFar++;
+  c.st.passes++;
+  s.stats[c.side].passes++;
+  s.ball.lastTouchSide = c.side;
+  s.ball.lastTouchPlayer = c.id;
+  kickBall(s, tx, ty, asThrow ? (d < 16 ? 1.1 : 1.6) : lowCross ? 0.25 : 0, T, {
+    kind: air ? 'air' : 'ground',
+    action: highCross ? 'header' : 'control',
+    actor: highCross ? m.id : -1,
+    passKind: ch.cross ? 'cross' : asThrow ? 'throw' : ch.lofted ? 'lofted' : 'ground',
+    from: c.id,
+    to: m.id,
+    flagged: ch.off,
+    miscontrol: mis,
+    apex: asThrow && d < 16 ? 0.25 : lowCross ? 0.28 : undefined,
+  });
+  setIntent(s, m, 'receive', tx, ty, T + 1.2);
+  c.noBallUntil = s.t + 0.5;
+  if (p.logPasses) emit(s, 'pass', c.side, c.id, `${nm(s, c.id)} → ${nm(s, m.id)}`, c.x, c.y, 0, m.id);
+}
+
+/** 身前有多大空当（0..1） */
+function spaceAhead(s: MatchState, c: Player): number {
+  const dirx = s.dir[c.side];
+  let best = 99;
+  for (const o of s.players) {
+    if (o.side === c.side || !o.onPitch) continue;
+    const rel = (o.x - c.x) * dirx;
+    if (rel < 0.5 || Math.abs(o.y - c.y) > 9) continue;
+    const d = dist(o.x, o.y, c.x, c.y);
+    if (d < best) best = d;
+  }
+  return clamp((best - 4) / 10, 0, 1);
+}
+
+/** 射门线路上挡着几个防守人（门将不算） */
+function crowdInSight(s: MatchState, c: Player, gx: number): number {
+  const p = s.p;
+  let n = 0;
+  for (const o of s.players) {
+    if (o.side === c.side || !o.onPitch || o.role === 'GK') continue;
+    if (dist(o.x, o.y, c.x, c.y) > p.sightDist) continue;
+    const sd = segDist(o.x, o.y, c.x, c.y, gx, CENTER_Y);
+    if (sd.t > 0.04 && sd.t < 0.9 && sd.d < p.sightLane) n++;
+  }
+  return n;
+}
+
+export function setDribbleTarget(s: MatchState, c: Player, near: { p: Player; d: number } | null): void {
+  const side = c.side;
+  const p = s.p;
+  const gx = attackX(s, side);
+  let dx = gx - c.x;
+  let dy = CENTER_Y - c.y;
+  const dl = Math.hypot(dx, dy) || 1;
+  dx /= dl;
+  dy /= dl;
+  // 被贴身时不再往门前拱：推进分量按压力打折，变成横向摆脱
+  const pressure = near ? clamp((p.pressureDist - near.d) / p.pressureDist, 0, 1) : 0;
+  const fwd = 1 - 0.85 * pressure;
+  dx *= fwd;
+  dy *= fwd;
+  const wide = (c.y - CENTER_Y) / CENTER_Y;
+  const [cu] = toLocal(s, side, c.x, c.y);
+  if (Math.abs(wide) > 0.45 && cu < 88) {
+    const cut = !!c.traits?.includes('cutInside') && cu > 70 && s.rng.chance(p.cutInsideRate);
+    dy += Math.sign(wide) * (cut ? -0.35 : 0.45);
+  }
+  if (near && near.d < 7) {
+    const ax = c.x - near.p.x;
+    const ay = c.y - near.p.y;
+    const al = Math.hypot(ax, ay) || 1;
+    const k = (7 - near.d) / 7;
+    dx += (ax / al) * k * 0.9;
+    dy += (ay / al) * k * 0.9;
+  }
+  const l2 = Math.hypot(dx, dy) || 1;
+  dx /= l2;
+  dy /= l2;
+  c.tx = clamp(c.x + dx * 9, 1, PITCH_L - 1);
+  c.ty = clamp(c.y + dy * 9, 1, PITCH_W - 1);
+}
+
+function clear(s: MatchState, c: Player): void {
+  c.st.clearances++;
+  s.stats[c.side].clearances++;
+  emit(s, 'clearance', c.side, c.id, `${nm(s, c.id)} 解围`);
+  clearBall(s, c);
+}
+
+/** 持球人的决策：射门 / 传球 / 带球 / 解围 */
+export function decide(s: MatchState, c: Player): void {
+  const p = s.p;
+  const rng = s.rng;
+  const side = c.side;
+  const [cu] = toLocal(s, side, c.x, c.y);
+  const gx = attackX(s, side);
+  const dGoal = dist(c.x, c.y, gx, CENTER_Y);
+  const near = nearestOpp(s, side, c.x, c.y, false);
+  const nd = near ? near.d : 99;
+  const pressure = clamp((p.pressureDist - nd) / p.pressureDist, 0, 1);
+  const isGK = c.role === 'GK';
+  const tm = tacMods(s, side);
+  // 终场前比分打平：双方更谨慎，不急着远射/勉强起脚
+  const tiedLate =
+    s.half === 2 && s.stats[0].goals === s.stats[1].goals && s.clock >= 2 * HALF_SEC - p.drawHoldMin * 60;
+
+  if (!isGK && dGoal < p.shootRange) {
+    const xg = shotXg(s, side, c.x, c.y, pressure);
+    const crowd = crowdInSight(s, c, gx);
+    const thresh =
+      p.shootThresh *
+      tm.shootK *
+      (1 + p.shootCrowd * crowd) *
+      (1 - p.shootPressBonus * pressure) *
+      (side === 0 ? 1 - p.homeShotK : 1) *
+      (tiedLate ? p.drawHoldK : 1) *
+      clamp(1 + c.roleMods.shootThresh, 0.5, 1.5);
+    const long =
+      dGoal < p.longShotRange &&
+      crowd <= 1 &&
+      rng.chance(p.longShotRate * (c.traits?.includes('longShot') ? 2.2 : 1));
+    if (xg >= thresh || long) {
+      DBG.decideShots++;
+      shoot(s, c, 'open');
+      return;
+    }
+  }
+
+  const ch = bestPass(s, c, nd);
+  let drib = 0;
+  if (!isGK) {
+    // 被人贴身时带球基本没戏：只剩护球，等队友接应
+    const pKeep = 1 - 0.7 * pressure;
+    // 盘带好的球员更愿意带，前锋比中场、中场比后卫更愿意带
+    const skillF = clamp(1 + p.dribbleSkillK * (c.attr.dribbling / 10 - 1), 0.3, 2.5);
+    const roleF = c.slotRole === 'FWD' ? 1 + p.dribbleRoleK : c.slotRole === 'DEF' ? 1 - p.dribbleRoleK : 1;
+    // 到了射程内就少带一点：避免带进禁区后射门/点球暴涨
+    const zoneF = dGoal >= 38 ? 1 : dGoal <= 18 ? p.dribbleZoneK : p.dribbleZoneK + (1 - p.dribbleZoneK) * ((dGoal - 18) / 20);
+    drib =
+      pKeep *
+      skillF *
+      roleF *
+      zoneF *
+      (p.dribbleW * (0.35 + 0.5 * spaceAhead(s, c)) + p.dribbleProg * clamp((cu - 20) / 60, 0, 1)) *
+      (c.traits?.includes('dribbler') ? 1.15 : 1) *
+      clamp(1 + c.roleMods.dribbleBias, 0.3, 2);
+  }
+  if (ch && ch.score >= drib) {
+    DBG.decidePasses++;
+    launchPass(s, c, ch);
+    return;
+  }
+  if (pressure > 0.45 && cu < 42 && rng.chance(p.clearProb)) {
+    DBG.decideClears++;
+    clear(s, c);
+    return;
+  }
+  if (isGK) {
+    DBG.decideClears++;
+    clear(s, c);
+    return;
+  }
+  // 围抢下又没人可传：在本方/中场把球踢出去；禁区前沿不这样做，
+  // 否则 clearBall 的目标会被压在底线附近，变成一脚莫名其妙的高球回传。
+  if (pressure > 0.7 && cu < 60 && rng.chance(p.clearProb * 0.5)) {
+    DBG.decideClears++;
+    clear(s, c);
+    return;
+  }
+  DBG.decideDribbles++;
+  setDribbleTarget(s, c, near);
+  const counterK = s.t < s.counterUntil[side] ? p.counterThinkK : 1;
+  s.decideAt = s.t + rng.range(p.thinkMin, p.thinkMax) * tm.thinkK * (1 - 0.5 * pressure) * counterK;
+}
+
+export function updateCarrier(s: MatchState): void {
+  const b = s.ball;
+  if (b.mode !== 'held') return;
+  if (s.t < s.decideAt) return;
+  decide(s, s.players[b.owner]);
+}

@@ -1,0 +1,180 @@
+import { emit } from './events';
+import { FORMATIONS, ROLE_IDX, type Slot } from './formations';
+import { dist, toWorld } from './geom';
+import { defaultRoleFields, DUTY_LABEL, effectiveRoleMods, ROLE_GROUP_INFO, ROLE_LABEL } from './roles';
+import type { Duty, MatchState, Player, RoleGroupId, Side, TacticRoleId } from './types';
+import { zoneCenter } from './zones';
+
+/** 场上球员 */
+export const lineupOf = (s: MatchState, side: Side): Player[] => s.players.filter((p) => p.side === side && p.onPitch);
+/** 可换上的替补席（没出场、没被罚下、没伤退） */
+export const benchOf = (s: MatchState, side: Side): Player[] =>
+  s.players.filter((p) => p.side === side && !p.onPitch && !p.played && !p.sentOff && p.injury !== 'out');
+
+/** 已经换下、伤退或罚下的球员，只用于界面展示 */
+export const unavailableOf = (s: MatchState, side: Side): Player[] =>
+  s.players.filter((p) => p.side === side && !p.onPitch && (p.played || p.sentOff || p.injury !== ''));
+
+export const FORMATION_NAMES = Object.keys(FORMATIONS);
+
+/** 换阵型时：同角色组就尽量保留自定义角色，否则回到该位置默认角色 */
+function applyRoleForSlot(p: Player, group: RoleGroupId): void {
+  const g = ROLE_GROUP_INFO[group];
+  const keep =
+    p.roleGroup === group &&
+    !!p.tacticRole &&
+    !!p.duty &&
+    g.roles.includes(p.tacticRole) &&
+    g.duties.includes(p.duty);
+  if (!keep) {
+    const d = defaultRoleFields(group);
+    p.roleGroup = d.roleGroup;
+    p.tacticRole = d.tacticRole;
+    p.duty = d.duty;
+  } else {
+    p.roleGroup = group;
+  }
+  p.roleMods = effectiveRoleMods(p.roleGroup, p.tacticRole, p.duty, p.slotRole);
+}
+
+/**
+ * 比赛中修改一名在场球员的负责区域。
+ * 区域中心直接写进 slotU/slotW，formationTarget 和各类前插/防守跑位都会随之改变。
+ * 门将的站位由门将逻辑接管，不允许改负责区域。
+ */
+export function setPlayerZone(s: MatchState, playerId: number, col: number, row: number): boolean {
+  const p = s.players[playerId];
+  if (!p || !p.onPitch || p.sentOff || p.role === 'GK') return false;
+  const [u, w] = zoneCenter(col, row);
+  p.slotU = u;
+  p.slotW = w;
+  // 清掉当前跑位意图，让新区域立即接管
+  p.intentKind = '';
+  p.intentUntil = 0;
+  reline(s, p.side);
+  return true;
+}
+
+/** 比赛中修改一名在场球员的角色/职责（不占换人名额） */
+export function setTacticRole(
+  s: MatchState,
+  playerId: number,
+  role: TacticRoleId,
+  duty: Duty,
+): boolean {
+  const p = s.players[playerId];
+  if (!p || !p.onPitch || !p.roleGroup) return false;
+  const g = ROLE_GROUP_INFO[p.roleGroup];
+  if (!g.roles.includes(role) || !g.duties.includes(duty)) return false;
+  p.tacticRole = role;
+  p.duty = duty;
+  p.roleMods = effectiveRoleMods(p.roleGroup, role, duty, p.slotRole);
+  emit(
+    s,
+    'tactic',
+    p.side,
+    p.id,
+    `${p.name} 角色改为 ${ROLE_LABEL[role]}（${DUTY_LABEL[duty]}）`,
+  );
+  return true;
+}
+
+function reline(s: MatchState, side: Side): void {
+  const sums = [0, 0, 0, 0];
+  const cnt = [0, 0, 0, 0];
+  for (const p of lineupOf(s, side)) {
+    const i = ROLE_IDX[p.slotRole];
+    sums[i] += p.slotU;
+    cnt[i]++;
+  }
+  s.lineU[side] = sums.map((v, i) => (cnt[i] ? v / cnt[i] : 0));
+}
+
+/**
+ * 比赛中换阵型：把场上 11 人重新分配到新阵型的 11 个槽位。
+ * 门将位只给门将；其余槽位按「位置对口 + 离得近」贪心分配。
+ */
+export function setFormation(s: MatchState, side: Side, name: string): boolean {
+  const slots = FORMATIONS[name];
+  if (!slots) return false;
+  if (s.formation[side] === name) return true;
+  const lineup = lineupOf(s, side);
+  const gk = lineup.find((p) => p.role === 'GK');
+  if (!gk) return false; // 门将已被罚下，不让把外场球员塞进门将位
+  const rest = lineup.filter((p) => p !== gk);
+  const outSlots = slots.filter((sl) => sl.role !== 'GK');
+  if (rest.length !== outSlots.length) return false; // 有球员被罚下，槽位数对不上
+
+  const used = new Set<number>();
+  const assign = new Map<number, Slot>();
+  const order = [...outSlots].sort((a, b) => ROLE_IDX[a.role] - ROLE_IDX[b.role] || a.u - b.u);
+  for (const sl of order) {
+    const [wx, wy] = toWorld(s, side, sl.u, sl.w);
+    let best = -1;
+    let bv = -1e9;
+    for (const p of rest) {
+      if (used.has(p.id)) continue;
+      const v =
+        -3 * Math.abs(ROLE_IDX[p.role] - ROLE_IDX[sl.role]) -
+        0.04 * dist(p.x, p.y, wx, wy) +
+        (p.slotRole === sl.role ? 0.5 : 0);
+      if (v > bv) {
+        bv = v;
+        best = p.id;
+      }
+    }
+    if (best < 0) return false;
+    used.add(best);
+    assign.set(best, sl);
+  }
+  for (const p of rest) {
+    const sl = assign.get(p.id)!;
+    p.slotRole = sl.role;
+    p.slotU = sl.u;
+    p.slotW = sl.w;
+    applyRoleForSlot(p, sl.group);
+  }
+  const gkSlot = slots.find((sl) => sl.role === 'GK')!;
+  gk.slotRole = 'GK';
+  gk.slotU = gkSlot.u;
+  gk.slotW = gkSlot.w;
+  applyRoleForSlot(gk, gkSlot.group);
+  s.formation[side] = name;
+  reline(s, side);
+  emit(s, 'tactic', side, -1, `${s.teams[side].name} 变阵 ${name}`);
+  return true;
+}
+
+/** 两名场上球员互换位置 */
+export function swapPositions(s: MatchState, aId: number, bId: number): boolean {
+  const a = s.players[aId];
+  const b = s.players[bId];
+  if (!a || !b || a.side !== b.side || !a.onPitch || !b.onPitch) return false;
+  if (a.role === 'GK' || b.role === 'GK') return false;
+  const t = {
+    r: a.slotRole,
+    u: a.slotU,
+    w: a.slotW,
+    g: a.roleGroup,
+    tr: a.tacticRole,
+    d: a.duty,
+    rm: a.roleMods,
+  };
+  a.slotRole = b.slotRole;
+  a.slotU = b.slotU;
+  a.slotW = b.slotW;
+  a.roleGroup = b.roleGroup;
+  a.tacticRole = b.tacticRole;
+  a.duty = b.duty;
+  a.roleMods = b.roleMods;
+  b.slotRole = t.r;
+  b.slotU = t.u;
+  b.slotW = t.w;
+  b.roleGroup = t.g;
+  b.tacticRole = t.tr;
+  b.duty = t.d;
+  b.roleMods = t.rm;
+  reline(s, a.side);
+  emit(s, 'tactic', a.side, -1, `${a.name} 与 ${b.name} 换位`);
+  return true;
+}

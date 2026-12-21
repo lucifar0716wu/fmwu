@@ -1,0 +1,923 @@
+import { create } from 'zustand';
+import { sound } from '../audio/sound';
+import { loadRadarJson, type RadarSource } from '../data/radar';
+import { CENTER_Y, HALF_SEC, PITCH_L, TICK } from '../engine/consts';
+import {
+  advance,
+  createMatch,
+  DEFAULT_PARAMS,
+  runToEnd,
+  setFormation,
+  setPlayerZone,
+  setTacticRole,
+  setTactics,
+  startMatch,
+  substitute,
+  swapPositions,
+} from '../engine/engine';
+import { zoneCenter, zoneCode, zoneLabel } from '../engine/zones';
+import { DUTY_LABEL, ROLE_LABEL, validRoleChoice } from '../engine/roles';
+import type { EventType, MatchEvent, MatchState, RoleSelection, Side, Tactics, Team } from '../engine/types';
+import { resolveKits } from '../ui/kit';
+import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
+import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
+import { commit, markPrev, reset, resync } from './view';
+
+export type Tab = 'match' | 'stats' | 'players' | 'tactics';
+export type Speed = 0 | 1 | 2 | 4 | 8 | 16;
+
+export interface FeedItem {
+  id: number;
+  e: MatchEvent;
+}
+
+/** 回放的一帧：所有球员位置、球位置和持球人（球员 id，-1 表示无主） */
+export interface ReplayFrame {
+  t: number;
+  bx: number;
+  by: number;
+  bz: number;
+  holder: number;
+  x: number[];
+  y: number[];
+  on: boolean[];
+}
+
+/** 一次进球的回放 */
+export interface GoalReplay {
+  id: number;
+  side: Side;
+  scorer: number;
+  score: [number, number];
+  half: 1 | 2;
+  clock: number;
+  frames: ReplayFrame[];
+}
+
+/** 开球页的名单预览：赛前换人直接改这里，开球时原样交给引擎，保证所见即所得 */
+export interface Preview {
+  teams: [Team, Team];
+  warnings: string[];
+}
+
+/** 开球页预览用固定种子，保证开球页和实际开球队的名单、颜色完全一致 */
+const PREVIEW_SEED = 0x51e1;
+
+/** 赛前换人记录：[首发下标, 替补下标]，按发生顺序重放到重新构建的球队上 */
+export type PreSub = [number, number];
+/** 赛前换位记录：[首发下标 a, 首发下标 b] */
+export type PreSwap = [number, number];
+
+function applyPreSubs(team: Team, list: PreSub[]): Team {
+  let t = team;
+  for (const [starter, bench] of list) {
+    const next = preSubstitute(t, starter, bench);
+    if (!next) break;
+    t = next;
+  }
+  return t;
+}
+
+function applyPreSwaps(team: Team, list: PreSwap[]): Team {
+  let t = team;
+  for (const [a, b] of list) {
+    const next = swapStarterSlots(t, a, b);
+    if (!next) continue;
+    t = next;
+  }
+  return t;
+}
+
+function buildPreview(
+  source: RadarSource | null,
+  homeKey: string,
+  awayKey: string,
+  preSubs: [PreSub[], PreSub[]] = [[], []],
+  preSwaps: [PreSwap[], PreSwap[]] = [[], []],
+  preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [{}, {}],
+): Preview {
+  const built = buildTeams(source, homeKey, awayKey, PREVIEW_SEED);
+  const teams: [Team, Team] = [
+    applyPreRoles(applyPreSwaps(applyPreSubs(built.teams[0], preSubs[0]), preSwaps[0]), preRoles[0]),
+    applyPreRoles(applyPreSwaps(applyPreSubs(built.teams[1], preSubs[1]), preSwaps[1]), preRoles[1]),
+  ];
+  resolveKits(teams[0], teams[1]);
+  return { teams, warnings: built.warnings };
+}
+
+/** 「关键镜头」要找的事件：射门 / 进球 / 红黄牌 / 点球 / 换人 / 伤病 / VAR / 半场 / 终场 */
+const KEY_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
+  'shot',
+  'goal',
+  'card',
+  'penalty',
+  'sub',
+  'injury',
+  'var',
+  'half',
+  'full',
+]);
+
+const FEED_MAX = 80;
+
+/** 渲染层的时间状态：alpha 是「距离上一步引擎 tick 过了多久 / TICK」，0..1 */
+export const loop = { alpha: 1 };
+
+let readPos = 0;
+let feedBuf: FeedItem[] = [];
+let rafId = 0;
+let lastNow = 0;
+let sim = 0;
+let danger = 0;
+let lastSig = '';
+let feedDirty = false;
+
+interface GameState {
+  dataStatus: 'idle' | 'loading' | 'ok' | 'failed';
+  source: RadarSource | null;
+  infos: TeamInfo[];
+  homeKey: string;
+  awayKey: string;
+
+  match: MatchState | null;
+  warnings: string[];
+  seed: number;
+  /** 开球页的名单（含赛前换人）；开球后不清空，重选球队回来还能继续改 */
+  preview: Preview | null;
+  /** 两侧各自的赛前换人记录；换另一支球队时只清那一侧 */
+  preSubs: [PreSub[], PreSub[]];
+  /** 两侧各自的赛前换位记录；换另一支球队时只清那一侧 */
+  preSwaps: [PreSwap[], PreSwap[]];
+  /** 赛前角色覆盖：按阵型位置坐标记住，换位/换人后仍然落在同一个位置 */
+  preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>];
+
+  speed: Speed;
+  skipping: boolean;
+  simBusy: boolean;
+  muted: boolean;
+  fullOpen: boolean;
+  tab: Tab;
+  feed: FeedItem[];
+  /** 任何会变的比赛数据都靠它触发重绘（时钟、比分、统计……） */
+  frame: number;
+
+  squadSide: Side;
+  tacticSide: Side;
+  /** 球员页里选中的场上球员（准备换下），-1 为没选 */
+  selOff: number;
+  /** 打开球员详情的那位，-1 为没打开 */
+  detailId: number;
+  /** 正在播放的进球回放；非空时比赛引擎暂停 */
+  replay: GoalReplay | null;
+  hint: string;
+  /** 16 项属性说明页；打开时若比赛在跑会临时暂停，关闭后恢复原速度 */
+  guideOpen: boolean;
+  guideResumeSpeed: Speed | null;
+
+  load: () => Promise<void>;
+  pick: (side: Side, key: string) => void;
+  swapSides: () => void;
+  kickoff: () => void;
+  again: () => void;
+  backToSetup: () => void;
+  setSpeed: (v: Speed) => void;
+  skipToKey: () => void;
+  skipToEnd: () => void;
+  toggleMute: () => void;
+  setTab: (t: Tab) => void;
+  setSquadSide: (side: Side) => void;
+  setTacticSide: (side: Side) => void;
+  selectOff: (id: number) => void;
+  openDetail: (id: number) => void;
+  closeDetail: () => void;
+  skipReplay: () => void;
+  closeFull: () => void;
+  openGuide: () => void;
+  closeGuide: () => void;
+  flash: (msg: string) => void;
+  sub: (offId: number, onId: number) => boolean;
+  /** 比赛中两名场上球员互换位置（不占换人名额） */
+  swapPos: (aId: number, bId: number) => boolean;
+  /** 比赛中修改一名在场球员的角色/职责（不占换人名额） */
+  setPlayerRole: (playerId: number, choice: RoleSelection) => boolean;
+  /** 赛前修改某一名首发（按首发数组下标）的角色/职责 */
+  preRole: (side: Side, starterIdx: number, choice: RoleSelection) => boolean;
+  /** 赛前换人：首发第 starterIdx 个换下，替补席第 benchIdx 个换上 */
+  preSub: (side: Side, starterIdx: number, benchIdx: number) => boolean;
+  preSwap: (side: Side, aIdx: number, bIdx: number) => boolean;
+  preFormation: (side: Side, name: string) => boolean;
+  preReset: () => void;
+  /** 赛前修改一名首发的负责区域（5×5 格子，0-based） */
+  preZone: (side: Side, starterIdx: number, col: number, row: number) => boolean;
+  /** 比赛中修改一名在场球员的负责区域 */
+  setZone: (playerId: number, col: number, row: number) => boolean;
+  formation: (side: Side, name: string) => boolean;
+  tactics: (side: Side, patch: Partial<Tactics>) => void;
+}
+
+const REPLAY_MAX_SECONDS = 6;
+const REPLAY_MAX_FRAMES = 90;
+let poseHistory: ReplayFrame[] = [];
+let pendingReplay: GoalReplay | null = null;
+
+function snapshotPose(s: MatchState): ReplayFrame {
+  const n = s.players.length;
+  const x = new Array<number>(n);
+  const y = new Array<number>(n);
+  const on = new Array<boolean>(n);
+  for (let i = 0; i < n; i++) {
+    const p = s.players[i];
+    x[i] = p.x;
+    y[i] = p.y;
+    on[i] = p.onPitch && !p.sentOff;
+  }
+  return {
+    t: s.t,
+    bx: s.ball.x,
+    by: s.ball.y,
+    bz: s.ball.z,
+    holder: s.ball.mode === 'held' ? s.ball.owner : -1,
+    x,
+    y,
+    on,
+  };
+}
+
+/** 只留当前活球阶段的最近几秒；死球/进球庆祝不进入回放，避免把上一次庆祝录进来 */
+function recordPose(s: MatchState): void {
+  if (s.phase === 'dead' || s.phase === 'half' || s.phase === 'full') {
+    poseHistory = [];
+    return;
+  }
+  if (s.phase !== 'play') return;
+  poseHistory.push(snapshotPose(s));
+  if (poseHistory.length > REPLAY_MAX_FRAMES) poseHistory.splice(0, poseHistory.length - REPLAY_MAX_FRAMES);
+}
+
+function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
+  if (s.done || e.type !== 'goal') return null;
+  const from = e.t - REPLAY_MAX_SECONDS;
+  const frames = poseHistory.filter((f) => f.t >= from && f.t <= e.t);
+  if (s.phase === 'goal') {
+    const last = snapshotPose(s);
+    if (!frames.length || last.t > frames[frames.length - 1].t + 0.01) frames.push(last);
+  }
+  poseHistory = [];
+  if (frames.length < 4) return null;
+  return {
+    id: e.id,
+    side: e.side,
+    scorer: e.player,
+    score: [s.stats[0].goals, s.stats[1].goals],
+    half: e.half,
+    clock: e.clock,
+    frames,
+  };
+}
+
+export const useGame = create<GameState>()((set, get) => ({
+  dataStatus: 'idle',
+  source: null,
+  infos: [],
+  homeKey: DEFAULT_HOME,
+  awayKey: DEFAULT_AWAY,
+
+  match: null,
+  warnings: [],
+  seed: 0,
+  preview: null,
+  preSubs: [[], []],
+  preSwaps: [[], []],
+  preRoles: [{}, {}],
+
+  speed: 1,
+  skipping: false,
+  simBusy: false,
+  muted: false,
+  fullOpen: false,
+  tab: 'match',
+  feed: [],
+  frame: 0,
+
+  squadSide: 0,
+  tacticSide: 0,
+  selOff: -1,
+  detailId: -1,
+  replay: null,
+  hint: '',
+  guideOpen: false,
+  guideResumeSpeed: null,
+
+  load: async () => {
+    if (get().dataStatus !== 'idle') return;
+    set({ dataStatus: 'loading' });
+    const source = await loadRadarJson('./data/radar.json');
+    const infos = teamInfos(source);
+    const keys = infos.map((t) => t.key);
+    const fallback = keys.length ? keys : [DEMO_KEY];
+    const home = fallback.includes(DEFAULT_HOME) ? DEFAULT_HOME : fallback[0];
+    let away = fallback.includes(DEFAULT_AWAY) ? DEFAULT_AWAY : fallback[Math.min(1, fallback.length - 1)];
+    if (away === home && fallback.length > 1) away = fallback.find((k) => k !== home) ?? away;
+    set({
+      source,
+      infos,
+      dataStatus: source ? 'ok' : 'failed',
+      homeKey: home,
+      awayKey: away,
+      preview: buildPreview(source, home, away),
+    });
+  },
+
+  pick: (side, key) =>
+    set((s) => {
+      const homeKey = side === 0 ? key : s.homeKey;
+      const awayKey = side === 0 ? s.awayKey : key;
+      if (homeKey === s.homeKey && awayKey === s.awayKey) return {};
+      const preSubs: [PreSub[], PreSub[]] = [s.preSubs[0].slice(), s.preSubs[1].slice()];
+      const preSwaps: [PreSwap[], PreSwap[]] = [s.preSwaps[0].slice(), s.preSwaps[1].slice()];
+      const preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [
+        { ...s.preRoles[0] },
+        { ...s.preRoles[1] },
+      ];
+      // 只清换队那一侧的赛前换人/换位/角色；另一侧保持原样
+      preSubs[side] = [];
+      preSwaps[side] = [];
+      preRoles[side] = {};
+      return {
+        homeKey,
+        awayKey,
+        preSubs,
+        preSwaps,
+        preRoles,
+        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles),
+      };
+    }),
+
+  swapSides: () =>
+    set((s) => {
+      const homeKey = s.awayKey;
+      const awayKey = s.homeKey;
+      const newHomeDemo = homeKey === DEMO_KEY;
+      const newAwayDemo = awayKey === DEMO_KEY;
+      let preSubs: [PreSub[], PreSub[]];
+      let preSwaps: [PreSwap[], PreSwap[]];
+      let preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>];
+      if (!newHomeDemo && !newAwayDemo) {
+        // 两支真实球队：赛前换人/换位/角色跟着球队走
+        preSubs = [s.preSubs[1].slice(), s.preSubs[0].slice()];
+        preSwaps = [s.preSwaps[1].slice(), s.preSwaps[0].slice()];
+        preRoles = [{ ...s.preRoles[1] }, { ...s.preRoles[0] }];
+      } else if (newHomeDemo && newAwayDemo) {
+        // 两边都是演示球队：主队始终是 demo[0]、客队 demo[1]，换边名单不变
+        preSubs = [s.preSubs[0].slice(), s.preSubs[1].slice()];
+        preSwaps = [s.preSwaps[0].slice(), s.preSwaps[1].slice()];
+        preRoles = [{ ...s.preRoles[0] }, { ...s.preRoles[1] }];
+      } else {
+        // 一侧是演示球队：真实球队的换人/换位/角色跟着球队走；演示球队换边后会换成另一套名单，只能清掉
+        preSubs = [s.preSubs[1].slice(), s.preSubs[0].slice()];
+        preSwaps = [s.preSwaps[1].slice(), s.preSwaps[0].slice()];
+        preRoles = [{ ...s.preRoles[1] }, { ...s.preRoles[0] }];
+        if (newHomeDemo) {
+          preSubs[0] = [];
+          preSwaps[0] = [];
+          preRoles[0] = {};
+        }
+        if (newAwayDemo) {
+          preSubs[1] = [];
+          preSwaps[1] = [];
+          preRoles[1] = {};
+        }
+      }
+      return {
+        homeKey,
+        awayKey,
+        preSubs,
+        preSwaps,
+        preRoles,
+        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles),
+      };
+    }),
+
+  kickoff: () => {
+    const st = get();
+    const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
+    // 开球页改过首发就用预览里的名单；否则现建一份
+    const built: Preview =
+      st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles);
+    const teams = built.teams;
+    const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
+    startMatch(s);
+    reset(s);
+    s.cut = false;
+    readPos = 0;
+    feedBuf = [];
+    poseHistory = [];
+    pendingReplay = null;
+    sim = 0;
+    danger = 0;
+    lastSig = '';
+    loop.alpha = 1;
+    // 只有在用户点击里才创建 AudioContext
+    sound.unlock();
+    sound.startBed();
+    set((prev) => ({
+      match: s,
+      warnings: built.warnings,
+      seed,
+      speed: 1,
+      skipping: false,
+      simBusy: false,
+      fullOpen: false,
+      tab: 'match',
+      feed: [],
+      selOff: -1,
+      detailId: -1,
+      replay: null,
+      squadSide: 0,
+      tacticSide: 0,
+      hint: '',
+      frame: prev.frame + 1,
+    }));
+    drain(s, false);
+    set({ feed: feedBuf.slice() });
+    ensureLoop();
+  },
+
+  again: () => get().kickoff(),
+
+  backToSetup: () => {
+    sound.stopBed();
+    stopLoop();
+    pendingReplay = null;
+    poseHistory = [];
+    set((prev) => ({
+      match: null,
+      skipping: false,
+      simBusy: false,
+      fullOpen: false,
+      selOff: -1,
+      detailId: -1,
+      replay: null,
+      hint: '',
+      frame: prev.frame + 1,
+    }));
+  },
+
+  setSpeed: (v) => {
+    const s = get().match;
+    if (!s || s.done) return;
+    set({ speed: v, skipping: false });
+  },
+
+  skipToKey: () => {
+    const st = get();
+    if (!st.match || st.match.done || st.simBusy) return;
+    // 庆祝/回放期间不允许快进，保证进球后的画面固定 1×
+    if (st.match.phase === 'goal' || st.replay || pendingReplay) return;
+    set({ skipping: true, hint: '' });
+  },
+
+  skipToEnd: () => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done || st.simBusy) return;
+    pendingReplay = null;
+    poseHistory = [];
+    set({ simBusy: true, skipping: false, replay: null, hint: '' });
+    // 先让「模拟中」画出来，再一口气踢完（引擎自己的 runToEnd）
+    window.setTimeout(() => {
+      runToEnd(s);
+      s.cut = false;
+      resync(s);
+      drain(s, true);
+      sound.whistle('triple');
+      loop.alpha = 1;
+      set((prev) => ({
+        simBusy: false,
+        speed: 1,
+        fullOpen: true,
+        feed: feedBuf.slice(),
+        selOff: -1,
+        frame: prev.frame + 1,
+      }));
+    }, 60);
+  },
+
+  toggleMute: () => {
+    const muted = !get().muted;
+    sound.setMuted(muted);
+    set({ muted });
+  },
+
+  setTab: (tab) => set({ tab, hint: '' }),
+  setSquadSide: (squadSide) => set({ squadSide, selOff: -1, hint: '' }),
+  setTacticSide: (tacticSide) => set({ tacticSide, hint: '' }),
+  selectOff: (id) => set((s) => ({ selOff: s.selOff === id ? -1 : id, hint: '' })),
+  openDetail: (detailId) => set({ detailId }),
+  closeDetail: () => set({ detailId: -1 }),
+  skipReplay: () => set({ replay: null }),
+  closeFull: () => set({ fullOpen: false }),
+  openGuide: () =>
+    set((s) => {
+      if (s.guideOpen) return {};
+      const resume = s.match && !s.match.done && s.speed > 0 ? s.speed : null;
+      return {
+        guideOpen: true,
+        guideResumeSpeed: resume,
+        ...(resume !== null ? { speed: 0 as Speed, skipping: false } : {}),
+      };
+    }),
+  closeGuide: () =>
+    set((s) => ({
+      guideOpen: false,
+      speed: s.guideResumeSpeed ?? s.speed,
+      guideResumeSpeed: null,
+    })),
+  flash: (hint) => set({ hint }),
+
+  sub: (offId, onId) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const off = s.players[offId];
+    const on = s.players[onId];
+    if (!substitute(s, offId, onId)) return false;
+    // 换人发生在渲染循环之外，场上名单变了，直接对齐一次
+    resync(s);
+    drain(s, false);
+    set((prev) => ({
+      selOff: -1,
+      feed: feedBuf.slice(),
+      hint: `${on.name} 换下 ${off.name}`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  swapPos: (aId, bId) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const a = s.players[aId];
+    const b = s.players[bId];
+    if (!a || !b || !swapPositions(s, aId, bId)) return false;
+    resync(s);
+    drain(s, false);
+    set((prev) => ({
+      selOff: -1,
+      feed: feedBuf.slice(),
+      hint: `${a.name} 与 ${b.name} 互换位置`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preSub: (side, starterIdx, benchIdx) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const next = preSubstitute(pv.teams[side], starterIdx, benchIdx);
+    if (!next) return false;
+    const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
+    const preSubs: [PreSub[], PreSub[]] = [st.preSubs[0].slice(), st.preSubs[1].slice()];
+    preSubs[side] = [...preSubs[side], [starterIdx, benchIdx]];
+    set((prev) => ({ preview: { ...pv, teams }, preSubs, frame: prev.frame + 1 }));
+    return true;
+  },
+
+  preSwap: (side, aIdx, bIdx) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const next = swapStarterSlots(pv.teams[side], aIdx, bIdx);
+    if (!next) return false;
+    const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
+    const preSwaps: [PreSwap[], PreSwap[]] = [st.preSwaps[0].slice(), st.preSwaps[1].slice()];
+    preSwaps[side] = [...preSwaps[side], [aIdx, bIdx]];
+    set((prev) => ({ preview: { ...pv, teams }, preSwaps, frame: prev.frame + 1 }));
+    return true;
+  },
+
+  setPlayerRole: (playerId, choice) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const p = s.players[playerId];
+    if (!p || !p.onPitch) return false;
+    if (!setTacticRole(s, playerId, choice.role, choice.duty)) {
+      set({ hint: '角色切换失败：该位置不支持这个角色或职责' });
+      return false;
+    }
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      hint: `${p.name}：${ROLE_LABEL[choice.role]} / ${DUTY_LABEL[choice.duty]} 已更新`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preRole: (side, starterIdx, choice) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const team = pv.teams[side];
+    const p = team.players[starterIdx];
+    if (!p || !validRoleChoice(p.roleGroup, choice.role, choice.duty)) return false;
+    const players = team.players.slice();
+    players[starterIdx] = { ...p, tacticRole: choice.role, duty: choice.duty };
+    const next: Team = { ...team, players };
+    const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
+    const preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [
+      { ...st.preRoles[0] },
+      { ...st.preRoles[1] },
+    ];
+    preRoles[side] = { ...preRoles[side], [roleSlotKey(p)]: { ...choice } };
+    set((prev) => ({
+      preview: { ...pv, teams },
+      preRoles,
+      hint: `${p.name}：角色与职责已更新`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preZone: (side, starterIdx, col, row) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const team = pv.teams[side];
+    const p = team.players[starterIdx];
+    if (!p || (p.slotRole ?? p.role) === 'GK') return false;
+    const [u, w] = zoneCenter(col, row);
+    const players = team.players.slice();
+    players[starterIdx] = { ...p, slotU: u, slotW: w };
+    const next: Team = { ...team, players };
+    const teams: [Team, Team] = side === 0 ? [next, pv.teams[1]] : [pv.teams[0], next];
+    set((prev) => ({
+      preview: { ...pv, teams },
+      hint: `${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  setZone: (playerId, col, row) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const p = s.players[playerId];
+    if (!p) return false;
+    if (!setPlayerZone(s, playerId, col, row)) {
+      set({ hint: p.role === 'GK' ? '门将不能调整负责区域' : '该球员现在不在场上，不能调整负责区域' });
+      return false;
+    }
+    set((prev) => ({
+      hint: `${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preFormation: (side, name) => {
+    const st = get();
+    const pv = st.preview;
+    if (!pv) return false;
+    const next = changeTeamFormation(pv.teams[side], name);
+    if (!next) return false;
+    if (next === pv.teams[side]) return true;
+    const teams: [Team, Team] = [pv.teams[0], pv.teams[1]];
+    teams[side] = next;
+    const preSubs: [PreSub[], PreSub[]] = [st.preSubs[0].slice(), st.preSubs[1].slice()];
+    const preSwaps: [PreSwap[], PreSwap[]] = [st.preSwaps[0].slice(), st.preSwaps[1].slice()];
+    const preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [
+      { ...st.preRoles[0] },
+      { ...st.preRoles[1] },
+    ];
+    preSubs[side] = [];
+    preSwaps[side] = [];
+    preRoles[side] = {};
+    set((prev) => ({
+      preview: { ...pv, teams },
+      preSubs,
+      preSwaps,
+      preRoles,
+      hint: `${next.name} 阵型改为 ${name}，首发已按新阵型重排`,
+      frame: prev.frame + 1,
+    }));
+    return true;
+  },
+
+  preReset: () => {
+    const st = get();
+    const preSubs: [PreSub[], PreSub[]] = [[], []];
+    const preSwaps: [PreSwap[], PreSwap[]] = [[], []];
+    const preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [{}, {}];
+    set((prev) => ({
+      preview: buildPreview(st.source, st.homeKey, st.awayKey, preSubs, preSwaps, preRoles),
+      preSubs,
+      preSwaps,
+      preRoles,
+      frame: prev.frame + 1,
+    }));
+  },
+
+  formation: (side, name) => {
+    const s = get().match;
+    if (!s || s.done) return false;
+    const ok = setFormation(s, side, name);
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      hint: ok ? '' : '无法变阵：门将已被罚下，或场上人数与阵型槽位对不上',
+      frame: prev.frame + 1,
+    }));
+    return ok;
+  },
+
+  tactics: (side, patch) => {
+    const s = get().match;
+    if (!s || s.done) return;
+    setTactics(s, side, patch);
+    drain(s, false);
+    set((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
+  },
+}));
+
+/** 恰好走一步引擎（0.1 s）。advance 自带累加器，这里每步都把它归零，保证一步一结算。 */
+function stepOnce(s: MatchState): void {
+  s.acc = 0;
+  advance(s, TICK);
+  recordPose(s);
+}
+
+/**
+ * 把 s.events 里还没读的事件收进解说列表（只保留最新 80 条）。
+ * 返回本批里最后一个「关键事件」（没有则为 null）。quiet 时不出声。
+ */
+function drain(s: MatchState, quiet: boolean): MatchEvent | null {
+  const ev = s.events;
+  if (ev.length <= readPos) return null;
+  let hit: MatchEvent | null = null;
+  for (let i = readPos; i < ev.length; i++) {
+    const e = ev[i];
+    feedBuf.push({ id: e.id, e });
+    if (!quiet) sound.onEvent(e, s);
+    if (KEY_EVENTS.has(e.type)) hit = e;
+    if (e.type === 'goal') {
+      const replay = captureGoalReplay(s, e);
+      if (replay) pendingReplay = replay;
+    }
+  }
+  readPos = ev.length;
+  if (feedBuf.length > FEED_MAX) feedBuf = feedBuf.slice(-FEED_MAX);
+  feedDirty = true;
+  return hit;
+}
+
+function signature(s: MatchState): string {
+  return `${Math.floor(s.clock)}|${s.phase}|${s.half}|${s.stats[0].goals}-${s.stats[1].goals}`;
+}
+
+function ensureLoop(): void {
+  if (rafId) return;
+  lastNow = performance.now();
+  rafId = requestAnimationFrame(frame);
+}
+
+function stopLoop(): void {
+  if (!rafId) return;
+  cancelAnimationFrame(rafId);
+  rafId = 0;
+}
+
+function finish(s: MatchState): void {
+  loop.alpha = 1;
+  poseHistory = [];
+  sound.setExcitement(0.05);
+  useGame.setState((prev) => ({
+    fullOpen: true,
+    skipping: false,
+    speed: 1,
+    feed: feedBuf.slice(),
+    selOff: -1,
+    replay: null,
+    frame: prev.frame + 1,
+  }));
+  void s;
+}
+
+/** 「关键镜头」：每帧尽量多走几步，直到撞上一个关键事件（或终场），然后回到 1× */
+function skipStep(s: MatchState): void {
+  const t0 = performance.now();
+  let hit: MatchEvent | null = null;
+  while (!s.done && !hit && performance.now() - t0 < 12) {
+    stepOnce(s);
+    hit = drain(s, true);
+  }
+  s.cut = false;
+  resync(s);
+  loop.alpha = 1;
+  if (hit || s.done) {
+    if (hit) sound.onEvent(hit, s);
+    if (s.done) {
+      finish(s);
+      return;
+    }
+    lastSig = signature(s);
+    useGame.setState((prev) => ({ skipping: false, speed: 1, feed: feedBuf.slice(), frame: prev.frame + 1 }));
+  } else {
+    feedDirty = false;
+    useGame.setState({ feed: feedBuf.slice() });
+  }
+}
+
+function frame(now: number): void {
+  rafId = requestAnimationFrame(frame);
+  const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+  lastNow = now;
+  const st = useGame.getState();
+  const s = st.match;
+  if (!s) {
+    stopLoop();
+    return;
+  }
+  if (st.simBusy) return;
+  if (st.replay) return;
+  if (pendingReplay && s.phase !== 'goal') {
+    // 进球庆祝/烟花播完后，在重新开球前插播回放；终场进球则压在终场面板上播
+    const r = pendingReplay;
+    pendingReplay = null;
+    useGame.setState((prev) => ({
+      replay: r,
+      skipping: false,
+      feed: feedBuf.slice(),
+      frame: prev.frame + 1,
+    }));
+    return;
+  }
+  if (st.skipping) {
+    if (s.phase === 'goal' || pendingReplay) {
+      useGame.setState({ skipping: false });
+    } else {
+      skipStep(s);
+      return;
+    }
+  }
+  if (s.done) return;
+
+  // 进球庆祝/烟花固定 1×，不管玩家当前选的是 8× 还是 16×
+  const goalPhase = s.phase === 'goal';
+  const sp = goalPhase && st.speed > 0 ? 1 : st.speed;
+  if (sp > 0) {
+    sim += dt * sp;
+    const maxSteps = sp * 3;
+    let n = 0;
+    let hitGoal = false;
+    while (sim >= TICK && !s.done && n < maxSteps) {
+      markPrev();
+      stepOnce(s);
+      commit(s);
+      sim -= TICK;
+      n++;
+      if (s.cut) {
+        resync(s);
+        s.cut = false;
+      }
+      drain(s, false);
+      if (s.phase === 'goal') {
+        hitGoal = true;
+        break;
+      }
+    }
+    // 进球那一帧把之前高速模式攒下的时间清掉，下一帧起严格按 1× 走庆祝
+    if (hitGoal) sim = 0;
+    else if (sim > TICK) sim = 0;
+    loop.alpha = s.done ? 1 : sim / TICK;
+  }
+
+  // 人群声跟着进攻危险程度走
+  const b = s.ball;
+  const ax = s.dir[s.possSide] > 0 ? PITCH_L : 0;
+  let target = 1 - Math.hypot(b.x - ax, b.y - CENTER_Y) / 75;
+  target = target < 0 ? 0 : target > 1 ? 1 : target;
+  if ((b.mode === 'flight' && b.flight?.shot) || s.phase === 'goal') target = 1;
+  if (s.phase === 'half' || s.phase === 'full') target = 0.05;
+  danger += (target - danger) * 0.06;
+  sound.setExcitement(danger);
+
+  // 如果伤病自动换人把当前选中的球员换下了，清掉选中状态
+  const selNow = useGame.getState().selOff;
+  if (selNow >= 0 && (!s.players[selNow] || !s.players[selNow].onPitch)) {
+    useGame.setState({ selOff: -1 });
+  }
+
+  const sig = signature(s);
+  if (sig !== lastSig || feedDirty) {
+    lastSig = sig;
+    feedDirty = false;
+    useGame.setState((prev) => ({ frame: prev.frame + 1, feed: feedBuf.slice() }));
+  }
+  if (s.done) finish(s);
+}
+
+/** 比赛时钟是否已经过了常规时间（该显示 +N 补时了） */
+export function inAddedTime(s: MatchState): boolean {
+  return s.clock >= (s.half === 1 ? HALF_SEC : 2 * HALF_SEC);
+}

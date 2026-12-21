@@ -1,0 +1,81 @@
+import { useEffect } from 'react';
+import { useGame, type Tab } from './game/store';
+import { AttributeGuide } from './ui/AttributeGuide';
+import { FullTime } from './ui/FullTime';
+import { GoalFx } from './ui/GoalFx';
+import { GoalReplay } from './ui/GoalReplay';
+import { MatchPanel, PlayersPanel, StatsPanel, TacticsPanel } from './ui/Panels';
+import { PitchCanvas } from './ui/PitchCanvas';
+import { PlayerDetail } from './ui/PlayerDetail';
+import { Scoreboard } from './ui/Scoreboard';
+import { SetupPage } from './ui/SetupPage';
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'match', label: '比赛' },
+  { key: 'stats', label: '数据' },
+  { key: 'players', label: '球员' },
+  { key: 'tactics', label: '战术' },
+];
+
+function MatchPage() {
+  const tab = useGame((s) => s.tab);
+  const setTab = useGame((s) => s.setTab);
+  const warnings = useGame((s) => s.warnings);
+
+  return (
+    <div className="app">
+      <Scoreboard />
+      {warnings.length > 0 && (
+        <details className="warn">
+          <summary>阵容提示（{warnings.length} 条）</summary>
+          <ul>
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <main className="layout">
+        <section className="stage">
+          <PitchCanvas />
+          <GoalFx />
+        </section>
+        <aside className="side">
+          <nav className="tabs">
+            {TABS.map((t) => (
+              <button key={t.key} className={`tab ${tab === t.key ? 'on' : ''}`} onClick={() => setTab(t.key)}>
+                {t.label}
+              </button>
+            ))}
+          </nav>
+          <div className="panel">
+            {tab === 'match' && <MatchPanel />}
+            {tab === 'stats' && <StatsPanel />}
+            {tab === 'players' && <PlayersPanel />}
+            {tab === 'tactics' && <TacticsPanel />}
+          </div>
+        </aside>
+      </main>
+      <PlayerDetail />
+      <GoalReplay />
+      <FullTime />
+    </div>
+  );
+}
+
+export default function App() {
+  const match = useGame((s) => s.match);
+  const guideOpen = useGame((s) => s.guideOpen);
+  const load = useGame((s) => s.load);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <>
+      {match ? <MatchPage /> : <SetupPage />}
+      {guideOpen && <AttributeGuide />}
+    </>
+  );
+}
