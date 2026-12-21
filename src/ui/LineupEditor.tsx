@@ -121,6 +121,7 @@ export function LineupBoard({ side }: { side: Side }) {
     }
     const off = team.players[sel];
     const on = team.subs[j];
+    if (!off || !on) { setMsg('换人失败：球员不存在'); return; }
     if (!preSub(side, sel, j)) {
       setMsg((off.role === 'GK') !== (on.role === 'GK') ? '门将只能换门将' : '换人失败');
       return;

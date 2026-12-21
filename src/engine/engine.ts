@@ -49,6 +49,7 @@ function endHalf(s: MatchState): void {
 
 function startSecondHalf(s: MatchState): void {
   s.half = 2;
+  s.counterUntil = [0, 0];
   s.dir = [-s.dir[0], -s.dir[1]];
   s.halfStartT = s.t;
   s.clock = HALF_SEC;
@@ -131,6 +132,8 @@ export function setTactics(s: MatchState, side: Side, patch: Partial<Tactics>): 
   const next = clampTactics(patch, s.tactics[side]);
   const prev = s.tactics[side];
   s.tactics[side] = next;
+  // 切到「保持阵型」时立即清掉进行中的反击窗口，避免残留跑位加成
+  if (prev.attackTransition >= 0.25 && next.attackTransition < 0.25) s.counterUntil[side] = 0;
   if (JSON.stringify(prev) !== JSON.stringify(next)) {
     emit(s, 'tactic', side, -1, `${s.teams[side].name} 调整战术`);
   }

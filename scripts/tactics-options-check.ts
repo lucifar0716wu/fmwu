@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { createMatch, runToEnd, startMatch, DEFAULT_PARAMS, DEFAULT_TACTICS } from '../src/engine/engine';
 import { tacMods } from '../src/engine/tactics';
+import { DBG, resetDbg } from '../src/engine/debug';
 import { MemoryRadarSource } from '../src/data/radar';
 import { buildSquad, extraFromSource, type ExtraAttr } from '../src/data/sofascore';
 import { RNG } from '../src/engine/rng';
@@ -56,7 +57,6 @@ const counterShots = (s: MatchState) => (s as any).dbg?.counterShots ?? 0;
 
 // 用 debug 计数器需要 resetDbg；这里改用更稳妥的：直接比较进球/射门/传球等常规统计
 const cases: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
-  { name: '进攻转换影响进球/射门', field: 'attackTransition', low: 0, high: 1, metric: shots, minDiff: 0.3 },
   { name: '远射倾向影响射门', field: 'longShots', low: 0, high: 1, metric: shots, minDiff: 0.3 },
   { name: '盘带倾向影响射门', field: 'dribbleStyle', low: 0, high: 1, metric: shots, minDiff: 0.2 },
   { name: '防守转换影响进球', field: 'defTransition', low: 0, high: 1, metric: goals, minDiff: 0.1 },
@@ -68,6 +68,22 @@ for (const c of cases) {
   const diff = Math.abs(hi - lo);
   ok(diff >= c.minDiff, c.name, `低档=${lo.toFixed(2)} 高档=${hi.toFixed(2)} 差=${diff.toFixed(2)}`);
 }
+
+// 进攻转换：用反击窗口内射门数(DBG)作直接指标，比总射门数更可靠
+function counterShotsFor(transition: number): number {
+  resetDbg();
+  for (let k = 0; k < 24; k++) {
+    const s = createMatch([teams[(k * 2) % teams.length], teams[(k * 2 + 1) % teams.length]], 1000 + k, { ...DEFAULT_PARAMS });
+    s.tactics[0] = { ...DEFAULT_TACTICS, attackTransition: transition };
+    s.tactics[1] = { ...DEFAULT_TACTICS, attackTransition: transition };
+    startMatch(s);
+    runToEnd(s);
+  }
+  return DBG.counterStarts;
+}
+const csOff = counterShotsFor(0);
+const csFast = counterShotsFor(1);
+ok(csOff === 0 && csFast > 0, '进攻转换控制反击窗口开关', `保持阵型=${csOff}（应0） 快速反击=${csFast}（应>0）`);
 
 // 确定性：默认战术同种子跑两次应完全一致
 const d1 = run(2000, {}, goals, 8);

@@ -11,6 +11,7 @@ import type { MatchState } from './types';
 export function setupKickoff(s: MatchState): void {
   const side = s.nextKickoff;
   const other = opp(side);
+  s.counterUntil = [0, 0]; // 开球后不继承上一次球权的反击窗口
   clearIntents(s);
   const kickers = s.players
     .filter((q) => q.side === side && q.onPitch && q.role !== 'GK')
@@ -112,7 +113,16 @@ export function executeRestart(s: MatchState): void {
   const p = s.p;
   const rng = s.rng;
   const side = r.side;
-  const taker = s.players[r.taker];
+  let taker = s.players[r.taker];
+  // 死球等待期主罚人可能被换下/罚下：改由同队场上球员主罚，避免幽灵持球
+  if (!taker || !taker.onPitch || taker.sentOff) {
+    const replacement =
+      s.players.find((q) => q.side === side && q.onPitch && q.role !== 'GK' && q.stun <= s.t) ??
+      s.players.find((q) => q.side === side && q.onPitch);
+    if (!replacement) return; // 全队无人可用，交由上层兜底
+    taker = replacement;
+    r.taker = replacement.id;
+  }
   const b = s.ball;
   taker.x = r.x;
   taker.y = r.y;

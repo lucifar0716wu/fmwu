@@ -42,8 +42,9 @@ function deferOffside(s: MatchState, q: Player): void {
   s.offsidePending = {
     side: q.side,
     playerId: q.id,
-    x: q.x,
-    y: q.y,
+    // 用当前球位而非接球人位置：延迟举旗期间球可能已被继续传出，判罚点应锚在球上
+    x: s.ball.x,
+    y: s.ball.y,
     at: s.t,
     expires: s.t + s.p.offsideDelay,
   };

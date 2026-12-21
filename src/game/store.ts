@@ -98,12 +98,16 @@ function buildPreview(
   preSubs: [PreSub[], PreSub[]] = [[], []],
   preSwaps: [PreSwap[], PreSwap[]] = [[], []],
   preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [{}, {}],
+  preFormationOff: [string, string] = ['', ''],
 ): Preview {
   const built = buildTeams(source, homeKey, awayKey, PREVIEW_SEED);
   const teams: [Team, Team] = [
     applyPreRoles(applyPreSwaps(applyPreSubs(built.teams[0], preSubs[0]), preSwaps[0]), preRoles[0]),
     applyPreRoles(applyPreSwaps(applyPreSubs(built.teams[1], preSubs[1]), preSwaps[1]), preRoles[1]),
   ];
+  // 无球阵型是独立可重放状态，重建 preview 时写回，避免换队/换边后丢失
+  teams[0].formationOff = preFormationOff[0] || undefined;
+  teams[1].formationOff = preFormationOff[1] || undefined;
   resolveKits(teams[0], teams[1]);
   return { teams, warnings: built.warnings };
 }
@@ -153,6 +157,8 @@ interface GameState {
   preSwaps: [PreSwap[], PreSwap[]];
   /** 赛前角色覆盖：按阵型位置坐标记住，换位/换人后仍然落在同一个位置 */
   preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>];
+  /** 赛前无球阵型（每侧一个），换队/换边重建 preview 时保留 */
+  preFormationOff: [string, string];
 
   speed: Speed;
   skipping: boolean;
@@ -300,6 +306,7 @@ export const useGame = create<GameState>()((set, get) => ({
   preSubs: [[], []],
   preSwaps: [[], []],
   preRoles: [{}, {}],
+  preFormationOff: ['', ''],
 
   speed: 1,
   skipping: false,
@@ -335,6 +342,7 @@ export const useGame = create<GameState>()((set, get) => ({
       dataStatus: source ? 'ok' : 'failed',
       homeKey: home,
       awayKey: away,
+      preFormationOff: ['', ''],
       preview: buildPreview(source, home, away),
     });
   },
@@ -350,17 +358,20 @@ export const useGame = create<GameState>()((set, get) => ({
         { ...s.preRoles[0] },
         { ...s.preRoles[1] },
       ];
-      // 只清换队那一侧的赛前换人/换位/角色；另一侧保持原样
+      // 只清换队那一侧的赛前换人/换位/角色/无球阵型；另一侧保持原样
       preSubs[side] = [];
       preSwaps[side] = [];
       preRoles[side] = {};
+      const preFormationOff: [string, string] = [s.preFormationOff[0], s.preFormationOff[1]];
+      preFormationOff[side] = '';
       return {
         homeKey,
         awayKey,
         preSubs,
         preSwaps,
         preRoles,
-        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles),
+        preFormationOff,
+        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles, preFormationOff),
       };
     }),
 
@@ -373,30 +384,36 @@ export const useGame = create<GameState>()((set, get) => ({
       let preSubs: [PreSub[], PreSub[]];
       let preSwaps: [PreSwap[], PreSwap[]];
       let preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>];
+      let preFormationOff: [string, string];
       if (!newHomeDemo && !newAwayDemo) {
-        // 两支真实球队：赛前换人/换位/角色跟着球队走
+        // 两支真实球队：赛前换人/换位/角色/无球阵型跟着球队走
         preSubs = [s.preSubs[1].slice(), s.preSubs[0].slice()];
         preSwaps = [s.preSwaps[1].slice(), s.preSwaps[0].slice()];
         preRoles = [{ ...s.preRoles[1] }, { ...s.preRoles[0] }];
+        preFormationOff = [s.preFormationOff[1], s.preFormationOff[0]];
       } else if (newHomeDemo && newAwayDemo) {
         // 两边都是演示球队：主队始终是 demo[0]、客队 demo[1]，换边名单不变
         preSubs = [s.preSubs[0].slice(), s.preSubs[1].slice()];
         preSwaps = [s.preSwaps[0].slice(), s.preSwaps[1].slice()];
         preRoles = [{ ...s.preRoles[0] }, { ...s.preRoles[1] }];
+        preFormationOff = [s.preFormationOff[0], s.preFormationOff[1]];
       } else {
         // 一侧是演示球队：真实球队的换人/换位/角色跟着球队走；演示球队换边后会换成另一套名单，只能清掉
         preSubs = [s.preSubs[1].slice(), s.preSubs[0].slice()];
         preSwaps = [s.preSwaps[1].slice(), s.preSwaps[0].slice()];
         preRoles = [{ ...s.preRoles[1] }, { ...s.preRoles[0] }];
+        preFormationOff = [s.preFormationOff[1], s.preFormationOff[0]];
         if (newHomeDemo) {
           preSubs[0] = [];
           preSwaps[0] = [];
           preRoles[0] = {};
+          preFormationOff[0] = '';
         }
         if (newAwayDemo) {
           preSubs[1] = [];
           preSwaps[1] = [];
           preRoles[1] = {};
+          preFormationOff[1] = '';
         }
       }
       return {
@@ -405,7 +422,8 @@ export const useGame = create<GameState>()((set, get) => ({
         preSubs,
         preSwaps,
         preRoles,
-        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles),
+        preFormationOff,
+        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles, preFormationOff),
       };
     }),
 
@@ -414,7 +432,7 @@ export const useGame = create<GameState>()((set, get) => ({
     const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
     // 开球页改过首发就用预览里的名单；否则现建一份
     const built: Preview =
-      st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles);
+      st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles, st.preFormationOff);
     const teams = built.teams;
     const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
     startMatch(s);
@@ -501,6 +519,8 @@ export const useGame = create<GameState>()((set, get) => ({
     set({ simBusy: true, skipping: false, replay: null, hint: '' });
     // 先让「模拟中」画出来，再一口气踢完（引擎自己的 runToEnd）
     window.setTimeout(() => {
+      // 竞态保护：期间若已重选/重开比赛，放弃这次过期回调
+      if (get().match !== s || !get().simBusy) return;
       runToEnd(s);
       s.cut = false;
       resync(s);
@@ -778,8 +798,11 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!pv) return false;
     const teams: [Team, Team] = [pv.teams[0], pv.teams[1]];
     teams[side] = { ...teams[side], formationOff: offName || undefined };
+    const preFormationOff: [string, string] = [get().preFormationOff[0], get().preFormationOff[1]];
+    preFormationOff[side] = offName || '';
     set((prev) => ({
       preview: { ...pv, teams },
+      preFormationOff,
       hint: offName
         ? `${teams[side].name} 无球阵型设为 ${offName}（持球 ${teams[side].formation}）`
         : `${teams[side].name} 取消双阵型`,
@@ -793,11 +816,13 @@ export const useGame = create<GameState>()((set, get) => ({
     const preSubs: [PreSub[], PreSub[]] = [[], []];
     const preSwaps: [PreSwap[], PreSwap[]] = [[], []];
     const preRoles: [Record<string, RoleSelection>, Record<string, RoleSelection>] = [{}, {}];
+    const preFormationOff: [string, string] = ['', ''];
     set((prev) => ({
-      preview: buildPreview(st.source, st.homeKey, st.awayKey, preSubs, preSwaps, preRoles),
+      preview: buildPreview(st.source, st.homeKey, st.awayKey, preSubs, preSwaps, preRoles, preFormationOff),
       preSubs,
       preSwaps,
       preRoles,
+      preFormationOff,
       frame: prev.frame + 1,
     }));
   },

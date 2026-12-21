@@ -1,5 +1,6 @@
 import { emit } from './events';
 import { FORMATIONS, ROLE_IDX, type Slot } from './formations';
+import { syncSnapshotFromPlayer } from './phases';
 import { dist, toWorld } from './geom';
 import { defaultRoleFields, DUTY_LABEL, effectiveRoleMods, ROLE_GROUP_INFO, ROLE_LABEL } from './roles';
 import type { Duty, MatchState, Player, RoleGroupId, Side, TacticRoleId } from './types';
@@ -56,6 +57,7 @@ export function setPlayerZone(s: MatchState, playerId: number, col: number, row:
   // 清掉当前跑位意图，让新区域立即接管
   p.intentKind = '';
   p.intentUntil = 0;
+  syncSnapshotFromPlayer(s, p);
   reline(s, p.side);
   return true;
 }
@@ -72,6 +74,7 @@ export function resetPlayerZone(s: MatchState, playerId: number): boolean {
   p.slotW = p.homeW;
   p.intentKind = '';
   p.intentUntil = 0;
+  syncSnapshotFromPlayer(s, p);
   reline(s, p.side);
   return true;
 }
@@ -85,6 +88,7 @@ export function resetAllZones(s: MatchState, side: Side): boolean {
     p.slotW = p.homeW;
     p.intentKind = '';
     p.intentUntil = 0;
+    syncSnapshotFromPlayer(s, p);
   }
   reline(s, side);
   return true;
@@ -104,6 +108,7 @@ export function setTacticRole(
   p.tacticRole = role;
   p.duty = duty;
   p.roleMods = effectiveRoleMods(p.roleGroup, role, duty, p.slotRole);
+  syncSnapshotFromPlayer(s, p);
   emit(
     s,
     'tactic',
@@ -244,6 +249,8 @@ export function swapPositions(s: MatchState, aId: number, bId: number): boolean 
   b.tacticRole = t.tr;
   b.duty = t.d;
   b.roleMods = t.rm;
+  syncSnapshotFromPlayer(s, a);
+  syncSnapshotFromPlayer(s, b);
   reline(s, a.side);
   emit(s, 'tactic', a.side, -1, `${a.name} 与 ${b.name} 换位`);
   return true;

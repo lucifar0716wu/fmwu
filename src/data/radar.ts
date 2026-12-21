@@ -46,19 +46,23 @@ export const RADAR_MAX = 100;
 
 /** 取某个维度的值；没有这个维度时返回 fallback */
 export function axisValue(p: RadarProfile, key: string, fallback = 50): number {
-  const a = p.axes.find((x) => x.key === key);
-  return a ? a.value : fallback;
+  const axes = Array.isArray(p.axes) ? p.axes : [];
+  const a = axes.find((x) => x.key === key);
+  return a && Number.isFinite(a.value) ? a.value : fallback;
 }
 
 /** 0..100 → 0..1，并夹到合法区间 */
 export function axisNorm(v: number): number {
+  if (!Number.isFinite(v)) return 0.5;
   return v < 0 ? 0 : v > RADAR_MAX ? 1 : v / RADAR_MAX;
 }
 
 /** 五维平均（0..100），用作粗略的「综合能力」 */
 export function profileAverage(p: RadarProfile): number {
-  if (!p.axes.length) return 0;
-  return p.axes.reduce((s, a) => s + a.value, 0) / p.axes.length;
+  const axes = Array.isArray(p.axes) ? p.axes : [];
+  if (!axes.length) return 0;
+  const sum = axes.reduce((s, a) => s + (Number.isFinite(a.value) ? a.value : 0), 0);
+  return sum / axes.length;
 }
 
 /** 数据源接口：UI 只通过它取五维图 */

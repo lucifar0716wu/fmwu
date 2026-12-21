@@ -13,8 +13,10 @@ export function offsideLineU(s: MatchState, side: Side): number {
   const [bu] = toLocal(s, side, s.ball.x, s.ball.y);
   let a = 1e9;
   let b2 = 1e9;
+  let n = 0;
   for (const o of s.players) {
     if (o.side === side || !o.onPitch) continue;
+    n++;
     const u = toLocal(s, side, o.x, o.y)[0];
     if (u < a) {
       b2 = a;
@@ -23,6 +25,8 @@ export function offsideLineU(s: MatchState, side: Side): number {
       b2 = u;
     }
   }
+  // 防守方 ≤1 人时没有"倒数第二名"，b2 仍是 1e9；回退到中线，避免越位判定失效
+  if (n < 2) b2 = PITCH_L / 2;
   return Math.max(bu, b2, PITCH_L / 2);
 }
 
@@ -335,7 +339,7 @@ export function decide(s: MatchState, c: Player): void {
   }
   DBG.decideDribbles++;
   setDribbleTarget(s, c, near);
-  const counterK = s.t < s.counterUntil[side] ? p.counterThinkK : 1;
+  const counterK = s.t < s.counterUntil[side] ? p.counterThinkK * tm.counterThinkK : 1;
   s.decideAt = s.t + rng.range(p.thinkMin, p.thinkMax) * tm.thinkK * (1 - 0.5 * pressure) * counterK;
 }
 

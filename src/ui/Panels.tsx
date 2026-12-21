@@ -210,6 +210,7 @@ export function PlayersPanel() {
     }
     const a = s.players[selOff];
     const b = s.players[id];
+    if (!a || !b) { flash('该球员已不在场上'); return; }
     if (a.role === 'GK' || b.role === 'GK') {
       flash('门将不能和外场球员换位');
       return;

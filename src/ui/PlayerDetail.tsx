@@ -171,6 +171,8 @@ export function PlayerDetail() {
   const id = useGame((g) => g.detailId);
   const close = useGame((g) => g.closeDetail);
   const guideOpen = useGame((g) => g.guideOpen);
+  // 订阅 frame：比赛运行时刷新弹层内的实时数据（评分/体能/本场统计）
+  useGame((g) => g.frame);
 
   useEffect(() => {
     if (id < 0 || guideOpen) return;

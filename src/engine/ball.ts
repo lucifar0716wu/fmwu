@@ -93,7 +93,7 @@ export function kickBall(s: MatchState, x1: number, y1: number, z1: number, T: n
     x1,
     y1,
     z1,
-    apex: o.kind === 'air' ? (o.apex ?? Math.max(0.8, 1.226 * t * t)) : 0,
+    apex: o.kind === 'air' ? Math.min(o.apex ?? Math.max(0.8, 1.226 * t * t), 8) : 0,
     action: o.action,
     actor: o.actor,
     passKind: o.passKind,
@@ -481,7 +481,13 @@ export function setRestart(
     }
   }
   if (!taker || !taker.onPitch) taker = nearestOutfield(s, side, bx, by) ?? gkOf(s, side);
-  if (!taker) return;
+  if (!taker) {
+    // 该队场上无人可用（极端红牌/伤退）：无法继续，直接结束比赛，避免死球卡死
+    s.phase = 'full';
+    s.done = true;
+    emit(s, 'full', side, -1, `${s.teams[side].name} 无人可用，比赛结束`);
+    return;
+  }
 
   b.x = bx;
   b.y = by;

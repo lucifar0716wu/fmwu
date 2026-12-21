@@ -121,7 +121,8 @@ export function createMatch(
 
   return {
     rng,
-    p: params,
+    // 克隆默认参数，避免任何未来对 s.p 的原地修改跨比赛污染全局 DEFAULT_PARAMS
+    p: { ...DEFAULT_PARAMS, ...params },
     teams,
     players,
     t: 0,

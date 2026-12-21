@@ -46,6 +46,19 @@ export function hasDualFormation(s: MatchState, side: Side): boolean {
   return !!s.formationOff[side] && Object.keys(s.offSlots[side]).length > 0;
 }
 
+/**
+ * 把一名球员当前的镜像字段同步回「当前相位」的快照。
+ * 所有会改球员 slotU/slotW/roleGroup/tacticRole/duty 的操作在改完后都要调用，
+ * 否则下一次相位切换会用旧快照覆盖，玩家的修改丢失。
+ * 未配置双阵型时是空操作。
+ */
+export function syncSnapshotFromPlayer(s: MatchState, p: Player): void {
+  const side = p.side;
+  if (!hasDualFormation(s, side)) return;
+  const slots = s.slotPhase[side] === 1 ? s.offSlots[side] : s.onSlots[side];
+  slots[p.id] = snapshotPlayer(p);
+}
+
 /** 目标相位：持球方用 0(on)，无球方用 1(off) */
 function desiredPhase(s: MatchState, side: Side): number {
   return hasDualFormation(s, side) && s.possSide !== side ? 1 : 0;
@@ -118,23 +131,41 @@ function slotSnapshotFor(p: Player, sl: Slot): SlotSnapshot {
  * 配置双阵型：持球阵型沿用当前，无球阵型按 offName 生成。
  * offName 为空表示取消双阵型（清除快照，回到单阵型行为）。
  */
+/** 把某队所有在场球员镜像到指定相位的快照；返回实际镜像的人数 */
+function applyPhase(s: MatchState, side: Side, phase: number): number {
+  const src = phase === 0 ? s.onSlots[side] : s.offSlots[side];
+  let n = 0;
+  for (const p of s.players) {
+    if (p.side !== side || !p.onPitch) continue;
+    const snap = src[p.id];
+    if (snap) { applySnapshot(p, snap); n++; }
+  }
+  return n;
+}
+
+/** 快照是否覆盖了当前所有在场球员 */
+function snapshotsComplete(s: MatchState, side: Side): boolean {
+  let onPitch = 0;
+  for (const p of s.players) if (p.side === side && p.onPitch) onPitch++;
+  return Object.keys(s.onSlots[side]).length >= onPitch && Object.keys(s.offSlots[side]).length >= onPitch;
+}
+
 export function setDualFormation(s: MatchState, side: Side, offName: string): boolean {
   if (!offName) {
+    // 取消前必须先把持球镜像还原到球员，否则球员永久停留在无球阵型
+    if (s.slotPhase[side] === 1 && Object.keys(s.onSlots[side]).length) applyPhase(s, side, 0);
     s.formationOff[side] = '';
     s.onSlots[side] = {};
     s.offSlots[side] = {};
     s.slotPhase[side] = 0;
+    s.cut = true;
     emit(s, 'tactic', side, -1, `${s.teams[side].name} 取消双阵型`);
     return true;
   }
   const off = buildSnapshots(s, side, offName);
   if (!off) return false;
   // 持球快照 = 当前场上配置；若当前正处于无球相位，先把持球镜像还原再取快照
-  if (s.slotPhase[side] === 1 && Object.keys(s.onSlots[side]).length) {
-    for (const p of s.players) {
-      if (p.side === side && p.onPitch && s.onSlots[side][p.id]) applySnapshot(p, s.onSlots[side][p.id]);
-    }
-  }
+  if (s.slotPhase[side] === 1 && Object.keys(s.onSlots[side]).length) applyPhase(s, side, 0);
   const on: Record<number, SlotSnapshot> = {};
   for (const p of s.players) {
     if (p.side === side && p.onPitch) on[p.id] = snapshotPlayer(p);
@@ -142,28 +173,29 @@ export function setDualFormation(s: MatchState, side: Side, offName: string): bo
   s.formationOff[side] = offName;
   s.onSlots[side] = on;
   s.offSlots[side] = off;
-  s.slotPhase[side] = 0;
+  // 立即应用到当前球权对应的相位，避免"刚设完下一 tick 又跳变"
+  const want = desiredPhase(s, side);
+  if (want === 1) applyPhase(s, side, 1);
+  s.slotPhase[side] = want;
+  s.cut = true;
   emit(s, 'tactic', side, -1, `${s.teams[side].name} 无球阵型 ${offName}`);
   return true;
 }
 
 /**
  * 每 tick 同步相位：仅在目标相位与当前相位不同时镜像切换。
- * 未配置双阵型时立即返回，零开销。
+ * 未配置双阵型或快照不完整时跳过，避免状态机与实际镜像不一致。
  */
 export function syncPhase(s: MatchState): void {
   for (const side of [0, 1] as Side[]) {
-    if (!hasDualFormation(s, side)) continue;
+    if (!hasDualFormation(s, side) || !snapshotsComplete(s, side)) continue;
     const want = desiredPhase(s, side);
     if (want === s.slotPhase[side]) continue;
-    const src = want === 0 ? s.onSlots[side] : s.offSlots[side];
-    let changed = false;
-    for (const p of s.players) {
-      if (p.side !== side || !p.onPitch) continue;
-      const snap = src[p.id];
-      if (snap) { applySnapshot(p, snap); changed = true; }
-    }
-    if (changed) {
+    const n = applyPhase(s, side, want);
+    // 只有全部在场球员都镜像成功才提交相位，否则维持旧相位
+    let onPitch = 0;
+    for (const p of s.players) if (p.side === side && p.onPitch) onPitch++;
+    if (n === onPitch) {
       s.slotPhase[side] = want;
       s.cut = true; // 让渲染层瞬移，避免球员从旧站位滑向新站位
     }

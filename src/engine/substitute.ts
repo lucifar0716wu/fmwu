@@ -54,6 +54,8 @@ export function substitute(s: MatchState, offId: number, onId: number, reason = 
     }
   }
   if (s.ball.owner === offId) s.ball.owner = onId;
+  // 死球期换掉主罚人时，把待执行定位球的主罚人也改为替补
+  if (s.restart && s.restart.taker === offId) s.restart.taker = onId;
   s.subsUsed[off.side]++;
   emit(s, 'sub', on.side, on.id, `${on.name} 换下 ${off.name}${reason ? `（${reason}）` : ''}`, on.x, on.y, 0, off.id);
   return true;
