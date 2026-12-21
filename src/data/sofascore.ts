@@ -12,6 +12,7 @@ import { FORMATIONS, type Slot } from '../engine/formations';
 import { defaultRoleFields, defaultRoleFieldsForLine } from '../engine/roles';
 import { deriveTraits } from '../engine/traits';
 import type { Attributes, PlayerDef, Role, Team } from '../engine/types';
+import { zoneCenter } from '../engine/zones';
 import { axisValue, type RadarAxis, type RadarPos, type RadarProfile } from './radar';
 
 /** players.js 里 PLAYERS 每一项的形状 */
@@ -307,18 +308,20 @@ export function buildSquad(profiles: RadarProfile[], o: SquadOpts): SquadResult 
   });
 
   const benchRoles: Role[] = ['GK', 'DEF', 'DEF', 'MID', 'MID', 'FWD', 'FWD'];
+  const benchCol: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
   const subs: PlayerDef[] = benchRoles.map((role, i) => {
     const pick = take(role) ?? pool.find((x) => !used.has(x.p.id)) ?? null;
     if (pick) used.add(pick.p.id);
     const attr: Attributes = pick ? pick.attr : padAttributes(role);
     if (!pick) warnings.push(`${o.name}：替补席 ${role} 缺人，用占位球员`);
+    const [bu, bw] = zoneCenter(benchCol[role], 2);
     return {
       name: pick ? pick.p.name : `${o.short} 替补${i + 1}`,
       number: 12 + i,
       role,
       attr,
-      slotU: role === 'GK' ? 5 : role === 'DEF' ? 20 : role === 'MID' ? 42 : 62,
-      slotW: 34,
+      slotU: bu,
+      slotW: bw,
       ...defaultRoleFieldsForLine(role),
       traits: deriveTraits(attr, role),
       meta: pick ? { radarId: pick.p.id, source: pick.p.source } : undefined,

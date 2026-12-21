@@ -80,7 +80,8 @@ export const DEFAULT_PARAMS: Params = {
 
   // 射门
   shootRange: 30,
-  shootThresh: 0.223,
+  // 阵型默认站位对齐 5×5 格心后前锋更靠近球门，射门门槛相应上调以维持原有进球率
+  shootThresh: 0.245,
   shootPressBonus: 0.5,
   longShotRange: 30,
   longShotRate: 0.012,

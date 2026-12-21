@@ -4,6 +4,7 @@ import type { RNG } from './rng';
 import { defaultRoleFields, defaultRoleFieldsForLine } from './roles';
 import { deriveTraits } from './traits';
 import type { Attributes, PlayerDef, Role, RoleGroupId, Team } from './types';
+import { zoneCenter } from './zones';
 
 const GIVEN = [
   '亚当', '亚历克斯', '安德里亚', '本', '布鲁诺', '卡洛斯', '查理', '大卫', '迭戈', '埃杜',
@@ -98,7 +99,11 @@ export function makeTeam(o: TeamOpts, rng: RNG): Team {
     };
   };
   const players = slots.map((sl, i) => mk(sl.role, i + 1, sl.u, sl.w, sl.group));
-  const subs = BENCH.map((role, i) => mk(role, 12 + i, role === 'GK' ? 5 : role === 'DEF' ? 20 : role === 'MID' ? 42 : 62, 34));
+  const benchCol: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  const subs = BENCH.map((role, i) => {
+    const [bu, bw] = zoneCenter(benchCol[role], 2);
+    return mk(role, 12 + i, bu, bw);
+  });
   return {
     name: o.name,
     short: o.short,

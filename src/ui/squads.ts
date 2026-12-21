@@ -4,6 +4,7 @@ import { demoTeams, RNG } from '../engine/engine';
 import { FORMATIONS } from '../engine/formations';
 import { defaultRoleFields, ROLE_GROUP_INFO } from '../engine/roles';
 import type { Duty, PlayerDef, Role, RoleGroupId, RoleSelection, Team, TacticRoleId } from '../engine/types';
+import { zoneCenter } from '../engine/zones';
 import { DEMO_KEY, REAL_TEAMS, type TeamInfo } from './teamCatalog';
 
 const FALLBACK_COLORS = ['#d6453d', '#2f6fd6', '#3fb950', '#d29922', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48'];
@@ -212,8 +213,8 @@ export function changeTeamFormation(team: Team, name: string): Team | null {
         roleGroup: undefined,
         tacticRole: undefined,
         duty: undefined,
-        slotU: role === 'GK' ? 5 : role === 'DEF' ? 20 : role === 'MID' ? 42 : 62,
-        slotW: 34,
+        slotU: zoneCenter({ GK: 0, DEF: 1, MID: 2, FWD: 3 }[role], 2)[0],
+        slotW: zoneCenter({ GK: 0, DEF: 1, MID: 2, FWD: 3 }[role], 2)[1],
       };
     })
     .sort((a, b) => roleOrder[a.role] - roleOrder[b.role]);
