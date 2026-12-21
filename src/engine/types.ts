@@ -439,6 +439,12 @@ export interface Params {
   markDist: number;
   /** 盯防时把站位往对手身前拉的比例（0..1） */
   markPull: number;
+  /** 弱侧内收：球在一侧时，弱侧边路球员向中路收的米数上限（0=关闭） */
+  weakSideTuck: number;
+  /** 中卫互补位：一名中卫离位上抢时，另一名中卫回补中路的强度（0..1） */
+  cbCoverK: number;
+  /** 防线联动：后卫线向队内最靠后的后卫看齐、保持平整的强度（0=关闭） */
+  lineCompactK: number;
   /** 每 tick 每名进攻球员前插跑动的概率 */
   runRate: number;
   /** 反击窗口时长（秒）：夺回球权后的一段时间内加快向前推进 */

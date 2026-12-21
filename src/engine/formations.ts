@@ -23,12 +23,22 @@ function sl(role: Role, group: RoleGroupId, col: number, row: number): Slot {
   return { role, group, u: U[col], w: W[row] };
 }
 
+/**
+ * 中卫在各自格子内向中路靠拢：5 路均分让 4 后卫的两个中卫隔着整个中路格（27.2 米），
+ * 空当过大。这里各往中路收 5.1 米，间距降到约 17 米，且 w 仍落在原 row 格子内，
+ * 所以负责区域的显示、点击和 zoneOf 判定都不变。三中卫阵型同样处理，中路那名不动。
+ */
+function cb(col: number, row: number): Slot {
+  const inset = row === 1 ? 5.1 : row === 3 ? -5.1 : 0;
+  return { role: 'DEF', group: 'CB', u: U[col], w: W[row] + inset };
+}
+
 export const FORMATIONS: Record<string, Slot[]> = {
   '4-4-2': [
     sl('GK', 'GK', 0, 2),
     sl('DEF', 'FB', 1, 0),
-    sl('DEF', 'CB', 1, 1),
-    sl('DEF', 'CB', 1, 3),
+    cb(1, 1),
+    cb(1, 3),
     sl('DEF', 'FB', 1, 4),
     sl('MID', 'WIDE', 2, 0),
     sl('MID', 'CM', 2, 1),
@@ -40,8 +50,8 @@ export const FORMATIONS: Record<string, Slot[]> = {
   '4-3-3': [
     sl('GK', 'GK', 0, 2),
     sl('DEF', 'FB', 1, 0),
-    sl('DEF', 'CB', 1, 1),
-    sl('DEF', 'CB', 1, 3),
+    cb(1, 1),
+    cb(1, 3),
     sl('DEF', 'FB', 1, 4),
     sl('MID', 'DM', 2, 2),
     sl('MID', 'CM', 2, 1),
@@ -53,8 +63,8 @@ export const FORMATIONS: Record<string, Slot[]> = {
   '4-2-3-1': [
     sl('GK', 'GK', 0, 2),
     sl('DEF', 'FB', 1, 0),
-    sl('DEF', 'CB', 1, 1),
-    sl('DEF', 'CB', 1, 3),
+    cb(1, 1),
+    cb(1, 3),
     sl('DEF', 'FB', 1, 4),
     sl('MID', 'DM', 2, 1),
     sl('MID', 'DM', 2, 3),
@@ -65,9 +75,9 @@ export const FORMATIONS: Record<string, Slot[]> = {
   ],
   '3-5-2': [
     sl('GK', 'GK', 0, 2),
-    sl('DEF', 'CB', 1, 1),
+    cb(1, 1),
     sl('DEF', 'CB', 1, 2),
-    sl('DEF', 'CB', 1, 3),
+    cb(1, 3),
     sl('MID', 'WB', 2, 0),
     sl('MID', 'CM', 2, 1),
     sl('MID', 'CM', 2, 2),

@@ -90,7 +90,43 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
     mu = clamp(u + (mu - u) * p.markPull, minU, MAX_U[ri]);
     mw = clamp(w + (mw - w) * p.markPull, 3, PITCH_W - 3);
   }
-  return toWorld(s, side, mu, mw);
+
+  // —— 更精确的站位：弱侧内收 / 防线联动 / 中卫互补位 ——
+  // 弱侧内收：球在一侧时，弱侧边路球员（边后卫、边前卫、边锋）向中路收，保护肋部空当。
+  if (p.weakSideTuck > 0 && Math.abs(pl.slotW - CENTER_Y) > 10) {
+    const ballLeft = bw < CENTER_Y;
+    const onWeakSide = ballLeft ? pl.slotW > CENTER_Y : pl.slotW < CENTER_Y;
+    if (onWeakSide) mw += ballLeft ? -p.weakSideTuck : p.weakSideTuck;
+  }
+  // 防线联动：后卫向队内最靠后的后卫看齐，保持防线平整，避免参差送出越位或身后空当。
+  // 只取一半差值，防止某个后卫被逼抢带偏时整条线被拉垮。
+  if (p.lineCompactK > 0 && ri === 1) {
+    let backMost = mu;
+    for (const m of s.players) {
+      if (m.side !== side || !m.onPitch || m.role === 'GK' || m.slotRole !== 'DEF') continue;
+      const [mU] = toLocal(s, side, m.x, m.y);
+      if (mU < backMost) backMost = mU;
+    }
+    mu += (backMost - mu) * p.lineCompactK * 0.5;
+  }
+  // 中卫互补位：搭档离位上抢/前插时，本中卫向中路收并稍回撤，补上身后空当。
+  if (p.cbCoverK > 0 && pl.roleGroup === 'CB') {
+    let partnerOff = 0;
+    for (const m of s.players) {
+      if (m.side !== side || !m.onPitch || m.id === pl.id || m.roleGroup !== 'CB') continue;
+      const [mU, mW] = toLocal(s, side, m.x, m.y);
+      partnerOff = Math.max(
+        partnerOff,
+        clamp((mU - baseU) / 8, 0, 1),
+        clamp((Math.abs(mW - CENTER_Y) - 8) / 8, 0, 1),
+      );
+    }
+    if (partnerOff > 0) {
+      mw += (CENTER_Y - mw) * p.cbCoverK * partnerOff;
+      mu -= p.cbCoverK * partnerOff * 2;
+    }
+  }
+  return toWorld(s, side, clamp(mu, minU, maxU), clamp(mw, 3, PITCH_W - 3));
 }
 
 function steer(s: MatchState, pl: Player, tx: number, ty: number, speedK: number): void {
