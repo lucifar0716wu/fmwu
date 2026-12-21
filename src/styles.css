@@ -1558,10 +1558,29 @@ code {
   height: 100%;
 }
 
-.radar-box {
-  width: 100%;
-  max-width: 300px;
-  margin: 0 auto;
+.ability-rating {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+.ability-stars {
+  color: #e3b341;
+  font-size: 20px;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.ability-score {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f0f6fc;
+}
+
+.ability-max {
+  font-size: 12px;
+  color: #8b949e;
 }
 
 .attrs {

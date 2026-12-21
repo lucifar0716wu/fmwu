@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { rating } from '../engine/engine';
 import { DUTY_LABEL, ROLE_LABEL as TACTIC_ROLE_LABEL } from '../engine/roles';
 import { TRAIT_HINT, TRAIT_LABEL } from '../engine/traits';
 import type { Attributes, MatchState, Player } from '../engine/types';
 import { useGame } from '../game/store';
-import { radarSourceLabel, ratingColor, ROLE_LABEL, staminaColor } from './format';
+import { ratingColor, ROLE_LABEL, staminaColor } from './format';
 import { ATTR_KEYS, ATTR_LABEL } from './labels';
-import { posColor, RadarChart } from './RadarChart';
+import { abilityStars, starString } from './playerRating';
 
 interface StatLine {
   label: string;
@@ -55,24 +55,9 @@ export function AttrBars({ attr }: { attr: Attributes }) {
 }
 
 function Body({ s, p }: { s: MatchState; p: Player }) {
-  const source = useGame((g) => g.source);
   const openGuide = useGame((g) => g.openGuide);
-  const [rs, setRs] = useState(0);
-
-  // RadarChart 只在属性变化时重画，窗口尺寸变了就换 key 让它重挂一次
-  useEffect(() => {
-    const on = (): void => setRs((n) => n + 1);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-
-  const profile = useMemo(() => {
-    const id = p.meta?.radarId;
-    return id ? source?.byId(id) : undefined;
-  }, [source, p.meta?.radarId]);
-
-  const axes = useMemo(() => (profile ? profile.axes : null), [profile]);
   const rt = rating(p);
+  const stars = abilityStars(p.attr, p.role);
   const team = s.teams[p.side];
 
   return (
@@ -132,20 +117,18 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
       </div>
 
       <h3 className="sec">
-        能力
-        <small>{profile ? `五维图 · ${radarSourceLabel(profile.source)}` : '五维图'}</small>
+        综合评分
+        <small>基于 {ATTR_KEYS.length} 项能力 · 按位置加权</small>
       </h3>
-      {axes && axes.length >= 3 ? (
-        <div className="radar-box">
-          <RadarChart key={`${p.id}-${rs}`} axes={axes} color={posColor(profile?.pos)} size={300} />
-        </div>
-      ) : (
-        <p className="note">这名球员没有五维数据，下面只显示引擎属性。</p>
-      )}
+      <div className="ability-rating">
+        <span className="ability-stars" title={`${stars.toFixed(1)} / 5.0`}>{starString(stars)}</span>
+        <b className="ability-score">{stars.toFixed(1)}</b>
+        <span className="ability-max">/ 5.0</span>
+      </div>
 
       <h3 className="sec">
         引擎属性
-        <small>1–20{profile ? ' · 部分由雷达/统计换算' : ''}</small>
+        <small>1–20</small>
         <button className="guide-inline-btn" onClick={openGuide}>
           属性说明
         </button>
