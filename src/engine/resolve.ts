@@ -255,8 +255,9 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   // 镇定：射门/点球时更稳；定位球专家踢直接任意球再加成
   xg *= 1 + (0.04 * (sh.attr.composure - 10)) / 10;
   if (kind === 'freekick' && sh.traits?.includes('setPiece')) xg *= 1.08;
-  // 主场：主队（side 0）射门的预期进球直接乘一个系数
-  if (side === 0) xg *= 1 + p.homeAdv;
+  // 主场：主队（side 0）射门的预期进球直接乘一个系数。
+  // 点球不受主场加成：真实主场点球率仅略高，且叠加后会撞上限让属性失效。
+  if (side === 0 && kind !== 'penalty') xg *= 1 + p.homeAdv;
   xg = clamp(xg, 0.005, 0.95);
 
   let result: ShotResult | '' = '';
@@ -280,7 +281,10 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   if (!result) {
     const pOn = kind === 'penalty' ? 0.95 : d < 11 ? p.otClose : d < 20 ? p.otMid : p.otFar;
     if (rng.chance(pOn)) {
-      const pGoal = clamp((xg / pOn) * p.conversionK, 0.02, 0.95);
+      // 点球：xg 直接就是进球概率（经属性微调后），不再乘 conversionK，也不叠加主场加成，
+      // 否则 xg*homeAdv 会撞 0.95 上限、属性和主客场差异全部失效，进球率锁死 90%。
+      const pGoal =
+        kind === 'penalty' ? clamp(xg, 0.4, 0.9) : clamp((xg / pOn) * p.conversionK, 0.02, 0.95);
       result = rng.chance(pGoal) ? 'goal' : 'saved';
     } else {
       result = 'off';

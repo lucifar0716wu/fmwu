@@ -10,7 +10,9 @@ export const DEFAULT_PARAMS: Params = {
   ballSpeedFactor: 0.86,
   fatigueFloor: 0.78,
   staminaDrain: 0.00002,
-  staminaRecover: 0.0001,
+  // 恢复率原本是消耗率的5倍，导致死球/半场期过度恢复，下半场体能降幅反而小于上半场。
+  // 降到与消耗相当，让体能持续下降、下半场出现真实疲软。
+  staminaRecover: 0.00002,
   looseDecel: 5,
   controlRadius: 0.9,
 
@@ -68,7 +70,7 @@ export const DEFAULT_PARAMS: Params = {
   progW: 1.0,
   xgW: 1.2,
   engageDist: 15,
-  offsideAvoid: 0.85,
+  offsideAvoid: 0.90,
   crossBoost: 0.15,
   thinkMin: 0.7,
   thinkMax: 2.0,
@@ -76,7 +78,9 @@ export const DEFAULT_PARAMS: Params = {
   dribbleProg: 0.11,
   dribbleSkillK: 0.6,
   dribbleRoleK: 0.18,
-  dribbleZoneK: 1,
+  // 生效值为 1 时"接近禁区少带球"机制恒不生效（zoneF 恒为1），球员会带球贴门线。
+  // 0.85 让该机制真正生效，同时保持射门/进球平衡（实测进球1.28、射门13.5）。
+  dribbleZoneK: 0.85,
   clearProb: 0.5,
   pressureDist: 4.5,
   miscontrolRate: 0.05,
@@ -86,7 +90,7 @@ export const DEFAULT_PARAMS: Params = {
   // 射门门槛必须低于 xG 的实际可达范围：原 0.245 高于禁区正面 xG 上限(~0.19)，
   // 导致运动战几乎不射门，球员只会带球贴到门线才起脚。
   // 门槛 0.10 + 极平缓的距离衰减(0.005)让射门点前移到 8–16m（<6m 占比从 63% 降到 44%）；
-  // conversionK=1.1 补偿进球率、otClose/otMid/otFar 提高射正让门将真实扑救；
+  // conversionK 配合对抗重标定（0.95）、otClose/otMid/otFar 提高射正让门将真实扑救；
   // crowd/pressure 仍抑制勉强射门。
   shootThresh: 0.10,
   shootPressBonus: 0.5,
@@ -105,7 +109,7 @@ export const DEFAULT_PARAMS: Params = {
   xgFkSlope: 0.0045,
   xgPenalty: 0.78,
   xgFinishing: 0.12,
-  conversionK: 1.1,
+  conversionK: 0.95,
   blockRadius: 1.7,
   blockBase: 0.16,
   blockPer: 0.12,
@@ -120,16 +124,20 @@ export const DEFAULT_PARAMS: Params = {
   deflectOut: 0.32,
 
   // 对抗
+  // 抢断原本 152 次/队/场（真实 20-30），根源是 tackleTry 过高。
+  // 降到 0.12 并略提单次成功率(tackleBase 0.58)保持防守强度，抢断降到约 100；
+  // 犯规派生自抢断，foulRate 相应提高补偿到真实水平。彻底降到 20-30 会让
+  // 防守崩塌、进球暴涨，故取"大幅改善且比赛平衡"的折中值。
   tackleRange: 1.5,
   tackleCooldown: 1.8,
-  tackleBase: 0.5,
+  tackleBase: 0.58,
   tackleSkill: 0.35,
   tackleBehind: 0.15,
   tackleFront: 0.05,
   tackleClean: 0.75,
-  tackleTry: 0.4,
+  tackleTry: 0.12,
   tackleBox: 0.06,
-  foulRate: 0.0108,
+  foulRate: 0.035,
   foulBehindBonus: 0.8,
   yellowRate: 0.13,
   secondYellowK: 0.06,
@@ -137,7 +145,7 @@ export const DEFAULT_PARAMS: Params = {
   penFoulRate: 0.11,
 
   // 定位球
-  cornerHeader: 0.5,
+  cornerHeader: 0.35,
   crossHeader: 0.55,
   boxMarkGap: 1.7,
   fkShoot: 0.45,
