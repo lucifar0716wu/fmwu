@@ -1,0 +1,99 @@
+{
+  "pairs": 500,
+  "mode": "real",
+  "seed": 8675309,
+  "aiMode": "both",
+  "teams": [
+    "SC Paderborn 07",
+    "Udinese"
+  ],
+  "changed": {
+    "aiProtectMinute": {
+      "baseline": 60,
+      "candidate": 70
+    }
+  },
+  "metrics": {
+    "goals": {
+      "baseline": 2.874,
+      "candidate": 2.86,
+      "delta": -0.014,
+      "ci95": [
+        -0.1241,
+        0.0961
+      ]
+    },
+    "shots": {
+      "baseline": 25.748,
+      "candidate": 25.868,
+      "delta": 0.12,
+      "ci95": [
+        -0.1624,
+        0.4024
+      ]
+    },
+    "xg": {
+      "baseline": 2.7544,
+      "candidate": 2.7431,
+      "delta": -0.0113,
+      "ci95": [
+        -0.0516,
+        0.0289
+      ]
+    },
+    "draw": {
+      "baseline": 0.386,
+      "candidate": 0.356,
+      "delta": -0.03,
+      "ci95": [
+        -0.0748,
+        0.0148
+      ]
+    },
+    "homeWin": {
+      "baseline": 0.3,
+      "candidate": 0.33,
+      "delta": 0.03,
+      "ci95": [
+        -0.0086,
+        0.0686
+      ]
+    },
+    "awayWin": {
+      "baseline": 0.314,
+      "candidate": 0.314,
+      "delta": 0,
+      "ci95": [
+        -0.0368,
+        0.0368
+      ]
+    },
+    "homeGoals": {
+      "baseline": 1.442,
+      "candidate": 1.46,
+      "delta": 0.018,
+      "ci95": [
+        -0.0505,
+        0.0865
+      ]
+    },
+    "awayGoals": {
+      "baseline": 1.432,
+      "candidate": 1.4,
+      "delta": -0.032,
+      "ci95": [
+        -0.1045,
+        0.0405
+      ]
+    },
+    "subs": {
+      "baseline": 6.38,
+      "candidate": 6.398,
+      "delta": 0.018,
+      "ci95": [
+        -0.0649,
+        0.1009
+      ]
+    }
+  }
+}

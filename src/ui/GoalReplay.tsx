@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 import { CENTER_Y, PITCH_L, PITCH_W } from '../engine/consts';
 import type { MatchState } from '../engine/types';
 import { useGame, type GoalReplay as GoalReplayData, type ReplayFrame } from '../game/store';
-import { fmtClock, shortName } from './format';
+import { fmtClock, fmtMatchMinute, shortName } from './format';
 import { drawBall, drawPlayer, pitchLayer, PITCH_ASPECT } from './PitchCanvas';
 
 const MX = 4;
 const MY = 3;
-const REPLAY_SPEED = 1;
+const REPLAY_SPEED = 1.6;
 
 function atTime(frames: ReplayFrame[], t: number): { a: ReplayFrame; b: ReplayFrame; alpha: number } {
   const first = frames[0];
@@ -28,13 +28,17 @@ function atTime(frames: ReplayFrame[], t: number): { a: ReplayFrame; b: ReplayFr
 function ReplayCanvas({
   s,
   replay,
+  paused,
   onDone,
 }: {
   s: MatchState;
   replay: GoalReplayData;
+  paused: boolean;
   onDone: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -63,7 +67,8 @@ function ReplayCanvas({
     const lastT = frames[frames.length - 1].t;
     const wallMs = Math.max(500, ((lastT - firstT) / REPLAY_SPEED) * 1000);
     const holdMs = 550;
-    const started = performance.now();
+    let elapsedMs = 0;
+    let lastFrameMs = performance.now();
     let raf = 0;
     let finished = false;
     let alive = true;
@@ -72,7 +77,10 @@ function ReplayCanvas({
       if (!alive) return;
       raf = requestAnimationFrame(draw);
       if (!ctx || w <= 0 || h <= 0) return;
-      const elapsed = performance.now() - started;
+      const current = performance.now();
+      if (!pausedRef.current) elapsedMs += Math.max(0, current - lastFrameMs);
+      lastFrameMs = current;
+      const elapsed = elapsedMs;
       const t = Math.min(lastT, firstT + (Math.min(1, elapsed / wallMs) * (lastT - firstT)) / 1);
       const { a, b, alpha } = atTime(frames, t);
 
@@ -100,7 +108,8 @@ function ReplayCanvas({
         if (!p) continue;
         const x = ox + (a.x[i] + (b.x[i] - a.x[i]) * alpha) * k;
         const y = oy + (a.y[i] + (b.y[i] - a.y[i]) * alpha) * k;
-        drawPlayer(ctx, s, p, x, y, r, k, holder === i && (a.holder >= 0 || b.holder >= 0));
+        const carrier = holder === i && (a.holder >= 0 || b.holder >= 0);
+        drawPlayer(ctx, s, p, x, y, r, k, carrier, k >= 4.2 || carrier || i === replay.scorer);
       }
       const bx = ox + (a.bx + (b.bx - a.bx) * alpha) * k;
       const by = oy + (a.by + (b.by - a.by) * alpha) * k;
@@ -129,6 +138,8 @@ export function GoalReplay() {
   const s = useGame((g) => g.match);
   const replay = useGame((g) => g.replay);
   const skip = useGame((g) => g.skipReplay);
+  const paused = useGame((g) => g.replayPaused);
+  const toggleReplay = useGame((g) => g.toggleReplay);
 
   useEffect(() => {
     if (!replay) return;
@@ -145,7 +156,7 @@ export function GoalReplay() {
   const home = s.teams[0];
   const away = s.teams[1];
   const scorer = s.players[replay.scorer];
-  const minute = `${Math.floor(replay.clock / 60)}′`;
+  const minute = fmtMatchMinute(replay.clock, replay.half);
 
   return (
     <div className="modal replay-modal" onClick={skip}>
@@ -154,16 +165,16 @@ export function GoalReplay() {
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="进球回放"
+        aria-label={replay.kind === 'event' ? '关键镜头回放' : '进球回放'}
       >
         <div className="replay-head">
           <div className="replay-title">
             <h2>
               <span className="replay-goal-dot" style={{ background: team.color }} />
-              进球回放
+              {replay.kind === 'event' ? '关键镜头' : '进球回放'}
             </h2>
             <p>
-              {fmtClock(Math.min(replay.clock, 2 * 45 * 60))} · {scorer ? shortName(scorer.name) : ''} · {team.name}
+              {fmtClock(Math.min(replay.clock, 2 * 45 * 60))} · {replay.kind === 'event' ? replay.detail : scorer ? shortName(scorer.name) : ''} · {team.name}
             </p>
           </div>
           <div className="replay-score" aria-label="比分">
@@ -178,10 +189,13 @@ export function GoalReplay() {
           </button>
         </div>
         <div className="replay-body">
-          <ReplayCanvas s={s} replay={replay} onDone={skip} />
+          <ReplayCanvas s={s} replay={replay} paused={paused} onDone={skip} />
         </div>
         <div className="replay-foot">
-          <span className="replay-note">1× 回放 · {minute} 进球</span>
+          <span className="replay-note">{paused ? '已暂停' : '自动播放'} · {minute} · 前 14 秒</span>
+          <button className="btn ghost" onClick={toggleReplay} aria-pressed={paused}>
+            {paused ? '继续' : '暂停'}
+          </button>
           <button className="btn primary" onClick={skip}>
             跳过回放
           </button>

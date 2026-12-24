@@ -11,11 +11,12 @@ import type { MatchState } from './types';
 export function setupKickoff(s: MatchState): void {
   const side = s.nextKickoff;
   const other = opp(side);
+  s.lostAt = [-100, -100];
   s.counterUntil = [0, 0]; // 开球后不继承上一次球权的反击窗口
   clearIntents(s);
   const kickers = s.players
     .filter((q) => q.side === side && q.onPitch && q.role !== 'GK')
-    .sort((a, b) => toLocal(s, side, b.x, b.y)[0] - toLocal(s, side, a.x, a.y)[0]);
+    .sort((a, b) => b.slotU - a.slotU || Math.abs(a.slotW-CENTER_Y) - Math.abs(b.slotW-CENTER_Y));
   // 极端情况（被罚下太多）兜底：随便找个还在场上的人开球
   const taker = kickers[0] ?? s.players.find((q) => q.side === side && q.onPitch) ?? null;
   const mate = kickers[1] ?? null;
@@ -88,6 +89,7 @@ function crossIntoBox(s: MatchState, taker: { id: number; side: 0 | 1; x: number
     }
   }
   const d = dist(taker.x, taker.y, tx, ty);
+  s.stats[side].passMetres += d;
   taker.st.passes++;
   s.stats[side].passes++;
   s.ball.lastTouchSide = side;
@@ -146,6 +148,9 @@ export function executeRestart(s: MatchState): void {
   const dGoal = dist(r.x, r.y, gx, CENTER_Y);
   const [ru, rw] = toLocal(s, side, r.x, r.y);
 
+  for (const pl of s.players) {
+    if (pl.intentKind === 'box' || pl.intentKind === 'wall') pl.intentUntil = s.t + (r.type === 'penalty' ? 0.1 : 1.5);
+  }
   if (r.type === 'penalty') {
     shoot(s, taker, 'penalty');
     return;
@@ -179,7 +184,7 @@ export function executeRestart(s: MatchState): void {
     }
   }
   const throwIn = r.type === 'throwin';
-  const ch = bestPass(s, taker, 99, throwIn ? 24 : 55, throwIn ? 4 : 5);
+  const ch = bestPass(s, taker, 99, throwIn ? 24 : 55, throwIn ? 4 : 5, throwIn || r.type === 'goalkick');
   // 界外球、球门球直接发出的球不存在越位
   if (ch && (throwIn || r.type === 'goalkick')) ch.off = false;
   if (ch) {

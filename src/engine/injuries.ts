@@ -53,10 +53,11 @@ export function maybeInjure(s: MatchState, fouled: Player, fouler: Player, behin
 
   emit(s, 'injury', victim.side, victim.id, `${victim.name} 受伤无法坚持，被迫离场`, victim.x, victim.y);
   victim.injury = 'out';
-  const replaced = autoReplace(s, victim);
+  const replaced = s.aiSides[victim.side] && autoReplace(s, victim);
   if (!replaced) {
     // 名额用完或没有可用的同位置替补：少打一人
     victim.onPitch = false;
+    if (!s.aiSides[victim.side] && s.subsUsed[victim.side] < s.maxSubs) victim.needsReplacement = true;
     if (s.ball.owner === victim.id) {
       s.ball.owner = -1;
       s.ball.mode = 'loose';

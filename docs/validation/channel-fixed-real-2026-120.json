@@ -1,0 +1,165 @@
+{
+  "matchesPerCondition": 120,
+  "mode": "real",
+  "seed": 2026,
+  "teamPair": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "progChannel": 0.85,
+  "pairedByIndex": true,
+  "halfStrength": {
+    "channelBiasStrength": 0.5,
+    "metrics": {
+      "widePasses": {
+        "baseline": 243.742,
+        "candidate": 195.908,
+        "delta": -47.833,
+        "ci95": [
+          -51.385,
+          -44.281
+        ]
+      },
+      "cutbacks": {
+        "baseline": 4.433,
+        "candidate": 6.3,
+        "delta": 1.867,
+        "ci95": [
+          1.145,
+          2.588
+        ]
+      },
+      "passes": {
+        "baseline": 458.758,
+        "candidate": 496.925,
+        "delta": 38.167,
+        "ci95": [
+          31.439,
+          44.894
+        ]
+      },
+      "shots": {
+        "baseline": 6.217,
+        "candidate": 9.542,
+        "delta": 3.325,
+        "ci95": [
+          2.576,
+          4.074
+        ]
+      },
+      "onTarget": {
+        "baseline": 2.333,
+        "candidate": 3.2,
+        "delta": 0.867,
+        "ci95": [
+          0.403,
+          1.331
+        ]
+      },
+      "goals": {
+        "baseline": 0.683,
+        "candidate": 0.933,
+        "delta": 0.25,
+        "ci95": [
+          0.011,
+          0.489
+        ]
+      },
+      "xg": {
+        "baseline": 0.663,
+        "candidate": 1.004,
+        "delta": 0.341,
+        "ci95": [
+          0.225,
+          0.457
+        ]
+      },
+      "corners": {
+        "baseline": 3,
+        "candidate": 4.425,
+        "delta": 1.425,
+        "ci95": [
+          0.902,
+          1.948
+        ]
+      }
+    }
+  },
+  "disabled": {
+    "channelBiasStrength": 0,
+    "metrics": {
+      "widePasses": {
+        "baseline": 243.742,
+        "candidate": 155.517,
+        "delta": -88.225,
+        "ci95": [
+          -91.272,
+          -85.178
+        ]
+      },
+      "cutbacks": {
+        "baseline": 4.433,
+        "candidate": 8.525,
+        "delta": 4.092,
+        "ci95": [
+          3.277,
+          4.906
+        ]
+      },
+      "passes": {
+        "baseline": 458.758,
+        "candidate": 540.325,
+        "delta": 81.567,
+        "ci95": [
+          74.973,
+          88.16
+        ]
+      },
+      "shots": {
+        "baseline": 6.217,
+        "candidate": 11.95,
+        "delta": 5.733,
+        "ci95": [
+          4.903,
+          6.564
+        ]
+      },
+      "onTarget": {
+        "baseline": 2.333,
+        "candidate": 4.133,
+        "delta": 1.8,
+        "ci95": [
+          1.318,
+          2.282
+        ]
+      },
+      "goals": {
+        "baseline": 0.683,
+        "candidate": 1.383,
+        "delta": 0.7,
+        "ci95": [
+          0.42,
+          0.98
+        ]
+      },
+      "xg": {
+        "baseline": 0.663,
+        "candidate": 1.249,
+        "delta": 0.587,
+        "ci95": [
+          0.473,
+          0.701
+        ]
+      },
+      "corners": {
+        "baseline": 3,
+        "candidate": 5.4,
+        "delta": 2.4,
+        "ci95": [
+          1.886,
+          2.914
+        ]
+      }
+    }
+  }
+}

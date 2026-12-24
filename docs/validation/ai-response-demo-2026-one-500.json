@@ -1,0 +1,99 @@
+{
+  "pairs": 500,
+  "mode": "demo",
+  "seed": 2026,
+  "aiMode": "one",
+  "teams": [
+    "海港竞技",
+    "北岸联"
+  ],
+  "changed": {
+    "aiProtectMinute": {
+      "baseline": 60,
+      "candidate": 70
+    }
+  },
+  "metrics": {
+    "goals": {
+      "baseline": 2.858,
+      "candidate": 2.934,
+      "delta": 0.076,
+      "ci95": [
+        0.0021,
+        0.1499
+      ]
+    },
+    "shots": {
+      "baseline": 26.582,
+      "candidate": 26.864,
+      "delta": 0.282,
+      "ci95": [
+        0.0829,
+        0.4811
+      ]
+    },
+    "xg": {
+      "baseline": 2.8117,
+      "candidate": 2.8471,
+      "delta": 0.0355,
+      "ci95": [
+        0.0077,
+        0.0633
+      ]
+    },
+    "draw": {
+      "baseline": 0.274,
+      "candidate": 0.29,
+      "delta": 0.016,
+      "ci95": [
+        -0.0094,
+        0.0414
+      ]
+    },
+    "homeWin": {
+      "baseline": 0.382,
+      "candidate": 0.386,
+      "delta": 0.004,
+      "ci95": [
+        -0.0126,
+        0.0206
+      ]
+    },
+    "awayWin": {
+      "baseline": 0.344,
+      "candidate": 0.324,
+      "delta": -0.02,
+      "ci95": [
+        -0.0466,
+        0.0066
+      ]
+    },
+    "homeGoals": {
+      "baseline": 1.456,
+      "candidate": 1.508,
+      "delta": 0.052,
+      "ci95": [
+        -0.0033,
+        0.1073
+      ]
+    },
+    "awayGoals": {
+      "baseline": 1.402,
+      "candidate": 1.426,
+      "delta": 0.024,
+      "ci95": [
+        -0.0171,
+        0.0651
+      ]
+    },
+    "subs": {
+      "baseline": 3.426,
+      "candidate": 3.446,
+      "delta": 0.02,
+      "ci95": [
+        -0.018,
+        0.058
+      ]
+    }
+  }
+}

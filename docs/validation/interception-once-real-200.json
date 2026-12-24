@@ -1,0 +1,23 @@
+{
+  "matches": 200,
+  "mode": "real",
+  "seed": 2026,
+  "mean": {
+    "laneCuts": 51.705,
+    "laneCutRolls": 235.02,
+    "laneContacts": 279.075,
+    "laneRepeatFrames": 44.055,
+    "arrivalInterceptions": 115.755,
+    "interceptions": 167.46,
+    "passes": 1159.87,
+    "passesOk": 923.8,
+    "goals": 2.615,
+    "shots": 24.4,
+    "xg": 2.595
+  },
+  "repeatsPerContact": 0.158,
+  "repeatShareOfContactFrames": 15.8,
+  "rollInvariant": true,
+  "laneCutsPer100Passes": 4.46,
+  "accuracy": 0.796
+}

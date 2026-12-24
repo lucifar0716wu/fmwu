@@ -129,7 +129,7 @@ function Row({
   why: string;
 }) {
   const openDetail = useGame((g) => g.openDetail);
-  const rt = rating(p);
+  const rt = s.done ? p.st.rating : p.played ? rating(p) : 0;
   return (
     <div className={`prow ${selected ? 'on' : ''} ${why ? 'dis' : ''}`}>
       <button className="prow-main" onClick={onTap} title={why || undefined}>
@@ -142,7 +142,7 @@ function Row({
           <i style={{ width: `${Math.max(2, p.stamina * 100)}%`, background: staminaColor(p.stamina) }} />
         </span>
         <span className="prate" style={{ color: ratingColor(rt) }}>
-          {rt.toFixed(1)}
+          {rt ? rt.toFixed(1) : '—'}
         </span>
         {p.st.yellows > 0 && <span className="pcard y" />}
         {p.sentOff && <span className="pcard r" />}

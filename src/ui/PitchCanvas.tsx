@@ -199,6 +199,7 @@ export function drawPlayer(
   r: number,
   k: number,
   carrier: boolean,
+  showName = true,
 ): void {
   const team = s.teams[p.side];
   const fill = p.role === 'GK' ? kits(s)[p.side] : team.color;
@@ -265,17 +266,19 @@ export function drawPlayer(
   ctx.font = `700 ${Math.round(Math.max(6, br * 1.05))}px ${FONT}`;
   ctx.fillText(rt.toFixed(1), bx, by + 0.5);
 
-  // 名字（按宽度省略）
-  const fs = Math.max(8, Math.min(12, k * 1.55));
-  ctx.font = `600 ${Math.round(fs)}px ${FONT}`;
-  const label = fitText(ctx, shortName(p.name), Math.max(26, k * 15));
-  const tw = measure(ctx, label);
-  const ly = y + r + 4 + fs / 2;
-  ctx.fillStyle = 'rgba(8,14,22,0.55)';
-  roundRect(ctx, x - tw / 2 - 3, ly - fs / 2 - 1, tw + 6, fs + 2, 3);
-  ctx.fill();
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fillText(label, x, ly + 0.5);
+  if (showName) {
+    // 小屏只标记当前持球者，避免密集攻防时姓名互相遮挡。
+    const fs = Math.max(8, Math.min(12, k * 1.55));
+    ctx.font = `600 ${Math.round(fs)}px ${FONT}`;
+    const label = fitText(ctx, shortName(p.name), Math.max(26, k * 15));
+    const tw = measure(ctx, label);
+    const ly = y + r + 4 + fs / 2;
+    ctx.fillStyle = 'rgba(8,14,22,0.55)';
+    roundRect(ctx, x - tw / 2 - 3, ly - fs / 2 - 1, tw + 6, fs + 2, 3);
+    ctx.fill();
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillText(label, x, ly + 0.5);
+  }
 }
 
 export function drawBall(ctx: CanvasRenderingContext2D, x: number, y: number, z: number, k: number, held: boolean): void {
@@ -362,7 +365,8 @@ function draw(ctx: CanvasRenderingContext2D, W: number, H: number, s: MatchState
     const p = s.players[i];
     const x = ox + (view.px[i] + (view.x[i] - view.px[i]) * e) * k;
     const y = oy + (view.py[i] + (view.y[i] - view.py[i]) * e) * k;
-    drawPlayer(ctx, s, p, x, y, r, k, owner === p.id);
+    const carrier = owner === p.id;
+    drawPlayer(ctx, s, p, x, y, r, k, carrier, k >= 4.2 || carrier);
   }
 
   if (view.ready) {

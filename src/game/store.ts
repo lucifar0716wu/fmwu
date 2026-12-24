@@ -55,7 +55,18 @@ export interface GoalReplay {
   half: 1 | 2;
   clock: number;
   frames: ReplayFrame[];
+  kind?: 'goal' | 'event';
+  detail?: string;
 }
+
+export type WatchMode = 'instant' | 'goals' | 'key' | 'extended' | 'full';
+export const WATCH_MODES: { key: WatchMode; label: string }[] = [
+  { key: 'instant', label: '即时结果' },
+  { key: 'goals', label: '仅进球' },
+  { key: 'key', label: '关键镜头' },
+  { key: 'extended', label: '扩展镜头' },
+  { key: 'full', label: '完整比赛' },
+];
 
 /** 开球页的名单预览：赛前换人直接改这里，开球时原样交给引擎，保证所见即所得 */
 export interface Preview {
@@ -163,6 +174,8 @@ interface GameState {
   preFormationOff: [string, string];
 
   speed: Speed;
+  watchMode: WatchMode;
+  replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
   muted: boolean;
@@ -193,6 +206,7 @@ interface GameState {
   again: () => void;
   backToSetup: () => void;
   setSpeed: (v: Speed) => void;
+  setWatchMode: (mode: WatchMode) => void;
   skipToKey: () => void;
   skipToEnd: () => void;
   toggleMute: () => void;
@@ -203,6 +217,7 @@ interface GameState {
   openDetail: (id: number) => void;
   closeDetail: () => void;
   skipReplay: () => void;
+  toggleReplay: () => void;
   closeFull: () => void;
   openGuide: () => void;
   closeGuide: () => void;
@@ -235,8 +250,10 @@ interface GameState {
   tactics: (side: Side, patch: Partial<Tactics>) => void;
 }
 
-const REPLAY_MAX_SECONDS = 6;
-const REPLAY_MAX_FRAMES = 90;
+const REPLAY_MAX_SECONDS = 14;
+const REPLAY_MAX_FRAMES = 144;
+let watchUntil = 0;
+const replayedChain: [number, number] = [-1, -1];
 let poseHistory: ReplayFrame[] = [];
 let pendingReplay: GoalReplay | null = null;
 
@@ -265,13 +282,36 @@ function snapshotPose(s: MatchState): ReplayFrame {
 
 /** 只留当前活球阶段的最近几秒；死球/进球庆祝不进入回放，避免把上一次庆祝录进来 */
 function recordPose(s: MatchState): void {
-  if (s.phase === 'dead' || s.phase === 'half' || s.phase === 'full') {
-    poseHistory = [];
-    return;
-  }
   if (s.phase !== 'play') return;
   poseHistory.push(snapshotPose(s));
+  const cutoff = s.t - REPLAY_MAX_SECONDS;
+  while (poseHistory.length && poseHistory[0].t < cutoff) poseHistory.shift();
   if (poseHistory.length > REPLAY_MAX_FRAMES) poseHistory.splice(0, poseHistory.length - REPLAY_MAX_FRAMES);
+}
+
+function captureEventReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
+  if (s.done || e.type === 'goal') return null;
+  const chain = s.chains[e.side];
+  if (replayedChain[e.side] === chain) return null;
+  const frames = poseHistory.filter(f => f.t >= e.t - REPLAY_MAX_SECONDS && f.t <= e.t);
+  if (frames.length < 4) return null;
+  replayedChain[e.side] = chain;
+  return {
+    id: e.id, side: e.side, scorer: e.player, score: [s.stats[0].goals,s.stats[1].goals],
+    half: e.half, clock: e.clock, frames: [...frames], kind:'event', detail:e.detail,
+  };
+}
+
+function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
+  if (e.type === 'goal') return true;
+  if (mode === 'instant' || mode === 'full') return false;
+  if (mode === 'goals') return false;
+  if (e.type === 'shot') return e.xg >= (mode === 'key' ? 0.14 : 0.065) || !!e.oneOnOne;
+  if (mode === 'key') return e.type === 'save' || e.type === 'post' || e.type === 'penalty' ||
+    e.type === 'half' || e.type === 'full' || (e.type === 'card' && e.card === 'red');
+  return e.type === 'save' || e.type === 'post' || e.type === 'block' || e.type === 'corner' ||
+    e.type === 'penalty' || e.type === 'freekick' || e.type === 'offside' || e.type === 'sub' ||
+    e.type === 'injury' || e.type === 'advantage' || e.type === 'half' || e.type === 'full' || e.type === 'card';
 }
 
 function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
@@ -313,6 +353,8 @@ export const useGame = create<GameState>()((set, get) => ({
   preFormationOff: ['', ''],
 
   speed: 1,
+  watchMode: 'full',
+  replayPaused: false,
   skipping: false,
   simBusy: false,
   muted: false,
@@ -441,6 +483,8 @@ export const useGame = create<GameState>()((set, get) => ({
       st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles, st.preFormationOff);
     const teams = built.teams;
     const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
+    watchUntil = 0;
+    replayedChain[0] = replayedChain[1] = -1;
     // 玩家手控选中的一侧，另一侧交给 AI 自动换人/变阵
     s.aiSides = [st.controlledSide !== 0, st.controlledSide !== 1];
     startMatch(s);
@@ -466,6 +510,8 @@ export const useGame = create<GameState>()((set, get) => ({
       warnings: built.warnings,
       seed,
       speed: 1,
+      watchMode: 'full',
+      replayPaused: false,
       skipping: false,
       simBusy: false,
       fullOpen: false,
@@ -507,7 +553,20 @@ export const useGame = create<GameState>()((set, get) => ({
   setSpeed: (v) => {
     const s = get().match;
     if (!s || s.done) return;
-    set({ speed: v, skipping: false });
+    watchUntil = 0;
+    set({ speed: v, skipping: false, watchMode: 'full' });
+  },
+
+  setWatchMode: (mode) => {
+    const st = get();
+    if (!st.match || st.match.done || st.simBusy) return;
+    watchUntil = 0;
+    if (mode === 'instant') {
+      set({ watchMode: mode, skipping:false, replay:null, replayPaused:false });
+      get().skipToEnd();
+      return;
+    }
+    set({ watchMode:mode, speed:1, skipping:mode!=='full', replayPaused:false });
   },
 
   skipToKey: () => {
@@ -515,7 +574,8 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!st.match || st.match.done || st.simBusy) return;
     // 庆祝/回放期间不允许快进，保证进球后的画面固定 1×
     if (st.match.phase === 'goal' || st.replay || pendingReplay) return;
-    set({ skipping: true, hint: '' });
+    watchUntil = 0;
+    set({ skipping: true, watchMode:'full', hint: '' });
   },
 
   skipToEnd: () => {
@@ -558,7 +618,12 @@ export const useGame = create<GameState>()((set, get) => ({
   selectOff: (id) => set((s) => ({ selOff: s.selOff === id ? -1 : id, hint: '' })),
   openDetail: (detailId) => set({ detailId }),
   closeDetail: () => set({ detailId: -1 }),
-  skipReplay: () => set({ replay: null }),
+  skipReplay: () => {
+    const s = get().match;
+    if (s && get().watchMode !== 'full') watchUntil = s.t + 2.6;
+    set({ replay:null, replayPaused:false });
+  },
+  toggleReplay: () => set(st => ({ replayPaused:!st.replayPaused })),
   closeFull: () => set({ fullOpen: false }),
   openGuide: () =>
     set((s) => {
@@ -889,10 +954,24 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
     const e = ev[i];
     feedBuf.push({ id: e.id, e });
     if (!quiet) sound.onEvent(e, s);
-    if (KEY_EVENTS.has(e.type)) hit = e;
+    // 普通远射不打断关键镜头节奏，只停在有威胁的射门或确定事件上。
+    const gs = useGame.getState();
+    const targetEvent = gs.skipping && gs.watchMode !== 'full'
+      ? watchQualifies(gs.watchMode,e)
+      : gs.watchMode === 'full' && gs.skipping
+        ? KEY_EVENTS.has(e.type) && (e.type !== 'shot' || e.xg >= 0.12)
+        : gs.watchMode !== 'full' ? watchQualifies(gs.watchMode,e) : false;
+    if (targetEvent) hit = e;
     if (e.type === 'goal') {
       const replay = captureGoalReplay(s, e);
       if (replay) pendingReplay = replay;
+    } else {
+      const state = useGame.getState();
+      const replayEvent = state.watchMode === 'full' ? state.skipping && watchQualifies('key',e) : watchQualifies(state.watchMode,e);
+      if (replayEvent) {
+        const replay = captureEventReplay(s, e);
+        if (replay) pendingReplay = replay;
+      }
     }
   }
   readPos = ev.length;
@@ -951,6 +1030,7 @@ function skipStep(s: MatchState): void {
       return;
     }
     lastSig = signature(s);
+    if (useGame.getState().watchMode !== 'full') watchUntil = s.t + 2.6;
     useGame.setState((prev) => ({ skipping: false, speed: 1, feed: feedBuf.slice(), frame: prev.frame + 1 }));
   } else {
     feedDirty = false;
@@ -980,6 +1060,15 @@ function frame(now: number): void {
       feed: feedBuf.slice(),
       frame: prev.frame + 1,
     }));
+    return;
+  }
+  if (st.watchMode !== 'full' && !st.skipping && !s.done && s.t >= watchUntil) {
+    if (st.watchMode === 'instant') {
+      st.skipToEnd();
+      return;
+    }
+    useGame.setState({ skipping:true, speed:1 });
+    skipStep(s);
     return;
   }
   if (st.skipping) {

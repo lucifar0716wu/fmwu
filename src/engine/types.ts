@@ -41,6 +41,7 @@ export interface RoleMods {
   runFar: number;
   dropRun: number;
   press: number;
+  defend: number;
   sweep: number;
   crossBias: number;
   progBias: number;
@@ -91,7 +92,7 @@ export interface Tactics {
 
 export type PassKind = 'ground' | 'lofted' | 'cross' | 'throw' | 'clear';
 export type ShotKind = 'open' | 'header' | 'freekick' | 'penalty';
-export type ShotResult = 'goal' | 'saved' | 'off' | 'blocked';
+export type ShotResult = 'goal' | 'saved' | 'off' | 'blocked' | 'post';
 export type RestartType = 'kickoff' | 'throwin' | 'goalkick' | 'corner' | 'freekick' | 'penalty';
 export type Phase = 'dead' | 'play' | 'goal' | 'half' | 'full';
 export type EventType =
@@ -100,6 +101,7 @@ export type EventType =
   | 'shot'
   | 'goal'
   | 'save'
+  | 'post'
   | 'miss'
   | 'block'
   | 'corner'
@@ -221,6 +223,10 @@ export interface Team {
 }
 
 export interface PlayerStats {
+  goalsFor: number;
+  seconds: number;
+  conceded: number;
+  shotsFacedXg: number;
   goals: number;
   assists: number;
   shots: number;
@@ -267,6 +273,7 @@ export interface Player extends PlayerDef {
   injury: '' | 'knock' | 'out';
   /** 轻伤影响结束的引擎时间（s.t） */
   knockUntil: number;
+  needsReplacement?: boolean;
   /** 当前角色和职责换算出的引擎修正（默认角色/职责为全 0） */
   roleMods: RoleMods;
   intentKind: IntentKind;
@@ -286,6 +293,7 @@ export interface ShotInfo {
   xg: number;
   kind: ShotKind;
   gk: number;
+  blocker?: number;
 }
 
 export interface Flight {
@@ -336,8 +344,33 @@ export interface Restart {
   at: number;
 }
 
+export interface MatchTimelinePoint {
+  minute: number;
+  score: [number, number];
+  xg: [number, number];
+  shots: [number, number];
+  possessionTicks: [number, number];
+}
+
 export interface TeamStats {
+  passMetres: number;
+  shortPasses: number;
+  directPasses: number;
+  widePasses: number;
+  switches: number;
+  backPasses: number;
+  cutbacks: number;
+  pressTicks: number;
+  highPressTicks: number;
+  lineSum: number;
+  lineSamples: number;
+  highWins: number;
+  counters: number;
+  duelAttempts: number;
   goals: number;
+  /** 球队平均评分的累计值 */
+  ratingSum: number;
+  ratedPlayers: number;
   shots: number;
   onTarget: number;
   xg: number;
@@ -372,6 +405,12 @@ export interface MatchEvent {
   xg: number;
   card: '' | 'yellow' | 'red';
   detail: string;
+  attackW?: number;
+  changes?: string[];
+  shotKind?: ShotKind;
+  result?: ShotResult;
+  attackDir?: number;
+  oneOnOne?: boolean;
 }
 
 export interface RNGLike {
@@ -395,6 +434,14 @@ export interface PendingOffside {
   expires: number;
 }
 
+export interface CoachState {
+  nextCheck: number;
+  nextChange: number;
+  nextSub: number;
+  lastMen: number;
+  base?: Tactics;
+  plan: string;
+}
 export interface MatchState {
   rng: RNGLike;
   p: Params;
@@ -436,6 +483,7 @@ export interface MatchState {
   firstKick: Side;
   /** 反击窗口截止时间（s.t），0 表示没有反击 */
   counterUntil: [number, number];
+  lostAt: [number, number];
   /** 各位置线的阵型平均深度 [GK, DEF, MID, FWD] */
   lineU: [number[], number[]];
   /** 当前阵型名（持球阵型，换阵型后更新） */
@@ -457,10 +505,14 @@ export interface MatchState {
   aiSides: [boolean, boolean];
   /** AI 是否已因落后变过阵（每队一次性） */
   aiFormationShifted: [boolean, boolean];
+  /** AI 本场是否曾调整心态（仅统计） */
+  aiMentalityShifted: [boolean, boolean];
+  coach: [CoachState, CoachState];
   /** 渲染层的时间累加器 */
   acc: number;
   /** 画面需要硬切（球员瞬移）时置 true，由渲染层消费 */
   cut: boolean;
+  timeline: MatchTimelinePoint[];
   done: boolean;
 }
 
@@ -558,6 +610,8 @@ export interface Params {
   laneCutBase: number;
   airCutBase: number;
   progW: number;
+  /** 推进通道偏好对传球目标评分的倍率（0 关闭，1 为原始强度） */
+  channelBiasStrength: number;
   xgW: number;
   /** 球附近、站在球门一侧的防守人一起上抢的距离（米） */
   engageDist: number;
@@ -666,7 +720,9 @@ export interface Params {
   drawHoldMin: number;
   /** 保平模式下射门门槛的倍率（1=关闭；>1 表示更少起脚） */
   drawHoldK: number;
-  /** 主队（side 0）射门的 xG 乘数加成，0.08 = +8% */
+  /** AI 开始用领先心态控节奏的比赛分钟，默认 60′ */
+  aiProtectMinute: number;
+  /** 主场终结修正，点球除外，不改变机会 xG */
   homeAdv: number;
   /** 主队（side 0）射门门槛的折扣，0.1 = 主队起脚的 xG 门槛低 10%（真实数据里主队射门数也更多） */
   homeShotK: number;

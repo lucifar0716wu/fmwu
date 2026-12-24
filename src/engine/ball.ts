@@ -6,6 +6,9 @@ import { DBG } from './debug';
 import { tacMods } from './tactics';
 import type { Flight, IntentKind, MatchState, PassKind, Player, RestartType, Role, ShotInfo, Side } from './types';
 
+/** 只用于诊断步长重复曝光，不参与随机数，也不挂到可序列化的比赛状态上。 */
+const laneContacts = new WeakMap<Flight, Set<number>>();
+
 export function setIntent(s: MatchState, pl: Player, kind: IntentKind, x: number, y: number, dur: number): void {
   pl.intentKind = kind;
   pl.intentX = x;
@@ -47,10 +50,16 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
     // 在本方半场/中场抢回球权：进入一段反击窗口
     const [wu] = toLocal(s, pl.side, s.ball.x, s.ball.y);
     s.counterUntil[lost] = 0;
+    s.lostAt[lost] = s.t;
+    if (wu > 70) s.stats[pl.side].highWins++;
+    for (const runner of s.players) {
+      if (runner.intentKind && runner.intentKind !== 'dive') runner.intentUntil = 0;
+    }
     const ctm = tacMods(s, pl.side);
     if (wu < 60 && ctm.counterOn > 0) {
       s.counterUntil[pl.side] = s.t + p.counterDur * ctm.counterDurK;
       DBG.counterStarts++;
+      s.stats[pl.side].counters++;
     }
   }
   const tmHere = tacMods(s, pl.side);
@@ -60,9 +69,23 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
   s.decideAt = s.t + th;
   pl.intentKind = '';
   pl.intentUntil = 0;
-  // 默认继续朝前带，等决策时再改
-  pl.tx = pl.role === 'GK' ? pl.x : clamp(pl.x + s.dir[pl.side] * 6, 1, PITCH_L - 1);
-  pl.ty = pl.y;
+  // 接球先顺来球方向卸力。贴身时侧身护球，避免每次触球都自动向球门冲刺。
+  let closest = 8;
+  let awayY = 0;
+  for (const q of s.players) {
+    if (!q.onPitch || q.side === pl.side) continue;
+    const d = dist(pl.x, pl.y, q.x, q.y);
+    if (d < closest) {
+      closest = d;
+      awayY = (pl.y - q.y) / Math.max(d, 0.2);
+    }
+  }
+  const pressure = clamp(1 - closest / 5, 0, 1);
+  const control = clamp(1.06 - (pl.attr.firstTouch - 10) * 0.024, 0.78, 1.25);
+  if (think && pl.role !== 'GK') s.decideAt = s.t + th * (1 - 0.45 * pressure) * control;
+  const carry = pl.role === 'GK' ? 0 : 3.75 * (1 - pressure) + (s.counterUntil[pl.side] > s.t ? 1.8 : 0);
+  pl.tx = clamp(pl.x + s.dir[pl.side] * carry, 0.6, PITCH_L - 0.6);
+  pl.ty = clamp(pl.y + awayY * pressure * 1.2, 0.6, PITCH_W - 0.6);
 }
 
 export interface KickOpts {
@@ -357,7 +380,7 @@ function arrangePenalty(s: MatchState, side: Side): void {
     if (!q.onPitch || q.role === 'GK' || q.id === taker) continue;
     // 两边都按罚球方的坐标系摆到同一个球门口
     const [x, y] = toWorld(s, side, PITCH_L - rng.range(17, 24), CENTER_Y + rng.range(-20, 20));
-    setIntent(s, q, 'box', x, y, 6);
+    setIntent(s, q, 'box', x, y, (s.restart?.at ?? s.t) - s.t + 0.3);
     snapTo(q, x, y);
   }
 }
@@ -410,6 +433,11 @@ export function setRestart(
   b.vz = 0;
   b.z = 0;
   s.offsidePending = null;
+  s.possSide = side;
+  s.counterUntil = [0, 0];
+  s.lostAt = [-100, -100];
+  s.lastPassFrom = s.lastPassTo = -1;
+  s.lastPassT = -100;
   clearIntents(s);
 
   let bx = clamp(x, 0, PITCH_L);
@@ -507,6 +535,14 @@ export function setRestart(
     penalty: '点球',
   };
   emit(s, type, side, taker.id, label[type]);
+  if (type === 'penalty') {
+    const keeper = gkOf(s, opp(side));
+    if (keeper) {
+      const gx = attackX(s, side);
+      snapTo(keeper, gx, CENTER_Y);
+      setIntent(s, keeper, 'wall', gx, CENTER_Y, delay);
+    }
+  }
   if (type === 'corner') arrangeBox(s, side, 5);
   else if (type === 'penalty') arrangePenalty(s, side);
   else if (type === 'freekick') {
@@ -542,6 +578,19 @@ function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
     const d = dist(o.x, o.y, b.x, b.y);
     if (f.kind === 'ground') {
       if (d < 0.95 && prog > 0.12 && prog < 0.96) {
+        let seen = laneContacts.get(f);
+        if (!seen) {
+          seen = new Set<number>();
+          laneContacts.set(f, seen);
+        }
+        DBG.laneContactFrames++;
+        if (seen.has(o.id)) {
+          DBG.laneRepeatFrames++;
+          // 一条传球轨迹上每名后卫只有一次争截机会，避免 10 Hz 步长反复重掷。
+          continue;
+        }
+        seen.add(o.id);
+        DBG.laneCutRolls++;
         if (
           s.rng.chance(
             s.p.laneCutBase + 0.02 * (o.attr.defending - 10) + 0.012 * (o.attr.anticipation - 10),

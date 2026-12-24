@@ -1,0 +1,23 @@
+{
+  "pairs": 50,
+  "matches": 200,
+  "balanced": [
+    "team side",
+    "first kickoff"
+  ],
+  "means": {
+    "sourceGoals": 1.405,
+    "mirrorGoals": 1.405,
+    "sourceShots": 12.735,
+    "mirrorShots": 12.735,
+    "side0Goals": 1.61,
+    "side1Goals": 1.2
+  },
+  "sourceMinusMirrorGoals": {
+    "delta": 0,
+    "ci95": [
+      0,
+      0
+    ]
+  }
+}

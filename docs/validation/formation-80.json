@@ -1,0 +1,328 @@
+{
+  "pairs": 80,
+  "seed": 2026,
+  "teamSeed": 5512026,
+  "baseFormation": "4-4-2",
+  "changedSideBalanced": true,
+  "firstKickBalanced": true,
+  "scenarios": [
+    {
+      "formation": "4-3-3",
+      "pairs": 80,
+      "metrics": {
+        "goals": {
+          "base": 1.188,
+          "test": 1.5,
+          "delta": 0.313,
+          "ci95": [
+            -0.062,
+            0.687
+          ],
+          "signal": false
+        },
+        "shots": {
+          "base": 12.5,
+          "test": 14,
+          "delta": 1.5,
+          "ci95": [
+            0.273,
+            2.727
+          ],
+          "signal": true
+        },
+        "xg": {
+          "base": 1.163,
+          "test": 1.475,
+          "delta": 0.311,
+          "ci95": [
+            0.159,
+            0.463
+          ],
+          "signal": true
+        },
+        "passes": {
+          "base": 678.625,
+          "test": 598.788,
+          "delta": -79.838,
+          "ci95": [
+            -90.956,
+            -68.719
+          ],
+          "signal": true
+        },
+        "passLength": {
+          "base": 17.42,
+          "test": 19.669,
+          "delta": 2.249,
+          "ci95": [
+            2.115,
+            2.384
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "base": 0.771,
+          "test": 0.751,
+          "delta": -0.021,
+          "ci95": [
+            -0.025,
+            -0.016
+          ],
+          "signal": true
+        },
+        "possession": {
+          "base": 0.497,
+          "test": 0.494,
+          "delta": -0.004,
+          "ci95": [
+            -0.009,
+            0.002
+          ],
+          "signal": false
+        },
+        "corners": {
+          "base": 4.362,
+          "test": 5.425,
+          "delta": 1.063,
+          "ci95": [
+            0.123,
+            2.002
+          ],
+          "signal": true
+        },
+        "fouls": {
+          "base": 13.625,
+          "test": 12.713,
+          "delta": -0.912,
+          "ci95": [
+            -1.893,
+            0.068
+          ],
+          "signal": false
+        },
+        "tackles": {
+          "base": 32.725,
+          "test": 29.387,
+          "delta": -3.337,
+          "ci95": [
+            -4.988,
+            -1.687
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "formation": "4-2-3-1",
+      "pairs": 80,
+      "metrics": {
+        "goals": {
+          "base": 1.188,
+          "test": 0.925,
+          "delta": -0.263,
+          "ci95": [
+            -0.587,
+            0.062
+          ],
+          "signal": false
+        },
+        "shots": {
+          "base": 12.5,
+          "test": 10.313,
+          "delta": -2.188,
+          "ci95": [
+            -3.425,
+            -0.95
+          ],
+          "signal": true
+        },
+        "xg": {
+          "base": 1.163,
+          "test": 0.902,
+          "delta": -0.261,
+          "ci95": [
+            -0.399,
+            -0.123
+          ],
+          "signal": true
+        },
+        "passes": {
+          "base": 678.625,
+          "test": 563.587,
+          "delta": -115.037,
+          "ci95": [
+            -125.936,
+            -104.139
+          ],
+          "signal": true
+        },
+        "passLength": {
+          "base": 17.42,
+          "test": 19.442,
+          "delta": 2.022,
+          "ci95": [
+            1.887,
+            2.157
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "base": 0.771,
+          "test": 0.744,
+          "delta": -0.027,
+          "ci95": [
+            -0.032,
+            -0.022
+          ],
+          "signal": true
+        },
+        "possession": {
+          "base": 0.497,
+          "test": 0.447,
+          "delta": -0.051,
+          "ci95": [
+            -0.056,
+            -0.045
+          ],
+          "signal": true
+        },
+        "corners": {
+          "base": 4.362,
+          "test": 4.037,
+          "delta": -0.325,
+          "ci95": [
+            -1.21,
+            0.56
+          ],
+          "signal": false
+        },
+        "fouls": {
+          "base": 13.625,
+          "test": 14.287,
+          "delta": 0.662,
+          "ci95": [
+            -0.395,
+            1.72
+          ],
+          "signal": false
+        },
+        "tackles": {
+          "base": 32.725,
+          "test": 32.388,
+          "delta": -0.338,
+          "ci95": [
+            -1.874,
+            1.199
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "formation": "3-5-2",
+      "pairs": 80,
+      "metrics": {
+        "goals": {
+          "base": 1.188,
+          "test": 1.137,
+          "delta": -0.05,
+          "ci95": [
+            -0.348,
+            0.248
+          ],
+          "signal": false
+        },
+        "shots": {
+          "base": 12.5,
+          "test": 12.3,
+          "delta": -0.2,
+          "ci95": [
+            -1.357,
+            0.957
+          ],
+          "signal": false
+        },
+        "xg": {
+          "base": 1.163,
+          "test": 1.131,
+          "delta": -0.032,
+          "ci95": [
+            -0.168,
+            0.103
+          ],
+          "signal": false
+        },
+        "passes": {
+          "base": 678.625,
+          "test": 696.413,
+          "delta": 17.788,
+          "ci95": [
+            6.765,
+            28.81
+          ],
+          "signal": true
+        },
+        "passLength": {
+          "base": 17.42,
+          "test": 16.91,
+          "delta": -0.51,
+          "ci95": [
+            -0.61,
+            -0.41
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "base": 0.771,
+          "test": 0.774,
+          "delta": 0.003,
+          "ci95": [
+            -0.001,
+            0.007
+          ],
+          "signal": false
+        },
+        "possession": {
+          "base": 0.497,
+          "test": 0.498,
+          "delta": 0.001,
+          "ci95": [
+            -0.004,
+            0.006
+          ],
+          "signal": false
+        },
+        "corners": {
+          "base": 4.362,
+          "test": 4.487,
+          "delta": 0.125,
+          "ci95": [
+            -0.739,
+            0.989
+          ],
+          "signal": false
+        },
+        "fouls": {
+          "base": 13.625,
+          "test": 13.012,
+          "delta": -0.613,
+          "ci95": [
+            -1.597,
+            0.372
+          ],
+          "signal": false
+        },
+        "tackles": {
+          "base": 32.725,
+          "test": 32.462,
+          "delta": -0.263,
+          "ci95": [
+            -1.893,
+            1.368
+          ],
+          "signal": false
+        }
+      }
+    }
+  ]
+}

@@ -20,6 +20,10 @@ export interface EngineCounters {
   arriveHeaderShot: number;
   arriveHeaderClear: number;
   laneCuts: number;
+  laneCutRolls: number;
+  /** 飞行中落入拦截半径的步数，以及同一防守者在同一传球上的重复曝光步数 */
+  laneContactFrames: number;
+  laneRepeatFrames: number;
   airCuts: number;
   takeBall: number;
   /** 反击窗口出现次数（在本方半场/中场抢回球权） */
@@ -58,6 +62,9 @@ export const DBG: EngineCounters = {
   arriveHeaderShot: 0,
   arriveHeaderClear: 0,
   laneCuts: 0,
+  laneCutRolls: 0,
+  laneContactFrames: 0,
+  laneRepeatFrames: 0,
   airCuts: 0,
   takeBall: 0,
   counterStarts: 0,

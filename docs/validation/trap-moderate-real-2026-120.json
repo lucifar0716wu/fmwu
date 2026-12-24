@@ -1,0 +1,263 @@
+{
+  "pairs": 120,
+  "mode": "real",
+  "seed": 2026,
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "opponentAI": false,
+  "pairedByIndex": true,
+  "wideAttack": {
+    "progChannel": 0.85,
+    "trap": {
+      "baseline": 0.5,
+      "candidate": 0.65
+    },
+    "metrics": {
+      "widePasses": {
+        "baseline": 158.917,
+        "target": 148.042,
+        "delta": -10.875,
+        "ci95": [
+          -14.639,
+          -7.111
+        ]
+      },
+      "passes": {
+        "baseline": 631.117,
+        "target": 626.192,
+        "delta": -4.925,
+        "ci95": [
+          -14.454,
+          4.604
+        ]
+      },
+      "passesOk": {
+        "baseline": 512.633,
+        "target": 508.183,
+        "delta": -4.45,
+        "ci95": [
+          -13.668,
+          4.768
+        ]
+      },
+      "passAccuracy": {
+        "baseline": 0.812,
+        "target": 0.811,
+        "delta": -0.001,
+        "ci95": [
+          -0.004,
+          0.003
+        ]
+      },
+      "opponentPossession": {
+        "baseline": 0.522,
+        "target": 0.522,
+        "delta": 0,
+        "ci95": [
+          -0.005,
+          0.005
+        ]
+      },
+      "interceptions": {
+        "baseline": 87.267,
+        "target": 88.775,
+        "delta": 1.508,
+        "ci95": [
+          -0.645,
+          3.662
+        ]
+      },
+      "shots": {
+        "baseline": 6.933,
+        "target": 8.633,
+        "delta": 1.7,
+        "ci95": [
+          1.002,
+          2.398
+        ]
+      },
+      "onTarget": {
+        "baseline": 2.217,
+        "target": 2.975,
+        "delta": 0.758,
+        "ci95": [
+          0.379,
+          1.138
+        ]
+      },
+      "xg": {
+        "baseline": 0.657,
+        "target": 0.853,
+        "delta": 0.197,
+        "ci95": [
+          0.104,
+          0.29
+        ]
+      },
+      "goals": {
+        "baseline": 0.583,
+        "target": 0.917,
+        "delta": 0.333,
+        "ci95": [
+          0.127,
+          0.54
+        ]
+      },
+      "corners": {
+        "baseline": 3.125,
+        "target": 3.733,
+        "delta": 0.608,
+        "ci95": [
+          0.038,
+          1.179
+        ]
+      },
+      "tackles": {
+        "baseline": 29.358,
+        "target": 29.117,
+        "delta": -0.242,
+        "ci95": [
+          -1.551,
+          1.068
+        ]
+      },
+      "fouls": {
+        "baseline": 12.367,
+        "target": 12.767,
+        "delta": 0.4,
+        "ci95": [
+          -0.423,
+          1.223
+        ]
+      }
+    }
+  },
+  "centralAttack": {
+    "progChannel": 0.15,
+    "trap": {
+      "baseline": 0.5,
+      "candidate": 0.35
+    },
+    "metrics": {
+      "widePasses": {
+        "baseline": 71.742,
+        "target": 24.2,
+        "delta": -47.542,
+        "ci95": [
+          -51.553,
+          -43.53
+        ]
+      },
+      "passes": {
+        "baseline": 674.458,
+        "target": 164.7,
+        "delta": -509.758,
+        "ci95": [
+          -529.875,
+          -489.642
+        ]
+      },
+      "passesOk": {
+        "baseline": 551.117,
+        "target": 136.242,
+        "delta": -414.875,
+        "ci95": [
+          -431.691,
+          -398.059
+        ]
+      },
+      "passAccuracy": {
+        "baseline": 0.817,
+        "target": 0.824,
+        "delta": 0.007,
+        "ci95": [
+          0.002,
+          0.013
+        ]
+      },
+      "opponentPossession": {
+        "baseline": 0.515,
+        "target": 0.925,
+        "delta": 0.41,
+        "ci95": [
+          0.399,
+          0.42
+        ]
+      },
+      "interceptions": {
+        "baseline": 105.842,
+        "target": 23.342,
+        "delta": -82.5,
+        "ci95": [
+          -86.04,
+          -78.96
+        ]
+      },
+      "shots": {
+        "baseline": 8.583,
+        "target": 1.275,
+        "delta": -7.308,
+        "ci95": [
+          -7.889,
+          -6.728
+        ]
+      },
+      "onTarget": {
+        "baseline": 2.792,
+        "target": 0.35,
+        "delta": -2.442,
+        "ci95": [
+          -2.782,
+          -2.101
+        ]
+      },
+      "xg": {
+        "baseline": 0.871,
+        "target": 0.116,
+        "delta": -0.755,
+        "ci95": [
+          -0.834,
+          -0.676
+        ]
+      },
+      "goals": {
+        "baseline": 0.867,
+        "target": 0.125,
+        "delta": -0.742,
+        "ci95": [
+          -0.918,
+          -0.566
+        ]
+      },
+      "corners": {
+        "baseline": 3.65,
+        "target": 0.617,
+        "delta": -3.033,
+        "ci95": [
+          -3.482,
+          -2.585
+        ]
+      },
+      "tackles": {
+        "baseline": 33.55,
+        "target": 5.9,
+        "delta": -27.65,
+        "ci95": [
+          -28.995,
+          -26.305
+        ]
+      },
+      "fouls": {
+        "baseline": 13.017,
+        "target": 2.8,
+        "delta": -10.217,
+        "ci95": [
+          -10.941,
+          -9.492
+        ]
+      }
+    }
+  }
+}

@@ -12,12 +12,11 @@
  *   demo  虚构球队
  *   real  强制真实球员
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { createMatch, demoTeams, runToEnd, startMatch, RNG, DEFAULT_PARAMS } from '../src/engine/engine';
+import { existsSync } from 'node:fs';
+import { runToEnd, startMatch, DEFAULT_PARAMS } from '../src/engine/engine';
 import { DBG, resetDbg } from '../src/engine/debug';
 import type { MatchState, Params, Team } from '../src/engine/types';
-import { MemoryRadarSource, type RadarProfile } from '../src/data/radar';
-import { buildSquad, extraFromSource, type ExtraAttr } from '../src/data/sofascore';
+import { fixture, realTeams } from './lib/fixtures';
 import { emptyTally, KPI_ROWS, printScoreDist, SPLIT_ROWS, toKpi, type Kpi, type Tally } from './lib/kpi';
 import { readCsvPool } from './baseline';
 
@@ -47,47 +46,12 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] !== '--set') continue;
   for (const kv of (args[i + 1] ?? '').split(',')) {
     const [k, v] = kv.split('=');
-    if (k && v !== undefined && k.trim() !== '' && Number.isFinite(Number(v))) overrides[k.trim()] = Number(v);
+    if (!(k.trim() in DEFAULT_PARAMS) || !v?.trim() || !Number.isFinite(+v)) throw Error('参数错误 ' + kv);
+    if (k.trim() in overrides) throw Error('重复参数 ' + k + '，多组实验请用 sweep.ts 或 batch.ts 分别运行');
+    overrides[k.trim()] = +v;
   }
 }
 const params: Params = { ...DEFAULT_PARAMS, ...overrides };
-
-function realTeams(onlyLeagues: Set<string> | null): Team[] | null {
-  const path = process.env.RADAR_PATH || 'public/data/radar.json';
-  if (!existsSync(path)) return null;
-  const data = JSON.parse(readFileSync(path, 'utf8')) as {
-    source: string;
-    players: RadarProfile[];
-    extras: Record<string, Record<string, number>>;
-  };
-  const source = new MemoryRadarSource(data.players, data.source, data.extras);
-  const colors = ['#d6453d', '#2f6fd6', '#3fb950', '#d29922', '#8b5cf6', '#f85149', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48'];
-  let names = source.teams();
-  if (onlyLeagues) {
-    const leagueOf = new Map<string, string>();
-    for (const p of data.players) {
-      if (p.league) leagueOf.set(p.team, p.league);
-    }
-    names = names.filter((n) => onlyLeagues.has(leagueOf.get(n) ?? ''));
-    if (names.length < 2) return null;
-  }
-  return names.map((name, i) => {
-    const profiles = source.byTeam(name);
-    const extras: Record<string, ExtraAttr> = {};
-    for (const p of profiles) {
-      const e = extraFromSource(source, p.id);
-      if (e) extras[p.id] = e;
-    }
-    return buildSquad(profiles, {
-      name,
-      short: `T${i}`,
-      color: colors[i % colors.length],
-      color2: '#ffffff',
-      formation: i % 2 === 0 ? '4-3-3' : '4-4-2',
-      extras,
-    }).team;
-  });
-}
 
 function tallyMatch(t: Tally, s: MatchState): void {
   const [a, b] = s.stats;
@@ -131,18 +95,10 @@ function tallyMatch(t: Tally, s: MatchState): void {
 
 export function simulate(n: number, params: Params, teams: Team[] | null, seed: number): Tally {
   const t = emptyTally();
+  let lastProgress = Date.now();
+  const progressEvery = Math.max(1, Math.floor(n / 20));
   for (let i = 0; i < n; i++) {
-    const rng = new RNG(seed * 1000003 + i);
-    let pair: [Team, Team];
-    if (teams && teams.length >= 2) {
-      const h = teams[Math.floor(rng.next() * teams.length)];
-      let aw = teams[Math.floor(rng.next() * teams.length)];
-      if (aw === h) aw = teams[(teams.indexOf(h) + 1) % teams.length];
-      pair = [h, aw];
-    } else {
-      pair = demoTeams(rng);
-    }
-    const s = createMatch(pair, seed * 7919 + i, params, (i % 2) as 0 | 1);
+    const s = fixture(i, seed, teams, params);
     startMatch(s);
     runToEnd(s);
     if (!s.done) {
@@ -150,6 +106,13 @@ export function simulate(n: number, params: Params, teams: Team[] | null, seed: 
       continue;
     }
     tallyMatch(t, s);
+    if ((i + 1) % progressEvery === 0 || i + 1 === n) {
+      const now = Date.now();
+      if (now - lastProgress >= 2000 || i + 1 === n) {
+        console.log(`模拟进度 ${i + 1}/${n}`);
+        lastProgress = now;
+      }
+    }
   }
   return t;
 }

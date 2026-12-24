@@ -15,18 +15,24 @@ export function updateDuels(s: MatchState): void {
   if (c.role === 'GK' && inBox(c.x, c.y, ownX(s, c.side))) return;
   const dirx = s.dir[c.side];
   for (const o of s.players) {
-    if (o.side === c.side || !o.onPitch || s.t < o.stun || s.t < o.tackleReady) continue;
+    if (o.role === 'GK' || o.side === c.side || !o.onPitch || s.t < o.stun || s.t < o.tackleReady) continue;
     const d = dist(o.x, o.y, c.x, c.y);
     if (d > p.tackleRange) continue;
     // 到位不等于下脚：大部分时间只是卡位
-    if (!rng.chance(p.tackleTry)) continue;
+    // 下脚需要真实贴近，协防者先封路。抢断成功后原持球人有恢复时间。
+    const press = o.isPresser ? 1 : o.isCover ? 0.7 : 0.5;
+    const reach = clamp(1.5 - d / p.tackleRange, 0.5, 1.3);
+    if (!rng.chance(p.tackleTry * press * reach * (0.7 + 0.6 * s.tactics[o.side].pressing))) continue;
+    s.stats[o.side].duelAttempts++;
     o.tackleReady = s.t + p.tackleCooldown * (o.traits?.includes('presser') ? 0.75 : 1);
     DBG.tackleAttempts++;
     const rel = (o.x - c.x) * dirx;
     const goalSide = rel > 0.2;
     const behind = rel < -0.3;
     // 先摇犯规（踢到人），再摇抢断成功与否
-    const pFoul = p.foulRate * (behind ? 1 + p.foulBehindBonus : 1);
+    const inArea = inBox(c.x, c.y, ownX(s, o.side));
+    const pFoul = p.foulRate * (behind ? 1 + p.foulBehindBonus : 1) *
+      (inArea ? p.penFoulRate : 1) * (o.st.yellows ? 0.72 : 1);
     if (rng.chance(pFoul)) {
       DBG.tackleFouls++;
       foul(s, o, c, behind);
@@ -34,6 +40,8 @@ export function updateDuels(s: MatchState): void {
     }
     let pWin =
       p.tackleBase +
+      0.12 * o.roleMods.defend +
+      0.05 * o.roleMods.press +
       (p.tackleSkill * (o.attr.defending - c.attr.dribbling)) / 20 +
       0.012 * (o.attr.anticipation - 10) +
       (goalSide ? p.tackleFront : behind ? -p.tackleBehind : 0) +
@@ -43,7 +51,8 @@ export function updateDuels(s: MatchState): void {
       DBG.tackleWins++;
       o.st.tackles++;
       s.stats[o.side].tackles++;
-      c.stun = s.t + 0.9;
+      c.stun = s.t + 1.1;
+      c.tackleReady = s.t + 2.5;
       c.noBallUntil = s.t + 0.9;
       if (rng.chance(p.tackleClean)) {
         DBG.tackleClean++;

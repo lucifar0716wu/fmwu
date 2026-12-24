@@ -8,6 +8,10 @@ import type { MatchState, Params, Player, PlayerStats, Side, Team, TeamStats } f
 
 export function newPlayerStats(): PlayerStats {
   return {
+    goalsFor: 0,
+    seconds: 0,
+    conceded: 0,
+    shotsFacedXg: 0,
     goals: 0,
     assists: 0,
     shots: 0,
@@ -34,6 +38,11 @@ export function newPlayerStats(): PlayerStats {
 export function newTeamStats(): TeamStats {
   return {
     goals: 0,
+    passMetres: 0, shortPasses: 0, directPasses: 0, widePasses: 0, switches: 0,
+    backPasses: 0, cutbacks: 0, pressTicks: 0, highPressTicks: 0, highWins: 0,
+    counters: 0, lineSum: 0, lineSamples: 0, duelAttempts: 0,
+    ratingSum: 0,
+    ratedPlayers: 0,
     shots: 0,
     onTarget: 0,
     xg: 0,
@@ -116,6 +125,7 @@ export function createMatch(
     });
   }
 
+
   // 补时由「基础时间 + 事件累积」组成：goal/牌/换人/伤病/VAR 等都会增加补时。
   const stoppage: [number, number] = [120, 180];
 
@@ -165,6 +175,7 @@ export function createMatch(
     nextKickoff: firstKick,
     firstKick,
     counterUntil: [0, 0],
+    lostAt: [-100, -100],
     lineU: [lineAverages(teams[0]), lineAverages(teams[1])],
     formation: [teams[0].formation, teams[1].formation],
     formationOff: [teams[0].formationOff || '', teams[1].formationOff || ''],
@@ -176,8 +187,14 @@ export function createMatch(
     maxSubs: 5,
     aiSides: [true, true],
     aiFormationShifted: [false, false],
+    aiMentalityShifted: [false, false],
+    coach: [
+      { nextCheck: 0, nextChange: 0, nextSub: 0, lastMen: 11, plan: '' },
+      { nextCheck: 0, nextChange: 0, nextSub: 0, lastMen: 11, plan: '' },
+    ],
     acc: 0,
     cut: true,
+    timeline: [{ minute: 0, score: [0, 0], xg: [0, 0], shots: [0, 0], possessionTicks: [0, 0] }],
     done: false,
   };
 }

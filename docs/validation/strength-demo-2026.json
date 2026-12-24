@@ -1,0 +1,51 @@
+{
+  "matches": 500,
+  "mode": "demo",
+  "seed": 2026,
+  "ai": "on",
+  "strongSideMeasuredBy": "pre-match XI playerValue",
+  "strongerWin": 0.442,
+  "draw": 0.382,
+  "strongerLoss": 0.176,
+  "meanStrengthGap": 2.37,
+  "meanStrongerGoalDiff": 0.414,
+  "strengthGapGoalDiffCorrelation": 0.127,
+  "quartiles": [
+    {
+      "quartile": 1,
+      "matches": 125,
+      "meanStrengthGap": 0.877,
+      "strongerWin": 0.344,
+      "draw": 0.4,
+      "strongerLoss": 0.256,
+      "strongerGoalDiff": 0.152
+    },
+    {
+      "quartile": 2,
+      "matches": 125,
+      "meanStrengthGap": 1.913,
+      "strongerWin": 0.432,
+      "draw": 0.376,
+      "strongerLoss": 0.192,
+      "strongerGoalDiff": 0.424
+    },
+    {
+      "quartile": 3,
+      "matches": 125,
+      "meanStrengthGap": 2.77,
+      "strongerWin": 0.512,
+      "draw": 0.376,
+      "strongerLoss": 0.112,
+      "strongerGoalDiff": 0.592
+    },
+    {
+      "quartile": 4,
+      "matches": 125,
+      "meanStrengthGap": 3.921,
+      "strongerWin": 0.48,
+      "draw": 0.376,
+      "strongerLoss": 0.144,
+      "strongerGoalDiff": 0.488
+    }
+  ]
+}

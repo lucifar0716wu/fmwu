@@ -19,6 +19,8 @@ let failedRoleSets = 0;
 let nonzeroMods = 0;
 let goals = 0;
 let shots = 0;
+let defensiveAttempts = 0;
+let attackingOnTarget = 0;
 
 for (let i = 0; i < N; i++) {
   const teams = demoTeams(new RNG(3000 + i));
@@ -34,11 +36,13 @@ for (let i = 0; i < N; i++) {
     const duty = g.duties[g.duties.length - 1];
     if (!setTacticRole(s, p.id, role, duty)) failedRoleSets++;
     if (Object.values(p.roleMods).some((v) => Math.abs(v) > 1e-9)) nonzeroMods++;
+    defensiveAttempts += Math.abs(p.roleMods.defend) + Math.abs(p.roleMods.press);
   }
   startMatch(s);
   runToEnd(s);
   goals += s.stats[0].goals + s.stats[1].goals;
   shots += s.stats[0].shots + s.stats[1].shots;
+  attackingOnTarget += s.stats[0].onTarget;
 }
 
 console.log(
@@ -48,6 +52,8 @@ console.log(
     playersWithNonzeroRoleMods: nonzeroMods,
     avgGoals: (goals / N).toFixed(2),
     avgShots: (shots / N).toFixed(1),
+    defensiveRoleSignal: defensiveAttempts > 0,
+    attackingOnTarget,
   }),
 );
-if (failedRoleSets > 0 || nonzeroMods === 0) process.exitCode = 1;
+if (failedRoleSets > 0 || nonzeroMods === 0 || defensiveAttempts === 0) process.exitCode = 1;

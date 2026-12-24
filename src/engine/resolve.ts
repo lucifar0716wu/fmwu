@@ -33,7 +33,7 @@ function miscontrol(s: MatchState, q: Player): void {
 function awardOffsideAt(s: MatchState, side: 0 | 1, playerId: number, x: number, y: number): void {
   const def = opp(side);
   s.stats[side].offsides++;
-  emit(s, 'offside', def, playerId, `${nm(s, playerId)} 越位`, x, y);
+  emit(s, 'offside', side, playerId, `${nm(s, playerId)} 越位`, x, y);
   s.ball.lastTouchSide = side;
   setRestart(s, 'freekick', def, x, y);
 }
@@ -202,7 +202,21 @@ function headerDuel(s: MatchState, f: Flight): void {
       : 0;
   const traitBonus =
     (att?.traits?.includes('aerialThreat') ? 0.03 : 0) - (def?.traits?.includes('aerialThreat') ? 0.02 : 0);
-  if (att && (!def || rng.chance(clamp(base + aerialDiff + traitBonus, 0.1, 0.8)))) {
+  if (att && f.flagged && att.id === f.to) {
+    awardOffsideAt(s, side, att.id, att.x, att.y);
+    return;
+  }
+  const keeper = s.players.find(q => q.side !== side && q.role === 'GK' && q.onPitch);
+  if (keeper && dist(keeper.x, keeper.y, b.x, b.y) < 5 && rng.chance(0.2 + keeper.attr.keeping * 0.018)) {
+    takeBall(s, keeper.id);
+    return;
+  }
+  if (att && rng.chance(clamp(base + aerialDiff + traitBonus + (!def ? 0.29 : 0), 0.1, 0.84))) {
+    crosser.st.passesOk++;
+    s.stats[side].passesOk++;
+    s.lastPassFrom = f.from;
+    s.lastPassTo = att.id;
+    s.lastPassT = s.t;
     DBG.arriveHeaderShot++;
     b.x = f.x1;
     b.y = f.y1;
@@ -250,47 +264,42 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   }
   let gk: Player | null = null;
   for (const q of s.players) if (q.side !== side && q.onPitch && q.role === 'GK') gk = q;
-  xg *= 1 + (p.xgFinishing * (sh.attr.finishing - 10)) / 10;
-  if (gk) xg *= 1 - (0.08 * (gk.attr.keeping - 10)) / 10;
-  // 镇定：射门/点球时更稳；定位球专家踢直接任意球再加成
-  xg *= 1 + (0.04 * (sh.attr.composure - 10)) / 10;
-  if (kind === 'freekick' && sh.traits?.includes('setPiece')) xg *= 1.08;
-  // 主场：主队（side 0）射门的预期进球直接乘一个系数。
-  // 点球不受主场加成：真实主场点球率仅略高，且叠加后会撞上限让属性失效。
-  if (side === 0 && kind !== 'penalty') xg *= 1 + p.homeAdv;
-  xg = clamp(xg, 0.005, 0.95);
-
-  let result: ShotResult | '' = '';
+  // 机会质量与射手能力分开。先估算被封堵的概率，再以条件概率结算射正和门将对抗。
   let blocker = -1;
-  if (kind === 'open') {
-    let n = 0;
-    let bp = 1e9;
+  let nearest = Infinity;
+  let screens = 0;
+  let clearRun = kind === 'open' && d < 21 && Math.abs(sh.y - CENTER_Y) < 13;
+  if (kind !== 'penalty') {
     for (const o of s.players) {
       if (o.side === side || !o.onPitch || o.role === 'GK') continue;
       const sd = segDist(o.x, o.y, sh.x, sh.y, gx, CENTER_Y);
-      if (sd.d < p.blockRadius && sd.t > 0.03 && sd.t < 0.75) {
-        n++;
-        if (sd.d < bp) {
-          bp = sd.d;
-          blocker = o.id;
-        }
-      }
-    }
-    if (n > 0 && rng.chance(Math.min(p.blockMax, p.blockBase + p.blockPer * n))) result = 'blocked';
-  }
-  if (!result) {
-    const pOn = kind === 'penalty' ? 0.95 : d < 11 ? p.otClose : d < 20 ? p.otMid : p.otFar;
-    if (rng.chance(pOn)) {
-      // 点球：xg 直接就是进球概率（经属性微调后），不再乘 conversionK，也不叠加主场加成，
-      // 否则 xg*homeAdv 会撞 0.95 上限、属性和主客场差异全部失效，进球率锁死 90%。
-      const pGoal =
-        kind === 'penalty' ? clamp(xg, 0.4, 0.9) : clamp((xg / pOn) * p.conversionK, 0.02, 0.95);
-      result = rng.chance(pGoal) ? 'goal' : 'saved';
-    } else {
-      result = 'off';
+      if (sd.t <= 0.02 || sd.t >= 0.96) continue;
+      if (sd.d < 4.2) clearRun = false;
+      if (sd.d >= p.blockRadius) continue;
+      screens++;
+      if (sd.d < nearest) { nearest = sd.d; blocker = o.id; }
     }
   }
+  const block = screens ? Math.min(p.blockMax,p.blockBase + p.blockPer * screens) *
+    (kind === 'header' ? 0.45 : kind === 'freekick' ? 0.7 : 1) : 0;
+  if (clearRun) xg *= 1.14;
+  const openXg = clamp(xg, 0.005, 0.96);
+  xg = openXg * (1 - block);
+  const quality = (sh.attr.finishing - 10) * p.xgFinishing / 10 +
+    (sh.attr.composure - 10) * (0.004 + 0.005 * pressure) +
+    (kind === 'freekick' && sh.traits?.includes('setPiece') ? 0.08 : 0);
+  const ability = 1 + quality - (gk ? (gk.attr.keeping - 10) * 0.009 : 0);
+  const pOn = kind === 'penalty' ? 0.95 : clamp((d < 11 ? p.otClose : d < 20 ? p.otMid : p.otFar) +
+    quality * 0.18 - pressure * 0.06 - (kind === 'header' ? 0.05 : 0), 0.12, 0.9);
+  const conversion = kind === 'penalty' ? 1 : p.conversionK * (side === 0 ? 1 + p.homeAdv : 1);
+  const beatKeeper = gk ? clamp(openXg * ability * conversion / pOn, 0.01, 0.97) : 1;
+  let result: ShotResult;
+  if (block && rng.chance(block)) result = 'blocked';
+  else if (rng.chance(pOn)) result = rng.chance(beatKeeper) ? 'goal' : 'saved';
+  else result = rng.chance(0.059) ? 'post' : 'off';
 
+  const invalid = s.offsidePending?.side === side;
+  if (!invalid) {
   sh.st.shots++;
   sh.st.xg += xg;
   const ts = s.stats[side];
@@ -304,6 +313,13 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
     s.players[s.lastPassFrom].st.keyPasses++;
   }
 
+  if (gk && (result === 'goal' || result === 'saved')) gk.st.shotsFacedXg += openXg / pOn;
+  const event = emit(s, 'shot', side, sh.id, `${nm(s, sh.id)} ${clearRun ? '单刀' : kind === 'header' ? '头球' : ''}射门`, sh.x, sh.y, xg);
+  event.attackDir = dirx;
+  event.shotKind = kind;
+  event.oneOnOne = clearRun;
+  event.result = result;
+  }
   const aimY = CENTER_Y + rng.range(-GOAL_HALF + 0.4, GOAL_HALF - 0.4);
   let tx: number;
   let ty: number;
@@ -319,6 +335,11 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
       ty = gk ? aimY : CENTER_Y;
       tz = rng.range(0.3, 1.8);
       break;
+    case 'post':
+      tx = gx;
+      ty = CENTER_Y + (rng.chance(0.5) ? -GOAL_HALF : GOAL_HALF);
+      tz = rng.range(0.2, 2.2);
+      break;
     case 'blocked': {
       const bl = s.players[blocker];
       tx = bl.x;
@@ -331,7 +352,7 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
       ty = CENTER_Y + (rng.chance(0.5) ? 1 : -1) * rng.range(GOAL_HALF + 0.8, GOAL_HALF + 6);
       tz = rng.chance(0.25) ? rng.range(2.8, 4) : rng.range(0, 2);
   }
-  if (gk) {
+  if (gk && result !== 'blocked') {
     const off = result === 'goal' ? 0.9 : 0;
     setIntent(s, gk, 'dive', gx, aimY + off, Math.max(0.3, dist(sh.x, sh.y, tx, ty) / p.shotSpeed) + 0.6);
   }
@@ -339,8 +360,7 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   s.ball.lastTouchSide = side;
   s.ball.lastTouchPlayer = sh.id;
   const T = Math.max(0.25, dist(sh.x, sh.y, tx, ty) / p.shotSpeed);
-  const info: ShotInfo = { shooter: sh.id, result, xg, kind, gk: gk ? gk.id : -1 };
-  emit(s, 'shot', side, sh.id, `${nm(s, sh.id)} 射门`, sh.x, sh.y, xg);
+  const info: ShotInfo = { shooter: sh.id, result, xg, kind, gk: gk ? gk.id : -1, blocker };
   kickBall(s, tx, ty, tz, T, {
     kind: 'air',
     action: 'shot',
@@ -397,8 +417,9 @@ function goal(s: MatchState, sh: Player, info: ShotInfo): void {
   s.offsidePending = null;
   s.stats[side].goals++;
   sh.st.goals++;
+  for (const q of s.players) if (q.onPitch && q.side !== side) q.st.conceded++;
   let assist = -1;
-  if (s.lastPassTo === sh.id && s.t - s.lastPassT < 10 && s.lastPassFrom >= 0) {
+  if (s.lastPassTo === sh.id && s.t - s.lastPassT < 8 && s.lastPassFrom >= 0) {
     assist = s.lastPassFrom;
     s.players[assist].st.assists++;
   }
@@ -423,7 +444,18 @@ function resolveShot(s: MatchState, f: Flight): void {
   const gx = attackX(s, side);
   const b = s.ball;
   const gk = info.gk >= 0 ? s.players[info.gk] : null;
+  if (s.offsidePending?.side === side && info.result !== 'goal') {
+    awardPendingOffside(s);
+    return;
+  }
+  // 一次射门耗尽前一传的助攻资格，补射需重新建立联系。
+  if (info.result !== 'goal') s.lastPassFrom = s.lastPassTo = -1;
   switch (info.result) {
+    case 'post':
+      emit(s, 'post', side, sh.id, `${nm(s, sh.id)} 击中门柱`, b.x, b.y, info.xg);
+      makeLoose(s, -s.dir[side] * rng.range(4, 10), rng.range(-6, 6), 1.5, 0.5);
+      sh.noBallUntil = s.t + 0.65;
+      return;
     case 'goal':
       if (s.offsidePending && s.offsidePending.side === side) {
         emit(s, 'var', side, sh.id, `VAR 复核：${nm(s, sh.id)} 的进球因越位在先被判无效`, b.x, b.y, info.xg);
@@ -438,15 +470,16 @@ function resolveShot(s: MatchState, f: Flight): void {
         s.stats[gk.side].saves++;
         emit(s, 'save', gk.side, gk.id, `${nm(s, gk.id)} 扑出 ${nm(s, sh.id)} 的射门`, b.x, b.y, info.xg, sh.id);
       }
-      if (rng.chance(p.parryRate)) {
+      if (rng.chance(p.parryRate * clamp(1.03 + info.xg - 0.024 * ((gk?.attr.keeping ?? 10) - 10), 0.65, 1.5))) {
         b.lastTouchSide = gk ? gk.side : opp(side);
         if (rng.chance(0.45)) {
           b.x = gx === 0 ? -0.5 : PITCH_L + 0.5;
           b.y = clamp(f.y1, 4, PITCH_W - 4);
           ballOut(s);
         } else {
-          const a = rng.range(-Math.PI / 2, Math.PI / 2);
-          const v = rng.range(4, 9);
+          const a = rng.range(0.65, 1.48) * (rng.chance(0.5) ? 1 : -1);
+          const v = rng.range(6, 11);
+          if (gk) gk.noBallUntil = s.t + 0.45;
           const dx = gx === 0 ? 1 : -1;
           makeLoose(s, dx * Math.cos(a) * v, Math.sin(a) * v, 2, 0.6);
           followUp(s, side, b.x, b.y);
@@ -459,6 +492,9 @@ function resolveShot(s: MatchState, f: Flight): void {
       return;
     case 'blocked':
       s.stats[side].blocked++;
+      b.lastTouchSide = opp(side);
+      b.lastTouchPlayer = info.blocker ?? -1;
+      sh.noBallUntil = s.t + 0.55;
       emit(s, 'block', side, sh.id, `${nm(s, sh.id)} 的射门被封堵`, b.x, b.y, info.xg);
       if (rng.chance(p.blockOut)) {
         b.lastTouchSide = opp(side);
@@ -526,7 +562,7 @@ export function foul(s: MatchState, by: Player, on: Player, behind: boolean): vo
     emit(s, 'advantage', on.side, on.id, `裁判掌握有利，${nm(s, on.id)} 继续进攻`, on.x, on.y);
     return;
   }
-  if (boxFoul && rng.chance(p.penFoulRate)) {
+  if (boxFoul) {
     setRestart(s, 'penalty', on.side, on.x, on.y, s.p.penaltyPause);
   } else {
     setRestart(s, 'freekick', on.side, on.x, on.y, s.p.freekickPause);

@@ -19,6 +19,6 @@ export function shotXg(s: MatchState, side: Side, x: number, y: number, pressure
   const d = Math.hypot(gx - x, PITCH_W / 2 - y);
   const ang = goalAngle(x, y, gx);
   let xg = p.xgFree * Math.exp(-p.xgDecay * Math.max(0, d - 5)) * Math.min(ang / p.xgAngleNorm, p.xgAngleMax);
-  if (pressure > 0.5) xg *= p.xgPressured;
+  xg *= 1 - (1 - p.xgPressured) * Math.max(0, Math.min(1, pressure));
   return xg;
 }

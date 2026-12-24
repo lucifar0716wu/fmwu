@@ -56,7 +56,7 @@ export function AttrBars({ attr }: { attr: Attributes }) {
 
 function Body({ s, p }: { s: MatchState; p: Player }) {
   const openGuide = useGame((g) => g.openGuide);
-  const rt = rating(p);
+  const rt = s.done ? p.st.rating : p.played ? rating(p) : 0;
   const stars = abilityStars(p.attr, p.role);
   const team = s.teams[p.side];
 
@@ -101,7 +101,7 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
       <div className="detail-kpi">
         <div className="kpi">
           <span className="kpi-l">评分</span>
-          <b style={{ color: ratingColor(rt) }}>{rt.toFixed(1)}</b>
+          <b style={{ color: ratingColor(rt) }}>{rt ? rt.toFixed(1) : '—'}</b>
         </div>
         <div className="kpi">
           <span className="kpi-l">体能</span>

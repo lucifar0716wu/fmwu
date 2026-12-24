@@ -1,0 +1,113 @@
+{
+  "pairs": 120,
+  "mode": "real",
+  "seed": 8675309,
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "ai": false,
+  "changed": {
+    "arriveMateBase": {
+      "baseline": 0.72,
+      "candidate": 0.74
+    }
+  },
+  "metrics": {
+    "laneCuts": {
+      "baseline": 59.183,
+      "candidate": 59.7,
+      "delta": 0.517,
+      "ci95": [
+        -1.476,
+        2.509
+      ]
+    },
+    "arrivalInterceptions": {
+      "baseline": 129.525,
+      "candidate": 114.15,
+      "delta": -15.375,
+      "ci95": [
+        -18.154,
+        -12.596
+      ]
+    },
+    "interceptions": {
+      "baseline": 188.708,
+      "candidate": 173.85,
+      "delta": -14.858,
+      "ci95": [
+        -18.471,
+        -11.246
+      ]
+    },
+    "passes": {
+      "baseline": 1200.325,
+      "candidate": 1196.658,
+      "delta": -3.667,
+      "ci95": [
+        -16.177,
+        8.844
+      ]
+    },
+    "passesOk": {
+      "baseline": 949.217,
+      "candidate": 960.308,
+      "delta": 11.092,
+      "ci95": [
+        -0.052,
+        22.236
+      ]
+    },
+    "shots": {
+      "baseline": 19.567,
+      "candidate": 20.158,
+      "delta": 0.592,
+      "ci95": [
+        -0.365,
+        1.548
+      ]
+    },
+    "onTarget": {
+      "baseline": 6.767,
+      "candidate": 6.917,
+      "delta": 0.15,
+      "ci95": [
+        -0.524,
+        0.824
+      ]
+    },
+    "xg": {
+      "baseline": 1.968,
+      "candidate": 2.021,
+      "delta": 0.053,
+      "ci95": [
+        -0.078,
+        0.184
+      ]
+    },
+    "goals": {
+      "baseline": 2.042,
+      "candidate": 2.083,
+      "delta": 0.042,
+      "ci95": [
+        -0.303,
+        0.386
+      ]
+    },
+    "corners": {
+      "baseline": 8.725,
+      "candidate": 8.925,
+      "delta": 0.2,
+      "ci95": [
+        -0.53,
+        0.93
+      ]
+    }
+  },
+  "accuracy": {
+    "baseline": 0.7907,
+    "candidate": 0.8023,
+    "delta": 0.0117
+  }
+}

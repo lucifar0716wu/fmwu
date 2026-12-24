@@ -1,0 +1,113 @@
+{
+  "origin": "http://127.0.0.1:4173",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "viewportPortrait": [
+    390,
+    844
+  ],
+  "setup": {
+    "title": "比赛日 · FM",
+    "viewport": [
+      390,
+      844
+    ],
+    "body": [
+      390,
+      844
+    ],
+    "text": "比赛日\n16项属性说明\n\n已载入 96 支真实球队（2026/27 五大联赛），也可以用演示球队。\n\n1\n选择球队\n2\n阵型与首发\n3\n确认开赛\n主场\n阿森纳\nARS\n英超\n西甲\n意甲\n德甲\n法甲\n演示\n阿森纳\n阿斯顿维拉\n伯恩茅斯\n布伦特福德\n布莱顿\n切尔西\n同队\n考文垂\n水晶宫\n埃弗顿\n富勒姆\n赫尔城\n伊普斯维奇\n利兹联\n利物浦\n曼城\n曼联\n纽卡斯尔联\n"
+  },
+  "matchPortrait": {
+    "score": "0\n:\n0",
+    "canvas": [
+      [
+        390,
+        255
+      ],
+      [
+        390,
+        255
+      ]
+    ],
+    "overflow": false
+  },
+  "matchLandscape": {
+    "viewport": [
+      844,
+      390
+    ],
+    "canvas": [
+      [
+        540,
+        250
+      ],
+      [
+        540,
+        250
+      ],
+      [
+        782,
+        512
+      ]
+    ],
+    "overflow": false
+  },
+  "modeChecks": [
+    {
+      "label": "仅进球",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "关键镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "扩展镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "完整比赛",
+      "active": true,
+      "disabled": false
+    }
+  ],
+  "pauseResumePassed": true,
+  "fullTop": {
+    "score": "ARS\n阿森纳\n2\n:\n0\n切尔西\nCHE",
+    "scroll": [
+      388,
+      388,
+      758,
+      4033
+    ],
+    "overflow": false
+  },
+  "fullBottom": {
+    "scrollTop": 3275,
+    "scrollHeight": 4033,
+    "tail": "sés Caicedo 中场\n2 抢断 · 3 拦截\n6.0\n8 Valentín Barco 中场\n0 抢断 · 5 拦截\n6.0\n11 Danny Welbeck 中场\n1 抢断 · 1 拦截\n6.0\n2 Reece James 前锋\n3 抢断 · 7 拦截\n6.0\n10 Emmanuel Emegha 中场\n4 抢断 · 2 拦截\n5.9\n6 Pedro Neto 中场\n2 抢断 · 4 拦截\n5.9\n查看球场\n重选球队\n再来一场"
+  },
+  "landscapeFull": {
+    "viewport": [
+      844,
+      390
+    ],
+    "sheet": [
+      518,
+      349
+    ],
+    "overflow": false
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "docs\\validation\\ui-production-mobile-setup.png",
+    "docs\\validation\\ui-production-mobile-match.png",
+    "docs\\validation\\ui-production-landscape-match.png",
+    "docs\\validation\\ui-production-mobile-fulltime.png",
+    "docs\\validation\\ui-production-mobile-fulltime-bottom.png",
+    "docs\\validation\\ui-production-landscape-fulltime.png"
+  ]
+}

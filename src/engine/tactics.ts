@@ -1,3 +1,4 @@
+import { emit } from './events';
 import { HALF_SEC } from './consts';
 import { clamp, opp } from './geom';
 import type { MatchState, Side, Tactics } from './types';
@@ -131,15 +132,15 @@ export function tacMods(s: MatchState, side: Side): TacMods {
   const trapSide = (t.pressingTrap - 0.5) * 2;
   return {
     push: s.p.pushAtt + 2.2 * m + lineShift * 3,
-    drop: (s.p.dropDef - 1.5 * m - lineShift * 2.5) * knob(t.defTransition, 0.35),
-    shootK: 1 + 0.12 * m,
+    drop: (s.p.dropDef - 1.5 * m - lineShift * 2.5) / knob(t.defTransition, 0.35),
+    shootK: 1 - 0.085 * m,
     thinkK: 1.3 - 0.6 * t.tempo,
     passSpeedK: 0.9 + 0.25 * t.tempo,
-    coverDist: (12 - 9 * t.pressing) * knob(t.defTransition, 0.3),
+    coverDist: (8 - 4.5 * t.pressing) / knob(t.defTransition, 0.2),
     drainK: 0.8 + 0.6 * t.pressing,
     pressing: t.pressing,
     widthK: clamp(1 + (t.width - 0.5) * 0.5, 0.75, 1.25),
-    progK: clamp(1 + direct * 0.6, 0.55, 1.45),
+    progK: clamp(1 + direct * 0.8, 0.25, 1.85),
     direct,
     counterDurK: knob(t.attackTransition, 0.5),
     counterRunK: knob(t.attackTransition, 0.6),
@@ -184,4 +185,27 @@ export function clampTactics(t: Partial<Tactics>, base: Tactics): Tactics {
     patience: c(t.patience, 0, 1, base.patience),
     overlap: c(t.overlap, 0, 1, base.overlap),
   };
+}
+const TACTIC_NAMES: Record<keyof Tactics, string> = {
+  mentality: '心态', pressing:'逼抢', tempo:'节奏', width:'宽度', line:'防线',
+  directness:'直接度', attackTransition:'反击', defTransition:'防守转换',
+  crossStyle:'传中', longShots:'远射', dribbleStyle:'盘带', gkDistribution:'门将出球',
+  pressingTrap:'逼抢方向', defLineBehavior:'防线行为', passStyle:'接球',
+  progChannel:'推进通道', patience:'耐心', overlap:'套上',
+};
+
+export function setTactics(s: MatchState, side: Side, patch: Partial<Tactics>, reason = ''): Tactics {
+  const prev = s.tactics[side];
+  const next = clampTactics(patch, prev);
+  const changed = (Object.keys(next) as (keyof Tactics)[]).filter(k => next[k] !== prev[k]);
+  if (!changed.length || s.done) return prev;
+  s.tactics[side] = next;
+  if (next.attackTransition < 0.25) s.counterUntil[side] = 0;
+  const changes = changed.map(k => {
+    const describe = (v: number) => k === 'mentality' ? MENTALITY_LABELS[Math.round(v)+2] : Math.round(v*100) + '%';
+    return TACTIC_NAMES[k] + ' ' + describe(prev[k]) + '→' + describe(next[k]);
+  });
+  const e = emit(s, 'tactic', side, -1, s.teams[side].short + ' · ' + (reason || changes.join('、')));
+  e.changes = changes;
+  return next;
 }

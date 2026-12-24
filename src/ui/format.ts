@@ -1,4 +1,5 @@
 import type { Role } from '../engine/types';
+import { HALF_SEC } from '../engine/consts';
 
 /** 比赛时钟 → mm:ss */
 export function fmtClock(sec: number): string {
@@ -6,6 +7,16 @@ export function fmtClock(sec: number): string {
   const m = Math.floor(t / 60);
   const s = t % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/** 比赛事件时钟 → 常见的 1′–90′ 与补时分钟记法。 */
+export function fmtMatchMinute(clock: number, half: 1 | 2): string {
+  const elapsed = Math.max(0, Math.floor((clock - (half === 2 ? HALF_SEC : 0)) / 60));
+  const regularStart = half === 2 ? 45 : 0;
+  const stoppageBase = half === 2 ? 90 : 45;
+  return elapsed >= 45
+    ? `${stoppageBase}+${elapsed - 44}′`
+    : `${regularStart + elapsed + 1}′`;
 }
 
 export const ROLE_LABEL: Record<Role, string> = { GK: '门将', DEF: '后卫', MID: '中场', FWD: '前锋' };

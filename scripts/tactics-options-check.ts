@@ -44,6 +44,8 @@ function run(seed: number, tac: Partial<Tactics>, metric: Metric, n = 24): numbe
     const s = createMatch([a, b], seed + k, { ...DEFAULT_PARAMS });
     s.tactics[0] = { ...DEFAULT_TACTICS, ...tac };
     s.tactics[1] = { ...DEFAULT_TACTICS, ...tac };
+    // Prevent coach adaptation from overwriting the exact value being checked.
+    s.aiSides = [false, false];
     startMatch(s);
     runToEnd(s);
     sum += metric(s);
@@ -53,12 +55,14 @@ function run(seed: number, tac: Partial<Tactics>, metric: Metric, n = 24): numbe
 
 const goals = (s: MatchState) => s.stats[0].goals + s.stats[1].goals;
 const shots = (s: MatchState) => s.stats[0].shots + s.stats[1].shots;
-const counterShots = (s: MatchState) => (s as any).dbg?.counterShots ?? 0;
+const passLength = (s: MatchState) => {
+  const passes = s.stats[0].passes + s.stats[1].passes;
+  return passes ? (s.stats[0].passMetres + s.stats[1].passMetres) / passes : 0;
+};
 
 // 用 debug 计数器需要 resetDbg；这里改用更稳妥的：直接比较进球/射门/传球等常规统计
 const cases: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
   { name: '远射倾向影响射门', field: 'longShots', low: 0, high: 1, metric: shots, minDiff: 0.3 },
-  { name: '盘带倾向影响射门', field: 'dribbleStyle', low: 0, high: 1, metric: shots, minDiff: 0.2 },
   { name: '防守转换影响进球', field: 'defTransition', low: 0, high: 1, metric: goals, minDiff: 0.1 },
 ];
 
@@ -69,17 +73,33 @@ for (const c of cases) {
   ok(diff >= c.minDiff, c.name, `低档=${lo.toFixed(2)} 高档=${hi.toFixed(2)} 差=${diff.toFixed(2)}`);
 }
 
-// 进攻转换：用反击窗口内射门数(DBG)作直接指标，比总射门数更可靠
-function counterShotsFor(transition: number): number {
+function dribbleDecisionsFor(style: number): number {
   resetDbg();
+  for (let k = 0; k < 24; k++) {
+    const s = createMatch([teams[(k * 2) % teams.length], teams[(k * 2 + 1) % teams.length]], 1000 + k, { ...DEFAULT_PARAMS });
+    s.tactics[0] = { ...DEFAULT_TACTICS, dribbleStyle: style };
+    s.tactics[1] = { ...DEFAULT_TACTICS, dribbleStyle: style };
+    s.aiSides = [false, false];
+    startMatch(s);runToEnd(s);
+  }
+  return DBG.decideDribbles;
+}
+const dribblesLow=dribbleDecisionsFor(0),dribblesHigh=dribbleDecisionsFor(1);
+ok(dribblesHigh>dribblesLow,'盘带倾向影响盘带决策',`低档=${dribblesLow} 高档=${dribblesHigh}`);
+
+// 进攻转换：读每队自己的窗口计数，避免全局 DBG 混入其他样本。
+function counterShotsFor(transition: number): number {
+  let starts = 0;
   for (let k = 0; k < 24; k++) {
     const s = createMatch([teams[(k * 2) % teams.length], teams[(k * 2 + 1) % teams.length]], 1000 + k, { ...DEFAULT_PARAMS });
     s.tactics[0] = { ...DEFAULT_TACTICS, attackTransition: transition };
     s.tactics[1] = { ...DEFAULT_TACTICS, attackTransition: transition };
+    s.aiSides = [false, false];
     startMatch(s);
     runToEnd(s);
+    starts += s.stats[0].counters;
   }
-  return DBG.counterStarts;
+  return starts;
 }
 const csOff = counterShotsFor(0);
 const csFast = counterShotsFor(1);
@@ -115,7 +135,7 @@ ok(d1 === d2, '相同种子结果确定一致', `${d1.toFixed(2)} vs ${d2.toFixe
 // 第二档开关生效
 {
   const cases2: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
-    { name: '接球方式影响射门', field: 'passStyle', low: 0, high: 1, metric: shots, minDiff: 0.2 },
+    { name: '接球方式影响平均传球长度', field: 'passStyle', low: 0, high: 1, metric: passLength, minDiff: 0.2 },
     { name: '耐心影响射门', field: 'patience', low: 0, high: 1, metric: shots, minDiff: 0.2 },
     { name: '推进通道影响射门', field: 'progChannel', low: 0, high: 1, metric: shots, minDiff: 0.1 },
   ];

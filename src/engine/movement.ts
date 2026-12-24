@@ -39,7 +39,7 @@ function gkShouldSweep(s: MatchState, pl: Player): boolean {
   return dist(f.x1, f.y1, gxo, CENTER_Y) < reach;
 }
 
-function formationTarget(s: MatchState, pl: Player, line: number): [number, number] {
+export function formationTarget(s: MatchState, pl: Player, line: number, tm: TacMods, support = 0): [number, number] {
   const p = s.p;
   const side = pl.side;
   const b = s.ball;
@@ -51,10 +51,13 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
     const w = clamp(CENTER_Y + (bw - CENTER_Y) * 0.12, CENTER_Y - 3, CENTER_Y + 3);
     return toWorld(s, side, u, w);
   }
-  const tm = tacMods(s, side);
   const rm = pl.roleMods;
   const gain = ri === 1 ? p.kDef : ri === 2 ? p.kMid : p.kFwd;
-  const baseU = pl.slotU;
+  // 5×5 仍作为可编辑的负责区域。阵线间距通过实战站位压缩，自定义偏移独立保留。
+  const offset = pl.slotU - (pl.homeU ?? pl.slotU);
+  const anchor = pl.homeU ?? pl.slotU;
+  const baseU = 47 + (anchor - 52.5) * (anchor > 80 ? 0.63 : 0.82) + offset
+    + (pl.roleGroup === 'DM' ? -5 : pl.roleGroup === 'AM' ? -3 : 0);
   // 负责区域可以自定义到 5×5 的任意格子，因此以当前槽位为界放宽位置上下限，
   // 否则后卫被放进前场格子、前锋被放回后场格子时，formationTarget 会把目标夹回原角色范围。
   const minU = Math.min(minUFor(ri, bu), baseU);
@@ -64,12 +67,42 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
   if (attacking) u = Math.min(u, line - 0.6);
   const widthMul =
     (attacking ? 1 : p.compact) * tm.widthK * clamp(1 + rm.width, 0.75, 1.25);
-  const w = clamp(
-    CENTER_Y + (pl.slotW - CENTER_Y) * widthMul + (bw - CENTER_Y) * p.ballSideShift,
+  const central = pl.roleGroup === 'CB' || pl.roleGroup === 'CM' || pl.roleGroup === 'DM' || pl.roleGroup === 'ST';
+  const lane = central ? 0.7 : 1;
+  let w = clamp(
+    CENTER_Y + (pl.slotW - CENTER_Y) * widthMul * lane + (bw - CENTER_Y) * p.ballSideShift * (central ? 0.62 : 1),
     3,
     PITCH_W - 3,
   );
-  if (attacking) return toWorld(s, side, u, w);
+  if (attacking) {
+    if (support && (pl.slotRole !== 'FWD' || bu < 45)) {
+      const depth = support < 0 ? -8 : 5;
+      u = Math.min(line - 1, clamp(0.32 * u + 0.68 * (bu + depth), minU, maxU));
+      w = clamp(0.28 * w + 0.72 * (bw + Math.sign(support) * 10), 4, PITCH_W - 4);
+    }
+    if (pl.roleGroup === 'ST' && bu > 35) {
+      u = Math.min(line - 0.45, u + 3 + 0.2 * (pl.attr.offBall - 10));
+      // 双前锋一人牵制、一人侧接，给弧顶和肋部留下传球线。
+      if (Math.abs(pl.slotW - CENTER_Y) > 5 && (pl.slotW - CENTER_Y) * (bw - CENTER_Y) > 0) u -= 3;
+      w += (CENTER_Y - w) * 0.34;
+    }
+    if (pl.roleGroup === 'WIDE' && bu > 55) {
+      const cut = pl.tacticRole === 'IF' || pl.traits?.includes('cutInside');
+      const far = (bw - CENTER_Y) * (pl.slotW - CENTER_Y) < 0;
+      w += (CENTER_Y - w) * clamp((bu - 55) / 30, 0, 1) * (cut ? 0.62 : far ? 0.46 : 0.24);
+    }
+    return toWorld(s, side, u, w);
+  }
+  const lost = s.t - s.lostAt[side];
+  if (lost >= 4 && lost < 10) u -= 3 * (10 - lost) / 6;
+  if (ri === 1) {
+    const depth = clamp(32 + (bu - 52.5) * 0.44 - tm.drop + (s.tactics[side].defLineBehavior - 0.5) * 5, 5, 53);
+    u += (depth + offset - u) * clamp(tm.lineCompactK, 0, 1);
+  }
+  if (pl.roleGroup === 'DM' && bu < 46) {
+    u = Math.min(u, 17 + bu * 0.27 + offset);
+    w += (CENTER_Y + 0.24 * (bw - CENTER_Y) - w) * 0.48;
+  }
 
   // —— 无球防守：盯住进入我方半场的最近对手，站到他和球门之间 ——
   let mu = u;
@@ -78,7 +111,7 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
   for (const o of s.players) {
     if (o.side === side || !o.onPitch || o.role === 'GK') continue;
     const [ou, ow] = toLocal(s, side, o.x, o.y);
-    if (ou > 50) continue;
+    if (ou > 55 || b.owner === o.id) continue;
     const d = Math.hypot(ou - u, ow - w);
     if (d < best) {
       best = d;
@@ -107,7 +140,7 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
       const [mU] = toLocal(s, side, m.x, m.y);
       if (mU < backMost) backMost = mU;
     }
-    mu += (backMost - mu) * tm.lineCompactK * 0.5;
+    mu += (backMost - mu) * tm.lineCompactK * 0.32;
   }
   // 中卫互补位：搭档离位上抢/前插时，本中卫向中路收并稍回撤，补上身后空当。
   if (p.cbCoverK > 0 && pl.roleGroup === 'CB') {
@@ -125,6 +158,10 @@ function formationTarget(s: MatchState, pl: Player, line: number): [number, numb
       mw += (CENTER_Y - mw) * p.cbCoverK * partnerOff;
       mu -= p.cbCoverK * partnerOff * 2;
     }
+  }
+  if (!attacking && p.weakSideTuck > 0 && Math.abs(pl.slotW-CENTER_Y)>10) {
+    const left=bw<CENTER_Y, weak=left?pl.slotW>CENTER_Y:pl.slotW<CENTER_Y;
+    if (weak) mw += (left?-1:1)*p.weakSideTuck*0.55;
   }
   return toWorld(s, side, clamp(mu, minU, maxU), clamp(mw, 3, PITCH_W - 3));
 }
@@ -167,12 +204,36 @@ export function updateMovement(s: MatchState): void {
   // —— 选出逼抢人和保护人 ——
   s.presser = -1;
   s.cover = -1;
-  const engaged = new Set<number>();
+  // 过期意图必须真正释放。否则四次前插以后便没有空名额。
+  for (const q of s.players) {
+    if (q.intentKind && q.intentUntil <= s.t) q.intentKind = '';
+    if (q.onPitch && s.phase !== 'half' && s.phase !== 'full') q.st.seconds += TICK;
+  }
+  let left = -1;
+  let right = -1;
+  if (live && b.mode === 'held') {
+    let l = Infinity, r = Infinity;
+    const side = s.possSide;
+    const [bu,bw] = toLocal(s,side,b.x,b.y);
+    for (const q of s.players) {
+      if (!q.onPitch || q.side !== side || q.id === b.owner || q.intentKind || q.role === 'GK' || q.roleGroup === 'CB') continue;
+      const [u,w] = toLocal(s,side,q.x,q.y);
+      const merit = dist(u,w,bu + (w < bw ? -8 : 5),bw + (w < bw ? -10 : 10)) - q.attr.offBall * 0.18;
+      if (merit > 22) continue;
+      if (w < bw && merit < l) { l = merit; left = q.id; }
+      if (w >= bw && merit < r) { r = merit; right = q.id; }
+    }
+  }
   if (live && b.mode !== 'dead') {
     const def = opp(s.possSide);
     const ownerIsGK = b.mode === 'held' && s.players[b.owner].role === 'GK';
     if (!ownerIsGK) {
       const tx = b.mode === 'flight' && b.flight ? b.flight.x1 : b.x;
+      const local = toLocal(s, def, tx, b.y)[0];
+      const counterPress = s.t - s.lostAt[def] < 4;
+      const press = mods[def].pressing;
+      const engage = p.engageDist * (0.45 + 1.1 * press) * (counterPress ? mods[def].engageK : 1);
+      const line = 49 + 39 * press + (counterPress ? (mods[def].engageK - 1) * 32 : 0);
       const ty = b.mode === 'flight' && b.flight ? b.flight.y1 : b.y;
       let a = -1;
       let ad = 1e9;
@@ -180,7 +241,8 @@ export function updateMovement(s: MatchState): void {
       let cd = 1e9;
       for (const o of s.players) {
         if (o.side !== def || !o.onPitch || o.role === 'GK') continue;
-        const d = dist(o.x, o.y, tx, ty);
+        if (s.t < o.stun || (o.intentKind && o.intentKind !== 'box' && o.intentKind !== 'wall')) continue;
+        const d = dist(o.x, o.y, tx, ty) - 0.09 * (o.attr.workRate - 10) - o.roleMods.press * 3;
         if (d < ad) {
           c2 = a;
           cd = ad;
@@ -191,14 +253,13 @@ export function updateMovement(s: MatchState): void {
           cd = d;
         }
       }
-      s.presser = a;
-      s.cover = c2;
-      // 球附近的防守人（站在球和自家球门之间）一起上抢，避免持球人在禁区里无人看管
-      const gxo = ownX(s, def);
-      const engage = p.engageDist * (0.6 + 0.8 * mods[def].pressing) * mods[def].engageK;
-      for (const o of s.players) {
-        if (o.side !== def || !o.onPitch || o.role === 'GK') continue;
-        if (dist(o.x, o.y, tx, ty) < engage && Math.abs(o.x - gxo) < Math.abs(tx - gxo)) engaged.add(o.id);
+      if (b.mode === 'loose' || local < 34 || (ad < engage && local < line) || ad < 4) {
+        s.presser = a;
+        if (cd < engage + 5 && local < line + 6) s.cover = c2;
+        if (a >= 0) {
+          s.stats[def].pressTicks++;
+          if (local >= 63) s.stats[def].highPressTicks++;
+        }
       }
     }
   }
@@ -213,7 +274,7 @@ export function updateMovement(s: MatchState): void {
     const counter = s.t < s.counterUntil[att];
     let activeRuns = 0;
     for (const pl of s.players) {
-      if (pl.side !== att || !pl.onPitch) continue;
+      if (pl.id === b.owner || pl.side !== att || !pl.onPitch) continue;
       if (pl.intentKind === 'run' || pl.intentKind === 'third' || pl.intentKind === 'far') activeRuns++;
     }
     const MAX_RUNS = 4;
@@ -221,17 +282,17 @@ export function updateMovement(s: MatchState): void {
     // 前锋/中场：插防线身后；反击时从更深的位置启动、概率更高
     if (bu > 45 || counter) {
       for (const pl of s.players) {
-        if (pl.side !== att || !pl.onPitch || pl.slotRole === 'GK' || pl.slotRole === 'DEF') continue;
+        if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole === 'GK' || pl.slotRole === 'DEF') continue;
         if (pl.intentKind !== '') continue;
         if (!rng.chance(p.runRate * (counter ? p.counterRunK * mods[att].counterRunK : 1) * offBallK(pl) * roleRunK(pl, pl.roleMods.runForward))) continue;
         const [pu, pw] = toLocal(s, att, pl.x, pl.y);
-        if (!counter && pu < line - 12) continue;
+        if (!counter && pu < line - 19) continue;
         if (activeRuns >= MAX_RUNS) continue;
         activeRuns++;
         const [wx, wy] = toWorld(
           s,
           att,
-          Math.min(PITCH_L - 6, line + rng.range(-4, 0.5)),
+          Math.min(PITCH_L - 6, line + rng.range(-0.8, 4.5)),
           clamp(pw + rng.range(-10, 10), 6, PITCH_W - 6),
         );
         setIntent(s, pl, 'run', wx, wy, counter ? 3 : 2.2);
@@ -242,7 +303,7 @@ export function updateMovement(s: MatchState): void {
     // 边后卫：同侧进攻时套边上压
     if (bu > 45 || counter) {
       for (const pl of s.players) {
-        if (pl.side !== att || !pl.onPitch || pl.slotRole !== 'DEF') continue;
+        if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole !== 'DEF') continue;
         const wide = pl.slotW < 16 || pl.slotW > PITCH_W - 16;
         if (!wide || pl.intentKind !== '') continue;
         if (Math.abs(bw - pl.slotW) > 22) continue;
@@ -266,7 +327,7 @@ export function updateMovement(s: MatchState): void {
     // 中场：球到前场边路时后插上抢点
     if ((bu > 70 && (bw < 24 || bw > 44)) || counter) {
       for (const pl of s.players) {
-        if (pl.side !== att || !pl.onPitch || pl.slotRole !== 'MID') continue;
+        if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole !== 'MID') continue;
         const central = Math.abs(pl.slotW - CENTER_Y) < 13;
         if (!central || pl.intentKind !== '') continue;
         if (
@@ -294,7 +355,7 @@ export function updateMovement(s: MatchState): void {
 
     // 中锋回撤接应：球在后场/中场、且身前没有可接球的空当时，回撤到球前方
     for (const pl of s.players) {
-      if (pl.side !== att || !pl.onPitch || pl.slotRole !== 'FWD') continue;
+      if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole !== 'FWD') continue;
       if (bu > 62 || counter) continue;
       if (pl.intentKind !== '') continue;
       if (!rng.chance(p.dropRate * offBallK(pl) * roleRunK(pl, pl.roleMods.dropRun) * (pl.traits?.includes('targetMan') ? 2.2 : 1))) continue;
@@ -309,7 +370,7 @@ export function updateMovement(s: MatchState): void {
     // 第三人前插：中锋回撤或球在中场时，中场从身后插防线空当
     if (counter || bu > 36) {
       for (const pl of s.players) {
-        if (pl.side !== att || !pl.onPitch || pl.slotRole !== 'MID') continue;
+        if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole !== 'MID') continue;
         if (pl.intentKind !== '') continue;
         const [pu] = toLocal(s, att, pl.x, pl.y);
         if (!counter && pu > bu + 14) continue;
@@ -328,7 +389,7 @@ export function updateMovement(s: MatchState): void {
         const [wx, wy] = toWorld(
           s,
           att,
-          clamp(line - rng.range(1.5, 4), PITCH_L - 18, PITCH_L - 5),
+          clamp(line + rng.range(-1, 2), 42, PITCH_L - 5),
           clamp(pl.slotW + rng.range(-7, 7), 8, PITCH_W - 8),
         );
         setIntent(s, pl, 'third', wx, wy, counter ? 3 : 2.2);
@@ -339,7 +400,7 @@ export function updateMovement(s: MatchState): void {
     // 远端后点插上：球到前场边路时，远端的攻击手斜插后点
     if (bu > 58) {
       for (const pl of s.players) {
-        if (pl.side !== att || !pl.onPitch || pl.slotRole === 'GK' || pl.slotRole === 'DEF') continue;
+        if (pl.id === b.owner || pl.side !== att || !pl.onPitch || pl.slotRole === 'GK' || pl.slotRole === 'DEF') continue;
         if (pl.intentKind !== '') continue;
         if (Math.abs(bw - pl.slotW) < 18) continue; // 只让远端的人跑
         const [pu] = toLocal(s, att, pl.x, pl.y);
@@ -350,7 +411,7 @@ export function updateMovement(s: MatchState): void {
         const [wx, wy] = toWorld(
           s,
           att,
-          PITCH_L - rng.range(6, 10),
+          Math.min(line + 1, PITCH_L - rng.range(6, 10)),
           clamp(CENTER_Y + (bw < CENTER_Y ? 4.5 : -4.5) + rng.range(-2, 2), 8, PITCH_W - 8),
         );
         setIntent(s, pl, 'far', wx, wy, 2.4);
@@ -365,6 +426,10 @@ export function updateMovement(s: MatchState): void {
     if (!pl.onPitch) continue;
     if (pl.injury === 'knock' && s.t >= pl.knockUntil) pl.injury = '';
 
+    if (live && s.possSide !== pl.side && pl.slotRole === 'DEF') {
+      s.stats[pl.side].lineSum += toLocal(s, pl.side, pl.x, pl.y)[0];
+      s.stats[pl.side].lineSamples++;
+    }
     const sp = Math.hypot(pl.vx, pl.vy);
     if (s.phase === 'play') {
       pl.stamina = Math.max(
@@ -391,7 +456,10 @@ export function updateMovement(s: MatchState): void {
     let tx: number;
     let ty: number;
     let speedK = 1;
-    if (b.mode === 'held' && b.owner === pl.id) {
+    if (s.restart?.type === 'kickoff' && pl.id !== s.restart.taker) {
+      tx = pl.x;
+      ty = pl.y;
+    } else if (b.mode === 'held' && b.owner === pl.id) {
       tx = pl.tx;
       ty = pl.ty;
       speedK = p.ballSpeedFactor;
@@ -411,7 +479,7 @@ export function updateMovement(s: MatchState): void {
         ty = b.y;
       }
     } else {
-      [tx, ty] = formationTarget(s, pl, lines[pl.side as Side]);
+      [tx, ty] = formationTarget(s, pl, lines[pl.side], mods[pl.side], pl.id === left ? -1 : pl.id === right ? 1 : 0);
       if (pl.isPresser) {
         const gxo = ownX(s, pl.side);
         if (b.mode === 'flight' && b.flight) {
@@ -437,20 +505,26 @@ export function updateMovement(s: MatchState): void {
         const ux = gxo - b.x;
         const uy = CENTER_Y - b.y;
         const ul = Math.hypot(ux, uy) || 1;
-        const cd = mods[pl.side].coverDist;
+        const cd = Math.min(ul * 0.65, mods[pl.side].coverDist);
         tx = b.x + (ux / ul) * cd;
         ty = b.y + (uy / ul) * cd;
-      } else if (engaged.has(pl.id) && s.possSide !== pl.side) {
-        // 第二层上抢：贴上去但不直接冲球，挡在持球人和球门之间
-        const gxo = ownX(s, pl.side);
-        const ux = gxo - b.x;
-        const uy = CENTER_Y - b.y;
-        const ul = Math.hypot(ux, uy) || 1;
-        tx = b.x + (ux / ul) * 1.6;
-        ty = b.y + (uy / ul) * 1.6;
+      } else if (live && pl.role !== 'GK') {
+        // 让接应者在彼此的传球线路外留出接球空间。
+        for (const m of s.players) {
+          if (m.side !== pl.side || !m.onPitch || m.id === pl.id) continue;
+          const dx = tx - m.x, dy = ty - m.y;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) continue;
+          const d = Math.hypot(dx,dy);
+          if (d >= 5) continue;
+          const k = (5 - d) * 0.6 / Math.max(0.2, d);
+          tx += dx * k;
+          ty += dy * k;
+        }
+        tx = clamp(tx, 1, PITCH_L - 1);
+        ty = clamp(ty, 1, PITCH_W - 1);
       }
     }
-    if (pl.isPresser || pl.isCover || engaged.has(pl.id)) {
+    if (pl.isPresser || pl.isCover) {
       speedK *= clamp(1 + 0.015 * (pl.attr.workRate - 10), 0.9, 1.15);
       speedK *= clamp(1 + pl.roleMods.press, 0.75, 1.3);
       if (pl.traits?.includes('presser')) speedK *= 1.06;

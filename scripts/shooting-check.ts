@@ -4,7 +4,7 @@
  * 用法：npx tsx scripts/shooting-check.ts
  */
 import { readFileSync } from 'node:fs';
-import { createMatch, runToEnd, RNG, DEFAULT_PARAMS } from '../src/engine/engine';
+import { createMatch, startMatch, runToEnd, RNG, DEFAULT_PARAMS } from '../src/engine/engine';
 import { MemoryRadarSource } from '../src/data/radar';
 import { buildSquad, extraFromSource, type ExtraAttr } from '../src/data/sofascore';
 import type { Team, Params } from '../src/engine/types';
@@ -33,14 +33,15 @@ for (let i=0;i<N;i++) {
   let aw = teams[Math.floor(rng.next()*teams.length)];
   if (aw===h) aw = teams[(teams.indexOf(h)+1)%teams.length];
   const s = createMatch([h, aw], 1*7919+i, params, (i%2) as 0|1);
+  startMatch(s);
   runToEnd(s);
   goals += s.stats[0].goals + s.stats[1].goals;
   shots += s.stats[0].shots + s.stats[1].shots;
   saves += s.stats[0].saves + s.stats[1].saves;
   for (const e of s.events) {
     if (e.type !== 'shot') continue;
-    const gx = s.dir[e.side] > 0 ? 105 : 0;
-    const d = Math.abs(gx - e.x);
+    const gx = (e.attackDir ?? (e.half === 2 ? s.dir[e.side] : -s.dir[e.side])) > 0 ? 105 : 0;
+    const d = Math.hypot(gx - e.x, 34 - e.y);
     bins[d<6?0 : d<11?1 : d<16?2 : d<22?3 : 4]++;
   }
 }

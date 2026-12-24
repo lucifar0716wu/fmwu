@@ -3,13 +3,10 @@ import { HALF_SEC } from '../engine/consts';
 import { possession } from '../engine/engine';
 import type { MatchState } from '../engine/types';
 import { useGame } from '../game/store';
-import { fmtClock } from './format';
+import { fmtClock, fmtMatchMinute } from './format';
 import { textOn } from './kit';
-
-function minute(e: { clock: number; half: number }): string {
-  const m = Math.floor(e.clock / 60);
-  return `${e.half === 2 && m < 45 ? 45 + m : m}′`;
-}
+import { ranked } from '../engine/ratings';
+import { MatchAnalysis } from './MatchAnalysis';
 
 function Scorers({ s, side }: { s: MatchState; side: 0 | 1 }) {
   const goals = useMemo(
@@ -26,7 +23,7 @@ function Scorers({ s, side }: { s: MatchState; side: 0 | 1 }) {
           <li key={e.id}>
             <b>{pl ? pl.name : '？'}</b>
             <span>
-              {minute(e)}
+              {fmtMatchMinute(e.clock, e.half)}
               {as ? ` · ${as.name} 助攻` : ''} · xG {e.xg.toFixed(2)}
             </span>
           </li>
@@ -49,9 +46,12 @@ export function FullTime() {
   const [hs, as] = s.stats;
   const [hp, ap] = [possession(s, 0), possession(s, 1)];
   const winner: -1 | 0 | 1 = hs.goals === as.goals ? -1 : hs.goals > as.goals ? 0 : 1;
-  const cards = s.events.filter((e) => e.type === 'card');
-  const subs = s.events.filter((e) => e.type === 'sub');
-  const injuries = s.events.filter((e) => e.type === 'injury');
+  const ratings = ranked(s).map(player => ({ player, score: player.st.rating }));
+  const best = ratings[0];
+  const teamRating = (side: 0 | 1) => {
+    return hs.ratedPlayers && side === 0 ? (hs.ratingSum/hs.ratedPlayers).toFixed(1) :
+      as.ratedPlayers && side === 1 ? (as.ratingSum/as.ratedPlayers).toFixed(1) : '—';
+  };
 
   const rows: [string, string, string][] = [
     ['射门（射正）', `${hs.shots}（${hs.onTarget}）`, `${as.shots}（${as.onTarget}）`],
@@ -66,6 +66,11 @@ export function FullTime() {
     ['角球', String(hs.corners), String(as.corners)],
     ['犯规', String(hs.fouls), String(as.fouls)],
     ['黄牌 / 红牌', `${hs.yellows} / ${hs.reds}`, `${as.yellows} / ${as.reds}`],
+    ['扑救', String(hs.saves), String(as.saves)],
+    ['抢断', String(hs.tackles), String(as.tackles)],
+    ['拦截', String(hs.interceptions), String(as.interceptions)],
+    ['解围', String(hs.clearances), String(as.clearances)],
+    ['越位', String(hs.offsides), String(as.offsides)],
   ];
 
   return (
@@ -97,6 +102,16 @@ export function FullTime() {
         <p className="ft-verdict">
           {winner === -1 ? '双方握手言和' : `${s.teams[winner].name} 获胜`}
         </p>
+        {best && <div className="ft-potm">
+          <span>全场最佳</span>
+          <b>{s.teams[best.player.side].name} · {best.player.name}</b>
+          <strong>{best.score.toFixed(1)}</strong>
+          <small>{[
+            best.player.st.goals ? `${best.player.st.goals} 球` : '',
+            best.player.st.assists ? `${best.player.st.assists} 助攻` : '',
+            best.player.role === 'GK' ? `${best.player.st.saves} 扑救` : `${best.player.st.tackles} 抢断 · ${best.player.st.interceptions} 拦截`,
+          ].filter(Boolean).join(' · ')}</small>
+        </div>}
 
         <div className="ft-grid">
           <div>
@@ -120,25 +135,19 @@ export function FullTime() {
           ))}
         </div>
 
-        {(cards.length > 0 || subs.length > 0 || injuries.length > 0) && (
-          <div className="ft-notes">
-            {injuries.map((e) => (
-              <p key={e.id}>
-                <span className="pcard inj" /> {minute(e)} {e.detail}
-              </p>
-            ))}
-            {cards.map((e) => (
-              <p key={e.id}>
-                <span className={`pcard ${e.card === 'red' ? 'r' : 'y'}`} /> {minute(e)} {e.detail}
-              </p>
-            ))}
-            {subs.map((e) => (
-              <p key={e.id}>
-                <span className="pcard sub" /> {minute(e)} {e.detail}
-              </p>
-            ))}
-          </div>
-        )}
+        <h3 className="sec">本场表现</h3>
+        <div className="ft-notes">
+          {([0, 1] as const).map((side) => (
+            <p key={side}>
+              <b>{s.teams[side].name} · 均分 {teamRating(side)}</b>{' '}
+              {ratings.filter(({ player }) => player.side === side).slice(0, 3).map(({ player, score }) =>
+                `${player.name} ${score.toFixed(1)}`,
+              ).join(' · ') || '暂无评分'}
+            </p>
+          ))}
+        </div>
+
+        <MatchAnalysis s={s} />
 
         <div className="ft-actions">
           <button className="btn ghost" onClick={closeFull}>

@@ -1,6 +1,6 @@
 import { HALF_SEC } from '../engine/consts';
 import type { MatchState } from '../engine/types';
-import { inAddedTime, useGame, type Speed } from '../game/store';
+import { inAddedTime, useGame, WATCH_MODES, type Speed } from '../game/store';
 import { fmtClock } from './format';
 import { textOn } from './kit';
 
@@ -42,6 +42,8 @@ export function Scoreboard() {
   const simBusy = useGame((g) => g.simBusy);
   const muted = useGame((g) => g.muted);
   const setSpeed = useGame((g) => g.setSpeed);
+  const watchMode = useGame((g) => g.watchMode);
+  const setWatchMode = useGame((g) => g.setWatchMode);
   const skipToKey = useGame((g) => g.skipToKey);
   const skipToEnd = useGame((g) => g.skipToEnd);
   const toggleMute = useGame((g) => g.toggleMute);
@@ -72,13 +74,18 @@ export function Scoreboard() {
         <span className="sb-time">
           {fmtClock(Math.min(s.clock, s.half === 1 ? HALF_SEC : 2 * HALF_SEC))}
         </span>
-        {added > 0 && <span className="sb-added">+{added}</span>}
-        <span className="sb-extra">
-          补时 {s.added[0]}′ / {s.added[1]}′
-        </span>
+        {added > 0 && <span className="sb-added" aria-label={`补时 ${added} 分钟`} title={`补时 ${added} 分钟`}>+{added}</span>}
       </div>
 
       <div className="sb-row sb-ctrl">
+        <div className="watch-modes" role="group" aria-label="观看模式">
+          {WATCH_MODES.map((mode) => (
+            <button key={mode.key} className={`watch-btn ${watchMode === mode.key ? 'on' : ''}`}
+              disabled={!live} onClick={() => setWatchMode(mode.key)}>
+              {mode.label}
+            </button>
+          ))}
+        </div>
         <div className="seg" role="group" aria-label="播放速度">
           {SPEEDS.map((o) => (
             <button

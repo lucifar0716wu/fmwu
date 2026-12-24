@@ -9,7 +9,7 @@ import type { MatchState } from './types';
 export function substitute(s: MatchState, offId: number, onId: number, reason = ''): boolean {
   const off = s.players[offId];
   const on = s.players[onId];
-  if (!off || !on || off.side !== on.side || !off.onPitch || on.onPitch) return false;
+  if (!off || !on || s.done || off.side !== on.side || (!off.onPitch && !off.needsReplacement) || on.onPitch) return false;
   if (off.sentOff || on.sentOff || on.played) return false;
   if (on.injury === 'out') return false;
   // 门将只能换门将
@@ -17,6 +17,7 @@ export function substitute(s: MatchState, offId: number, onId: number, reason = 
   if (s.subsUsed[off.side] >= s.maxSubs) return false;
 
   off.onPitch = false;
+  off.needsReplacement = false;
   if (off.injury === 'knock') {
     off.injury = '';
     off.knockUntil = 0;

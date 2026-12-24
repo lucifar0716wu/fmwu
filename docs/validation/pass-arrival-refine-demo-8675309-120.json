@@ -1,0 +1,113 @@
+{
+  "pairs": 120,
+  "mode": "demo",
+  "seed": 8675309,
+  "teams": [
+    "海港竞技",
+    "北岸联"
+  ],
+  "ai": false,
+  "changed": {
+    "arriveMateBase": {
+      "baseline": 0.72,
+      "candidate": 0.74
+    }
+  },
+  "metrics": {
+    "laneCuts": {
+      "baseline": 86.9,
+      "candidate": 86.733,
+      "delta": -0.167,
+      "ci95": [
+        -2.689,
+        2.356
+      ]
+    },
+    "arrivalInterceptions": {
+      "baseline": 136.842,
+      "candidate": 123.283,
+      "delta": -13.558,
+      "ci95": [
+        -16.573,
+        -10.544
+      ]
+    },
+    "interceptions": {
+      "baseline": 223.742,
+      "candidate": 210.017,
+      "delta": -13.725,
+      "ci95": [
+        -18.042,
+        -9.408
+      ]
+    },
+    "passes": {
+      "baseline": 1242.317,
+      "candidate": 1240.858,
+      "delta": -1.458,
+      "ci95": [
+        -14.227,
+        11.31
+      ]
+    },
+    "passesOk": {
+      "baseline": 965.192,
+      "candidate": 978.017,
+      "delta": 12.825,
+      "ci95": [
+        2.064,
+        23.586
+      ]
+    },
+    "shots": {
+      "baseline": 26.55,
+      "candidate": 27.65,
+      "delta": 1.1,
+      "ci95": [
+        -0.129,
+        2.329
+      ]
+    },
+    "onTarget": {
+      "baseline": 8.983,
+      "candidate": 9.342,
+      "delta": 0.358,
+      "ci95": [
+        -0.29,
+        1.006
+      ]
+    },
+    "xg": {
+      "baseline": 2.813,
+      "candidate": 2.903,
+      "delta": 0.089,
+      "ci95": [
+        -0.058,
+        0.236
+      ]
+    },
+    "goals": {
+      "baseline": 3.042,
+      "candidate": 2.808,
+      "delta": -0.233,
+      "ci95": [
+        -0.645,
+        0.179
+      ]
+    },
+    "corners": {
+      "baseline": 10.008,
+      "candidate": 10.717,
+      "delta": 0.708,
+      "ci95": [
+        -0.105,
+        1.521
+      ]
+    }
+  },
+  "accuracy": {
+    "baseline": 0.7769,
+    "candidate": 0.7881,
+    "delta": 0.0112
+  }
+}

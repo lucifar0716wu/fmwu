@@ -84,6 +84,7 @@ const ZERO: RoleMods = {
   runFar: 0,
   dropRun: 0,
   press: 0,
+  defend: 0,
   sweep: 0,
   crossBias: 0,
   progBias: 0,
@@ -107,6 +108,7 @@ const ROLE_SPEC: Partial<Record<TacticRoleId, RoleMods>> = {
 
 const DUTY_SPEC: Record<Duty, RoleMods> = {
   defend: mods({
+    defend: 0.22,
     width: -0.02,
     push: -1.5,
     drop: 1.2,
@@ -124,6 +126,7 @@ const DUTY_SPEC: Record<Duty, RoleMods> = {
   }),
   support: mods({}),
   attack: mods({
+    defend: -0.12,
     width: 0.03,
     push: 2.0,
     drop: -1.4,

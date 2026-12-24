@@ -1,0 +1,99 @@
+{
+  "pairs": 500,
+  "mode": "real",
+  "seed": 2026,
+  "aiMode": "both",
+  "teams": [
+    "Borussia Dortmund",
+    "Lorient"
+  ],
+  "changed": {
+    "aiProtectMinute": {
+      "baseline": 60,
+      "candidate": 70
+    }
+  },
+  "metrics": {
+    "goals": {
+      "baseline": 2.818,
+      "candidate": 2.808,
+      "delta": -0.01,
+      "ci95": [
+        -0.1109,
+        0.0909
+      ]
+    },
+    "shots": {
+      "baseline": 25.244,
+      "candidate": 25.33,
+      "delta": 0.086,
+      "ci95": [
+        -0.2032,
+        0.3752
+      ]
+    },
+    "xg": {
+      "baseline": 2.6836,
+      "candidate": 2.6806,
+      "delta": -0.0029,
+      "ci95": [
+        -0.0435,
+        0.0376
+      ]
+    },
+    "draw": {
+      "baseline": 0.424,
+      "candidate": 0.414,
+      "delta": -0.01,
+      "ci95": [
+        -0.0566,
+        0.0366
+      ]
+    },
+    "homeWin": {
+      "baseline": 0.286,
+      "candidate": 0.304,
+      "delta": 0.018,
+      "ci95": [
+        -0.0173,
+        0.0533
+      ]
+    },
+    "awayWin": {
+      "baseline": 0.29,
+      "candidate": 0.282,
+      "delta": -0.008,
+      "ci95": [
+        -0.0452,
+        0.0292
+      ]
+    },
+    "homeGoals": {
+      "baseline": 1.424,
+      "candidate": 1.41,
+      "delta": -0.014,
+      "ci95": [
+        -0.0786,
+        0.0506
+      ]
+    },
+    "awayGoals": {
+      "baseline": 1.394,
+      "candidate": 1.398,
+      "delta": 0.004,
+      "ci95": [
+        -0.0631,
+        0.0711
+      ]
+    },
+    "subs": {
+      "baseline": 6.254,
+      "candidate": 6.318,
+      "delta": 0.064,
+      "ci95": [
+        -0.0203,
+        0.1483
+      ]
+    }
+  }
+}

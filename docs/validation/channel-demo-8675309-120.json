@@ -1,0 +1,162 @@
+{
+  "matchesPerCondition": 120,
+  "mode": "demo",
+  "seed": 8675309,
+  "teamSeed": 2026,
+  "progChannel": 0.85,
+  "pairedByIndex": true,
+  "halfStrength": {
+    "channelBiasStrength": 0.5,
+    "metrics": {
+      "widePasses": {
+        "baseline": 217.45,
+        "candidate": 165.533,
+        "delta": -51.917,
+        "ci95": [
+          -56.442,
+          -47.391
+        ]
+      },
+      "cutbacks": {
+        "baseline": 8.383,
+        "candidate": 9.842,
+        "delta": 1.458,
+        "ci95": [
+          0.543,
+          2.373
+        ]
+      },
+      "passes": {
+        "baseline": 545.55,
+        "candidate": 585,
+        "delta": 39.45,
+        "ci95": [
+          31.191,
+          47.709
+        ]
+      },
+      "shots": {
+        "baseline": 9.492,
+        "candidate": 12.025,
+        "delta": 2.533,
+        "ci95": [
+          1.645,
+          3.421
+        ]
+      },
+      "onTarget": {
+        "baseline": 3.325,
+        "candidate": 4.292,
+        "delta": 0.967,
+        "ci95": [
+          0.498,
+          1.436
+        ]
+      },
+      "goals": {
+        "baseline": 1.125,
+        "candidate": 1.3,
+        "delta": 0.175,
+        "ci95": [
+          -0.093,
+          0.443
+        ]
+      },
+      "xg": {
+        "baseline": 0.992,
+        "candidate": 1.278,
+        "delta": 0.286,
+        "ci95": [
+          0.174,
+          0.398
+        ]
+      },
+      "corners": {
+        "baseline": 3.592,
+        "candidate": 4.508,
+        "delta": 0.917,
+        "ci95": [
+          0.336,
+          1.498
+        ]
+      }
+    }
+  },
+  "disabled": {
+    "channelBiasStrength": 0,
+    "metrics": {
+      "widePasses": {
+        "baseline": 217.45,
+        "candidate": 122.875,
+        "delta": -94.575,
+        "ci95": [
+          -99.194,
+          -89.956
+        ]
+      },
+      "cutbacks": {
+        "baseline": 8.383,
+        "candidate": 9.717,
+        "delta": 1.333,
+        "ci95": [
+          0.394,
+          2.272
+        ]
+      },
+      "passes": {
+        "baseline": 545.55,
+        "candidate": 613.083,
+        "delta": 67.533,
+        "ci95": [
+          57.42,
+          77.646
+        ]
+      },
+      "shots": {
+        "baseline": 9.492,
+        "candidate": 13.425,
+        "delta": 3.933,
+        "ci95": [
+          3,
+          4.867
+        ]
+      },
+      "onTarget": {
+        "baseline": 3.325,
+        "candidate": 4.533,
+        "delta": 1.208,
+        "ci95": [
+          0.653,
+          1.764
+        ]
+      },
+      "goals": {
+        "baseline": 1.125,
+        "candidate": 1.583,
+        "delta": 0.458,
+        "ci95": [
+          0.135,
+          0.781
+        ]
+      },
+      "xg": {
+        "baseline": 0.992,
+        "candidate": 1.401,
+        "delta": 0.409,
+        "ci95": [
+          0.282,
+          0.536
+        ]
+      },
+      "corners": {
+        "baseline": 3.592,
+        "candidate": 4.9,
+        "delta": 1.308,
+        "ci95": [
+          0.676,
+          1.941
+        ]
+      }
+    }
+  }
+}

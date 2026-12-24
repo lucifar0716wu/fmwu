@@ -134,10 +134,12 @@ function reline(s: MatchState, side: Side): void {
  * 比赛中换阵型：把场上 11 人重新分配到新阵型的 11 个槽位。
  * 门将位只给门将；其余槽位按「位置对口 + 离得近」贪心分配。
  */
-export function setFormation(s: MatchState, side: Side, name: string): boolean {
+export function setFormation(s: MatchState, side: Side, name: string, reduced = false): boolean {
   const slots = FORMATIONS[name];
   if (!slots) return false;
-  if (s.formation[side] === name) return true;
+  if (s.formation[side] === name && !reduced) return true;
+  const active = lineupOf(s, side);
+  if (!active.some(p => p.role === 'GK') || (!reduced && active.length !== 11)) return false;
   // 双阵型：若当前处于无球相位，先还原持球镜像，换阵操作始终针对持球阵型
   if (s.slotPhase[side] === 1 && Object.keys(s.onSlots[side]).length) {
     for (const p of s.players) {
@@ -156,6 +158,19 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
   if (!gk) return false; // 门将已被罚下，不让把外场球员塞进门将位
   const rest = lineup.filter((p) => p !== gk);
   const outSlots = slots.filter((sl) => sl.role !== 'GK');
+  if (reduced) {
+    // 少人时优先保留四后卫和中场屏障，第一位缺员由前锋线承担。
+    while (outSlots.length > rest.length) {
+      const priority = ['ST','AM','WIDE','CM','WB','FB','DM','CB'];
+      const group = priority.find(g => outSlots.some(sl => sl.group === g && (g !== 'ST' || outSlots.filter(x => x.group === g).length > 1)));
+      const index = outSlots.findIndex(sl => sl.group === group);
+      outSlots.splice(index < 0 ? outSlots.length - 1 : index,1);
+    }
+    if (outSlots.filter(sl => sl.group === 'ST').length === 1) {
+      const st = outSlots.findIndex(sl => sl.group === 'ST');
+      outSlots[st] = { ...outSlots[st], w: 34 };
+    }
+  }
   if (rest.length !== outSlots.length) return false; // 有球员被罚下，槽位数对不上
 
   const used = new Set<number>();
@@ -196,7 +211,8 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
   gk.homeU = gkSlot.u;
   gk.homeW = gkSlot.w;
   applyRoleForSlot(gk, gkSlot.group);
-  s.formation[side] = name;
+  const shape = reduced ? ['DEF','MID','FWD'].map(role => outSlots.filter(x=>x.role===role).length).join('-') : name;
+  s.formation[side] = shape;
   reline(s, side);
   // 双阵型：换持球阵型后刷新持球快照（此时球员已摆成新持球阵型）
   if (s.formationOff[side] && Object.keys(s.onSlots[side]).length) {
@@ -210,7 +226,7 @@ export function setFormation(s: MatchState, side: Side, name: string): boolean {
       }
     }
   }
-  emit(s, 'tactic', side, -1, `${s.teams[side].name} 变阵 ${name}`);
+  emit(s, 'tactic', side, -1, `${s.teams[side].name} 变阵 ${shape}`);
   return true;
 }
 
