@@ -1,0 +1,1184 @@
+{
+  "origin": "http://127.0.0.1:8901",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "aerial": {
+    "sample": {
+      "seed": 17247,
+      "goal": 154.09999999999553,
+      "scorer": "Piero Hincapié",
+      "beforeEnd": 1.0999999999999375,
+      "runner": 2,
+      "marker": 21,
+      "keeper": 18,
+      "x": 99.17943624162581,
+      "y": 38.63819103781134,
+      "seconds": 0.6822415036915572,
+      "t": 152.9999999999956,
+      "z": 7.765994423189977
+    },
+    "portrait": {
+      "counts": [
+        30,
+        29,
+        31
+      ],
+      "caption": "02:34 · Hincapié · 阿森纳",
+      "remaining": 1.0999999999999344,
+      "clock": "02:54",
+      "fits": true,
+      "size": [
+        328,
+        214.78125
+      ],
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    "contact": {
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "caption": "02:34 · Hincapié · 阿森纳",
+      "remaining": 0.05000000000001403,
+      "clock": "02:54",
+      "fits": true,
+      "size": [
+        328,
+        214.78125
+      ],
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    "again": {
+      "counts": [
+        30,
+        29,
+        31
+      ],
+      "caption": "02:34 · Hincapié · 阿森纳",
+      "remaining": 1.0999999999999344,
+      "clock": "02:54",
+      "fits": true,
+      "size": [
+        328,
+        214.78125
+      ],
+      "viewport": [
+        390,
+        844
+      ]
+    },
+    "landscape": {
+      "counts": [
+        30,
+        29,
+        30
+      ],
+      "caption": "02:34 · Hincapié · 阿森纳",
+      "remaining": 1.0999999999999344,
+      "clock": "02:54",
+      "fits": true,
+      "size": [
+        582,
+        287
+      ],
+      "viewport": [
+        844,
+        390
+      ]
+    },
+    "overview": {
+      "counts": [
+        33,
+        33,
+        32
+      ],
+      "caption": "02:34 · Hincapié · 阿森纳",
+      "remaining": 1.0999999999999344,
+      "clock": "02:54",
+      "fits": true,
+      "size": [
+        582,
+        287
+      ],
+      "viewport": [
+        844,
+        390
+      ]
+    },
+    "files": [
+      "docs\\validation\\release-20261228\\aerial-portrait.png",
+      "docs\\validation\\release-20261228\\aerial-landscape.png",
+      "docs\\validation\\release-20261228\\aerial-overview.png"
+    ]
+  },
+  "matchSeed": 20261224,
+  "manual": {
+    "prev": 0,
+    "team": "阿森纳",
+    "time": "07:08",
+    "after": 1,
+    "frozen": true,
+    "process": {
+      "count": 12,
+      "over": false,
+      "content": "查看传球、逼抢、防线和反击变化\n比赛数据\t调整前\t调整后\n传球次数\t31\t34\n平均传球距离\t22.2 米\t21.4 米\n传向边路\t29%\t38%\n高位逼抢占比\t6%\t9%\n后卫距本方球门\t26.8 米\t31.9 米\n前场夺回球权\t0\t0\n套边启动\t2\t1\n套边接球\t0\t0\n传中\t2\t1\n倒三角传球\t1\t1\n反击推进\t3\t3\n反击射门\t1\t0\n\n传向边路按传球次数计算，高位逼抢按逼抢时间计算。中后场夺回球权后，8 秒内带球或接球推进至少 20 米并进入前场三区，计一次反击推进。该次控球在夺回后 15 秒内完成射门，计一次反击射门。没有样本时显示 —。",
+      "headerVisible": true
+    },
+    "feedback": "战术反馈\n近 7.1 分钟\n指标\t当前时段\n传球次数\t30\n平均传球距离\t21.9 米\n传向边路\t30%\n高位逼抢占比\t6%\n后卫距本方球门\t26.8 米\n前场夺回球权\t0\n套边启动\t2\n套边接球\t0\n传中\t2\n倒三角传球\t1\n反击推进\t3\n反击射门\t1\n\n前后各满 4 分钟可比较最近一次调整。 传向边路按传球次数计算，高位逼抢按逼抢时间计算。各项按发生时刻计数，暂无样本时显示 —。",
+    "logged": true
+  },
+  "injury": {
+    "name": "9 号 Noni Madueke 已伤退",
+    "count": 6,
+    "chosen": "17 · Max Dowman",
+    "before": 0,
+    "clock": "03:38",
+    "players": "场上阵型（10）",
+    "paused": true,
+    "hit": true,
+    "x": 195,
+    "y": 619.265625,
+    "after": {
+      "used": 1,
+      "clock": "03:38",
+      "players": 11,
+      "incoming": "Max Dowman",
+      "inLineup": true,
+      "overflow": false
+    },
+    "firstShown": "03:38",
+    "seed": 48,
+    "resumed": "仅进球"
+  },
+  "viewportPortrait": [
+    390,
+    844
+  ],
+  "setup": {
+    "title": "比赛日 · FM",
+    "viewport": [
+      390,
+      844
+    ],
+    "body": [
+      390,
+      844
+    ],
+    "text": "比赛日\n16项属性说明\n\n已载入 96 支真实球队（2026/27 五大联赛），也可以用演示球队。\n\n能力资料 2026-12-17 · 名单核对情况\n1\n选择球队\n2\n阵型与首发\n3\n确认开赛\n主场\n阿森纳\nARS\n英超\n西甲\n意甲\n德甲\n法甲\n演示\n阿森纳\n阿斯顿维拉\n伯恩茅斯\n布伦特福德\n布莱顿\n切尔西\n同队\n考文垂\n水晶宫\n埃弗顿\n富勒姆\n赫尔城\n伊"
+  },
+  "matchPortrait": {
+    "score": "0\n:\n0",
+    "canvas": [
+      [
+        390,
+        255
+      ],
+      [
+        390,
+        255
+      ]
+    ],
+    "overflow": false
+  },
+  "matchLandscape": {
+    "viewport": [
+      844,
+      390
+    ],
+    "canvas": [
+      [
+        540,
+        308
+      ],
+      [
+        540,
+        308
+      ]
+    ],
+    "overflow": false,
+    "layoutSizes": [
+      {
+        "boxes": [
+          [
+            "sb",
+            "grid",
+            "auto",
+            "auto",
+            0,
+            0,
+            568,
+            82
+          ],
+          [
+            "sb-row",
+            "flex",
+            "score",
+            "score",
+            8,
+            6,
+            355,
+            29
+          ],
+          [
+            "sb-row sb-clock",
+            "flex",
+            "clock",
+            "clock",
+            370,
+            10,
+            39,
+            20
+          ],
+          [
+            "sb-row sb-ctrl",
+            "contents",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "sb-actions",
+            "flex",
+            "controls",
+            "controls",
+            8,
+            41,
+            552,
+            36
+          ],
+          [
+            "watch-modes",
+            "none",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "seg",
+            "flex",
+            "auto",
+            "auto",
+            218,
+            41,
+            206,
+            36
+          ],
+          [
+            "sb-tools",
+            "flex",
+            "tools",
+            "tools",
+            416,
+            3,
+            144,
+            35
+          ]
+        ],
+        "w": 568,
+        "h": 320,
+        "bar": 82,
+        "field": 238,
+        "buttons": 12,
+        "minHeight": 34,
+        "fits": true,
+        "clear": true,
+        "controlScroll": 0,
+        "panel": {
+          "topClear": true,
+          "bottomClear": true,
+          "horizontal": 0,
+          "formations": [
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 69.671875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "同持球",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 69.671875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 69.65625,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 69.671875,
+              "height": 38,
+              "visible": true
+            }
+          ]
+        }
+      },
+      {
+        "boxes": [
+          [
+            "sb",
+            "grid",
+            "auto",
+            "auto",
+            0,
+            0,
+            667,
+            82
+          ],
+          [
+            "sb-row",
+            "flex",
+            "score",
+            "score",
+            8,
+            6,
+            454,
+            29
+          ],
+          [
+            "sb-row sb-clock",
+            "flex",
+            "clock",
+            "clock",
+            469,
+            10,
+            39,
+            20
+          ],
+          [
+            "sb-row sb-ctrl",
+            "contents",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "sb-actions",
+            "flex",
+            "controls",
+            "controls",
+            8,
+            41,
+            651,
+            36
+          ],
+          [
+            "watch-modes",
+            "none",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "seg",
+            "flex",
+            "auto",
+            "auto",
+            317,
+            41,
+            206,
+            36
+          ],
+          [
+            "sb-tools",
+            "flex",
+            "tools",
+            "tools",
+            515,
+            3,
+            144,
+            35
+          ]
+        ],
+        "w": 667,
+        "h": 375,
+        "bar": 82,
+        "field": 293,
+        "buttons": 12,
+        "minHeight": 34,
+        "fits": true,
+        "clear": true,
+        "controlScroll": 0,
+        "panel": {
+          "topClear": true,
+          "bottomClear": true,
+          "horizontal": 0,
+          "formations": [
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 73.046875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "同持球",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 73.046875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 73.03125,
+              "height": 38,
+              "visible": true
+            }
+          ]
+        }
+      },
+      {
+        "boxes": [
+          [
+            "sb",
+            "grid",
+            "auto",
+            "auto",
+            0,
+            0,
+            844,
+            82
+          ],
+          [
+            "sb-row",
+            "flex",
+            "score",
+            "score",
+            8,
+            6,
+            550,
+            29
+          ],
+          [
+            "sb-row sb-clock",
+            "flex",
+            "clock",
+            "clock",
+            572,
+            10,
+            80,
+            20
+          ],
+          [
+            "sb-row sb-ctrl",
+            "contents",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "sb-actions",
+            "flex",
+            "controls",
+            "controls",
+            8,
+            41,
+            828,
+            36
+          ],
+          [
+            "watch-modes",
+            "flex",
+            "auto",
+            "auto",
+            50,
+            41,
+            321,
+            36
+          ],
+          [
+            "seg",
+            "flex",
+            "auto",
+            "auto",
+            377,
+            41,
+            244,
+            36
+          ],
+          [
+            "sb-tools",
+            "flex",
+            "tools",
+            "tools",
+            666,
+            3,
+            170,
+            35
+          ]
+        ],
+        "w": 844,
+        "h": 390,
+        "bar": 82,
+        "field": 308,
+        "buttons": 16,
+        "minHeight": 34,
+        "fits": true,
+        "clear": true,
+        "controlScroll": 0,
+        "panel": {
+          "topClear": true,
+          "bottomClear": true,
+          "horizontal": 0,
+          "formations": [
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 69.71875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "同持球",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 69.71875,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 69.703125,
+              "height": 38,
+              "visible": true
+            }
+          ]
+        }
+      },
+      {
+        "boxes": [
+          [
+            "sb",
+            "grid",
+            "auto",
+            "auto",
+            0,
+            0,
+            932,
+            82
+          ],
+          [
+            "sb-row",
+            "flex",
+            "score",
+            "score",
+            8,
+            6,
+            638,
+            29
+          ],
+          [
+            "sb-row sb-clock",
+            "flex",
+            "clock",
+            "clock",
+            660,
+            10,
+            80,
+            20
+          ],
+          [
+            "sb-row sb-ctrl",
+            "contents",
+            "auto",
+            "auto",
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            "sb-actions",
+            "flex",
+            "controls",
+            "controls",
+            8,
+            41,
+            916,
+            36
+          ],
+          [
+            "watch-modes",
+            "flex",
+            "auto",
+            "auto",
+            94,
+            41,
+            321,
+            36
+          ],
+          [
+            "seg",
+            "flex",
+            "auto",
+            "auto",
+            421,
+            41,
+            244,
+            36
+          ],
+          [
+            "sb-tools",
+            "flex",
+            "tools",
+            "tools",
+            754,
+            3,
+            170,
+            35
+          ]
+        ],
+        "w": 932,
+        "h": 430,
+        "bar": 82,
+        "field": 348,
+        "buttons": 16,
+        "minHeight": 34,
+        "fits": true,
+        "clear": true,
+        "controlScroll": 0,
+        "panel": {
+          "topClear": true,
+          "bottomClear": true,
+          "horizontal": 0,
+          "formations": [
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "同持球",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-4-2",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-3-3",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "4-2-3-1",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            },
+            {
+              "label": "3-5-2",
+              "lines": 1,
+              "width": 76.25,
+              "height": 38,
+              "visible": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "modeChecks": [
+    {
+      "label": "仅进球",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "关键镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "扩展镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "完整比赛",
+      "active": true,
+      "disabled": false
+    }
+  ],
+  "retained": true,
+  "replay": {
+    "text": "已暂停 · 8′ · 1.6×\n看全景\n继续\n跳过回放",
+    "width": 328,
+    "clock": "07:08",
+    "scrub": {
+      "fraction": 0.6290536556603761,
+      "readout": "4.3 / 6.8 秒",
+      "clock": "07:08"
+    },
+    "cameraChecked": true,
+    "landscape": {
+      "size": [
+        844,
+        390
+      ],
+      "fits": true
+    },
+    "small": {
+      "size": [
+        320,
+        568
+      ],
+      "fits": true
+    },
+    "still": "4.3 / 6.8 秒"
+  },
+  "shotCheck": {
+    "score": [
+      2,
+      1
+    ],
+    "markers": [
+      2,
+      1
+    ],
+    "trials": [
+      25,
+      7
+    ],
+    "allDefence": true,
+    "players": 23,
+    "sheetOverflow": false,
+    "after": 4,
+    "touchPassed": true,
+    "scenes": {
+      "sceneFirst": {
+        "id": "57",
+        "current": "57",
+        "open": true,
+        "shooter": true,
+        "keeper": true,
+        "fits": true,
+        "text": "起脚时的站位\n最近防守人 0.9 米\n射手\n队友\n对手\n门将\n进攻 →\n\nBukayo Saka\n\n最近的防守人 Wesley Fofana 距射手 0.9 米。射门线路上有 1 名防守人。\n\nEmiliano Martínez 离门线 2.1 米。"
+      },
+      "sceneSecond": {
+        "id": "69",
+        "current": "69",
+        "open": true,
+        "shooter": true,
+        "keeper": true,
+        "fits": true,
+        "text": "起脚时的站位\n最近防守人 0.5 米\n射手\n队友\n对手\n门将\n进攻 →\n\nBukayo Saka · Noni Madueke 传球\n\n最近的防守人 Wesley Fofana 距射手 0.5 米。射门线路上有 2 名防守人。\n\nEmiliano Martínez 离门线 3.3 米。"
+      },
+      "sceneSmall": {
+        "id": "69",
+        "current": "69",
+        "open": true,
+        "shooter": true,
+        "keeper": true,
+        "fits": true,
+        "text": "起脚时的站位\n最近防守人 0.5 米\n射手\n队友\n对手\n门将\n进攻 →\n\nBukayo Saka · Noni Madueke 传球\n\n最近的防守人 Wesley Fofana 距射手 0.5 米。射门线路上有 2 名防守人。\n\nEmiliano Martínez 离门线 3.3 米。"
+      },
+      "sceneClosed": {
+        "id": "57",
+        "current": "57",
+        "open": false,
+        "shooter": true,
+        "keeper": true,
+        "fits": true,
+        "text": "起脚时的站位\n最近防守人 0.9 米"
+      }
+    },
+    "near": {
+      "size": 12,
+      "selection": [
+        10,
+        1,
+        9
+      ],
+      "changed": true
+    },
+    "periods": {
+      "rows": 6,
+      "goals": [
+        2,
+        1
+      ],
+      "shots": [
+        25,
+        7
+      ]
+    },
+    "reviews": [
+      {
+        "id": 108,
+        "text": "查看本队 31′ 射门 · 0.18 xG",
+        "index": 0,
+        "pressed": true,
+        "detail": "31′ · Bukayo Saka · 偏出 · xG 0.18\n10 / 25 · 运动战 · 7 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 51,
+        "text": "查看对手 16′ 射门 · 0.16 xG",
+        "index": 1,
+        "pressed": true,
+        "detail": "16′ · João Pedro · 被封堵 · xG 0.16\n1 / 7 · 运动战 · 6 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 251,
+        "text": "查看本队 68′ 射门 · 0.17 xG",
+        "index": 1,
+        "pressed": true,
+        "detail": "68′ · João Pedro · 被扑出 · xG 0.17\n6 / 7 · 运动战 · 5 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 108,
+        "text": "查看对手 31′ 射门 · 0.18 xG",
+        "index": 0,
+        "pressed": true,
+        "detail": "31′ · Bukayo Saka · 偏出 · xG 0.18\n10 / 25 · 运动战 · 7 米",
+        "visible": true,
+        "fits": true
+      }
+    ]
+  },
+  "compact": {
+    "outer": false,
+    "inner": false,
+    "navigation": [
+      {
+        "section": "走势",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "事件",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "射门",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "战术",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "评分",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "概览",
+        "top": 72,
+        "visible": true
+      }
+    ],
+    "activity": {
+      "attack": {
+        "id": "6",
+        "selected": "6",
+        "phase": "attack",
+        "half": "0",
+        "width": 270,
+        "fit": true,
+        "samples": "1689 个站位样本。每秒记录一次活球站位，颜色按当前图内出现频率显示。",
+        "role": "中场 · 策应",
+        "position": "translate(62.692229110217575 26.129868237555076)",
+        "metrics": "距本方门线\n62.7 米\n距中轴线\n8.9 米\n在前场三区\n38.3%\n在对方禁区\n1.4%"
+      },
+      "defence": {
+        "id": "6",
+        "selected": "6",
+        "phase": "defence",
+        "half": "0",
+        "width": 270,
+        "fit": true,
+        "samples": "1630 个站位样本。每秒记录一次活球站位，颜色按当前图内出现频率显示。",
+        "role": "中场 · 策应",
+        "position": "translate(44.125919171797676 27.201642340604174)",
+        "metrics": "距本方门线\n44.1 米\n距中轴线\n7.3 米\n逼抢 / 保护\n8.0% / 10.6%\n盯人\n50.9%"
+      },
+      "first": {
+        "id": "6",
+        "selected": "6",
+        "phase": "defence",
+        "half": "1",
+        "width": 270,
+        "fit": true,
+        "samples": "767 个站位样本。每秒记录一次活球站位，颜色按当前图内出现频率显示。",
+        "role": "中场 · 策应",
+        "position": "translate(43.84033455702143 26.784164265950853)",
+        "metrics": "距本方门线\n43.8 米\n距中轴线\n7.6 米\n逼抢 / 保护\n6.4% / 9.4%\n盯人\n53.6%"
+      },
+      "second": {
+        "id": "6",
+        "selected": "6",
+        "phase": "defence",
+        "half": "2",
+        "width": 270,
+        "fit": true,
+        "samples": "863 个站位样本。每秒记录一次活球站位，颜色按当前图内出现频率显示。",
+        "role": "中场 · 策应",
+        "position": "translate(44.37973539373671 27.572680212283313)",
+        "metrics": "距本方门线\n44.4 米\n距中轴线\n7.0 米\n逼抢 / 保护\n9.5% / 11.6%\n盯人\n48.4%"
+      },
+      "other": {
+        "id": "8",
+        "selected": "8",
+        "phase": "attack",
+        "half": "0",
+        "width": 270,
+        "fit": true,
+        "samples": "1689 个站位样本。每秒记录一次活球站位，颜色按当前图内出现频率显示。",
+        "role": "边锋 · 进攻",
+        "position": "translate(76.4309336364524 17.490591686257016)",
+        "metrics": "距本方门线\n76.4 米\n距中轴线\n16.6 米\n在前场三区\n66.4%\n在对方禁区\n28.9%"
+      }
+    },
+    "timeline": {
+      "rows": 10,
+      "collisions": 0
+    }
+  },
+  "pauseResumePassed": true,
+  "fullTop": {
+    "score": "ARS\n阿森纳\n2\n:\n1\n切尔西\nCHE",
+    "scroll": [
+      388,
+      388,
+      758,
+      6980
+    ],
+    "overflow": false
+  },
+  "fullBottom": {
+    "scrollTop": 6745,
+    "scrollHeight": 7503,
+    "tail": "e James 后卫 · 98′\n1 抢断 · 0 拦截\n6.4\n+7 Cole Palmer 中场 · 98′\n0 关键传球 · 38 成功传球\n6.4\n+8 Valentín Barco 中场 · 98′\n0 关键传球 · 29 成功传球\n6.2\n+10 João Pedro 前锋 · 98′\n4 射门 · xG 0.45\n6.2\n+18 Estêvão 前锋 · 1′\n0 射门 · xG 0.00\n—\n查看球场\n重选球队\n再来一场"
+  },
+  "landscapeFull": {
+    "viewport": [
+      844,
+      390
+    ],
+    "sheet": [
+      518,
+      349
+    ],
+    "overflow": false
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "docs\\validation\\release-20261228\\ui-revision-mobile-setup.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-match.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-replay.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-wide.png",
+    "docs\\validation\\release-20261228\\ui-revision-landscape-replay.png",
+    "docs\\validation\\release-20261228\\ui-revision-small-replay.png",
+    "docs\\validation\\release-20261228\\ui-live-feedback.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-tactics.png",
+    "docs\\validation\\release-20261228\\ui-revision-landscape-match.png",
+    "docs\\validation\\release-20261228\\ui-game-landscape-568.png",
+    "docs\\validation\\release-20261228\\ui-game-landscape-844.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-fulltime.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-chart.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-shot.png",
+    "docs\\validation\\release-20261228\\ui-shot-context.png",
+    "docs\\validation\\release-20261228\\ui-shot-context-compact.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-overlap.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-observations.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-reviewed.png",
+    "docs\\validation\\release-20261228\\ui-revision-small-adjustments.png",
+    "docs\\validation\\release-20261228\\ui-small-process.png",
+    "docs\\validation\\release-20261228\\ui-activity-attack.png",
+    "docs\\validation\\release-20261228\\ui-activity-defence.png",
+    "docs\\validation\\release-20261228\\ui-revision-small-timeline.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-fulltime-bottom.png",
+    "docs\\validation\\release-20261228\\ui-revision-landscape-fulltime.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-injury.png",
+    "docs\\validation\\release-20261228\\ui-revision-mobile-replaced.png"
+  ]
+}

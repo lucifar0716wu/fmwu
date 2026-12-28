@@ -474,3 +474,58 @@ V0.2–V0.5 的本轮交付和回归已完成。仍需关注高平局率、比�
 - 最终验收报告已生成：[REPORT.md](docs/validation/final-release/REPORT.md)。六阶段运行记录全部通过（quick 43、batch 13、experiments 6、samples 4、watch 2、browser 3，合计 71 项），6 批 500 场共 3,000 场及 48 项分布指标均在预设范围，报告指纹与当前源码一致。
 - `.github/workflows/deploy.yml` 在构建前加入 `npm run verify-match -- quick ci`，以 43 项快速回归作为 GitHub Pages 发布门禁；完整六阶段与浏览器阶段仍需按发布流程在本地执行。
 - 注意：`verify-match` 记录的源码指纹包含 `src/`、`scripts/`、`package.json` 和 `public/data/radar.json`。改动这些文件后，已生成的阶段报告会因指纹不一致而失效，必须重跑对应阶段并重新生成 `REPORT.md`。
+
+### 2026-12-28 完整收尾（统计口径、退出信号、边路复核与名单边界）
+
+#### 1. 检查脚本失败退出信号与统计工具统一
+
+- 5 个原先只打印结果、失败时退出码仍为 0 的脚本已补齐非零退出（断言/阈值失败置 `process.exitCode=1`）并纳入 `quick` 门禁：
+  - `scripts/prematch-formation-check.ts`：要求赛前信息数齐全且全部转换成功。
+  - `scripts/five-league-check.ts`：核对 96 队目录、五联赛规模、无门将警告、补位非空、各队最小人数。
+  - `scripts/corner-check.ts`：核对角球判罚与主罚数据非空、防守方站位越界为 0、进攻人数上限与角球转化率非病态。
+  - `scripts/carry-check.ts`：核对完场数、带球段数与平均带球距离/时长在合理区间。
+  - `scripts/dribble-check.ts`：完场数、xG/盘带指标有限恒查；进球、射门、传球成功率 KPI 区间在 `N>=16` 时启用（避免 `N=4` 小样本方差误报）。
+- 新增 `scripts/lib/stats.ts` 导出 `mean`、`sampleSd`（n−1）、`ci95HalfWidth`（1.96·sd/√n）和 `pairedEstimate`（未取整前计算 `signal` 判断 95% CI 是否跨零）。原先内联 `1.96*sd` 的 9 个实验脚本（`ai-response-check`、`channel-check`、`formation-experiment`、`goalkeeper-role-study`、`pass-arrival-check`、`role-experiment`、`role-study`、`tactics-experiment`、`trap-check`）及 `scripts/lib/study.ts` 统一改为引用该工具，全仓 `scripts/` 不再散落 `1.96` 常数。
+
+#### 2. 传球、转移、反击统计口径核验与修正
+
+核验前对 20 场实测（两队合计）：传球 1092.6 次/场、成功率 78.5%、转移球 79.75 次/场（约 39.9 次/队，定义仅为目标点 `|wide-w|>28`，把普通横向转移和短斜传都算作转移）、反击推进 58.05 次/场（约 29 次/队）、中后场夺回球权约 221 次/场、战术反击窗口 `counterWindows` 约 232 次/场。定位球中界外球约 35.1 次/场，角球约 12.5、球门球约 9.8、任意球约 21.3。
+
+- **传球（`passes` / `passesOk`）**：改为只统计非界外球传球（`launchPass` 中 `asThrow=false`，含运动战传球、球门球、非直接射门的任意球传球和角球传中）。`receive()` 同步排除 `passKind==='throw'`，避免分子加分而分母不加。实测角球/任意球的 `crossIntoBox` 仍会累加 `passes`/`passMetres`（其 `passKind` 在统计口径内属于运动战/定位球吊传，UI 的 `crosses` 标签为“运动战传中”，仅统计 `bestPass` 判定的传中，不含角球吊传，二者口径不同已明确）。
+- **传球距离（`passMetres`）、短传、推进传球（`directPasses`/`progressivePasses`）、边路传球（`widePasses`）、回传（`backPasses`）、倒三角（`cutbacks`）**：界外球一律不计入；同时修正 `cutback` 判定对界外球误触发的问题。`overlapTargets`/`farTargets`/`layoffAttempts`/`overlapDeliveries` 等接应路线指标也排除界外球，但 `overlapUntil` 与 `link` 状态清理仍在 `!asThrow` 外正常执行，不改变战术状态机。
+- **转移球（`switches`）**：改为严格的“异侧边路换边”——出脚点与目标点分处中轴两侧、各自距中轴 ≥17 米（即处于宽路区），且横向位移 ≥34 米，排除界外球。修改后实测 32 场队样本：每队转移球 **6.0 次/场**（原约 39.9），更符合真实足球每队 4–8 次换边的量级。
+- **反击（`counters` / `counterShots` / `counterWindows`）**：保留原战术语义不动（避免破坏 `transition-check.ts` 与战术实验 `regainProgressRate` 的连续性）：`counters` 指非门将球员在中后场（进攻方向 u<60m）夺回球权后 8 秒内推进到前场（u≥70m 且比夺回位置前进 ≥20m）的次数；`counterShots` 指夺回后 15 秒窗口内的射门；`counterWindows` 是夺回瞬间 `u<60m` 开启的战术反击窗口数（含门将/后场远离开球外的触发条件见 `ball.ts`）。UI 已分别标注为“反击推进”“反击射门”“中后场夺回球权”，三者口径互不混同。
+- **守恒与非零退出验证**：新增 `scripts/pass-counter-audit.ts`（已注册 `npm run pass-counter-audit` 并纳入 `quick`；本轮后 `quick` manifest 实测为 **48 项**，预检 `quick-run.json` 状态 `passed`、0 失败）。脚本断言：界外球单元测试不增加任何传球类计数、`passesOk` 不变；5 组起止坐标边界用例的 `switches` 期望为 `[0,0,0,0,1]`；32 场并行完场中球队 `passes`/`passesOk` 等于个人之和、`passesOk<=passes`、单队传球在 250–900、转移球占比 <5%、`counters<=regainsInBuildUp`，且场均转移球在 1–22。实测通过：单队传球 541.06、成功率 78.58%、转移球 6.0、反击推进 29.38（占中后场夺回 25.72%）。排除界外球后 `ratings.ts` 的 `distribution` 项输入分母变小，但平滑项 `+12` 使其变化温和，`ratings-check` 与六阶段 `ratings-*` 复核。
+
+#### 3. 球员评分系数来源说明
+
+`src/engine/ratings.ts` 的系数**不是从外部联赛数据回归拟合得出**，而是工程经验标定值，目标约束为：各位置均分约 6.6–6.9、满分（10 分）率 <15%、无决定性事件的出场 <15 分钟替补不评分、红牌球员评分显著压低、进球替补评分提升。已在源码注释中逐项记录公式与来源。本轮对 20 场 ≥600 秒出场样本实测均值：GK 6.81（n=40）、DEF 6.81（n=171）、MID 6.64（n=142）、FWD 6.86（n=145），符合标定目标，不做盲目重调。
+
+#### 4. 边路推进价值复核（双独立种子、平衡夹具、配对 95% CI）
+
+- 新增 `scripts/wide-channel-study.ts`，使用 `scripts/lib/fixtures.ts` 平衡夹具（同阵容正反交替、先开球权平衡），关闭双方 AI，单变量只改主队 `progChannel`（0.2 / 0.5 / 0.85），`real` 与 `demo` 分开，种子 2026 与 8675309 各 64 对（共 128 对/模式），所有配对共享同一 `i` 的比赛种子。结果保存在 `docs/validation/wide-channel-real-64.json` 与 `wide-channel-demo-64.json`。
+- 注意脚本实现教训：`parallel.ts` 通过 `fork(脚本自身, process.argv)` 重启子进程，**同一脚本内不能顺序 `await parallel(...)` 两次依赖外层变量**，否则子进程重跑顶部第一次 `parallel` 的闭包变量，第二轮会拿到第一轮种子的数据。本轮已在 `wide-channel-study.ts` 中改为单次 `parallel` 内按索引分配种子，并加“两种子配对差不得完全相等”断言。
+- 实测结果（宽路 0.85 相对中性 0.5 的配对差与 95% CI）：
+  - **real**：宽路传球 +36.148 [33.187, 39.110]、宽路传球占比 +9.9 个百分点 [9.2, 10.6]，但传中 −1.531 [−2.831, −0.231]、倒三角 −1.227 [−2.497, 0.044]、射门 −1.805 [−2.660, −0.950]、禁区射门 −1.359 [−2.146, −0.573]、本方 xG −0.173 [−0.278, −0.068]、净 xG −0.108 [−0.262, 0.045]、转移球 +2.453 [1.806, 3.100]。
+  - **demo**：宽路传球 +38.609 [35.578, 41.641]、占比 +9.5 个百分点，传中 +0.977 [−0.089, 2.042]、倒三角 −0.484 [−1.762, 0.794]、射门 −1.531 [−2.412, −0.651]、禁区射门 −1.445 [−2.262, −0.629]、本方 xG −0.164 [−0.270, −0.058]、净 xG −0.048 [−0.211, 0.116]。
+  - 相对走中（0.2）结论一致：两个模式宽路传球均 +63~65 次，射门和 xG 均显著下降。
+- **链路断点定位（16 场/条件区域分解，real，seed 2026）**：通道偏好 0.5→0.85 后，新增的宽路接球几乎全部发生在**本方半场**（接球者 u<60m 的宽路接球 58.6→94.8 次/场，+36.2），60–75m 仅 +4.1；而在进攻三区 75–88m 宽路接球为 41.7→41.8（无变化）、88m 以后反而 13.4→11.8。同时 75–88m 起脚传球 106.7→90.9（−15.8）、88m 以后起脚 91.7→78.6（−13.1），75m+ 传中 29.63→26.19，禁区内（u>88.5、|w−34|<12）平均进攻球员数 0.42→0.37。
+- **裁决**：边路过载把传球导向“中后场边路安全分边 + 弱侧转移”，把阵地战推进挤出中路禁区前沿接球点，反而减少了进入危险区的连续传递和包抄人数。此前末段路线衰减补丁已在两个独立种子下未复现改善（见 2026-12-25 记录），本轮不重复用参数补丁掩盖结构问题，保持默认 `progChannel=0.5`、`channelBiasStrength=0.5` 不变。后续若重新攻关，方向应是让 `channelBias` 随推进区域（例如仅在 u>65m 且进攻三区有纵深跑动时）生效，或改善边路持球后的内切/套边二过一机制，而不是全局加权。
+
+#### 5. 45 名待核名单球员与能力快照边界核查
+
+- 数据来源：`public/data/radar.json` 顶层 `players` 2,741 人（来源 `attr+rating` 1,626、`attr` 516、`fc27` 435、`estimated` 164）+ `leagueSupplement.players` 327 人（全部 `source='league-estimate'`，按同联赛/位置出场 1–5 场样本中位数估算能力，无个人 `apps`/`rating`/身体 extras），合并去重后共 3,068 名可选球员（`src/data/radar.ts:136-153` 合并，并校验 `season`、`built` 与 `rosterReview` 一致才加载）。
+- **45 名待核的真实含义**：`scripts/league-review.ts` 将 2026-12-24/25 抓取的五大联赛官方名单与本地球员按姓名相似度匹配（覆盖 2,696 人，官方共 3,023 人）。45 名“待核”指的是**本地 2,741 人中未匹配到官方名单记录、因而保留在本地名单里的球员**，分布为 SERIEA 19、LIGUE1 11、EPL 7、LALIGA 7、BUNDESLIGA 1；来源为 `estimated` 24 人、`fc27` 11 人、`attr` 8 人、`attr+rating` 2 人。对应地，官方名单里有但本地未收录的 `missing` 名额（多为青训球员）正是由 327 名 `league-estimate` 补录球员按位置补齐的。
+- **45 人并非都“不在队”或假数据**：其中一部分是译名/同名差异或外租回归未配上，例如埃弗顿的 `George Pickford`（id 1651828，source `estimated`）与官方 `Jordan Pickford` 同姓同位置但不是同一人（官方名单里 Jordan Pickford 已匹配本地 id 138530）；亚特兰大 `Éderson`、博洛尼亚 `Skorupski` 等属于同名/译名未达匹配阈值。**不能为了让 pending=0 而强配这些身份**（会把能力值安到错误球员身上）。`league-review --verify` 已在 quick 门禁中逐字段校验 pending 列表与 `radar.json` 内 `rosterReview` 完全一致。
+- **UI 与脚本已有的诚实标注**（无需改数据即可确认）：
+  - 选队名单标签（`src/ui/MatchSquad.tsx:28-30`）：补录球员显示“联赛补录 · 能力估算”；待核球员显示“名单待核”（若同时 `source==='estimated'` 则并列“能力估算”）；搜索框支持“补录 / 待核 / 估算”关键词过滤。
+  - 球员资料卡（`src/ui/PlayerEvidence.tsx`）：明确展示核对日期及“暂未核实该球员，保留本地资料”或“已核对该球员”，并区分“位置估算”“出场样本未知”“N 场样本”、身体属性是否来自实测 extras、预判是否为位置推算、换人位置是否覆盖原位置。
+  - 赛前页（`src/ui/SetupPage.tsx:114-118`）：按队显示“联赛列出 N 人，已核对 M 人，补录 K 人，另有 P 名本地球员待核对”，并说明补录能力按同位置样本估算、自动排阵优先使用原有能力资料。
+  - `scripts/roster-pool-check.ts`（在 quick 门禁）强制断言：补录球员不进入默认首发/替补（`team.players`、`team.subs` 与无补录基线逐人相等）、无 `apps`/`rating`/`extras`、能力为 1..20 整数、可手动选入且不改变原名单身份。本轮实测通过。
+
+#### 6. 本轮完整六阶段验收与发布记录
+
+- 完整六阶段报告已生成：[docs/validation/release-20261228/REPORT.md](docs/validation/release-20261228/REPORT.md)。六个阶段独立 manifest 均为 `passed` 且源码指纹一致（project `9a6838036f2e`）：quick 48、batch 13、experiments 6、samples 4、watch 2、browser 3，合计 **76 项**。
+- batch 的 6 批各 500 场（共 3,000 场，demo/real/ui × 2 种子）48 项核心分布指标全部落在约定区间；独立镜像、独立阵型、角色行为与门将角色研究等 10 项附加实验（`independent-all.json`）全部通过；`feedback-render.json` 核对 120 个临场与赛后战术反馈显示值完全一致；浏览器三脚本控制台零错误。
+- 过程中踩到的两个流程坑（已写入经验）：一是 `verify-match` 的 `all` 模式只写累计的 `all-run.json`（`stage: 'all'`），而 `release-report.mjs` 与 `validate-extras.mjs` 分别要求六个独立 `<stage>-run.json` 和 `quick-run.json`，因此正式发布应按 `quick` → `batch` → `experiments` → `samples` → `watch` → `browser` 逐个执行；二是 `verify-match` 通过 `package.json` scripts 名调用子检查（只支持 `tsx <file>`、`node <file>` 或 `typecheck`），新增检查脚本必须同步注册 npm script（本轮补注册 `carry-check`、`dribble-check`、`five-league-check`、`prematch-formation-check`）。
+- **离线无法完成的部分（明确边界，不伪造）**：能力快照时间戳仍为 `2026-12-17T06:38:51Z`；45 名待核球员的真实转会/注册归属与剩余官方青训球员的实名能力值，需要重新抓取官方页面或权威数据源并人工复核同名冲突，不能离线编造 `apps`、`rating` 或把估算值标成实测。327 名补录球员继续作为候补储备（不影响默认 18 人名单强度），这是当前保证“不拿错误身份上场”的最稳妥方案。

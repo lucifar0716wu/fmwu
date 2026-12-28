@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { createMatch, DEFAULT_PARAMS, demoTeams, RNG, runToEnd, setTactics, startMatch } from '../src/engine/engine';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 import type { Tactics } from '../src/engine/types';
 
 const [rawN='120', mode='demo', rawSeed='2026', output, profile='broad'] = process.argv.slice(2);
@@ -61,12 +62,9 @@ function run(index:number,patch:Partial<Tactics>):Metrics {
     lineDepth:a.lineSamples?a.lineSum/a.lineSamples:0,opponentXg:b.xg,opponentGoals:b.goals,opponentOffsides:b.offsides,offsides:a.offsides,
   };
 }
-function mean(values:number[]):number{return values.reduce((a,b)=>a+b,0)/Math.max(1,values.length)}
 function compare(rows:Array<{a:Metrics;b:Metrics}>,metric:keyof Metrics){
-  const av=rows.map(r=>r.a[metric]),bv=rows.map(r=>r.b[metric]),diff=bv.map((v,i)=>v-av[i]);
-  const m=mean(diff),sd=Math.sqrt(diff.reduce((sum,v)=>sum+(v-m)**2,0)/Math.max(1,diff.length-1));
-  const half=1.96*sd/Math.sqrt(diff.length);
-  return {a:+mean(av).toFixed(3),b:+mean(bv).toFixed(3),delta:+m.toFixed(3),ci95:[+(m-half).toFixed(3),+(m+half).toFixed(3)],signal:m-half>0||m+half<0};
+  const p=pairedEstimate(rows.map(r=>r.a[metric]),rows.map(r=>r.b[metric]),3);
+  return {a:+p.meanA.toFixed(3),b:+p.meanB.toFixed(3),delta:+p.delta.toFixed(3),ci95:p.ci95,signal:p.signal};
 }
 
 const rows=await parallel(import.meta.url,n,index=>{

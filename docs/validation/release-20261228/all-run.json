@@ -1,0 +1,330 @@
+{
+  "stage": "all",
+  "tag": "release-20261228",
+  "state": "running",
+  "revision": {
+    "engine": "2e5b3344db46c12919fe73bcfa535bbeb26e2120d5b8dd8618c1b9b40aa6b74e",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "9a6838036f2e6fa934726f0787c6e528f2246c352b1ca70332dd20faf18380f2"
+  },
+  "node": "v24.14.0",
+  "workers": 14,
+  "results": [
+    {
+      "command": "wing-recovery-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.64
+    },
+    {
+      "command": "midfield-cover-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.61
+    },
+    {
+      "command": "league-review",
+      "args": [
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 0.36
+    },
+    {
+      "command": "league-supplement",
+      "args": [
+        "--verify",
+        "--report=docs\\validation\\release-20261228\\league-supplement.json"
+      ],
+      "ok": true,
+      "seconds": 0.47
+    },
+    {
+      "command": "typecheck",
+      "args": [],
+      "ok": true,
+      "seconds": 0.89
+    },
+    {
+      "command": "smoke",
+      "args": [],
+      "ok": true,
+      "seconds": 2.15
+    },
+    {
+      "command": "ai-check",
+      "args": [],
+      "ok": true,
+      "seconds": 51.08
+    },
+    {
+      "command": "offside-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.6
+    },
+    {
+      "command": "aerial-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.81
+    },
+    {
+      "command": "keeper-contact-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.61
+    },
+    {
+      "command": "formation-grid-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.3
+    },
+    {
+      "command": "dual-formation-check",
+      "args": [],
+      "ok": true,
+      "seconds": 2.46
+    },
+    {
+      "command": "first-touch-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.64
+    },
+    {
+      "command": "triangle-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.59
+    },
+    {
+      "command": "late-arrival-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.58
+    },
+    {
+      "command": "receiver-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.59
+    },
+    {
+      "command": "finish-choice-check",
+      "args": [],
+      "ok": true,
+      "seconds": 2.55
+    },
+    {
+      "command": "wide-support-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.62
+    },
+    {
+      "command": "far-post-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.61
+    },
+    {
+      "command": "sweep-contest-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.63
+    },
+    {
+      "command": "combination-check",
+      "args": [],
+      "ok": true,
+      "seconds": 6.7
+    },
+    {
+      "command": "role-behavior-check",
+      "args": [],
+      "ok": true,
+      "seconds": 2.26
+    },
+    {
+      "command": "role-fit-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.79
+    },
+    {
+      "command": "roster-pool-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.97
+    },
+    {
+      "command": "fixture-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.89
+    },
+    {
+      "command": "transition-check",
+      "args": [],
+      "ok": true,
+      "seconds": 6.46
+    },
+    {
+      "command": "feedback-check",
+      "args": [],
+      "ok": true,
+      "seconds": 3.63
+    },
+    {
+      "command": "replacement-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.59
+    },
+    {
+      "command": "camera-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.31
+    },
+    {
+      "command": "activity-check",
+      "args": [],
+      "ok": true,
+      "seconds": 4.76
+    },
+    {
+      "command": "report-check",
+      "args": [],
+      "ok": true,
+      "seconds": 12.11
+    },
+    {
+      "command": "minute-format-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.36
+    },
+    {
+      "command": "timeline-check",
+      "args": [],
+      "ok": true,
+      "seconds": 2.34
+    },
+    {
+      "command": "physical-profile-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.39
+    },
+    {
+      "command": "anticipation-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.34
+    },
+    {
+      "command": "marking-check",
+      "args": [],
+      "ok": true,
+      "seconds": 5.86
+    },
+    {
+      "command": "positioning-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.64
+    },
+    {
+      "command": "watch-invariance-check",
+      "args": [],
+      "ok": true,
+      "seconds": 34.79
+    },
+    {
+      "command": "tactics-options-check",
+      "args": [],
+      "ok": true,
+      "seconds": 52.88
+    },
+    {
+      "command": "corner-check",
+      "args": [
+        "20"
+      ],
+      "ok": true,
+      "seconds": 20.72
+    },
+    {
+      "command": "carry-check",
+      "args": [
+        "10"
+      ],
+      "ok": true,
+      "seconds": 10.09
+    },
+    {
+      "command": "dribble-check",
+      "args": [
+        "20"
+      ],
+      "ok": true,
+      "seconds": 21.72
+    },
+    {
+      "command": "five-league-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.71
+    },
+    {
+      "command": "prematch-formation-check",
+      "args": [],
+      "ok": true,
+      "seconds": 0.77
+    },
+    {
+      "command": "pass-counter-audit",
+      "args": [],
+      "ok": true,
+      "seconds": 14.07
+    },
+    {
+      "command": "ratings-check",
+      "args": [
+        "40"
+      ],
+      "ok": true,
+      "seconds": 15.55
+    },
+    {
+      "command": "shooting-check",
+      "args": [
+        "100"
+      ],
+      "ok": true,
+      "seconds": 165.88
+    },
+    {
+      "command": "tactics-check",
+      "args": [
+        "20"
+      ],
+      "ok": true,
+      "seconds": 22.14
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "2026",
+        "docs\\validation\\release-20261228\\demo-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 86.5
+    }
+  ]
+}

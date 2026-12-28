@@ -1,0 +1,187 @@
+{
+  "mode": "ui",
+  "seed": 550033,
+  "count": 64,
+  "groups": {
+    "all": {
+      "shots": 25.9063,
+      "goals": 2.5469,
+      "saves": 5.8906,
+      "xg": 2.5174,
+      "prob": 2.5215,
+      "standard": 2.4046,
+      "surplus": 0.1128
+    },
+    "open": {
+      "shots": 16.9688,
+      "goals": 1.8281,
+      "saves": 3.6719,
+      "xg": 1.7519,
+      "prob": 1.7566,
+      "standard": 1.7179,
+      "surplus": 0.0339
+    },
+    "header": {
+      "shots": 6.4688,
+      "goals": 0.4375,
+      "saves": 1.7031,
+      "xg": 0.4514,
+      "prob": 0.44,
+      "standard": 0.3725,
+      "surplus": 0.0789
+    },
+    "penalty": {
+      "shots": 0.2344,
+      "goals": 0.1875,
+      "saves": 0.0313,
+      "xg": 0.1828,
+      "prob": 0.1903,
+      "standard": 0.1828,
+      "surplus": 0
+    },
+    "fk": {
+      "shots": 2.2344,
+      "goals": 0.0938,
+      "saves": 0.4844,
+      "xg": 0.1313,
+      "prob": 0.1345,
+      "standard": 0.1313,
+      "surplus": 0
+    },
+    "close": {
+      "shots": 3.1875,
+      "goals": 0.6094,
+      "saves": 0.6563,
+      "xg": 0.5376,
+      "prob": 0.5425,
+      "standard": 0.5359,
+      "surplus": 0.0017
+    },
+    "near": {
+      "shots": 12.0781,
+      "goals": 1.4531,
+      "saves": 2.9688,
+      "xg": 1.4335,
+      "prob": 1.4305,
+      "standard": 1.3686,
+      "surplus": 0.0649
+    },
+    "middle": {
+      "shots": 5.9844,
+      "goals": 0.2969,
+      "saves": 1.3438,
+      "xg": 0.3449,
+      "prob": 0.344,
+      "standard": 0.3079,
+      "surplus": 0.037
+    },
+    "far": {
+      "shots": 4.6563,
+      "goals": 0.1875,
+      "saves": 0.9219,
+      "xg": 0.2015,
+      "prob": 0.2044,
+      "standard": 0.1922,
+      "surplus": 0.0092
+    },
+    "st": {
+      "shots": 15.0469,
+      "goals": 1.7031,
+      "saves": 3.5938,
+      "xg": 1.6087,
+      "prob": 1.6236,
+      "standard": 1.5535,
+      "surplus": 0.0552
+    },
+    "am": {
+      "shots": 4.3438,
+      "goals": 0.3125,
+      "saves": 0.8125,
+      "xg": 0.3554,
+      "prob": 0.3543,
+      "standard": 0.3402,
+      "surplus": 0.0152
+    },
+    "wide": {
+      "shots": 3.6094,
+      "goals": 0.25,
+      "saves": 0.7188,
+      "xg": 0.2912,
+      "prob": 0.2925,
+      "standard": 0.2709,
+      "surplus": 0.0203
+    },
+    "centered": {
+      "shots": 21.3438,
+      "goals": 2.2344,
+      "saves": 4.75,
+      "xg": 2.1458,
+      "prob": 2.1568,
+      "standard": 2.1228,
+      "surplus": 0.023
+    },
+    "offRay": {
+      "shots": 0.0156,
+      "goals": 0,
+      "saves": 0,
+      "xg": 0.0036,
+      "prob": 0.0038,
+      "standard": 0.0013,
+      "surplus": 0.0023
+    },
+    "beaten": {
+      "shots": 0,
+      "goals": 0,
+      "saves": 0,
+      "xg": 0,
+      "prob": 0,
+      "standard": 0,
+      "surplus": 0
+    },
+    "delayed": {
+      "shots": 0,
+      "goals": 0,
+      "saves": 0,
+      "xg": 0,
+      "prob": 0,
+      "standard": 0,
+      "surplus": 0
+    },
+    "out": {
+      "shots": 1.4531,
+      "goals": 0.125,
+      "saves": 0.4219,
+      "xg": 0.1113,
+      "prob": 0.1097,
+      "standard": 0.1113,
+      "surplus": 0
+    },
+    "unattended": {
+      "shots": 0.0938,
+      "goals": 0,
+      "saves": 0,
+      "xg": 0.0138,
+      "prob": 0.0146,
+      "standard": 0.0017,
+      "surplus": 0.0121
+    },
+    "exposed": {
+      "shots": 0.1406,
+      "goals": 0,
+      "saves": 0,
+      "xg": 0.0218,
+      "prob": 0.0225,
+      "standard": 0.0043,
+      "surplus": 0.0175
+    },
+    "narrow": {
+      "shots": 2.75,
+      "goals": 0.0938,
+      "saves": 0.6875,
+      "xg": 0.1249,
+      "prob": 0.1261,
+      "standard": 0.1049,
+      "surplus": 0.0199
+    }
+  }
+}

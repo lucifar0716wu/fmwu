@@ -1,0 +1,595 @@
+{
+  "mode": "demo",
+  "pairsPerSeed": 64,
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "totalPairs": 128,
+  "balancedFixtures": true,
+  "ai": false,
+  "teams": "demo",
+  "design": {
+    "central": 0.2,
+    "neutral": 0.5,
+    "wide": 0.85
+  },
+  "comparisons": {
+    "wideVsCentral": {
+      "passes": {
+        "base": 570.57,
+        "target": 510.898,
+        "delta": -59.672,
+        "ci95": [
+          -69.504,
+          -49.8397
+        ],
+        "signal": true
+      },
+      "widePasses": {
+        "base": 124.617,
+        "target": 189.359,
+        "delta": 64.742,
+        "ci95": [
+          61.2593,
+          68.2251
+        ],
+        "signal": true
+      },
+      "wideShare": {
+        "base": 0.219,
+        "target": 0.373,
+        "delta": 0.154,
+        "ci95": [
+          0.1483,
+          0.1595
+        ],
+        "signal": true
+      },
+      "crosses": {
+        "base": 16.07,
+        "target": 17.336,
+        "delta": 1.266,
+        "ci95": [
+          0.123,
+          2.4083
+        ],
+        "signal": true
+      },
+      "cutbacks": {
+        "base": 16.336,
+        "target": 16.281,
+        "delta": -0.055,
+        "ci95": [
+          -1.391,
+          1.2816
+        ],
+        "signal": false
+      },
+      "overlapRuns": {
+        "base": 25.188,
+        "target": 26.938,
+        "delta": 1.75,
+        "ci95": [
+          0.5227,
+          2.9773
+        ],
+        "signal": true
+      },
+      "overlapTargets": {
+        "base": 0.234,
+        "target": 1.063,
+        "delta": 0.828,
+        "ci95": [
+          0.6276,
+          1.0287
+        ],
+        "signal": true
+      },
+      "overlapReceives": {
+        "base": 0.156,
+        "target": 0.672,
+        "delta": 0.516,
+        "ci95": [
+          0.3559,
+          0.6754
+        ],
+        "signal": true
+      },
+      "overlapDeliveries": {
+        "base": 0,
+        "target": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots": {
+        "base": 14.813,
+        "target": 12.477,
+        "delta": -2.336,
+        "ci95": [
+          -3.2196,
+          -1.4522
+        ],
+        "signal": true
+      },
+      "boxShots": {
+        "base": 12.469,
+        "target": 10.57,
+        "delta": -1.898,
+        "ci95": [
+          -2.7557,
+          -1.0412
+        ],
+        "signal": true
+      },
+      "xg": {
+        "base": 1.512,
+        "target": 1.248,
+        "delta": -0.264,
+        "ci95": [
+          -0.3883,
+          -0.1406
+        ],
+        "signal": true
+      },
+      "goals": {
+        "base": 1.578,
+        "target": 1.328,
+        "delta": -0.25,
+        "ci95": [
+          -0.5368,
+          0.0368
+        ],
+        "signal": false
+      },
+      "corners": {
+        "base": 5.523,
+        "target": 5.383,
+        "delta": -0.141,
+        "ci95": [
+          -0.7744,
+          0.4931
+        ],
+        "signal": false
+      },
+      "oppXg": {
+        "base": 1.466,
+        "target": 1.331,
+        "delta": -0.135,
+        "ci95": [
+          -0.2657,
+          -0.0042
+        ],
+        "signal": true
+      },
+      "oppShots": {
+        "base": 14.672,
+        "target": 13.219,
+        "delta": -1.453,
+        "ci95": [
+          -2.4261,
+          -0.4802
+        ],
+        "signal": true
+      },
+      "netXg": {
+        "base": 0.046,
+        "target": -0.084,
+        "delta": -0.129,
+        "ci95": [
+          -0.3188,
+          0.0598
+        ],
+        "signal": false
+      },
+      "switches": {
+        "base": 3.594,
+        "target": 9.75,
+        "delta": 6.156,
+        "ci95": [
+          5.4305,
+          6.882
+        ],
+        "signal": true
+      },
+      "directPasses": {
+        "base": 78.57,
+        "target": 66.602,
+        "delta": -11.969,
+        "ci95": [
+          -14.3369,
+          -9.6006
+        ],
+        "signal": true
+      }
+    },
+    "wideVsNeutral": {
+      "passes": {
+        "base": 543.164,
+        "target": 510.898,
+        "delta": -32.266,
+        "ci95": [
+          -41.7014,
+          -22.8298
+        ],
+        "signal": true
+      },
+      "widePasses": {
+        "base": 150.75,
+        "target": 189.359,
+        "delta": 38.609,
+        "ci95": [
+          35.5783,
+          41.6405
+        ],
+        "signal": true
+      },
+      "wideShare": {
+        "base": 0.278,
+        "target": 0.373,
+        "delta": 0.095,
+        "ci95": [
+          0.0888,
+          0.1006
+        ],
+        "signal": true
+      },
+      "crosses": {
+        "base": 16.359,
+        "target": 17.336,
+        "delta": 0.977,
+        "ci95": [
+          -0.0893,
+          2.0424
+        ],
+        "signal": false
+      },
+      "cutbacks": {
+        "base": 16.766,
+        "target": 16.281,
+        "delta": -0.484,
+        "ci95": [
+          -1.7624,
+          0.7937
+        ],
+        "signal": false
+      },
+      "overlapRuns": {
+        "base": 26.383,
+        "target": 26.938,
+        "delta": 0.555,
+        "ci95": [
+          -0.5998,
+          1.7091
+        ],
+        "signal": false
+      },
+      "overlapTargets": {
+        "base": 0.398,
+        "target": 1.063,
+        "delta": 0.664,
+        "ci95": [
+          0.4519,
+          0.8763
+        ],
+        "signal": true
+      },
+      "overlapReceives": {
+        "base": 0.242,
+        "target": 0.672,
+        "delta": 0.43,
+        "ci95": [
+          0.266,
+          0.5934
+        ],
+        "signal": true
+      },
+      "overlapDeliveries": {
+        "base": 0,
+        "target": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots": {
+        "base": 14.008,
+        "target": 12.477,
+        "delta": -1.531,
+        "ci95": [
+          -2.4119,
+          -0.6506
+        ],
+        "signal": true
+      },
+      "boxShots": {
+        "base": 12.016,
+        "target": 10.57,
+        "delta": -1.445,
+        "ci95": [
+          -2.2619,
+          -0.6287
+        ],
+        "signal": true
+      },
+      "xg": {
+        "base": 1.412,
+        "target": 1.248,
+        "delta": -0.164,
+        "ci95": [
+          -0.27,
+          -0.0578
+        ],
+        "signal": true
+      },
+      "goals": {
+        "base": 1.461,
+        "target": 1.328,
+        "delta": -0.133,
+        "ci95": [
+          -0.3985,
+          0.1329
+        ],
+        "signal": false
+      },
+      "corners": {
+        "base": 5.484,
+        "target": 5.383,
+        "delta": -0.102,
+        "ci95": [
+          -0.8156,
+          0.6125
+        ],
+        "signal": false
+      },
+      "oppXg": {
+        "base": 1.447,
+        "target": 1.331,
+        "delta": -0.116,
+        "ci95": [
+          -0.2324,
+          0.0003
+        ],
+        "signal": false
+      },
+      "oppShots": {
+        "base": 13.734,
+        "target": 13.219,
+        "delta": -0.516,
+        "ci95": [
+          -1.4492,
+          0.4179
+        ],
+        "signal": false
+      },
+      "netXg": {
+        "base": -0.036,
+        "target": -0.084,
+        "delta": -0.048,
+        "ci95": [
+          -0.2113,
+          0.1155
+        ],
+        "signal": false
+      },
+      "switches": {
+        "base": 5.977,
+        "target": 9.75,
+        "delta": 3.773,
+        "ci95": [
+          3.0599,
+          4.487
+        ],
+        "signal": true
+      },
+      "directPasses": {
+        "base": 72.133,
+        "target": 66.602,
+        "delta": -5.531,
+        "ci95": [
+          -7.5146,
+          -3.5479
+        ],
+        "signal": true
+      }
+    },
+    "centralVsNeutral": {
+      "passes": {
+        "base": 543.164,
+        "target": 570.57,
+        "delta": 27.406,
+        "ci95": [
+          19.2385,
+          35.574
+        ],
+        "signal": true
+      },
+      "widePasses": {
+        "base": 150.75,
+        "target": 124.617,
+        "delta": -26.133,
+        "ci95": [
+          -28.8653,
+          -23.4003
+        ],
+        "signal": true
+      },
+      "wideShare": {
+        "base": 0.278,
+        "target": 0.219,
+        "delta": -0.059,
+        "ci95": [
+          -0.0641,
+          -0.0542
+        ],
+        "signal": true
+      },
+      "crosses": {
+        "base": 16.359,
+        "target": 16.07,
+        "delta": -0.289,
+        "ci95": [
+          -1.2917,
+          0.7136
+        ],
+        "signal": false
+      },
+      "cutbacks": {
+        "base": 16.766,
+        "target": 16.336,
+        "delta": -0.43,
+        "ci95": [
+          -1.7454,
+          0.886
+        ],
+        "signal": false
+      },
+      "overlapRuns": {
+        "base": 26.383,
+        "target": 25.188,
+        "delta": -1.195,
+        "ci95": [
+          -2.4244,
+          0.0337
+        ],
+        "signal": false
+      },
+      "overlapTargets": {
+        "base": 0.398,
+        "target": 0.234,
+        "delta": -0.164,
+        "ci95": [
+          -0.319,
+          -0.0091
+        ],
+        "signal": true
+      },
+      "overlapReceives": {
+        "base": 0.242,
+        "target": 0.156,
+        "delta": -0.086,
+        "ci95": [
+          -0.2182,
+          0.0464
+        ],
+        "signal": false
+      },
+      "overlapDeliveries": {
+        "base": 0,
+        "target": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots": {
+        "base": 14.008,
+        "target": 14.813,
+        "delta": 0.805,
+        "ci95": [
+          -0.0337,
+          1.643
+        ],
+        "signal": false
+      },
+      "boxShots": {
+        "base": 12.016,
+        "target": 12.469,
+        "delta": 0.453,
+        "ci95": [
+          -0.3547,
+          1.261
+        ],
+        "signal": false
+      },
+      "xg": {
+        "base": 1.412,
+        "target": 1.512,
+        "delta": 0.101,
+        "ci95": [
+          -0.0156,
+          0.2166
+        ],
+        "signal": false
+      },
+      "goals": {
+        "base": 1.461,
+        "target": 1.578,
+        "delta": 0.117,
+        "ci95": [
+          -0.1505,
+          0.3849
+        ],
+        "signal": false
+      },
+      "corners": {
+        "base": 5.484,
+        "target": 5.523,
+        "delta": 0.039,
+        "ci95": [
+          -0.5577,
+          0.6358
+        ],
+        "signal": false
+      },
+      "oppXg": {
+        "base": 1.447,
+        "target": 1.466,
+        "delta": 0.019,
+        "ci95": [
+          -0.0954,
+          0.1333
+        ],
+        "signal": false
+      },
+      "oppShots": {
+        "base": 13.734,
+        "target": 14.672,
+        "delta": 0.938,
+        "ci95": [
+          0.0819,
+          1.7931
+        ],
+        "signal": true
+      },
+      "netXg": {
+        "base": -0.036,
+        "target": 0.046,
+        "delta": 0.082,
+        "ci95": [
+          -0.0841,
+          0.2472
+        ],
+        "signal": false
+      },
+      "switches": {
+        "base": 5.977,
+        "target": 3.594,
+        "delta": -2.383,
+        "ci95": [
+          -3.0065,
+          -1.7591
+        ],
+        "signal": true
+      },
+      "directPasses": {
+        "base": 72.133,
+        "target": 78.57,
+        "delta": 6.438,
+        "ci95": [
+          4.1007,
+          8.7743
+        ],
+        "signal": true
+      }
+    }
+  }
+}

@@ -53,3 +53,4 @@ for (const info of infos) {
 }
 
 console.log(JSON.stringify({ teams: infos.length, transitions, problems }, null, 2));
+if (problems.length || transitions !== infos.length * names.length) process.exitCode = 1;

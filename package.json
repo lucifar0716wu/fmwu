@@ -50,6 +50,7 @@
     "shooting-check": "tsx scripts/shooting-check.ts",
     "finishing-study": "tsx scripts/finishing-study.ts",
     "corner-check": "tsx scripts/corner-check.ts",
+    "pass-counter-audit": "tsx scripts/pass-counter-audit.ts",
     "feature-check": "tsx scripts/feature-check.ts",
     "timeline-check": "tsx scripts/timeline-check.ts",
     "formation-grid-check": "tsx scripts/formation-grid-check.ts",
@@ -98,7 +99,12 @@
     "replacement-check": "tsx scripts/replacement-check.ts",
     "trap-check": "tsx scripts/trap-check.ts",
     "ai-response-check": "tsx scripts/ai-response-check.ts",
-    "pass-arrival-check": "tsx scripts/pass-arrival-check.ts"
+    "pass-arrival-check": "tsx scripts/pass-arrival-check.ts",
+    "carry-check": "tsx scripts/carry-check.ts",
+    "dribble-check": "tsx scripts/dribble-check.ts",
+    "five-league-check": "tsx scripts/five-league-check.ts",
+    "prematch-formation-check": "tsx scripts/prematch-formation-check.ts",
+    "wide-channel-study": "tsx scripts/wide-channel-study.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

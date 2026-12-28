@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { createMatch, DEFAULT_PARAMS, demoTeams, runToEnd, RNG, setTactics, startMatch } from '../src/engine/engine';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { mean, pairedEstimate } from './lib/stats';
 
 const [rawN='120', mode='demo', rawSeed='2026', output] = process.argv.slice(2);
 const n=Number(rawN), seed=Number(rawSeed);
@@ -28,13 +29,9 @@ const channels=[0.5,0];
 const results=await parallel(import.meta.url,n,i=>({base:run(i,1),half:run(i,channels[0]),off:run(i,channels[1])}));
 if(!results)process.exit(0);
 const rows=results!;
-function mean(xs:number[]){return xs.reduce((a,b)=>a+b,0)/xs.length;}
 function compare(key:keyof Row,name:'half'|'off'){
-  const d=rows.map(r=>r[name][key]-r.base[key]);
-  const m=mean(d),sd=Math.sqrt(d.reduce((sum,v)=>sum+(v-m)**2,0)/Math.max(1,d.length-1));
-  const half=1.96*sd/Math.sqrt(d.length);
-  return {baseline:+mean(rows.map(r=>r.base[key])).toFixed(3),candidate:+mean(rows.map(r=>r[name][key])).toFixed(3),
-    delta:+m.toFixed(3),ci95:[+(m-half).toFixed(3),+(m+half).toFixed(3)]};
+  const p=pairedEstimate(rows.map(r=>r.base[key]),rows.map(r=>r[name][key]),3);
+  return {baseline:+p.meanA.toFixed(3),candidate:+p.meanB.toFixed(3),delta:+p.delta.toFixed(3),ci95:p.ci95};
 }
 const metrics=(name:'half'|'off')=>Object.fromEntries((Object.keys(rows[0].base) as (keyof Row)[]).map(k=>[k,compare(k,name)]));
 const report={matchesPerCondition:n,mode,seed,teamPair:pair.map(t=>t.name),progChannel:0.85,pairedByIndex:true,

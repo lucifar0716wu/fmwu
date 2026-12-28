@@ -7,7 +7,14 @@ export function eligible(p: Player): boolean {
   return p.played && (a.seconds >= 900 - 1e-6 || a.goals + a.assists + a.reds > 0 || a.shotsFacedXg >= 0.65);
 }
 
-/** 本场发生的进球、红牌、扑救等直接按贡献计入。常规活动分按实际出场时间平滑。 */
+/**
+ * 本场评分公式。系数为工程经验标定值（非外部数据回归拟合），用于保持各位置均分约 6.6–6.9、满分率 <15%：
+ * 基础分 6.4；出场曝光 exposure=seconds/5400 只缩放球队净胜球贡献 team=.1*gd*sqrt(exposure)；
+ * 防守 defence=.055*抢断+.036*拦截+.018*解围+.024*争抢成功+.006*夺回，按位置权重计入（GK 走扑救项，DEF .8，MID .58，FWD .22）；
+ * 终结 finishing=.91*进球+.61*助攻+.06*关键传球+.05*射正-.12*xG-.04*射偏（奖励高效终结、惩罚浪射）；
+ * 传球 distribution=.55*(passesOk-.8*passes)/(passes+12)（拉普拉斯平滑，替补样本小不剧烈波动；界外球已不计入 passes）；
+ * 纪律 discipline=-.04*犯规-.16*黄牌-1.35*红牌；技术失误另扣 .09*miscontrols。
+ */
 export function rating(p: Player): number {
   const a = p.st, role = p.slotRole;
   const exposure = clamp(a.seconds / 5400, 0, 1);

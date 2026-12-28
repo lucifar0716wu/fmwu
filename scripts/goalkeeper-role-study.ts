@@ -5,6 +5,7 @@ import { CENTER_Y, TICK } from '../src/engine/consts';
 import { toLocal } from '../src/engine/geom';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 import type { Player, Side, Team } from '../src/engine/types';
 
 const [rawN = '64', rawSeed = '20261224', output, mode = 'demo'] = process.argv.slice(2);
@@ -126,21 +127,12 @@ function pair(index: number): Pair {
   return { control: trial(index, side, false), sweeper: trial(index, side, true) };
 }
 
-function mean(values: number[]): number {
-  return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
-}
-
 const rows = await parallel(import.meta.url, n, pair);
 if (!rows) process.exit(0);
 const metrics = Object.keys(rows[0].control) as (keyof Sample)[];
 const comparisons = Object.fromEntries(metrics.map((metric) => {
-  const base = rows.map((row) => row.control[metric]);
-  const role = rows.map((row) => row.sweeper[metric]);
-  const delta = role.map((value, index) => value - base[index]);
-  const avg = mean(delta);
-  const sd = Math.sqrt(delta.reduce((sum, value) => sum + (value - avg) ** 2, 0) / Math.max(1, delta.length - 1));
-  const half = 1.96 * sd / Math.sqrt(Math.max(1, delta.length));
-  return [metric, { control: +mean(base).toFixed(4), sweeper: +mean(role).toFixed(4), delta: +avg.toFixed(4), ci95: [+(avg - half).toFixed(4), +(avg + half).toFixed(4)] }];
+  const p = pairedEstimate(rows.map((row) => row.control[metric]), rows.map((row) => row.sweeper[metric]), 4);
+  return [metric, { control: +p.meanA.toFixed(4), sweeper: +p.meanB.toFixed(4), delta: +p.delta.toFixed(4), ci95: p.ci95 }];
 }));
 const report = {
   mode,

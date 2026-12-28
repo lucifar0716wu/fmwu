@@ -379,10 +379,14 @@ export interface MatchTimelinePoint {
 }
 
 export interface TeamStats {
+  /** 非界外球的传球总距离（含角球与任意球传中，不含定位球射门的飞行） */
   passMetres: number;
   shortPasses: number;
+  /** 向前推进 ≥20 米的非界外球传球 */
   directPasses: number;
+  /** 目标落点位于边路区域（距中线 ≥17 米）的非界外球传球 */
   widePasses: number;
+  /** 从一侧边路（距中线 ≥17 米）传到另一侧边路的转移球（横向位移 ≥34 米，非界外球） */
   switches: number;
   backPasses: number;
   cutbacks: number;
@@ -420,7 +424,9 @@ export interface TeamStats {
   yellows: number;
   reds: number;
   offsides: number;
+  /** 出脚传球次数：不含掷界外球（throwKind 单列），含角球与非直接射门的任意球传中 */
   passes: number;
+  /** 指定接球人控住球的次数（不含界外球；头球顶到球也算成功） */
   passesOk: number;
   tackles: number;
   interceptions: number;

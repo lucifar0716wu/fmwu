@@ -57,10 +57,19 @@ for (let i = 0; i < N; i++) {
 }
 
 if (!corners) {
-  console.log('没有出现角球');
+  console.error('没有出现角球（角球机制未触发）');
+  process.exitCode = 1;
 } else {
   console.log(`角球 ${corners} 次`);
   console.log(`开角球前禁区人数：进攻 ${(attAward / corners).toFixed(2)}（${minAtt}~${maxAtt}） / 防守 ${(defAward / corners).toFixed(2)}`);
   console.log(`防守方站在错误禁区的人数：${(defWrong / corners).toFixed(2)}`);
   console.log(`球开出时禁区人数：进攻 ${(attKick / corners).toFixed(2)} / 防守 ${(defKick / corners).toFixed(2)}`);
+  const failures: string[] = [];
+  if (minAtt < 1) failures.push(`进攻方开角球前禁区内至少应有人接应（最少 ${minAtt}）`);
+  if (defWrong > 0) failures.push(`有防守方球员站在错误禁区（平均 ${(defWrong / corners).toFixed(2)}）`);
+  if (maxAtt > 9 || defAward / corners > 10) failures.push(`禁区内人数异常（进攻最多 ${maxAtt}，防守均值 ${(defAward / corners).toFixed(2)}）`);
+  if (failures.length) {
+    console.error('角球站位检查失败：\n' + failures.join('\n'));
+    process.exitCode = 1;
+  }
 }

@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { createMatch, demoTeams, RNG, runToEnd, setFormation, startMatch } from '../src/engine/engine';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 import type { Team } from '../src/engine/types';
 
 const [rawN='80',rawSeed='2026',output]=process.argv.slice(2);
@@ -28,13 +29,9 @@ function play(index:number,formation:string,changed:boolean):Metrics {
     passLength:st.passes?st.passMetres/st.passes:0,accuracy:st.passes?st.passesOk/st.passes:0,
     possession:total?s.possTicks[side]/total:0.5,corners:st.corners,fouls:st.fouls,tackles:st.tackles};
 }
-function mean(a:number[]):number{return a.reduce((sum,v)=>sum+v,0)/Math.max(1,a.length)}
 function compare(rows:Array<{base:Metrics;test:Metrics}>,key:keyof Metrics) {
-  const a=rows.map(r=>r.base[key]),b=rows.map(r=>r.test[key]),diff=b.map((v,i)=>v-a[i]);
-  const delta=mean(diff),sd=Math.sqrt(diff.reduce((sum,v)=>sum+(v-delta)**2,0)/Math.max(1,diff.length-1));
-  const half=1.96*sd/Math.sqrt(diff.length);
-  return {base:+mean(a).toFixed(3),test:+mean(b).toFixed(3),delta:+delta.toFixed(3),
-    ci95:[+(delta-half).toFixed(3),+(delta+half).toFixed(3)],signal:delta-half>0||delta+half<0};
+  const p=pairedEstimate(rows.map(r=>r.base[key]),rows.map(r=>r.test[key]),3);
+  return {base:+p.meanA.toFixed(3),test:+p.meanB.toFixed(3),delta:+p.delta.toFixed(3),ci95:p.ci95,signal:p.signal};
 }
 const results=await parallel(import.meta.url,n,index=>{
   const base=play(index,'4-4-2',false);

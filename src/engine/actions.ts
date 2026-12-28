@@ -161,30 +161,37 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   const d = dist(c.x, c.y, m.x, m.y);
   const [u, w] = toLocal(s,c.side,c.x,c.y);
   const [v, wide] = toLocal(s,c.side,m.x,m.y);
-  const cutback = u > 88 && Math.abs(w - CENTER_Y) > 8 && v < u && v > 82 && Math.abs(wide - CENTER_Y) < 10;
-  if (ch.cross) DBG.crosses++;
+  const cutback = !asThrow && u > 88 && Math.abs(w - CENTER_Y) > 8 && v < u && v > 82 && Math.abs(wide - CENTER_Y) < 10;
+  // 界外球在标准传球统计中单独归类：不计传球次数、传球距离与线路构成，接球成功也不计入成功传球。
   const st = s.stats[c.side];
   const route = asThrow ? undefined : isLinkedRunner(s,c,m) ? 'layoff' :
     isOverlap(s,m) ? 'overlap' : m.intentKind==='drop' ? 'drop' :
     m.intentKind==='far' ? 'far' : m.intentKind==='third' ? 'third' : undefined;
-  if (ch.cross && !asThrow) st.crosses++;
-  if (route==='overlap') st.overlapTargets++;
-  if (route==='far') st.farTargets++;
-  if (route==='layoff') st.layoffAttempts++;
-  if ((c.overlapUntil??0)>s.t && (ch.cross||cutback) && !asThrow) st.overlapDeliveries++;
+  if (ch.cross && !asThrow) {
+    DBG.crosses++;
+    st.crosses++;
+  }
+  if (!asThrow) {
+    if (route==='overlap') st.overlapTargets++;
+    if (route==='far') st.farTargets++;
+    if (route==='layoff') st.layoffAttempts++;
+    if ((c.overlapUntil??0)>s.t && (ch.cross||cutback)) st.overlapDeliveries++;
+    st.passMetres += d;
+    c.st.passMetres += d;
+    if (d < 16) st.shortPasses++;
+    if (v - u >= 20) {
+      st.directPasses++;
+      c.st.progressivePasses++;
+    }
+    if (Math.abs(wide - CENTER_Y) >= 17) st.widePasses++;
+    if (v < u - 3) st.backPasses++;
+    // 转移球：从一侧边路（距中线 ≥17 米）传到另一侧边路（横向位移 ≥34 米），区别于普通的中路分边。
+    if ((w - CENTER_Y) * (wide - CENTER_Y) < 0 && Math.abs(w - CENTER_Y) >= 17 &&
+        Math.abs(wide - CENTER_Y) >= 17 && Math.abs(wide - w) >= 34) st.switches++;
+    st.cutbacks += cutback ? 1 : 0;
+  }
   c.overlapUntil=undefined;
   c.link=undefined;
-  st.passMetres += d;
-  c.st.passMetres += d;
-  if (d < 16) st.shortPasses++;
-  if (v - u >= 20) {
-    st.directPasses++;
-    c.st.progressivePasses++;
-  }
-  if (Math.abs(wide - CENTER_Y) >= 17) st.widePasses++;
-  if (v < u - 3) st.backPasses++;
-  if (Math.abs(wide - w) > 28) st.switches++;
-  if (cutback) st.cutbacks++;
   const air = ch.lofted || ch.cross || asThrow;
   const tm = tacMods(s, c.side);
   let lowCross = false;
@@ -223,8 +230,10 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   if (m.intentKind === 'drop') DBG.passToDrop++;
   else if (m.intentKind === 'third') DBG.passToThird++;
   else if (m.intentKind === 'far') DBG.passToFar++;
-  c.st.passes++;
-  s.stats[c.side].passes++;
+  if (!asThrow) {
+    c.st.passes++;
+    s.stats[c.side].passes++;
+  }
   s.ball.lastTouchSide = c.side;
   s.ball.lastTouchPlayer = c.id;
   const contactHeight = asThrow ? (d < 16 ? 1.1 : 1.6) : lowCross ? .25 : highCross ? 1.95 : 0;

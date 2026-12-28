@@ -1,6 +1,8 @@
+import { ci95HalfWidth, mean as meanRaw } from './stats';
+
 export function mean(xs: number[]): number {
   if (!xs.length || xs.some(x => !Number.isFinite(x))) throw Error('无有效观测值或存在非有限值');
-  return xs.reduce((sum, x) => sum + x, 0) / xs.length;
+  return meanRaw(xs);
 }
 export const round = (n: number) => +n.toFixed(4);
 
@@ -8,7 +10,7 @@ export const round = (n: number) => +n.toFixed(4);
 export function estimate(xs: number[]) {
   if (xs.length < 2) throw Error('至少需要两组独立样本');
   const avg = mean(xs);
-  const half = 1.96 * Math.sqrt(xs.reduce((sum, x) => sum + (x - avg) ** 2, 0) / (xs.length - 1) / xs.length);
+  const half = ci95HalfWidth(xs, avg);
   return { delta: round(avg), ci95: [round(avg - half), round(avg + half)] };
 }
 

@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { createMatch, DEFAULT_PARAMS, demoTeams, runToEnd, RNG, setTactics, startMatch } from '../src/engine/engine';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 
 const [rawN='120',mode='demo',rawSeed='2026',output,rawWideTrap='0.5',rawCentralTrap='0.45',rawWideDefWidth='0.65',rawCentralDefWidth='0.5']=process.argv.slice(2);
 const n=Number(rawN),seed=Number(rawSeed);
@@ -38,13 +39,9 @@ const rows=await parallel(import.meta.url,n,i=>({
 }));
 if(!rows)process.exit(0);
 const results=rows!;
-function mean(xs:number[]){return xs.reduce((a,b)=>a+b,0)/xs.length;}
 function compare(values:PairRow[],key:keyof Metrics){
-  const deltas=values.map(r=>r.target[key]-r.base[key]);
-  const delta=mean(deltas),sd=Math.sqrt(deltas.reduce((sum,v)=>sum+(v-delta)**2,0)/Math.max(1,deltas.length-1));
-  const half=1.96*sd/Math.sqrt(deltas.length);
-  return {baseline:+mean(values.map(r=>r.base[key])).toFixed(3),target:+mean(values.map(r=>r.target[key])).toFixed(3),
-    delta:+delta.toFixed(3),ci95:[+(delta-half).toFixed(3),+(delta+half).toFixed(3)]};
+  const p=pairedEstimate(values.map(r=>r.base[key]),values.map(r=>r.target[key]),3);
+  return {baseline:+p.meanA.toFixed(3),target:+p.meanB.toFixed(3),delta:+p.delta.toFixed(3),ci95:p.ci95};
 }
 const report={pairs:n,mode,seed,teams:pair.map(t=>t.name),opponentAI:false,pairedByIndex:true,
   wideAttack:{progChannel:0.85,trap:{baseline:0.5,candidate:wideTrap},defensiveWidth:{baseline:0.5,candidate:wideDefWidth},metrics:Object.fromEntries((Object.keys(results[0].wide.base) as (keyof Metrics)[]).map(k=>[k,compare(results.map(r=>r.wide),k)]))},

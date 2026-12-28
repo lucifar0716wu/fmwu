@@ -108,3 +108,13 @@ const per = (v: number): string => (v / matches).toFixed(2);
 console.log(`${matches} 场，${teamMode}`);
 console.log(`每场传球 ${per(passes)}  连续持球段 ${per(segments)}  平均每段距离 ${(totalDist / Math.max(1, segments)).toFixed(2)}m  平均每段时长 ${((totalTicks / Math.max(1, segments)) * TICK).toFixed(2)}s`);
 console.log(`带球段 >3m ${(100 * long3 / Math.max(1, segments)).toFixed(1)}%  >6m ${(100 * long6 / Math.max(1, segments)).toFixed(1)}%  >10m ${(100 * long10 / Math.max(1, segments)).toFixed(1)}%`);
+
+const failures: string[] = [];
+if (matches !== N || segments === 0) failures.push(`样本或持球段不足（matches=${matches}, segments=${segments}）`);
+const avgDist = totalDist / Math.max(1, segments);
+const avgSec = (totalTicks / Math.max(1, segments)) * TICK;
+if (segments > 0 && (avgDist <= 0.1 || avgDist > 25 || avgSec <= 0.05 || avgSec > 20)) failures.push(`持球段均值异常（${avgDist.toFixed(2)}m / ${avgSec.toFixed(2)}s）`);
+if (failures.length) {
+  console.error('持球段检查失败：\n' + failures.join('\n'));
+  process.exitCode = 1;
+}

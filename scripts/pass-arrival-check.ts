@@ -4,6 +4,7 @@ import { DBG, resetDbg } from '../src/engine/debug';
 import { createMatch, DEFAULT_PARAMS, demoTeams, runToEnd, RNG, startMatch } from '../src/engine/engine';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { mean, pairedEstimate } from './lib/stats';
 
 const [rawN='120',mode='demo',rawSeed='2026',output,rawCandidate='0.78']=process.argv.slice(2);
 const n=Number(rawN),seed=Number(rawSeed);
@@ -31,14 +32,9 @@ function run(i:number,arriveMateBase:number):Metrics {
 const rows=await parallel(import.meta.url,n,i=>({base:run(i,0.72),candidate:run(i,candidate)}));
 if(!rows)process.exit(0);
 const results=rows!;
-function mean(xs:number[]){return xs.reduce((a,b)=>a+b,0)/xs.length;}
 function compare(key:keyof Metrics){
-  const d=results.map(r=>r.candidate[key]-r.base[key]);
-  const delta=mean(d),sd=Math.sqrt(d.reduce((sum,v)=>sum+(v-delta)**2,0)/Math.max(1,d.length-1));
-  const half=1.96*sd/Math.sqrt(d.length);
-  const baseline=mean(results.map(r=>r.base[key])),candidate=mean(results.map(r=>r.candidate[key]));
-  return {baseline:+baseline.toFixed(3),candidate:+candidate.toFixed(3),delta:+delta.toFixed(3),
-    ci95:[+(delta-half).toFixed(3),+(delta+half).toFixed(3)]};
+  const p=pairedEstimate(results.map(r=>r.base[key]),results.map(r=>r.candidate[key]),3);
+  return {baseline:+p.meanA.toFixed(3),candidate:+p.meanB.toFixed(3),delta:+p.delta.toFixed(3),ci95:p.ci95};
 }
 const acc=(field:'base'|'candidate')=>mean(results.map(r=>r[field].passesOk/Math.max(1,r[field].passes)));
 const report={pairs:n,mode,seed,teams:pair.map(t=>t.name),ai:false,changed:{arriveMateBase:{baseline:0.72,candidate}},

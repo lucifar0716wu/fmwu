@@ -4,6 +4,7 @@ import { playerValue } from '../src/engine/ai';
 import { DEFAULT_PARAMS, startMatch, runToEnd } from '../src/engine/engine';
 import { fixture, realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { mean, pairedEstimate } from './lib/stats';
 
 const [rawN='500',mode='real',rawSeed='2026',aiMode='both',output]=process.argv.slice(2);
 const n=Number(rawN),seed=Number(rawSeed);
@@ -31,13 +32,9 @@ function play(i:number,protect:number):Metrics {
     homeGoals:home.goals,awayGoals:away.goals,strongerGoalDiff:s.stats[stronger].goals-s.stats[weaker].goals,
     subs:s.subsUsed[0]+s.subsUsed[1]};
 }
-function mean(xs:number[]){return xs.reduce((a,b)=>a+b,0)/xs.length;}
 function paired(name:keyof Metrics,base:Metrics[],candidate:Metrics[]){
-  const d=base.map((r,i)=>candidate[i][name]-r[name]);
-  const delta=mean(d),sd=Math.sqrt(d.reduce((sum,v)=>sum+(v-delta)**2,0)/Math.max(1,d.length-1));
-  const half=1.96*sd/Math.sqrt(d.length);
-  return {baseline:+mean(base.map(r=>r[name])).toFixed(4),candidate:+mean(candidate.map(r=>r[name])).toFixed(4),
-    delta:+delta.toFixed(4),ci95:[+(delta-half).toFixed(4),+(delta+half).toFixed(4)]};
+  const p=pairedEstimate(base.map(r=>r[name]),candidate.map(r=>r[name]),4);
+  return {baseline:+p.meanA.toFixed(4),candidate:+p.meanB.toFixed(4),delta:+p.delta.toFixed(4),ci95:p.ci95};
 }
 const rows=await parallel(import.meta.url,n,i=>({base:play(i,60),candidate:play(i,70)}));
 if(!rows)process.exit(0);

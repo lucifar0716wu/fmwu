@@ -124,6 +124,7 @@ const cols: [string, (r: Row) => string][] = [
 
 console.log(`每组 ${N} 场，${teamMode}，seed ${seed0}`);
 console.log(`${'组'.padEnd(4)} ${cols.map(([n]) => n.padStart(9)).join(' ')}`);
+const failures: string[] = [];
 sets.forEach((o, i) => {
   const params: Params = { ...DEFAULT_PARAMS, ...o };
   const r = run(params);
@@ -134,4 +135,21 @@ sets.forEach((o, i) => {
         .slice(0, 64)
     : '默认';
   console.log(`${String(i + 1).padEnd(4)} ${cols.map(([, f]) => f(r).padStart(9)).join(' ')}   ${label}`);
+  // 第 1 组视为基线做回归护栏；--set 追加的参数组只做诊断对照，不强行用基线阈值约束。
+  if (i === 0) {
+    const goalsPerTeam = r.goals / (2 * Math.max(1, r.n));
+    const shotsPerTeam = r.shots / (2 * Math.max(1, r.n));
+    const passPct = (100 * r.passesOk) / Math.max(1, r.passes);
+    if (r.n !== N || !Number.isFinite(r.xg + r.dribbles)) failures.push(`完成比赛数或统计异常 ${r.n}/${N}`);
+    // 小样本（<16 场）进球和射门方差大，只对 ≥16 场样本启用分布护栏，避免抽样误报。
+    if (N >= 16) {
+      if (goalsPerTeam < 0.8 || goalsPerTeam > 2.2) failures.push(`基线场均进球（每队）越界 ${goalsPerTeam.toFixed(2)}（要求 0.8–2.2）`);
+      if (shotsPerTeam < 7 || shotsPerTeam > 20) failures.push(`基线场均射门（每队）越界 ${shotsPerTeam.toFixed(2)}（要求 7–20）`);
+      if (passPct < 65 || passPct > 93) failures.push(`基线传球成功率越界 ${passPct.toFixed(1)}%（要求 65–93%）`);
+    }
+  }
 });
+if (failures.length) {
+  console.error('带球/传球基线检查失败：\n' + failures.join('\n'));
+  process.exitCode = 1;
+}

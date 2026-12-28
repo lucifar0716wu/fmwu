@@ -63,7 +63,11 @@ try{
     for(const name of ['typecheck','smoke','ai-check','offside-check','aerial-check','keeper-contact-check','formation-grid-check','dual-formation-check','first-touch-check','triangle-check','late-arrival-check','receiver-check','finish-choice-check','wide-support-check','far-post-check','sweep-contest-check','combination-check','role-behavior-check','role-fit-check','roster-pool-check','fixture-check','transition-check','feedback-check','replacement-check','camera-check','activity-check','report-check','minute-format-check','timeline-check','physical-profile-check','anticipation-check','marking-check','positioning-check','watch-invariance-check','tactics-options-check'])await run(name);
   }
   if(include('quick')){
-    for(const [name,n] of [['corner-check',20],['ratings-check',40],['shooting-check',100],['tactics-check',20]] as const)await run(name,[n]);
+    for(const [name,n] of [['corner-check',20],['carry-check',10],['dribble-check',20]] as const)await run(name,[n]);
+    await run('five-league-check');
+    await run('prematch-formation-check');
+    await run('pass-counter-audit');
+    for(const [name,n] of [['ratings-check',40],['shooting-check',100],['tactics-check',20]] as const)await run(name,[n]);
   }
   if(include('batch')){
     const files:string[]=[];

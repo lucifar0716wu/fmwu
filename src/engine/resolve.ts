@@ -39,7 +39,7 @@ function prepareFirstTouch(s: MatchState, q: Player, f: Flight): void {
 }
 
 function receive(s: MatchState, q: Player, f: Flight): void {
-  if (q.id === f.to) {
+  if (q.id === f.to && f.passKind !== 'throw') {
     const from = s.players[f.from];
     from.st.passesOk++;
     s.stats[q.side].passesOk++;

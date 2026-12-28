@@ -7,6 +7,7 @@ import { defaultRoleFields } from '../src/engine/roles';
 import type { Player, RoleGroupId, Side, Team, TacticRoleId } from '../src/engine/types';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 
 const [rawN = '64', rawSeed = '20261224', output, mode = 'demo', rawRoleFilter = 'all'] = process.argv.slice(2);
 const n = Number(rawN);
@@ -217,26 +218,17 @@ function pair(index: number): Pair {
   }])) as Pair;
 }
 
-function mean(values: number[]): number {
-  return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
-}
-
 function compare(rows: Pair[], key: SpecKey) {
   const control = rows.map((row) => row[key]!.control);
   const role = rows.map((row) => row[key]!.role);
   const metrics = Object.keys(control[0]) as (keyof Sample)[];
   return Object.fromEntries(metrics.map((metric) => {
-    const base = control.map((sample) => sample[metric]);
-    const trialValues = role.map((sample) => sample[metric]);
-    const delta = trialValues.map((value, index) => value - base[index]);
-    const avg = mean(delta);
-    const sd = Math.sqrt(delta.reduce((sum, value) => sum + (value - avg) ** 2, 0) / Math.max(1, delta.length - 1));
-    const half = 1.96 * sd / Math.sqrt(Math.max(1, delta.length));
+    const p = pairedEstimate(control.map((sample) => sample[metric]), role.map((sample) => sample[metric]), 4);
     return [metric, {
-      control: +mean(base).toFixed(4),
-      role: +mean(trialValues).toFixed(4),
-      delta: +avg.toFixed(4),
-      ci95: [+(avg - half).toFixed(4), +(avg + half).toFixed(4)],
+      control: +p.meanA.toFixed(4),
+      role: +p.meanB.toFixed(4),
+      delta: +p.delta.toFixed(4),
+      ci95: p.ci95,
     }];
   }));
 }

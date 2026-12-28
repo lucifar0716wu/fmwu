@@ -5,6 +5,7 @@ import { CENTER_Y } from '../src/engine/consts';
 import { toLocal } from '../src/engine/geom';
 import { realTeams } from './lib/fixtures';
 import { parallel } from './lib/parallel';
+import { pairedEstimate } from './lib/stats';
 import type { Player, Side, Team, TacticRoleId } from '../src/engine/types';
 
 const [rawN = '40', rawSeed = '20261224', output, mode = 'demo', rawWcbProgBoost = '0'] = process.argv.slice(2);
@@ -136,23 +137,14 @@ function pair(index: number): Pair {
   return { iwb: { base: iwbBase, role: iwbRole }, wcb: { base: wcbBase, role: wcbRole } };
 }
 
-function mean(values: number[]): number {
-  return values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
-}
-
 function compare(rows: Pair[], roleKey: 'iwb' | 'wcb', metric: keyof Sample) {
-  const base = rows.map((row) => row[roleKey].base[metric] as number);
-  const role = rows.map((row) => row[roleKey].role[metric] as number);
-  const delta = role.map((value, i) => value - base[i]);
-  const avg = mean(delta);
-  const sd = Math.sqrt(delta.reduce((sum, value) => sum + (value - avg) ** 2, 0) / Math.max(1, delta.length - 1));
-  const half = 1.96 * sd / Math.sqrt(delta.length);
+  const p = pairedEstimate(rows.map((row) => row[roleKey].base[metric] as number), rows.map((row) => row[roleKey].role[metric] as number), 4);
   return {
-    base: +mean(base).toFixed(4),
-    role: +mean(role).toFixed(4),
-    delta: +avg.toFixed(4),
-    ci95: [+(avg - half).toFixed(4), +(avg + half).toFixed(4)],
-    signal: avg - half > 0 || avg + half < 0,
+    base: +p.meanA.toFixed(4),
+    role: +p.meanB.toFixed(4),
+    delta: +p.delta.toFixed(4),
+    ci95: p.ci95,
+    signal: p.signal,
   };
 }
 
