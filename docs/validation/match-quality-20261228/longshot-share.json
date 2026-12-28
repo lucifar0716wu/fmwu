@@ -1,0 +1,30 @@
+{
+  "group": "longshot",
+  "pairsPerSeed": 200,
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "byMode": {
+    "demo": {
+      "matches": 200,
+      "goals": 733,
+      "longShots22": 3451,
+      "longShotShare": 0.5523,
+      "longGoals22": 387,
+      "longGoalShare22": 0.528,
+      "longGoals25": 384,
+      "longGoalShare25": 0.5239
+    },
+    "real": {
+      "matches": 200,
+      "goals": 570,
+      "longShots22": 3046,
+      "longShotShare": 0.5617,
+      "longGoals22": 310,
+      "longGoalShare22": 0.5439,
+      "longGoals25": 309,
+      "longGoalShare25": 0.5421
+    }
+  }
+}

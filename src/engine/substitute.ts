@@ -1,4 +1,5 @@
 import { emit } from './events';
+import { pruneOppositionInstructions } from './instructions';
 import type { MatchState } from './types';
 
 /**
@@ -57,6 +58,9 @@ export function substitute(s: MatchState, offId: number, onId: number, reason = 
   if (s.ball.owner === offId) s.ball.owner = onId;
   // 死球期换掉主罚人时，把待执行定位球的主罚人也改为替补
   if (s.restart && s.restart.taker === offId) s.restart.taker = onId;
+  // 针对性指令属于被换下球员的防守任务：换人后不自动转嫁给替补
+  if (s.opposition[off.side][offId]) delete s.opposition[off.side][offId];
+  pruneOppositionInstructions(s);
   s.subsUsed[off.side]++;
   emit(s, 'sub', on.side, on.id, `${on.name} 换下 ${off.name}${reason ? `（${reason}）` : ''}`, on.x, on.y, 0, off.id);
   return true;

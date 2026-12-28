@@ -1,0 +1,20 @@
+{
+  "gain": 2.6,
+  "matches": 500,
+  "strongerWin": 0.51,
+  "draw": 0.298,
+  "strongerLoss": 0.192,
+  "corr": 0.2299,
+  "q4Win": 0.608,
+  "meanGap": 2.758,
+  "meanGoalDiff": 0.662,
+  "goals": 2.954,
+  "xg": 2.833,
+  "shots": 26.88,
+  "onTarget": 9.58,
+  "passes": 1061.4,
+  "passPct": 0.776,
+  "fouls": 18.45,
+  "offsides": 2.65,
+  "corners": 12.53
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "seed": 15480,
+    "t": 824.700000000119,
+    "goalBefore": false,
+    "off": "Bruno Guimarães"
+  },
+  {
+    "seed": 15493,
+    "t": 1340.6999999998761,
+    "goalBefore": true,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 15431,
+    "t": 1587.9999999996512,
+    "goalBefore": false,
+    "off": "Christos Tzolis"
+  },
+  {
+    "seed": 15468,
+    "t": 2989.5999999983765,
+    "goalBefore": true,
+    "off": "Piero Hincapié"
+  },
+  {
+    "seed": 15467,
+    "t": 4709.799999999603,
+    "goalBefore": false,
+    "off": "William Saliba"
+  }
+]

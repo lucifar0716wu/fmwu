@@ -1,6 +1,7 @@
 import {CENTER_Y} from './consts';
 import {clamp,opp,toLocal} from './geom';
 import type {MatchState,Player} from './types';
+import {instructionForDefender,pruneOppositionInstructions} from './instructions';
 
 interface Candidate {player:Player;u:number;w:number;priority:number}
 interface Marker {player:Player;u:number;w:number;prev:number;actualU:number;actualW:number}
@@ -14,18 +15,35 @@ export function wingBackRecovery(p:Player,ballU:number):number{
   return clamp((58-ballU)/34,0,1)*(p.duty==='attack'?.81:1);
 }
 
-/** Assign the most immediate scoring threats first. Only one defender leaves
- * his zone for an off-ball opponent. Presser and cover already have a job. */
+/** Assign the most immediate scoring threats first, then layer manager
+ * opposition instructions on top. Tight marking pairs an available defender
+ * to one specific opponent (even above u=55 in that defender's half). */
 export function assignMarks(s:MatchState,offsideLine:number):void{
   const side=opp(s.possSide);
+  const live=s.phase==='play'&&s.p.markDist>0&&s.p.markPull>0;
+  const prevMarks=new Map<number,number>();
+  // 攻守换手时上一帧的进攻方也可能残留旧 markId，必须全量清理后再按当前 possSide 重建
+  for(const p of s.players){prevMarks.set(p.id,p.markId);p.markId=-1;}
+  pruneOppositionInstructions(s);
+  if(!live)return;
   const targets:Candidate[]=[];
   const defenders:Marker[]=[];
-  const live=s.phase==='play'&&s.p.markDist>0&&s.p.markPull>0;
   const [bu,bw]=toLocal(s,side,s.ball.x,s.ball.y);
+  const tightTargets=new Set<number>();
+  const tightAssigned=new Set<number>();
   for(const p of s.players){
-    const prev=p.markId;
-    p.markId=-1;
-    if(!live||!p.onPitch||p.role==='GK'||s.t<p.stun)continue;
+    if(p.side!==side||!p.onPitch||p.sentOff||p.role==='GK'||s.t<p.stun)continue;
+    const inst=instructionForDefender(s,side,p.id);
+    if(!inst?.tightMark||p.id===s.presser||p.id===s.cover||p.intentKind)continue;
+    const t=s.players[inst.targetId];
+    if(!t||!t.onPitch||t.sentOff||t.side===side||tightTargets.has(t.id))continue;
+    tightTargets.add(t.id);
+    tightAssigned.add(p.id);
+    p.markId=t.id;
+  }
+  for(const p of s.players){
+    const prev=prevMarks.get(p.id)??-1;
+    if(!p.onPitch||p.role==='GK'||s.t<p.stun||tightAssigned.has(p.id))continue;
     if(p.side===side){
       if(p.id===s.presser||p.id===s.cover||p.intentKind)continue;
       const [actualU,actualW]=toLocal(s,side,p.x,p.y);
@@ -35,12 +53,12 @@ export function assignMarks(s:MatchState,offsideLine:number):void{
       const u=clamp(base+.44*(bu-52.5)+(p.slotU-(p.homeU??p.slotU)),4,85);
       const w=CENTER_Y+(p.slotW-CENTER_Y)*.73+(bw-CENTER_Y)*.18;
       defenders.push({player:p,u,w,prev,actualU,actualW});
-    }else if(p.id!==s.ball.owner){
+    }else if(p.id!==s.ball.owner&&!tightTargets.has(p.id)){
       const [u,w]=toLocal(s,side,p.x,p.y);
       if(u<0||u>55)continue;
       // Hold the line while the carrier is deciding. Once a pass is struck,
       // runners can have come from onside, so defend the actual flight.
-      if(s.ball.mode==='held' && u<105-offsideLine-0.45)continue;
+      if(s.ball.mode==='held'&&u<105-offsideLine-0.45)continue;
       const priority=u+.39*Math.abs(w-CENTER_Y)-(p.id===s.ball.flight?.to?4:0);
       targets.push({player:p,u,w,priority});
     }

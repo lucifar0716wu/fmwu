@@ -2,6 +2,7 @@ import { clamp, dist, inBox, ownX } from './geom';
 import { makeLoose, takeBall } from './ball';
 import { DBG } from './debug';
 import { foul } from './resolve';
+import { activeTeamTalk } from './talks';
 import type { MatchState } from './types';
 
 /** 防守人贴身后抢断持球人 */
@@ -22,7 +23,15 @@ export function updateDuels(s: MatchState): void {
     // 下脚需要真实贴近，协防者先封路。抢断成功后原持球人有恢复时间。
     const press = o.isPresser ? 1 : o.isCover ? 0.7 : 0.5;
     const reach = clamp(1.5 - d / p.tackleRange, 0.5, 1.3);
-    if (!rng.chance(p.tackleTry * press * reach * (0.7 + 0.6 * s.tactics[o.side].pressing))) continue;
+    // 针对性抢断指令与半场训话修正：tackleHard 提高下脚意愿与成功率、同时增加犯规代价。
+    // 只对当前盯防目标（或持球人本人被指派的指令）生效，避免协防者同时吃叠加上限。
+    const inst = s.opposition[o.side][o.id];
+    const hard = inst?.tackleHard && inst.targetId === c.id ? 1 : 0;
+    const talk = activeTeamTalk(s, o.side);
+    const talkTackle = talk ? talk.tackleTryMod : 1;
+    const talkFoul = talk ? talk.foulMod : 1;
+    const talkDuel = talk ? talk.duelMod : 0;
+    if (!rng.chance(p.tackleTry * press * reach * (0.7 + 0.6 * s.tactics[o.side].pressing) * (hard ? 1.38 : 1) * talkTackle)) continue;
     s.stats[o.side].duelAttempts++;
     o.tackleReady = s.t + p.tackleCooldown * (o.traits?.includes('presser') ? 0.75 : 1);
     DBG.tackleAttempts++;
@@ -32,7 +41,7 @@ export function updateDuels(s: MatchState): void {
     // 先摇犯规（踢到人），再摇抢断成功与否
     const inArea = inBox(c.x, c.y, ownX(s, o.side));
     const pFoul = p.foulRate * (behind ? 1 + p.foulBehindBonus : 1) *
-      (inArea ? p.penFoulRate : 1) * (o.st.yellows ? 0.72 : 1);
+      (inArea ? p.penFoulRate : 1) * (o.st.yellows ? 0.72 : 1) * (hard ? 1.32 : 1) * talkFoul;
     if (rng.chance(pFoul)) {
       DBG.tackleFouls++;
       foul(s, o, c, behind);
@@ -42,7 +51,8 @@ export function updateDuels(s: MatchState): void {
       p.tackleBase +
       0.12 * o.roleMods.defend +
       0.05 * o.roleMods.press +
-      (p.tackleSkill * (o.attr.defending - c.attr.dribbling)) / 20 +
+      (p.tackleSkill * p.skillGain * (o.attr.defending - c.attr.dribbling)) / 20 +
+      talkDuel + (hard ? 0.04 : 0) +
       0.012 * (o.attr.anticipation - 10) +
       (goalSide ? p.tackleFront : behind ? -p.tackleBehind : 0) +
       (inBox(o.x, o.y, ownX(s, o.side)) ? p.tackleBox : 0);

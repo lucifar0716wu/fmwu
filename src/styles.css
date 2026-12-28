@@ -2656,3 +2656,69 @@ button.analysis-player[aria-expanded=true] { background:#1b3642; box-shadow:inse
   .activity dl div { padding:4px 6px; }
   .activity svg { margin-top:4px; }
 }
+
+/* 针对性指令与定位球设置（战术页底部新增小节） */
+.mx-opp-head { display:flex; flex-direction:column; gap:8px; margin:6px 0 8px; }
+.mx-opp-pick { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text); }
+.mx-opp-pick span { flex:none; }
+.mx-opp-pick select, .mx-sp-field select {
+  flex:1; min-width:0; min-height:36px; padding:4px 8px; border-radius:7px;
+  background:var(--panel2); color:var(--text); border:1px solid var(--line); font-size:12.5px;
+}
+.mx-opp-list { display:flex; flex-direction:column; gap:5px; }
+.mx-opp-row {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;
+  padding:6px 8px; border-radius:8px; background:var(--panel2); border:1px solid var(--line);
+}
+.mx-opp-player { display:flex; flex-direction:column; min-width:0; gap:2px; }
+.mx-opp-name { font-size:12.5px; font-weight:600; color:var(--text); overflow-wrap:anywhere; }
+.mx-opp-tag { font-size:11px; color:#9ddbbf; }
+.mx-opp-toggles { display:flex; flex-wrap:wrap; gap:4px; }
+.mx-toggle, .mx-mini-btn {
+  min-height:32px; padding:4px 8px; border-radius:6px; font-size:12px; cursor:pointer;
+  background:var(--panel); color:var(--text); border:1px solid var(--line); touch-action:manipulation;
+}
+.mx-toggle.on {
+  border-color:var(--accent); background:rgba(245, 197, 66, 0.14); color:#fde68a; font-weight:700;
+}
+.mx-mini-btn:disabled, .mx-toggle:disabled { opacity:.5; cursor:default; }
+.mx-sp-list { display:flex; flex-direction:column; gap:7px; margin-bottom:6px; }
+.mx-sp-row { display:flex; flex-direction:column; gap:3px; }
+.mx-sp-field { display:flex; align-items:center; gap:8px; font-size:12.5px; }
+.mx-sp-field > span { flex:none; width:4.8em; }
+.mx-sp-warn { font-size:11px; color:#fbbf24; padding-left:calc(4.8em + 8px); }
+.mx-routines { grid-template-columns:repeat(5, minmax(0, 1fr)); margin-bottom:6px; }
+@media (max-width:420px) {
+  .mx-routines { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}
+
+/* 半场训话悬浮卡片：固定在底部中央，避开顶部比分牌且不阻断比赛时钟 */
+.mx-talk {
+  position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:30;
+  width:min(560px, calc(100vw - 20px)); max-height:min(70vh, 520px); overflow-y:auto;
+  padding:12px 14px; border-radius:12px; line-height:1.45;
+  background:rgba(13, 23, 36, 0.92); color:#eef4ff;
+  border:1px solid rgba(245, 197, 66, 0.45);
+  box-shadow:0 10px 32px rgba(0, 0, 0, 0.45); backdrop-filter:blur(6px);
+}
+.mx-talk-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px; }
+.mx-talk-title { margin:0; font-size:16px; font-weight:700; color:#fde68a; }
+.mx-talk-score { font-size:12px; color:#bfd1ee; }
+.mx-talk-sub { margin:4px 0 9px; font-size:12px; color:#b8c9e0; }
+.mx-talk-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.mx-talk-card {
+  display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:4px;
+  min-height:74px; padding:9px 10px; border-radius:9px; cursor:pointer; touch-action:manipulation;
+  background:rgba(28, 43, 66, 0.92); color:#eef4ff; border:1px solid #334b6e;
+}
+.mx-talk-card:hover { border-color:#58bea5; }
+.mx-talk-card strong { font-size:14px; color:#fde68a; }
+.mx-talk-card span { font-size:11.5px; line-height:1.4; color:#c7d6ea; }
+.mx-talk-card.on { border-color:#f5c542; background:rgba(64, 54, 22, 0.95); box-shadow:inset 0 0 0 1px #f5c542; }
+.mx-talk-status { margin:9px 0 0; font-size:12px; color:#9ddbbf; line-height:1.45; }
+@media (max-width:420px) {
+  .mx-talk { bottom:8px; padding:10px; }
+  .mx-talk-grid { gap:6px; }
+  .mx-talk-card { min-height:78px; padding:8px; }
+}
+

@@ -12,9 +12,18 @@ import { updateMovement } from './movement';
 import { syncPhase } from './phases';
 import { awardPendingOffside } from './resolve';
 import { executeRestart, setupKickoff } from './setpieces';
+import { resolveTeamTalksAtHalfStart } from './talks';
 import { finalizeRatings } from './ratings';
 export { finalizeRatings, rating, eligible, ranked } from './ratings';
 export { setTactics } from './tactics';
+export {
+  setOppositionInstruction,
+  clearOppositionInstructions,
+  setSetPieceTaker,
+  setSetPieceRoutine,
+} from './instructions';
+export { applyTeamTalk, TALK_OPTIONS, TALK_GRACE_SEC, talkLabel, activeTeamTalk, defaultTalkTone } from './talks';
+export type { InstructionPatch } from './instructions';
 import type { MatchState, Side } from './types';
 
 export { createMatch } from './state';
@@ -67,6 +76,7 @@ function startSecondHalf(s: MatchState): void {
   s.clock = HALF_SEC;
   s.halfEndClock = 2 * HALF_SEC + s.added[1] * 60;
   s.nextKickoff = s.firstKick === 0 ? 1 : 0;
+  resolveTeamTalksAtHalfStart(s);
   setupKickoff(s);
 }
 

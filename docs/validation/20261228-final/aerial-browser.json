@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "seed": 17141,
+    "goal": 1225.6999999999807,
+    "scorer": "João Pedro",
+    "beforeEnd": 1.0999999999989996,
+    "runner": 27,
+    "marker": 2,
+    "keeper": 0,
+    "x": 7.470607566644722,
+    "y": 36.79340164304636,
+    "seconds": 0.6452998225718147,
+    "t": 1224.5999999999817,
+    "z": 2.433580631674019
+  },
+  "portrait": {
+    "counts": [
+      33,
+      31,
+      31
+    ],
+    "caption": "20:25 · Pedro · 切尔西",
+    "remaining": 1.0999999999989676,
+    "clock": "20:45",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "contact": {
+    "counts": [
+      0,
+      0,
+      0
+    ],
+    "caption": "20:25 · Pedro · 切尔西",
+    "remaining": 0.04999999999996696,
+    "clock": "20:45",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "again": {
+    "counts": [
+      33,
+      31,
+      31
+    ],
+    "caption": "20:25 · Pedro · 切尔西",
+    "remaining": 1.0999999999989676,
+    "clock": "20:45",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "landscape": {
+    "counts": [
+      32,
+      31,
+      5
+    ],
+    "caption": "20:25 · Pedro · 切尔西",
+    "remaining": 1.0999999999989676,
+    "clock": "20:45",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "overview": {
+    "counts": [
+      29,
+      30,
+      28
+    ],
+    "caption": "20:25 · Pedro · 切尔西",
+    "remaining": 1.0999999999989676,
+    "clock": "20:45",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "files": [
+    "docs\\validation\\20261228-final\\aerial-portrait.png",
+    "docs\\validation\\20261228-final\\aerial-landscape.png",
+    "docs\\validation\\20261228-final\\aerial-overview.png"
+  ]
+}

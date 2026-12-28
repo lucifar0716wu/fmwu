@@ -7,6 +7,8 @@ import { coordinateLayoff } from './combination';
 import { DBG } from './debug';
 import { maybeInjure } from './injuries';
 import { shotXg } from './xg';
+import { pruneOppositionInstructions } from './instructions';
+import { activeTeamTalk } from './talks';
 import type { Flight, MatchState, Player, ShotInfo, ShotKind, ShotResult } from './types';
 
 /**
@@ -23,15 +25,33 @@ function prepareFirstTouch(s: MatchState, q: Player, f: Flight): void {
   if (distance > 16 || Math.abs(q.y - CENTER_Y) > 11) return;
   const forward = (q.x - f.x0) * s.dir[q.side];
   const across = Math.abs(q.y - f.y0);
-  if (across < 8 || forward > Math.min(5, across * .55) || f.T < .55) return;
   let screens = 0;
   for (const o of s.players) {
     if (!o.onPitch || o.side === q.side || o.role === 'GK' || s.t < o.stun) continue;
     const lane = segDist(o.x, o.y, q.x, q.y, gx, CENTER_Y);
     if (lane.t > .02 && lane.t < .96 && lane.d < s.p.blockRadius) {
-      if (lane.t * distance < 4 || ++screens >= 2) return;
+      if (lane.t * distance < 4) return;
+      screens++;
     }
   }
+  // 小禁区（dGoal<10m）抢点接球：来球来自侧后方倒三角或门前横传且射门线路未被贴身封堵时，
+  // 把第一脚处理压到 0.3–0.6s。已被封堵（screens>=1）或贴身紧逼时不走快速分支，
+  // 避免对抗密集时机械抢射或破坏 first-touch-check 的弱项下限。
+  if (s.p.smallBoxRecycleDist > 0 && distance < s.p.smallBoxRecycleDist && screens === 0 && f.T >= 0.3) {
+    let closestDef = 99;
+    for (const o of s.players) {
+      if (!o.onPitch || o.side === q.side || o.role === 'GK' || s.t < o.stun) continue;
+      closestDef = Math.min(closestDef, dist(o.x, o.y, q.x, q.y));
+    }
+    if (closestDef >= 3.0 && Math.abs(q.y - CENTER_Y) <= 10.5) {
+      const skill0 = .45 * q.attr.firstTouch + .35 * q.attr.anticipation + .2 * q.attr.composure;
+      const adj0 = Math.min(.25, dist(q.x, q.y, f.x1, f.y1) * .12);
+      const fast = clamp(.48 - .022 * (skill0 - 10) + adj0, .3, .6);
+      s.decideAt = Math.min(s.decideAt, s.t + fast);
+      return;
+    }
+  }
+  if (screens >= 2 || across < 8 || forward > Math.min(5, across * .55) || f.T < .55) return;
   const skill = .45 * q.attr.firstTouch + .35 * q.attr.anticipation + .2 * q.attr.composure;
   const adjustment = Math.min(.35, dist(q.x,q.y,f.x1,f.y1) * .14);
   const time = clamp(.54 - .033 * (skill - 10) + adjustment + .16 * screens, .2, 1.15);
@@ -403,10 +423,11 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   if (kind!=='penalty') xg += (neutralOn-xg)*exposed;
   const openXg = clamp(xg, 0.005, 0.96);
   xg = openXg * (1 - block);
-  const quality = (sh.attr.finishing - 10) * p.xgFinishing / 10 +
-    (sh.attr.composure - 10) * (0.004 + 0.005 * pressure) +
+  const sg = p.skillGain ?? 1;
+  const quality = (sh.attr.finishing - 10) * p.xgFinishing * sg / 10 +
+    (sh.attr.composure - 10) * (0.004 + 0.005 * pressure) * sg +
     (kind === 'freekick' && sh.traits?.includes('setPiece') ? 0.08 : 0);
-  const ability = 1 + quality - (gk ? (gk.attr.keeping - 10) * 0.009 : 0);
+  const ability = 1 + quality - (gk ? (gk.attr.keeping - 10) * 0.009 * sg : 0);
   const pOn = kind === 'penalty' ? .95 : clamp(neutralOn + quality*.18, .12, .9);
   const conversion = kind === 'penalty' ? 1 : p.conversionK * (side === 0 ? 1 + p.homeAdv : 1);
   const beatKeeper = window ? clamp(openXg * ability * conversion / pOn, 0.01, 0.97) : 1;
@@ -690,6 +711,7 @@ export function foul(s: MatchState, by: Player, on: Player, behind: boolean): vo
     emit(s, 'card', by.side, by.id, `${nm(s, by.id)} 红牌`, by.x, by.y, 0, -1, 'red');
     by.sentOff = true;
     by.onPitch = false;
+    pruneOppositionInstructions(s);
   }
   const severeInjury = maybeInjure(s, on, by, behind);
   const boxFoul = inBox(on.x, on.y, attackX(s, on.side));

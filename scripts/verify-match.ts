@@ -67,6 +67,8 @@ try{
     await run('five-league-check');
     await run('prematch-formation-check');
     await run('pass-counter-audit');
+    await run('six-yard-check');
+    await run('match-extras-check');
     for(const [name,n] of [['ratings-check',40],['shooting-check',100],['tactics-check',20]] as const)await run(name,[n]);
   }
   if(include('batch')){
@@ -103,7 +105,7 @@ try{
   if(include('samples')){
     await run('probe-rebounds',[448,reboundFile,11100]);
     await run('probe-aerial-replay',[17100,192,aerialFile]);
-    await run('probe-browser-injury',[1,96,injuryFile]);
+    await run('probe-browser-injury',['15400','96',injuryFile]);
     await run('watch-cases-check',[reboundFile,injuryFile,aerialFile]);
   }
   const cases:Record<string,string>={};

@@ -1,0 +1,1100 @@
+{
+  "mode": "real",
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "matchSeed": 826120,
+  "pairs": 120,
+  "profile": "moderate",
+  "balancedSideAndKick": true,
+  "ai": false,
+  "scenarios": [
+    {
+      "name": "短传 vs 直接进攻",
+      "changed": "directness",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "primaryMetric": "passLength",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "passLength": {
+          "a": 19.221,
+          "b": 24.845,
+          "delta": 5.624,
+          "ci95": [
+            5.505,
+            5.743
+          ],
+          "signal": true
+        },
+        "passes": {
+          "a": 512.775,
+          "b": 438.6,
+          "delta": -74.175,
+          "ci95": [
+            -81.302,
+            -67.048
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "a": 0.781,
+          "b": 0.728,
+          "delta": -0.053,
+          "ci95": [
+            -0.057,
+            -0.048
+          ],
+          "signal": true
+        },
+        "possession": {
+          "a": 0.511,
+          "b": 0.489,
+          "delta": -0.022,
+          "ci95": [
+            -0.027,
+            -0.018
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 0.961,
+          "b": 1.026,
+          "delta": 0.065,
+          "ci95": [
+            -0.03,
+            0.161
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 8.892,
+          "b": 9.408,
+          "delta": 0.517,
+          "ci95": [
+            -0.211,
+            1.245
+          ],
+          "signal": false
+        },
+        "opponentXg": {
+          "a": 0.985,
+          "b": 1.035,
+          "delta": 0.049,
+          "ci95": [
+            -0.048,
+            0.146
+          ],
+          "signal": false
+        },
+        "netXg": {
+          "a": -0.025,
+          "b": -0.008,
+          "delta": 0.016,
+          "ci95": [
+            -0.123,
+            0.155
+          ],
+          "signal": false
+        },
+        "opponentShots": {
+          "a": 9.967,
+          "b": 10.433,
+          "delta": 0.467,
+          "ci95": [
+            -0.304,
+            1.237
+          ],
+          "signal": false
+        },
+        "boxShots": {
+          "a": 7.383,
+          "b": 8.217,
+          "delta": 0.833,
+          "ci95": [
+            0.138,
+            1.528
+          ],
+          "signal": true
+        },
+        "shotQuality": {
+          "a": 0.107,
+          "b": 0.109,
+          "delta": 0.002,
+          "ci95": [
+            -0.004,
+            0.008
+          ],
+          "signal": false
+        },
+        "wideShots": {
+          "a": 1.808,
+          "b": 2.45,
+          "delta": 0.642,
+          "ci95": [
+            0.32,
+            0.963
+          ],
+          "signal": true
+        },
+        "wideXg": {
+          "a": 0.227,
+          "b": 0.306,
+          "delta": 0.08,
+          "ci95": [
+            0.021,
+            0.139
+          ],
+          "signal": true
+        },
+        "widePasses": {
+          "a": 182.325,
+          "b": 176.675,
+          "delta": -5.65,
+          "ci95": [
+            -8.901,
+            -2.399
+          ],
+          "signal": true
+        },
+        "crosses": {
+          "a": 23.633,
+          "b": 25.733,
+          "delta": 2.1,
+          "ci95": [
+            0.854,
+            3.346
+          ],
+          "signal": true
+        },
+        "cutbacks": {
+          "a": 12.825,
+          "b": 9.583,
+          "delta": -3.242,
+          "ci95": [
+            -4.213,
+            -2.27
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.489,
+          "b": 0.476,
+          "delta": -0.013,
+          "ci95": [
+            -0.022,
+            -0.005
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "低压迫 vs 高位逼抢",
+      "changed": "pressing",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "primaryMetric": "highPressTicks",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "pressTicks": {
+          "a": 16279.633,
+          "b": 16976.758,
+          "delta": 697.125,
+          "ci95": [
+            444.219,
+            950.031
+          ],
+          "signal": true
+        },
+        "highPressTicks": {
+          "a": 857.075,
+          "b": 1954.342,
+          "delta": 1097.267,
+          "ci95": [
+            1055.77,
+            1138.763
+          ],
+          "signal": true
+        },
+        "tackles": {
+          "a": 24.708,
+          "b": 29.633,
+          "delta": 4.925,
+          "ci95": [
+            3.67,
+            6.18
+          ],
+          "signal": true
+        },
+        "fouls": {
+          "a": 8.675,
+          "b": 10.575,
+          "delta": 1.9,
+          "ci95": [
+            1.095,
+            2.705
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.517,
+          "b": 0.44,
+          "delta": -0.078,
+          "ci95": [
+            -0.085,
+            -0.07
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 1.152,
+          "b": 1.149,
+          "delta": -0.003,
+          "ci95": [
+            -0.114,
+            0.109
+          ],
+          "signal": false
+        },
+        "opponentXg": {
+          "a": 1.144,
+          "b": 0.889,
+          "delta": -0.255,
+          "ci95": [
+            -0.339,
+            -0.171
+          ],
+          "signal": true
+        },
+        "netXg": {
+          "a": 0.008,
+          "b": 0.26,
+          "delta": 0.252,
+          "ci95": [
+            0.105,
+            0.399
+          ],
+          "signal": true
+        },
+        "shots": {
+          "a": 10.292,
+          "b": 10.433,
+          "delta": 0.142,
+          "ci95": [
+            -0.641,
+            0.924
+          ],
+          "signal": false
+        },
+        "opponentShots": {
+          "a": 11.725,
+          "b": 9.608,
+          "delta": -2.117,
+          "ci95": [
+            -2.863,
+            -1.37
+          ],
+          "signal": true
+        },
+        "boxShots": {
+          "a": 8.733,
+          "b": 8.767,
+          "delta": 0.033,
+          "ci95": [
+            -0.727,
+            0.793
+          ],
+          "signal": false
+        },
+        "shotQuality": {
+          "a": 0.111,
+          "b": 0.11,
+          "delta": -0.001,
+          "ci95": [
+            -0.007,
+            0.005
+          ],
+          "signal": false
+        },
+        "wideShots": {
+          "a": 2.2,
+          "b": 2.267,
+          "delta": 0.067,
+          "ci95": [
+            -0.262,
+            0.395
+          ],
+          "signal": false
+        },
+        "wideXg": {
+          "a": 0.305,
+          "b": 0.3,
+          "delta": -0.005,
+          "ci95": [
+            -0.068,
+            0.057
+          ],
+          "signal": false
+        },
+        "widePasses": {
+          "a": 174.508,
+          "b": 173.542,
+          "delta": -0.967,
+          "ci95": [
+            -3.801,
+            1.868
+          ],
+          "signal": false
+        },
+        "crosses": {
+          "a": 27.467,
+          "b": 27.925,
+          "delta": 0.458,
+          "ci95": [
+            -0.853,
+            1.77
+          ],
+          "signal": false
+        },
+        "cutbacks": {
+          "a": 12.767,
+          "b": 13.625,
+          "delta": 0.858,
+          "ci95": [
+            -0.118,
+            1.835
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "中路 vs 边路推进",
+      "changed": "progChannel",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "primaryMetric": "widePasses",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "widePasses": {
+          "a": 160.817,
+          "b": 189.367,
+          "delta": 28.55,
+          "ci95": [
+            25.47,
+            31.63
+          ],
+          "signal": true
+        },
+        "crosses": {
+          "a": 29.158,
+          "b": 26.042,
+          "delta": -3.117,
+          "ci95": [
+            -4.531,
+            -1.702
+          ],
+          "signal": true
+        },
+        "cutbacks": {
+          "a": 13.85,
+          "b": 12.517,
+          "delta": -1.333,
+          "ci95": [
+            -2.452,
+            -0.215
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 1.231,
+          "b": 1.08,
+          "delta": -0.151,
+          "ci95": [
+            -0.273,
+            -0.028
+          ],
+          "signal": true
+        },
+        "shots": {
+          "a": 10.808,
+          "b": 9.292,
+          "delta": -1.517,
+          "ci95": [
+            -2.29,
+            -0.744
+          ],
+          "signal": true
+        },
+        "corners": {
+          "a": 5.8,
+          "b": 5.183,
+          "delta": -0.617,
+          "ci95": [
+            -1.341,
+            0.108
+          ],
+          "signal": false
+        },
+        "opponentXg": {
+          "a": 1.109,
+          "b": 1.097,
+          "delta": -0.012,
+          "ci95": [
+            -0.12,
+            0.097
+          ],
+          "signal": false
+        },
+        "netXg": {
+          "a": 0.122,
+          "b": -0.017,
+          "delta": -0.139,
+          "ci95": [
+            -0.301,
+            0.023
+          ],
+          "signal": false
+        },
+        "opponentShots": {
+          "a": 11.125,
+          "b": 10.817,
+          "delta": -0.308,
+          "ci95": [
+            -1.145,
+            0.528
+          ],
+          "signal": false
+        },
+        "boxShots": {
+          "a": 9.217,
+          "b": 7.875,
+          "delta": -1.342,
+          "ci95": [
+            -2.121,
+            -0.562
+          ],
+          "signal": true
+        },
+        "shotQuality": {
+          "a": 0.113,
+          "b": 0.116,
+          "delta": 0.003,
+          "ci95": [
+            -0.004,
+            0.01
+          ],
+          "signal": false
+        },
+        "wideShots": {
+          "a": 2.367,
+          "b": 2.167,
+          "delta": -0.2,
+          "ci95": [
+            -0.618,
+            0.218
+          ],
+          "signal": false
+        },
+        "wideXg": {
+          "a": 0.344,
+          "b": 0.326,
+          "delta": -0.018,
+          "ci95": [
+            -0.105,
+            0.068
+          ],
+          "signal": false
+        },
+        "endFitness": {
+          "a": 0.466,
+          "b": 0.502,
+          "delta": 0.036,
+          "ci95": [
+            0.027,
+            0.045
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "内套 vs 边后卫套边",
+      "changed": "overlap",
+      "a": 0.2,
+      "b": 0.8,
+      "pairs": 120,
+      "primaryMetric": "wideRuns",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "wideRuns": {
+          "a": 13.475,
+          "b": 32.342,
+          "delta": 18.867,
+          "ci95": [
+            17.677,
+            20.057
+          ],
+          "signal": true
+        },
+        "overlapTargets": {
+          "a": 0.483,
+          "b": 1.475,
+          "delta": 0.992,
+          "ci95": [
+            0.746,
+            1.238
+          ],
+          "signal": true
+        },
+        "overlapReceives": {
+          "a": 0.367,
+          "b": 0.883,
+          "delta": 0.517,
+          "ci95": [
+            0.314,
+            0.719
+          ],
+          "signal": true
+        },
+        "overlapDeliveries": {
+          "a": 0,
+          "b": 0.033,
+          "delta": 0.033,
+          "ci95": [
+            0.001,
+            0.066
+          ],
+          "signal": true
+        },
+        "widePasses": {
+          "a": 174.542,
+          "b": 175.417,
+          "delta": 0.875,
+          "ci95": [
+            -1.948,
+            3.698
+          ],
+          "signal": false
+        },
+        "crosses": {
+          "a": 27.475,
+          "b": 27.883,
+          "delta": 0.408,
+          "ci95": [
+            -0.823,
+            1.639
+          ],
+          "signal": false
+        },
+        "cutbacks": {
+          "a": 13.6,
+          "b": 13.375,
+          "delta": -0.225,
+          "ci95": [
+            -1.217,
+            0.767
+          ],
+          "signal": false
+        },
+        "farTargets": {
+          "a": 11.258,
+          "b": 11.917,
+          "delta": 0.658,
+          "ci95": [
+            -0.231,
+            1.548
+          ],
+          "signal": false
+        },
+        "farFinishes": {
+          "a": 0.2,
+          "b": 0.183,
+          "delta": -0.017,
+          "ci95": [
+            -0.118,
+            0.084
+          ],
+          "signal": false
+        },
+        "xg": {
+          "a": 1.127,
+          "b": 1.177,
+          "delta": 0.05,
+          "ci95": [
+            -0.059,
+            0.159
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 10.225,
+          "b": 10.825,
+          "delta": 0.6,
+          "ci95": [
+            -0.161,
+            1.361
+          ],
+          "signal": false
+        },
+        "opponentXg": {
+          "a": 1.007,
+          "b": 1.034,
+          "delta": 0.027,
+          "ci95": [
+            -0.077,
+            0.132
+          ],
+          "signal": false
+        },
+        "netXg": {
+          "a": 0.12,
+          "b": 0.143,
+          "delta": 0.022,
+          "ci95": [
+            -0.135,
+            0.179
+          ],
+          "signal": false
+        },
+        "opponentShots": {
+          "a": 10.308,
+          "b": 10.375,
+          "delta": 0.067,
+          "ci95": [
+            -0.671,
+            0.804
+          ],
+          "signal": false
+        },
+        "boxShots": {
+          "a": 8.542,
+          "b": 9.192,
+          "delta": 0.65,
+          "ci95": [
+            -0.089,
+            1.389
+          ],
+          "signal": false
+        },
+        "shotQuality": {
+          "a": 0.11,
+          "b": 0.109,
+          "delta": -0.001,
+          "ci95": [
+            -0.006,
+            0.004
+          ],
+          "signal": false
+        },
+        "wideShots": {
+          "a": 2.1,
+          "b": 2.325,
+          "delta": 0.225,
+          "ci95": [
+            -0.189,
+            0.639
+          ],
+          "signal": false
+        },
+        "wideXg": {
+          "a": 0.271,
+          "b": 0.298,
+          "delta": 0.027,
+          "ci95": [
+            -0.042,
+            0.097
+          ],
+          "signal": false
+        },
+        "endFitness": {
+          "a": 0.476,
+          "b": 0.476,
+          "delta": 0,
+          "ci95": [
+            -0.008,
+            0.008
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "保持阵型 vs 快速反击",
+      "changed": "attackTransition",
+      "a": 0,
+      "b": 1,
+      "pairs": 120,
+      "primaryMetric": "regainProgressRate",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "regainProgressRate": {
+          "a": 13.626,
+          "b": 35.577,
+          "delta": 21.951,
+          "ci95": [
+            20.898,
+            23.003
+          ],
+          "signal": true
+        },
+        "regains": {
+          "a": 109.358,
+          "b": 113.5,
+          "delta": 4.142,
+          "ci95": [
+            2,
+            6.283
+          ],
+          "signal": true
+        },
+        "progressions": {
+          "a": 14.908,
+          "b": 40.308,
+          "delta": 25.4,
+          "ci95": [
+            24.139,
+            26.661
+          ],
+          "signal": true
+        },
+        "counterShots": {
+          "a": 0.525,
+          "b": 1.967,
+          "delta": 1.442,
+          "ci95": [
+            1.161,
+            1.723
+          ],
+          "signal": true
+        },
+        "possession": {
+          "a": 0.503,
+          "b": 0.488,
+          "delta": -0.015,
+          "ci95": [
+            -0.02,
+            -0.01
+          ],
+          "signal": true
+        },
+        "shots": {
+          "a": 8.9,
+          "b": 12.642,
+          "delta": 3.742,
+          "ci95": [
+            2.988,
+            4.495
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 0.985,
+          "b": 1.466,
+          "delta": 0.481,
+          "ci95": [
+            0.379,
+            0.584
+          ],
+          "signal": true
+        },
+        "opponentXg": {
+          "a": 1.015,
+          "b": 1.032,
+          "delta": 0.016,
+          "ci95": [
+            -0.087,
+            0.12
+          ],
+          "signal": false
+        },
+        "netXg": {
+          "a": -0.031,
+          "b": 0.434,
+          "delta": 0.465,
+          "ci95": [
+            0.325,
+            0.605
+          ],
+          "signal": true
+        },
+        "opponentShots": {
+          "a": 10.367,
+          "b": 10.317,
+          "delta": -0.05,
+          "ci95": [
+            -0.869,
+            0.769
+          ],
+          "signal": false
+        },
+        "boxShots": {
+          "a": 7.483,
+          "b": 10.992,
+          "delta": 3.508,
+          "ci95": [
+            2.821,
+            4.196
+          ],
+          "signal": true
+        },
+        "shotQuality": {
+          "a": 0.11,
+          "b": 0.116,
+          "delta": 0.006,
+          "ci95": [
+            0,
+            0.012
+          ],
+          "signal": true
+        },
+        "wideShots": {
+          "a": 1.967,
+          "b": 2.6,
+          "delta": 0.633,
+          "ci95": [
+            0.254,
+            1.012
+          ],
+          "signal": true
+        },
+        "wideXg": {
+          "a": 0.256,
+          "b": 0.368,
+          "delta": 0.112,
+          "ci95": [
+            0.039,
+            0.185
+          ],
+          "signal": true
+        },
+        "widePasses": {
+          "a": 172.15,
+          "b": 179.05,
+          "delta": 6.9,
+          "ci95": [
+            3.498,
+            10.302
+          ],
+          "signal": true
+        },
+        "crosses": {
+          "a": 24.65,
+          "b": 30.708,
+          "delta": 6.058,
+          "ci95": [
+            4.731,
+            7.386
+          ],
+          "signal": true
+        },
+        "cutbacks": {
+          "a": 10.992,
+          "b": 19.692,
+          "delta": 8.7,
+          "ci95": [
+            7.566,
+            9.834
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.504,
+          "b": 0.46,
+          "delta": -0.045,
+          "ci95": [
+            -0.052,
+            -0.037
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "低防线 vs 高防线",
+      "changed": "line",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "primaryMetric": "lineDepth",
+      "primaryDirectionSupported": true,
+      "metrics": {
+        "lineDepth": {
+          "a": 22.441,
+          "b": 29.595,
+          "delta": 7.155,
+          "ci95": [
+            6.972,
+            7.337
+          ],
+          "signal": true
+        },
+        "opponentXg": {
+          "a": 1.72,
+          "b": 0.595,
+          "delta": -1.125,
+          "ci95": [
+            -1.229,
+            -1.021
+          ],
+          "signal": true
+        },
+        "opponentGoals": {
+          "a": 1.817,
+          "b": 0.617,
+          "delta": -1.2,
+          "ci95": [
+            -1.45,
+            -0.95
+          ],
+          "signal": true
+        },
+        "opponentOffsides": {
+          "a": 0.5,
+          "b": 4.708,
+          "delta": 4.208,
+          "ci95": [
+            3.812,
+            4.605
+          ],
+          "signal": true
+        },
+        "offsides": {
+          "a": 0.792,
+          "b": 1.367,
+          "delta": 0.575,
+          "ci95": [
+            0.334,
+            0.816
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 1.109,
+          "b": 1.211,
+          "delta": 0.102,
+          "ci95": [
+            -0.009,
+            0.212
+          ],
+          "signal": false
+        },
+        "netXg": {
+          "a": -0.611,
+          "b": 0.616,
+          "delta": 1.227,
+          "ci95": [
+            1.061,
+            1.393
+          ],
+          "signal": true
+        },
+        "shots": {
+          "a": 10.083,
+          "b": 10.425,
+          "delta": 0.342,
+          "ci95": [
+            -0.405,
+            1.089
+          ],
+          "signal": false
+        },
+        "opponentShots": {
+          "a": 16.55,
+          "b": 6.467,
+          "delta": -10.083,
+          "ci95": [
+            -10.945,
+            -9.222
+          ],
+          "signal": true
+        },
+        "boxShots": {
+          "a": 8.483,
+          "b": 9.058,
+          "delta": 0.575,
+          "ci95": [
+            -0.123,
+            1.273
+          ],
+          "signal": false
+        },
+        "shotQuality": {
+          "a": 0.111,
+          "b": 0.117,
+          "delta": 0.006,
+          "ci95": [
+            -0.002,
+            0.014
+          ],
+          "signal": false
+        },
+        "wideShots": {
+          "a": 2.25,
+          "b": 2.258,
+          "delta": 0.008,
+          "ci95": [
+            -0.371,
+            0.388
+          ],
+          "signal": false
+        },
+        "wideXg": {
+          "a": 0.312,
+          "b": 0.32,
+          "delta": 0.008,
+          "ci95": [
+            -0.067,
+            0.083
+          ],
+          "signal": false
+        },
+        "widePasses": {
+          "a": 171.367,
+          "b": 171.6,
+          "delta": 0.233,
+          "ci95": [
+            -2.748,
+            3.214
+          ],
+          "signal": false
+        },
+        "crosses": {
+          "a": 28.775,
+          "b": 26.708,
+          "delta": -2.067,
+          "ci95": [
+            -3.352,
+            -0.782
+          ],
+          "signal": true
+        },
+        "cutbacks": {
+          "a": 11.825,
+          "b": 15.525,
+          "delta": 3.7,
+          "ci95": [
+            2.733,
+            4.667
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.46,
+          "b": 0.515,
+          "delta": 0.055,
+          "ci95": [
+            0.048,
+            0.063
+          ],
+          "signal": true
+        }
+      }
+    }
+  ]
+}

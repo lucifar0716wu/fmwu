@@ -4,23 +4,30 @@ import { loadRadarJson, type RadarSource } from '../data/radar';
 import { CENTER_Y, HALF_SEC, PITCH_L, TICK } from '../engine/consts';
 import {
   advance,
+  applyTeamTalk,
+  clearOppositionInstructions,
   createMatch,
   DEFAULT_PARAMS,
   resetAllZones,
   resetPlayerZone,
   runToEnd,
   setFormation,
+  setOppositionInstruction,
   setPlayerZone,
   setDualFormation,
+  setSetPieceRoutine,
+  setSetPieceTaker,
   setTacticRole,
   setTactics,
   startMatch,
   substitute,
   swapPositions,
+  talkLabel,
+  type InstructionPatch,
 } from '../engine/engine';
 import { zoneCenter, zoneCode, zoneLabel } from '../engine/zones';
 import { DUTY_LABEL, ROLE_LABEL, validRoleChoice } from '../engine/roles';
-import type { EventType, MatchEvent, MatchState, RoleSelection, Side, Tactics, Team } from '../engine/types';
+import type { CornerRoutine, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, Tactics, Team, TeamTalkTone } from '../engine/types';
 import { resolveKits } from '../ui/kit';
 import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
 import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
@@ -252,6 +259,16 @@ interface GameState {
   /** 设置/取消无球阵型（空字符串=取消双阵型） */
   dualFormation: (side: Side, offName: string) => boolean;
   tactics: (side: Side, patch: Partial<Tactics>) => void;
+  /** 设置本方某名防守球员对对方进攻球员的针对性指令 */
+  setOpposition: (defenderId: number, targetId: number, patch: InstructionPatch) => boolean;
+  /** 清除针对性指令；defenderId 省略或 <0 时清空所属 side 全队 */
+  clearOpposition: (defenderId?: number) => void;
+  /** 设置定位球主罚人（作用于战术页当前 side，playerId=-1 恢复自动） */
+  setTaker: (kind: SetPieceKind, playerId: number) => boolean;
+  /** 设置角球落点套路（作用于战术页当前 side） */
+  setRoutine: (routine: CornerRoutine) => void;
+  /** 下达半场训话（作用于玩家控制的一侧；不强制改速度或取消中场暂停） */
+  chooseTeamTalk: (tone: TeamTalkTone) => boolean;
 }
 
 const REPLAY_MAX_SECONDS = 14;
@@ -1025,6 +1042,79 @@ export const useGame = create<GameState>()((set, get) => ({
     setTactics(s, side, patch);
     drain(s, false);
     set((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
+  },
+
+  setOpposition: (defenderId, targetId, patch) => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done) return false;
+    const side = s.players[defenderId]?.side ?? st.controlledSide;
+    const ok = setOppositionInstruction(s, side, defenderId, targetId, patch);
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      frame: prev.frame + 1,
+      hint: ok ? '' : '该球员当前无法执行针对性指令（如已离场或目标无效）',
+    }));
+    return ok;
+  },
+
+  clearOpposition: (defenderId) => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done) return;
+    const side = (defenderId !== undefined ? s.players[defenderId]?.side : undefined) ?? st.tacticSide ?? st.controlledSide;
+    clearOppositionInstructions(s, side, defenderId ?? -1);
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      frame: prev.frame + 1,
+      hint: defenderId !== undefined && defenderId >= 0 ? '已清除该球员的针对性指令' : '已清空全队针对性指令',
+    }));
+  },
+
+  setTaker: (kind, playerId) => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done) return false;
+    const side = st.tacticSide;
+    const ok = setSetPieceTaker(s, side, kind, playerId);
+    drain(s, false);
+    set((prev) => ({
+      feed: feedBuf.slice(),
+      frame: prev.frame + 1,
+      hint: ok ? '' : '无法指定该主罚人：球员不在场上或已离场',
+    }));
+    return ok;
+  },
+
+  setRoutine: (routine) => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done) return;
+    const side = st.tacticSide;
+    setSetPieceRoutine(s, side, { cornerRoutine: routine });
+    drain(s, false);
+    set((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
+  },
+
+  chooseTeamTalk: (tone) => {
+    const st = get();
+    const s = st.match;
+    if (!s || s.done) return false;
+    const side = st.controlledSide;
+    const ok = applyTeamTalk(s, side, tone);
+    if (ok) {
+      drain(s, false);
+      set((prev) => ({
+        feed: feedBuf.slice(),
+        frame: prev.frame + 1,
+        hint: `已下达训话：${talkLabel(tone)}`,
+      }));
+    } else {
+      set((prev) => ({ frame: prev.frame + 1, hint: '当前不在半场训话时间窗口内' }));
+    }
+    return ok;
   },
 }));
 

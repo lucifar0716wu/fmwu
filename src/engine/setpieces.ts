@@ -5,6 +5,7 @@ import { bestPass, launchPass } from './actions';
 import { clearIntents, kickBall, setIntent } from './ball';
 import { shoot } from './resolve';
 import { tacMods } from './tactics';
+import { designatedTaker } from './instructions';
 import type { MatchState } from './types';
 
 /** 把双方摆回各自半场，准备开球 */
@@ -81,7 +82,24 @@ function crossIntoBox(
 ): void {
   const rng = s.rng;
   const side = taker.side;
-  const [tx, ty] = toWorld(s, side, PITCH_L - rng.range(5.5, 11), CENTER_Y + rng.range(-6, 6));
+  let localU = PITCH_L - rng.range(5.5, 11);
+  let localW = CENTER_Y + rng.range(-6, 6);
+  if (corner) {
+    const routine = s.setPieces[side].cornerRoutine;
+    const [, ballW] = toLocal(s, side, taker.x, taker.y);
+    const sign = ballW < CENTER_Y ? -1 : 1;
+    if (routine === 'near') {
+      localU = PITCH_L - rng.range(4.8, 6.8);
+      localW = CENTER_Y + sign * rng.range(4.2, 6.4);
+    } else if (routine === 'far') {
+      localU = PITCH_L - rng.range(5.0, 7.2);
+      localW = CENTER_Y - sign * rng.range(4.8, 7.0);
+    } else if (routine === 'spot') {
+      localU = PITCH_L - rng.range(9.5, 12.0);
+      localW = CENTER_Y + rng.range(-2.0, 2.0);
+    }
+  }
+  const [tx, ty] = toWorld(s, side, localU, localW);
   let actor = -1;
   let bd = 1e9;
   for (const q of s.players) {
@@ -121,7 +139,13 @@ export function executeRestart(s: MatchState): void {
   const rng = s.rng;
   const side = r.side;
   let taker = s.players[r.taker];
-  // 死球等待期主罚人可能被换下/罚下：改由同队场上球员主罚，避免幽灵持球
+  // 死球等待期主罚人可能被换下/罚下：优先改用玩家指定且仍合法的定位球主罚人
+  if (!taker || !taker.onPitch || taker.sentOff) {
+    const designated = r.type === 'penalty' || r.type === 'corner' || r.type === 'freekick'
+      ? s.players[designatedTaker(s, side, r.type)]
+      : undefined;
+    if (designated && designated.onPitch && !designated.sentOff) taker = designated;
+  }
   if (!taker || !taker.onPitch || taker.sentOff) {
     const replacement =
       s.players.find((q) => q.side === side && q.onPitch && q.role !== 'GK' && q.stun <= s.t) ??
@@ -161,6 +185,13 @@ export function executeRestart(s: MatchState): void {
     return;
   }
   if (r.type === 'corner') {
+    if (s.setPieces[side].cornerRoutine === 'short') {
+      const ch = bestPass(s, taker, 99, 24, 2, true);
+      if (ch && ch.m.role !== 'GK') {
+        launchPass(s, taker, ch);
+        return;
+      }
+    }
     crossIntoBox(s, taker, true);
     return;
   }

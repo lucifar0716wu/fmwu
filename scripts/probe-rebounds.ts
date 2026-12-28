@@ -28,6 +28,11 @@ function find(index:number) {
     const [shot,save,second,end]=s.events.slice(i,i+4);
     if(shot.type!=='shot'||save.type!=='save'||second.type!=='shot'||shot.side!==second.side||
        shot.half!==second.half||second.t<=save.t||!['goal','miss','block'].includes(end.type)||second.t-save.t>3.000001)continue;
+    // 补射序列须构成独立镜头：4 秒内不接同方下一脚射门（否则合并镜头的 id 会落在 last 之外），
+    // 且第一脚射门之前 4 秒内无同方射门，避免样本只是更长射门链的中间片段。
+    const after=s.events[i+4], before=s.events[i-1];
+    if(after&&after.type==='shot'&&after.side===shot.side&&after.t-end.t<=4.000001)continue;
+    if(before&&before.type==='shot'&&before.side===shot.side&&shot.t-before.t<=4.000001)continue;
     assert.ok(Number.isInteger(shot.shotChain)&&Number.isInteger(second.shotChain));
     const separate=shot.shotChain!==second.shotChain;
     const secondKey=watchQualifies('key',second)||watchQualifies('key',end);

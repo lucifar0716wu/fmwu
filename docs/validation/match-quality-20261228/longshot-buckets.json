@@ -1,0 +1,408 @@
+{
+  "pairs": 150,
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "buckets": [
+    "0-9",
+    "9-16",
+    "16-22",
+    "22-25",
+    "25+"
+  ],
+  "demo": {
+    "base": {
+      "matches": 150,
+      "bucketShots": [
+        6.89,
+        5.51,
+        1.69,
+        0.51,
+        14.13
+      ],
+      "bucketGoals": [
+        1.06,
+        0.487,
+        0.1,
+        0.033,
+        1.387
+      ],
+      "bucketXg": [
+        0.98,
+        0.503,
+        0.073,
+        0.022,
+        1.301
+      ],
+      "longGoalShare22": 0.3989,
+      "longShotShare22": 0.4586,
+      "longConversion22": 0.097,
+      "longXgShare22": 0.391
+    },
+    "trialLongPrecisionK07": {
+      "totalGoals": {
+        "meanA": 3.56,
+        "meanB": 3.56,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "totalShots": {
+        "meanA": 31.94,
+        "meanB": 31.94,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "totalXg": {
+        "meanA": 3.385453752083989,
+        "meanB": 3.385453752083989,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "onTarget": {
+        "meanA": 11.273333333333333,
+        "meanB": 11.273333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "saves": {
+        "meanA": 7.713333333333333,
+        "meanB": 7.713333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals0": {
+        "meanA": 1.06,
+        "meanB": 1.06,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots0": {
+        "meanA": 6.8933333333333335,
+        "meanB": 6.8933333333333335,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals1": {
+        "meanA": 0.4866666666666667,
+        "meanB": 0.4866666666666667,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots1": {
+        "meanA": 5.513333333333334,
+        "meanB": 5.513333333333334,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals2": {
+        "meanA": 0.1,
+        "meanB": 0.1,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots2": {
+        "meanA": 1.6933333333333334,
+        "meanB": 1.6933333333333334,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals3": {
+        "meanA": 0.03333333333333333,
+        "meanB": 0.03333333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots3": {
+        "meanA": 0.5133333333333333,
+        "meanB": 0.5133333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals4": {
+        "meanA": 1.3866666666666667,
+        "meanB": 1.3866666666666667,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots4": {
+        "meanA": 14.133333333333333,
+        "meanB": 14.133333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      }
+    }
+  },
+  "real": {
+    "base": {
+      "matches": 150,
+      "bucketShots": [
+        5.31,
+        4.89,
+        1.34,
+        0.41,
+        11.99
+      ],
+      "bucketGoals": [
+        0.7,
+        0.46,
+        0.073,
+        0.02,
+        1.167
+      ],
+      "bucketXg": [
+        0.737,
+        0.479,
+        0.058,
+        0.018,
+        1.133
+      ],
+      "longGoalShare22": 0.4045,
+      "longShotShare22": 0.4647,
+      "longConversion22": 0.0956,
+      "longXgShare22": 0.4038
+    },
+    "trialLongPrecisionK07": {
+      "totalGoals": {
+        "meanA": 2.933333333333333,
+        "meanB": 2.933333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "totalShots": {
+        "meanA": 26.7,
+        "meanB": 26.7,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "totalXg": {
+        "meanA": 2.8504672113681666,
+        "meanB": 2.8504672113681666,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "onTarget": {
+        "meanA": 9.686666666666667,
+        "meanB": 9.686666666666667,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "saves": {
+        "meanA": 6.753333333333333,
+        "meanB": 6.753333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals0": {
+        "meanA": 0.7,
+        "meanB": 0.7,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots0": {
+        "meanA": 5.3133333333333335,
+        "meanB": 5.3133333333333335,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals1": {
+        "meanA": 0.46,
+        "meanB": 0.46,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots1": {
+        "meanA": 4.886666666666667,
+        "meanB": 4.886666666666667,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals2": {
+        "meanA": 0.07333333333333333,
+        "meanB": 0.07333333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots2": {
+        "meanA": 1.34,
+        "meanB": 1.34,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals3": {
+        "meanA": 0.02,
+        "meanB": 0.02,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots3": {
+        "meanA": 0.41333333333333333,
+        "meanB": 0.41333333333333333,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "goals4": {
+        "meanA": 1.1666666666666667,
+        "meanB": 1.1666666666666667,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      },
+      "shots4": {
+        "meanA": 11.993333333333334,
+        "meanB": 11.993333333333334,
+        "delta": 0,
+        "half": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "signal": false
+      }
+    }
+  }
+}

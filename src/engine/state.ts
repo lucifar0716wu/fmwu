@@ -130,6 +130,8 @@ export function createMatch(
         isPresser: false,
         isCover: false,
         markId: -1,
+        instructionTargetId: -1,
+        shotUrge: 0,
         st: newPlayerStats(),
       });
     });
@@ -196,6 +198,13 @@ export function createMatch(
     onSlots: [{}, {}],
     offSlots: [{}, {}],
     tactics: [{ ...DEFAULT_TACTICS }, { ...DEFAULT_TACTICS }],
+    opposition: [{}, {}],
+    setPieces: [
+      { penaltyTaker: -1, cornerTaker: -1, freekickTaker: -1, cornerRoutine: 'balanced' },
+      { penaltyTaker: -1, cornerTaker: -1, freekickTaker: -1, cornerRoutine: 'balanced' },
+    ],
+    teamTalks: [null, null],
+    pendingTalkTone: [null, null],
     subsUsed: [0, 0],
     maxSubs: 5,
     aiSides: [true, true],

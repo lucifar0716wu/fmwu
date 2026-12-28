@@ -4,7 +4,7 @@ import { replacementOptions } from '../game/replacements';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { benchOf, CHANNEL_LABELS, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, OVERLAP_LABELS, PASS_STYLE_LABELS, PATIENCE_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
 import { mentalityLabel } from '../engine/tactics';
-import type { MatchEvent, MatchState, Player, Side, Tactics } from '../engine/types';
+import type { CornerRoutine, MatchEvent, MatchState, Player, SetPieceKind, Side, Tactics } from '../engine/types';
 import { useGame } from '../game/store';
 import { fmtPeriodClock, ratingColor, ROLE_LABEL, staminaColor } from './format';
 import { eventColor, eventTag, eventText, statRows } from './labels';
@@ -442,6 +442,10 @@ export function TacticsPanel() {
   const tactics = useGame((g) => g.tactics);
   const openDetail = useGame((g) => g.openDetail);
   const setPlayerRole = useGame((g) => g.setPlayerRole);
+  const setOpposition = useGame((g) => g.setOpposition);
+  const clearOpposition = useGame((g) => g.clearOpposition);
+  const setTaker = useGame((g) => g.setTaker);
+  const setRoutine = useGame((g) => g.setRoutine);
 
   const cur = useMemo(
     () => (s ? s.tactics[side] : null),
@@ -468,14 +472,47 @@ export function TacticsPanel() {
       s?.tactics[side].overlap,
       s?.formationOff[side],
       s?.slotPhase[side],
+      s?.setPieces[side].penaltyTaker,
+      s?.setPieces[side].cornerTaker,
+      s?.setPieces[side].freekickTaker,
+      s?.setPieces[side].cornerRoutine,
     ],
   );
+
+  const oppSide = (side + 1) % 2 as Side;
+  const oppTargets = s ? lineupOf(s, oppSide).filter((p) => p.role !== 'GK') : [];
+  const [pickedTarget, setPickedTarget] = useState<number | null>(null);
+  useEffect(() => {
+    if (pickedTarget !== null && oppTargets.some((p) => p.id === pickedTarget)) return;
+    setPickedTarget(oppTargets[0]?.id ?? null);
+  }, [pickedTarget, oppTargets]);
+
   if (!s || !cur) return null;
   const ended = s.done;
   const patch = (p: Partial<Tactics>): void => tactics(side, p);
   const lineup = lineupOf(s, side)
     .slice()
     .sort((a, b) => ROLE_IDX[a.slotRole] - ROLE_IDX[b.slotRole] || a.slotW - b.slotW);
+  const outfield = lineup.filter((p) => p.role !== 'GK');
+  const oppOutfield = oppTargets
+    .slice()
+    .sort((a, b) => ROLE_IDX[a.slotRole] - ROLE_IDX[b.slotRole]);
+  const activeTarget = pickedTarget !== null && oppOutfield.some((p) => p.id === pickedTarget)
+    ? pickedTarget
+    : (oppOutfield[0]?.id ?? -1);
+  const sp = s.setPieces[side];
+  const takerRows: { kind: SetPieceKind; label: string; value: number }[] = [
+    { kind: 'penalty', label: '点球主罚', value: sp.penaltyTaker },
+    { kind: 'corner', label: '角球主罚', value: sp.cornerTaker },
+    { kind: 'freekick', label: '任意球主罚', value: sp.freekickTaker },
+  ];
+  const routines: { key: CornerRoutine; label: string }[] = [
+    { key: 'balanced', label: '均衡' },
+    { key: 'near', label: '前点' },
+    { key: 'far', label: '后点' },
+    { key: 'spot', label: '点球点' },
+    { key: 'short', label: '短角球' },
+  ];
 
   return (
     <div className="tactics">
@@ -736,6 +773,132 @@ export function TacticsPanel() {
         ))}
       </div>
       <p className="note">调整后下一 tick 生效，解说里会记一条战术变化。</p>
+
+      <h3 className="sec">针对性指令</h3>
+      <div className="mx-opp-head">
+        <label className="mx-opp-pick">
+          <span>针对对方球员</span>
+          <select
+            value={activeTarget}
+            disabled={ended || oppOutfield.length === 0}
+            onChange={(e) => setPickedTarget(Number(e.target.value))}
+          >
+            {oppOutfield.length === 0 && <option value={-1}>暂无可针对球员</option>}
+            {oppOutfield.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.number} 号 {p.name}（{ROLE_LABEL[p.slotRole]}）
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="mx-mini-btn"
+          disabled={ended}
+          onClick={() => clearOpposition(-1)}
+        >
+          清空全队针对性指令
+        </button>
+      </div>
+      <div className="mx-opp-list">
+        {outfield.map((p) => {
+          const curInst = s.opposition[side][p.id];
+          const onTarget = curInst?.targetId === activeTarget;
+          const otherTarget = !onTarget && curInst ? s.players[curInst.targetId]?.name : undefined;
+          const toggle = (key: 'tightMark' | 'tackleHard' | 'showOutside'): void => {
+            const base = onTarget && curInst ? curInst : undefined;
+            setOpposition(p.id, activeTarget, { [key]: !(base ? base[key] : false) });
+          };
+          return (
+            <div className="mx-opp-row" key={p.id}>
+              <div className="mx-opp-player">
+                <span className="mx-opp-name">{p.number} {p.name}</span>
+                {otherTarget && <span className="mx-opp-tag">→ 当前针对 {otherTarget}</span>}
+              </div>
+              <div className="mx-opp-toggles">
+                <button
+                  type="button"
+                  className={`mx-toggle ${onTarget && curInst?.tightMark ? 'on' : ''}`}
+                  disabled={ended || activeTarget < 0}
+                  onClick={() => toggle('tightMark')}
+                >
+                  贴身
+                </button>
+                <button
+                  type="button"
+                  className={`mx-toggle ${onTarget && curInst?.tackleHard ? 'on' : ''}`}
+                  disabled={ended || activeTarget < 0}
+                  onClick={() => toggle('tackleHard')}
+                >
+                  凶狠
+                </button>
+                <button
+                  type="button"
+                  className={`mx-toggle ${onTarget && curInst?.showOutside ? 'on' : ''}`}
+                  disabled={ended || activeTarget < 0}
+                  onClick={() => toggle('showOutside')}
+                >
+                  逼边
+                </button>
+                <button
+                  type="button"
+                  className="mx-mini-btn"
+                  disabled={ended || !curInst}
+                  onClick={() => clearOpposition(p.id)}
+                >
+                  清除
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="note">贴身=优先盯防并拉近距离；凶狠=下脚更勤、抢断略强但犯规风险上升；逼向外线=站位外倾放边路、压缩内切空间。</p>
+
+      <h3 className="sec">定位球主罚与套路</h3>
+      <div className="mx-sp-list">
+        {takerRows.map((row) => {
+          const chosen = row.value >= 0 ? s.players[row.value] : undefined;
+          const offPitch = row.value >= 0 && (!chosen || !chosen.onPitch || chosen.sentOff);
+          return (
+            <div className="mx-sp-row" key={row.kind}>
+              <label className="mx-sp-field">
+                <span>{row.label}</span>
+                <select
+                  value={row.value}
+                  disabled={ended}
+                  onChange={(e) => setTaker(row.kind, Number(e.target.value))}
+                >
+                  <option value={-1}>自动（按属性）</option>
+                  {outfield.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.number} 号 {p.name}（{ROLE_LABEL[p.slotRole]}）
+                    </option>
+                  ))}
+                  {offPitch && chosen && (
+                    <option value={chosen.id}>{chosen.number} 号 {chosen.name}（已离场）</option>
+                  )}
+                </select>
+              </label>
+              {offPitch && <small className="mx-sp-warn">已离场，暂由自动人选主罚</small>}
+            </div>
+          );
+        })}
+      </div>
+      <p className="note">角球落点套路</p>
+      <div className="forms mx-routines">
+        {routines.map((r) => (
+          <button
+            key={r.key}
+            type="button"
+            className={`form ${sp.cornerRoutine === r.key ? 'on' : ''}`}
+            disabled={ended}
+            onClick={() => setRoutine(r.key)}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

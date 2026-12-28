@@ -4,6 +4,7 @@ import {updateMovement} from '../src/engine/movement';
 import {toWorld,toLocal} from '../src/engine/geom';
 import type {Player,Side} from '../src/engine/types';
 import {TICK} from '../src/engine/consts';
+import {instructionForDefender} from '../src/engine/instructions';
 
 let cases=0,marked=0,samples=0;
 for(const side of [0,1] as const)for(const half of [1,2] as const)for(const shift of [-1,1]){
@@ -57,8 +58,12 @@ for(let i=0;i<4;i++){
     for(const p of s.players){
       if(p.markId===undefined||p.markId<0)continue;
       const q=s.players[p.markId];
-      assert.ok(p.onPitch&&p.side!==s.possSide&&p.role!=='GK'&&!p.isCover&&!p.isPresser);
-      assert.ok(q.onPitch&&q.side===s.possSide&&q.role!=='GK'&&q.id!==s.ball.owner);
+      // 显式贴身盯防指令可以覆盖 presser/cover；普通区域盯防必须遵守原有不变量
+      const inst=p.side===s.possSide?undefined:instructionForDefender(s,p.side,p.id);
+      const isTight=Boolean(inst?.tightMark&&inst.targetId===p.markId);
+      assert.ok(p.onPitch&&p.side!==s.possSide&&p.role!=='GK'&&(isTight||(!p.isCover&&!p.isPresser)),
+        `mark out of scope: id=${p.id} onPitch=${p.onPitch} side=${p.side} poss=${s.possSide} role=${p.role} mark=${p.markId} cover=${p.isCover} presser=${p.isPresser} tight=${isTight} inst=${JSON.stringify(inst)} phase=${s.phase} t=${s.t.toFixed(2)}`);
+      assert.ok(q.onPitch&&q.side===s.possSide&&q.role!=='GK'&&(isTight||q.id!==s.ball.owner));
       assert.ok(!original.has(q.id),'uncoordinated double marking');
       original.add(q.id);marked++;
     }

@@ -3,6 +3,7 @@ import { useGame, type Tab } from './game/store';
 import { AttributeGuide } from './ui/AttributeGuide';
 import { FullTime } from './ui/FullTime';
 import { GoalFx } from './ui/GoalFx';
+import { HalfTimePanel } from './ui/HalfTimePanel';
 import { GoalReplay } from './ui/GoalReplay';
 import { MatchPanel, PlayersPanel, StatsPanel, TacticsPanel } from './ui/Panels';
 import { PitchCanvas } from './ui/PitchCanvas';
@@ -59,6 +60,7 @@ function MatchPage() {
       <PlayerDetail />
       <GoalReplay />
       <FullTime />
+      <HalfTimePanel />
     </div>
   );
 }

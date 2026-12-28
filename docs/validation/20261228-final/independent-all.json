@@ -1,0 +1,161 @@
+{
+  "state": "passed",
+  "tag": "20261228-final",
+  "revision": {
+    "engine": "3a0c3d68e3e39a0c8676dc68656040dd9b862e552f658bfe7db6d3401cdeff83",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "1f6dea623f90594bddbd58c5df89336fce90b29e6b6825a7d2193f1d90d76105"
+  },
+  "results": [
+    {
+      "name": "keepers-demo",
+      "args": [
+        "scripts/goalkeeper-role-study.ts",
+        "64",
+        "20261224",
+        "docs\\validation\\20261228-final/keepers-demo.json",
+        "demo"
+      ],
+      "workers": 3,
+      "codeHash": "7818e88603adbded0c7ad7f42cb747f28f2c1be6c3faca39b377d6ed6da9b4b7",
+      "ok": true,
+      "seconds": 50.5,
+      "outputHash": "1a5659eed24ac78474e631d62fde07ab45459dda87bfaa18dd0dc08b5e20d1e0"
+    },
+    {
+      "name": "keepers-real",
+      "args": [
+        "scripts/goalkeeper-role-study.ts",
+        "64",
+        "20261224",
+        "docs\\validation\\20261228-final/keepers-real.json",
+        "real"
+      ],
+      "workers": 3,
+      "codeHash": "7818e88603adbded0c7ad7f42cb747f28f2c1be6c3faca39b377d6ed6da9b4b7",
+      "ok": true,
+      "seconds": 61.3,
+      "outputHash": "cf933380407744a0915499aaab892f9020781b03ed2ed7146407d1a8fa7d1929"
+    },
+    {
+      "name": "wing-study",
+      "args": [
+        "docs/validation/wing-recovery-study.mts",
+        "64",
+        "740433",
+        "docs\\validation\\20261228-final/wing-study.json"
+      ],
+      "workers": 3,
+      "codeHash": "ae840d4fe8b6155bce25ce1c843f092b627a95caf137ee7d8bbe095dcd3091cb",
+      "ok": true,
+      "seconds": 60.2,
+      "outputHash": "137fc0da88960ab897ebb2ca6922af01e978b470e42cab3b4468a635e5b07534"
+    },
+    {
+      "name": "ratings-demo",
+      "args": [
+        "docs/validation/rating-sample.mts",
+        "200",
+        "demo",
+        "635817",
+        "docs\\validation\\20261228-final/ratings-demo.json"
+      ],
+      "workers": 3,
+      "codeHash": "8768810547d12a87be22478c202c0a12f23fa8a1622e40f98ba962fdc1a7c380",
+      "ok": true,
+      "seconds": 103.7,
+      "outputHash": "6d09423357025228a18b6826fb42a26dedc92bd3b7b8eb4018b187080f102a76"
+    },
+    {
+      "name": "ratings-ui",
+      "args": [
+        "docs/validation/rating-sample.mts",
+        "200",
+        "ui",
+        "635817",
+        "docs\\validation\\20261228-final/ratings-ui.json"
+      ],
+      "workers": 3,
+      "codeHash": "8768810547d12a87be22478c202c0a12f23fa8a1622e40f98ba962fdc1a7c380",
+      "ok": true,
+      "seconds": 167,
+      "outputHash": "71038d4231dc05f052569d6edf34e80bd179b759f4265ae69dd78d6a393a7a5d"
+    },
+    {
+      "name": "shape-independent-natural",
+      "args": [
+        "docs/validation/formation-isolation.mts",
+        "128",
+        "1743851",
+        "docs\\validation\\20261228-final/shape-independent-natural.json",
+        "natural"
+      ],
+      "workers": 3,
+      "codeHash": "0e9eb8b2cdadb315c4622be4b734181d2c273ca2e5f1253882a9562a2df44791",
+      "ok": true,
+      "seconds": 128.6,
+      "outputHash": "8f9b8a5a314133785895b1bd3755e0eac20bfc6aa71e934cd0946f394d370761"
+    },
+    {
+      "name": "shape-independent-uniform",
+      "args": [
+        "docs/validation/formation-isolation.mts",
+        "128",
+        "1743851",
+        "docs\\validation\\20261228-final/shape-independent-uniform.json",
+        "uniform"
+      ],
+      "workers": 3,
+      "codeHash": "0e9eb8b2cdadb315c4622be4b734181d2c273ca2e5f1253882a9562a2df44791",
+      "ok": true,
+      "seconds": 113.6,
+      "outputHash": "0ef9ab2c96379411cafe48f6b1ab97c43ecb5e43853300fdd38edad8b0d08aea"
+    },
+    {
+      "name": "mirror-independent",
+      "args": [
+        "scripts/mirror-check.ts",
+        "128",
+        "docs\\validation\\20261228-final/mirror-independent.json",
+        "6017143",
+        "off",
+        "934115"
+      ],
+      "workers": 3,
+      "codeHash": "6405328dd821da2c355134243f498036dee36f6255e3090459c6f2e859e38d2e",
+      "ok": true,
+      "seconds": 820.7,
+      "outputHash": "b25dd699df3472c78351c70a317cbdb798a7cc9f70855cd19167e7c11b870faa"
+    },
+    {
+      "name": "roles-demo",
+      "args": [
+        "scripts/role-study.ts",
+        "64",
+        "20261224",
+        "docs\\validation\\20261228-final/roles-demo.json",
+        "demo"
+      ],
+      "workers": 3,
+      "codeHash": "a522e67e2e628eea34809838111d97d4089eb4761c3d9bec36a47abf68967112",
+      "ok": true,
+      "seconds": 464.8,
+      "outputHash": "4b40555e041a7853bb144ab1497149cc18d5c5bb7b97dc68f279125e952bd236"
+    },
+    {
+      "name": "roles-real",
+      "args": [
+        "scripts/role-study.ts",
+        "64",
+        "20261224",
+        "docs\\validation\\20261228-final/roles-real.json",
+        "real"
+      ],
+      "workers": 3,
+      "codeHash": "a522e67e2e628eea34809838111d97d4089eb4761c3d9bec36a47abf68967112",
+      "ok": true,
+      "seconds": 574.8,
+      "outputHash": "8beaccd89decfaf7f62bcc4fdec52c85322c2f055631dda7af878541731adde4"
+    }
+  ]
+}

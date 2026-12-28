@@ -300,7 +300,64 @@ export interface Player extends PlayerDef {
   isCover: boolean;
   /** Player tracked away from the ball this tick, or -1 when holding shape. */
   markId: number;
+  /** 被针对性指令点名的盯防对象（进攻球员 id），-1 表示无 */
+  instructionTargetId: number;
+  /** 近距离起脚未中后的累积射门意愿（每次不射累加，起脚或丢失球权清零） */
+  shotUrge: number;
   st: PlayerStats;
+}
+
+/** 针对性防守指令（防守方球员 → 进攻方目标球员） */
+export interface OppositionInstruction {
+  defenderId: number;
+  targetId: number;
+  /** 贴身盯防：优先分配盯人并拉近盯防距离 */
+  tightMark: boolean;
+  /** 凶狠抢断：提高下脚频率与抢断侵略性，同时提高犯规风险 */
+  tackleHard: boolean;
+  /** 逼向外线：防守站位偏向放底线/边路，压缩内切通道 */
+  showOutside: boolean;
+}
+
+export type SetPieceKind = 'penalty' | 'corner' | 'freekick';
+/** 角球落点套路：均衡 / 前点 / 后点 / 点球点 / 短角球 */
+export type CornerRoutine = 'balanced' | 'near' | 'far' | 'spot' | 'short';
+
+export interface SetPieceSettings {
+  penaltyTaker: number;
+  cornerTaker: number;
+  freekickTaker: number;
+  cornerRoutine: CornerRoutine;
+}
+
+export type TeamTalkTone = 'calm' | 'demand' | 'inspire' | 'tactical';
+
+export interface TeamTalkEffect {
+  tone: TeamTalkTone;
+  /** true 表示球员手动点选，false 表示中场未选择时的自动/默认训话 */
+  chosen: boolean;
+  /** 下达训话的引擎时间 */
+  at: number;
+  /** 生效窗口时长（比赛时钟秒，下半场前 10–15 分钟） */
+  durationSec: number;
+  /** 士气偏移（-1..1） */
+  morale: number;
+  /** 专注度（0..1.5 参考区间，基准 1） */
+  focus: number;
+  /** 对抗成功率修正（加在抢断 pWin 上） */
+  duelMod: number;
+  /** 犯规率倍率 */
+  foulMod: number;
+  /** 下脚尝试概率倍率 */
+  tackleTryMod: number;
+  /** 传球决策镇定修正（影响 passProb 的 pp） */
+  passMod: number;
+  /** 射门起脚意愿倍率 */
+  shootMod: number;
+  /** 压迫强度修正（影响 duels 的 pressing 因子） */
+  pressMod: number;
+  /** 平均心态文本（供 UI 展示） */
+  summary: string;
 }
 
 export interface ShotInfo {
@@ -576,6 +633,14 @@ export interface MatchState {
   offSlots: [Record<number, SlotSnapshot>, Record<number, SlotSnapshot>];
   /** 实时战术 */
   tactics: [Tactics, Tactics];
+  /** 针对性指令：按防守方 side 存放，key 为防守球员 id（值为单个或数组，一人可设多条不同指令，通常对一人一条） */
+  opposition: [Record<number, OppositionInstruction>, Record<number, OppositionInstruction>];
+  /** 定位球主罚与套路设置 */
+  setPieces: [SetPieceSettings, SetPieceSettings];
+  /** 当前已生效的训话状态（双方各一，未生效/过期后由 talks.ts 判定窗口） */
+  teamTalks: [TeamTalkEffect | null, TeamTalkEffect | null];
+  /** 用户在下半场开始前手动预选的训话语气（未预选则开下半场时自动决定） */
+  pendingTalkTone: [TeamTalkTone | null, TeamTalkTone | null];
   /** 已用换人名额 / 上限 */
   subsUsed: [number, number];
   maxSubs: number;
@@ -650,6 +715,24 @@ export interface Params {
   runThirdRate: number;
   /** 球到前场边路时，远端进攻球员插后点抢点的概率（每 tick） */
   runFarRate: number;
+  /** 前腰/内切边锋肋部斜插概率（每 tick，独立可调） */
+  runHalfSpaceRate: number;
+  /** 小禁区（dGoal<urgentShotDist）起脚意愿下限 */
+  urgentShotFloor: number;
+  /** 触发小禁区起脚意愿下限的距离上限 */
+  urgentShotDist: number;
+  /** 触发小禁区起脚意愿下限的最低原始 xG */
+  urgentShotMinXg: number;
+  /** 小禁区取消回传奖励的生效距离上限 */
+  smallBoxRecycleDist: number;
+  /** 贴身倒三角传球的最小距离（小禁区附近生效） */
+  closePassMinDist: number;
+  /** 真实结果公式中个人属性差项的增益倍率（1=当前基线），用于强弱胜率校准实验 */
+  skillGain: number;
+  /** 对方半场（u>62m）边路向前推进与下底倒三角的传球权重增益（1=当前基线） */
+  wideLoopK: number;
+  /** 防线滑块对 push/drop 的放大系数 */
+  lineSliderGain: number;
   /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
   cutInsideRate: number;
   /** 每次犯规导致伤病的概率 */

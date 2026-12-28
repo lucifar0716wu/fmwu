@@ -5,6 +5,7 @@ import { attackX, clamp, dist, inBox, opp, outOfPlay, ownX, toLocal, toWorld } f
 import { onArrive } from './resolve';
 import { DBG } from './debug';
 import { tacMods } from './tactics';
+import { designatedTaker } from './instructions';
 import type { Flight, IntentKind, MatchState, PassKind, Player, RestartType, Role, ShotInfo, Side } from './types';
 
 /** 只用于诊断步长重复曝光，不参与随机数，也不挂到可序列化的比赛状态上。 */
@@ -42,6 +43,7 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
   b.lastTouchSide = pl.side;
   b.lastTouchPlayer = pid;
   pl.st.touches++;
+  pl.shotUrge = 0;
   pl.link = undefined;
   pl.overlapUntil = undefined;
   if (pl.side !== s.possSide) {
@@ -88,7 +90,7 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
     }
   }
   const pressure = clamp(1 - closest / 5, 0, 1);
-  const control = clamp(1.06 - (pl.attr.firstTouch - 10) * 0.024, 0.78, 1.25);
+  const control = clamp(1.06 - (pl.attr.firstTouch - 10) * 0.024 * p.skillGain, 0.75, 1.28);
   if (think && pl.role !== 'GK') s.decideAt = s.t + th * (1 - 0.45 * pressure) * control;
   const carry = pl.role === 'GK' ? 0 : 3.75 * (1 - pressure) + (s.counterUntil[pl.side] > s.t ? 1.8 : 0);
   pl.tx = clamp(pl.x + s.dir[pl.side] * carry, 0.6, PITCH_L - 0.6);
@@ -340,8 +342,19 @@ export function arrangeBox(s: MatchState, side: Side, n: number): void {
   // 角球 5 人：点球点/近门柱/远门柱/小禁区中央/禁区弧顶；前场任意球 3 人：点球点/近门柱/远门柱
   const roles: BoxRole[] = ['spot', 'near', 'far', 'center', 'edge'];
   const ballW = s.restart ? toLocal(s, side, s.restart.x, s.restart.y)[1] : toLocal(s, side, s.ball.x, s.ball.y)[1];
+  const cornerRoutine = s.restart?.type === 'corner' ? s.setPieces[side].cornerRoutine : 'balanced';
+  const signW = ballW < CENTER_Y ? -1 : 1;
+  const nearTargetW = CENTER_Y + signW * 5.2;
+  const farTargetW = CENTER_Y - signW * 6.0;
   atts.forEach((a, i) => {
-    const [u, w] = boxAnchor(s, ballW, roles[Math.min(i, roles.length - 1)]);
+    let [u, w] = boxAnchor(s, ballW, roles[Math.min(i, roles.length - 1)]);
+    if (i < 4 && (cornerRoutine === 'near' || cornerRoutine === 'far' || cornerRoutine === 'spot')) {
+      const targetW = cornerRoutine === 'near' ? nearTargetW : cornerRoutine === 'far' ? farTargetW : CENTER_Y;
+      const targetU = cornerRoutine === 'spot' ? PITCH_L - 10.5 : PITCH_L - 5.6;
+      const weight = i < 2 ? 0.78 : 0.45;
+      w += (targetW - w) * weight;
+      u += (targetU - u) * weight;
+    }
     attLocal.push([u, w]);
     const [x, y] = toWorld(s, side, u, w);
     placed.push([x, y]);
@@ -469,6 +482,7 @@ export function setRestart(
       bx = s.dir[side] > 0 ? PITCH_L - 0.3 : 0.3;
       by = by < CENTER_Y ? 0.3 : PITCH_W - 0.3;
       taker =
+        s.players[designatedTaker(s, side, 'corner')] ??
         bestTaker(
           s,
           side,
@@ -489,6 +503,7 @@ export function setRestart(
       bx = gx === 0 ? PEN_SPOT : PITCH_L - PEN_SPOT;
       by = CENTER_Y;
       taker =
+        s.players[designatedTaker(s, side, 'penalty')] ??
         bestTaker(
           s,
           side,
@@ -503,8 +518,10 @@ export function setRestart(
     }
     case 'freekick': {
       const [u] = toLocal(s, side, bx, by);
+      const designatedFk = s.players[designatedTaker(s, side, 'freekick')];
       taker =
-        u > 62
+        designatedFk ??
+        (u > 62
           ? (bestTaker(
               s,
               side,
@@ -516,7 +533,7 @@ export function setRestart(
                 q.attr.composure * 0.2 +
                 (q.traits?.includes('setPiece') ? 2.2 : 0),
             ) ?? nearestOutfield(s, side, bx, by))
-          : nearestOutfield(s, side, bx, by);
+          : nearestOutfield(s, side, bx, by));
       break;
     }
   }
@@ -650,7 +667,7 @@ function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
         DBG.laneCutRolls++;
         if (
           s.rng.chance(
-            s.p.laneCutBase + 0.02 * (o.attr.defending - 10) + 0.012 * (o.attr.anticipation - 10),
+            s.p.laneCutBase + 0.02 * s.p.skillGain * (o.attr.defending - 10) + 0.012 * s.p.skillGain * (o.attr.anticipation - 10),
           )
         ) {
           DBG.laneCuts++;

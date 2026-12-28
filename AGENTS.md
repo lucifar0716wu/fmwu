@@ -35,3 +35,9 @@
 
 - 代码改动推送 `main` 后 GitHub Pages 自动部署；按用户约定同步用 `dist` 重新上传 ship.page，并核对线上 JS 哈希。
 - 不要把验证数据和临时目录混进无关提交；`docs/validation/` 的验证产物按发布流程保留。
+
+## 2026-12-28 增补：纯比赛模块与 quick 门禁
+
+- `verify-match -- quick` 现为 **50 项**（新增 `six-yard-check`、`match-extras-check`），新增脚本须同步注册 npm script。
+- 针对性指令与定位球设置只改比赛态，不触碰 `s.tactics` 或转会/联赛数据；半场训话零 RNG，生效窗口为下半场 `clock-2700 ∈ [0,durationSec)`。
+- 观赛回放样本由 `verify-match -- samples` 生成（`probe-browser-injury` 固定种子 15400），`watch`/`browser` 阶段须传入 `FM_WATCH_CASES`、`FM_AERIAL_CASES`、`FM_INJURY_CASES`。
