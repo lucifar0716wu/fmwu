@@ -1,0 +1,541 @@
+{
+  "mode": "demo",
+  "seed": 8675309,
+  "matchesPerCondition": 120,
+  "clusters": 60,
+  "defaults": {
+    "drawHoldK": 1.12,
+    "gameStateK": 0
+  },
+  "data": {
+    "default": {
+      "mean": {
+        "goals": 3.0167,
+        "shots": 27.2917,
+        "xg": 2.8334,
+        "draws": 0.3667,
+        "goalMargin": 0.9167,
+        "scoreProduct": 2.5583,
+        "home": 1.4583,
+        "away": 1.5583,
+        "entries": 1.6333,
+        "equalised": 0.6667,
+        "lateShots": 5.3667
+      },
+      "correlation": 0.2566,
+      "nextGoalEqualiser": 0.4082,
+      "bins": [
+        {
+          "phase": "before55",
+          "state": "trailing",
+          "teamMinutes": 3257.8267,
+          "possession": 0.504,
+          "goals90": 1.2432,
+          "shots90": 10.6636,
+          "xg90": 1.0024,
+          "entries": 124,
+          "equalised": 57,
+          "nextGoalEqualiser": 0.4597
+        },
+        {
+          "phase": "before55",
+          "state": "level",
+          "teamMinutes": 7468.7533,
+          "possession": 0.5,
+          "goals90": 1.3255,
+          "shots90": 11.8333,
+          "xg90": 1.2601
+        },
+        {
+          "phase": "before55",
+          "state": "leading",
+          "teamMinutes": 3257.8267,
+          "possession": 0.496,
+          "goals90": 1.326,
+          "shots90": 12.5421,
+          "xg90": 1.3207
+        },
+        {
+          "phase": "55to76",
+          "state": "trailing",
+          "teamMinutes": 1927.9517,
+          "possession": 0.4625,
+          "goals90": 1.5872,
+          "shots90": 18.4393,
+          "xg90": 1.9054,
+          "entries": 41,
+          "equalised": 19,
+          "nextGoalEqualiser": 0.4634
+        },
+        {
+          "phase": "55to76",
+          "state": "level",
+          "teamMinutes": 1423.6967,
+          "possession": 0.5,
+          "goals90": 1.7068,
+          "shots90": 13.2753,
+          "xg90": 1.4198
+        },
+        {
+          "phase": "55to76",
+          "state": "leading",
+          "teamMinutes": 1927.9517,
+          "possession": 0.5375,
+          "goals90": 0.9803,
+          "shots90": 9.5231,
+          "xg90": 0.9485
+        },
+        {
+          "phase": "77plus",
+          "state": "trailing",
+          "teamMinutes": 1551.3833,
+          "possession": 0.4626,
+          "goals90": 2.7266,
+          "shots90": 20.1884,
+          "xg90": 2.1569,
+          "entries": 31,
+          "equalised": 4,
+          "nextGoalEqualiser": 0.129
+        },
+        {
+          "phase": "77plus",
+          "state": "level",
+          "teamMinutes": 1387.3567,
+          "possession": 0.5,
+          "goals90": 1.2326,
+          "shots90": 11.2228,
+          "xg90": 1.2523
+        },
+        {
+          "phase": "77plus",
+          "state": "leading",
+          "teamMinutes": 1551.3833,
+          "possession": 0.5374,
+          "goals90": 0.6381,
+          "shots90": 7.1356,
+          "xg90": 0.6535
+        }
+      ]
+    },
+    "aiChaseK=0.4": {
+      "mean": {
+        "goals": 2.9083,
+        "shots": 25.75,
+        "xg": 2.7767,
+        "draws": 0.3083,
+        "goalMargin": 1.175,
+        "scoreProduct": 2.0833,
+        "home": 1.3583,
+        "away": 1.55,
+        "entries": 1.475,
+        "equalised": 0.5417,
+        "lateShots": 4.925
+      },
+      "correlation": -0.0184,
+      "nextGoalEqualiser": 0.3672,
+      "paired": {
+        "goals": {
+          "base": 3.0167,
+          "trial": 2.9083,
+          "delta": -0.1083,
+          "ci95": [
+            -0.4148,
+            0.1981
+          ]
+        },
+        "shots": {
+          "base": 27.2917,
+          "trial": 25.75,
+          "delta": -1.5417,
+          "ci95": [
+            -2.278,
+            -0.8053
+          ]
+        },
+        "xg": {
+          "base": 2.8334,
+          "trial": 2.7767,
+          "delta": -0.0567,
+          "ci95": [
+            -0.1567,
+            0.0433
+          ]
+        },
+        "draws": {
+          "base": 0.3667,
+          "trial": 0.3083,
+          "delta": -0.0583,
+          "ci95": [
+            -0.1727,
+            0.056
+          ]
+        },
+        "goalMargin": {
+          "base": 0.9167,
+          "trial": 1.175,
+          "delta": 0.2583,
+          "ci95": [
+            0.0442,
+            0.4724
+          ]
+        },
+        "scoreProduct": {
+          "base": 2.5583,
+          "trial": 2.0833,
+          "delta": -0.475,
+          "ci95": [
+            -1.108,
+            0.158
+          ]
+        },
+        "home": {
+          "base": 1.4583,
+          "trial": 1.3583,
+          "delta": -0.1,
+          "ci95": [
+            -0.2861,
+            0.0861
+          ]
+        },
+        "away": {
+          "base": 1.5583,
+          "trial": 1.55,
+          "delta": -0.0083,
+          "ci95": [
+            -0.2237,
+            0.207
+          ]
+        },
+        "entries": {
+          "base": 1.6333,
+          "trial": 1.475,
+          "delta": -0.1583,
+          "ci95": [
+            -0.335,
+            0.0183
+          ]
+        },
+        "equalised": {
+          "base": 0.6667,
+          "trial": 0.5417,
+          "delta": -0.125,
+          "ci95": [
+            -0.2621,
+            0.0121
+          ]
+        },
+        "lateShots": {
+          "base": 5.3667,
+          "trial": 4.925,
+          "delta": -0.4417,
+          "ci95": [
+            -0.9724,
+            0.089
+          ]
+        }
+      },
+      "bins": [
+        {
+          "phase": "before55",
+          "state": "trailing",
+          "teamMinutes": 3298.605,
+          "possession": 0.5055,
+          "goals90": 0.8731,
+          "shots90": 10.8591,
+          "xg90": 1.0396,
+          "entries": 116,
+          "equalised": 45,
+          "nextGoalEqualiser": 0.3879
+        },
+        {
+          "phase": "before55",
+          "state": "level",
+          "teamMinutes": 7385.7067,
+          "possession": 0.5,
+          "goals90": 1.3404,
+          "shots90": 11.8445,
+          "xg90": 1.2634
+        },
+        {
+          "phase": "before55",
+          "state": "leading",
+          "teamMinutes": 3298.605,
+          "possession": 0.4945,
+          "goals90": 1.4188,
+          "shots90": 12.0051,
+          "xg90": 1.2677
+        },
+        {
+          "phase": "55to76",
+          "state": "trailing",
+          "teamMinutes": 1923.5183,
+          "possession": 0.4753,
+          "goals90": 1.6376,
+          "shots90": 15.0661,
+          "xg90": 1.6902,
+          "entries": 39,
+          "equalised": 18,
+          "nextGoalEqualiser": 0.4615
+        },
+        {
+          "phase": "55to76",
+          "state": "level",
+          "teamMinutes": 1432.5633,
+          "possession": 0.5,
+          "goals90": 1.6334,
+          "shots90": 12.7534,
+          "xg90": 1.3997
+        },
+        {
+          "phase": "55to76",
+          "state": "leading",
+          "teamMinutes": 1923.5183,
+          "possession": 0.5247,
+          "goals90": 1.4037,
+          "shots90": 7.6734,
+          "xg90": 0.861
+        },
+        {
+          "phase": "77plus",
+          "state": "trailing",
+          "teamMinutes": 1572.5467,
+          "possession": 0.4642,
+          "goals90": 2.1176,
+          "shots90": 17.513,
+          "xg90": 2.0586,
+          "entries": 22,
+          "equalised": 2,
+          "nextGoalEqualiser": 0.0909
+        },
+        {
+          "phase": "77plus",
+          "state": "level",
+          "teamMinutes": 1364.31,
+          "possession": 0.5,
+          "goals90": 0.7916,
+          "shots90": 11.0166,
+          "xg90": 1.248
+        },
+        {
+          "phase": "77plus",
+          "state": "leading",
+          "teamMinutes": 1572.5467,
+          "possession": 0.5358,
+          "goals90": 0.8585,
+          "shots90": 6.7534,
+          "xg90": 0.7591
+        }
+      ]
+    },
+    "aiLeadK=0.35": {
+      "mean": {
+        "goals": 3.1333,
+        "shots": 27.25,
+        "xg": 2.9284,
+        "draws": 0.3,
+        "goalMargin": 1.0167,
+        "scoreProduct": 2.6833,
+        "home": 1.5167,
+        "away": 1.6167,
+        "entries": 1.6917,
+        "equalised": 0.65,
+        "lateShots": 5.5417
+      },
+      "correlation": 0.1996,
+      "nextGoalEqualiser": 0.3842,
+      "paired": {
+        "goals": {
+          "base": 3.0167,
+          "trial": 3.1333,
+          "delta": 0.1167,
+          "ci95": [
+            -0.1523,
+            0.3857
+          ]
+        },
+        "shots": {
+          "base": 27.2917,
+          "trial": 27.25,
+          "delta": -0.0417,
+          "ci95": [
+            -0.7571,
+            0.6738
+          ]
+        },
+        "xg": {
+          "base": 2.8334,
+          "trial": 2.9284,
+          "delta": 0.095,
+          "ci95": [
+            -0.0055,
+            0.1955
+          ]
+        },
+        "draws": {
+          "base": 0.3667,
+          "trial": 0.3,
+          "delta": -0.0667,
+          "ci95": [
+            -0.1842,
+            0.0509
+          ]
+        },
+        "goalMargin": {
+          "base": 0.9167,
+          "trial": 1.0167,
+          "delta": 0.1,
+          "ci95": [
+            -0.135,
+            0.335
+          ]
+        },
+        "scoreProduct": {
+          "base": 2.5583,
+          "trial": 2.6833,
+          "delta": 0.125,
+          "ci95": [
+            -0.3962,
+            0.6462
+          ]
+        },
+        "home": {
+          "base": 1.4583,
+          "trial": 1.5167,
+          "delta": 0.0583,
+          "ci95": [
+            -0.1339,
+            0.2505
+          ]
+        },
+        "away": {
+          "base": 1.5583,
+          "trial": 1.6167,
+          "delta": 0.0583,
+          "ci95": [
+            -0.0757,
+            0.1923
+          ]
+        },
+        "entries": {
+          "base": 1.6333,
+          "trial": 1.6917,
+          "delta": 0.0583,
+          "ci95": [
+            -0.0777,
+            0.1943
+          ]
+        },
+        "equalised": {
+          "base": 0.6667,
+          "trial": 0.65,
+          "delta": -0.0167,
+          "ci95": [
+            -0.1639,
+            0.1306
+          ]
+        },
+        "lateShots": {
+          "base": 5.3667,
+          "trial": 5.5417,
+          "delta": 0.175,
+          "ci95": [
+            -0.4288,
+            0.7788
+          ]
+        }
+      },
+      "bins": [
+        {
+          "phase": "before55",
+          "state": "trailing",
+          "teamMinutes": 3257.8267,
+          "possession": 0.504,
+          "goals90": 1.2432,
+          "shots90": 10.6636,
+          "xg90": 1.0024,
+          "entries": 124,
+          "equalised": 47,
+          "nextGoalEqualiser": 0.379
+        },
+        {
+          "phase": "before55",
+          "state": "level",
+          "teamMinutes": 7468.7533,
+          "possession": 0.5,
+          "goals90": 1.3255,
+          "shots90": 11.8333,
+          "xg90": 1.2601
+        },
+        {
+          "phase": "before55",
+          "state": "leading",
+          "teamMinutes": 3257.8267,
+          "possession": 0.496,
+          "goals90": 1.326,
+          "shots90": 12.5421,
+          "xg90": 1.3207
+        },
+        {
+          "phase": "55to76",
+          "state": "trailing",
+          "teamMinutes": 1956.8683,
+          "possession": 0.4742,
+          "goals90": 1.7017,
+          "shots90": 16.6491,
+          "xg90": 1.9265,
+          "entries": 51,
+          "equalised": 25,
+          "nextGoalEqualiser": 0.4902
+        },
+        {
+          "phase": "55to76",
+          "state": "level",
+          "teamMinutes": 1365.8633,
+          "possession": 0.5,
+          "goals90": 2.2403,
+          "shots90": 13.7715,
+          "xg90": 1.54
+        },
+        {
+          "phase": "55to76",
+          "state": "leading",
+          "teamMinutes": 1956.8683,
+          "possession": 0.5258,
+          "goals90": 1.0118,
+          "shots90": 9.7503,
+          "xg90": 1.0415
+        },
+        {
+          "phase": "77plus",
+          "state": "trailing",
+          "teamMinutes": 1633.385,
+          "possession": 0.4708,
+          "goals90": 2.4795,
+          "shots90": 18.5688,
+          "xg90": 2.2539,
+          "entries": 28,
+          "equalised": 6,
+          "nextGoalEqualiser": 0.2143
+        },
+        {
+          "phase": "77plus",
+          "state": "level",
+          "teamMinutes": 1238.5567,
+          "possession": 0.5,
+          "goals90": 1.308,
+          "shots90": 12.7164,
+          "xg90": 1.3838
+        },
+        {
+          "phase": "77plus",
+          "state": "leading",
+          "teamMinutes": 1633.385,
+          "possession": 0.5292,
+          "goals90": 0.9367,
+          "shots90": 8.4303,
+          "xg90": 0.8206
+        }
+      ]
+    }
+  }
+}

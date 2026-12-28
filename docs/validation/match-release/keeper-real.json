@@ -1,0 +1,115 @@
+{
+  "mode": "real",
+  "seed": 550033,
+  "count": 64,
+  "groups": {
+    "all": {
+      "shots": 1556,
+      "saves": 366,
+      "goals": 162,
+      "xg": 2.451,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.038,
+      "p95": 0.325,
+      "max": 0.539
+    },
+    "open": {
+      "shots": 1035,
+      "saves": 226,
+      "goals": 117,
+      "xg": 1.714,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.043,
+      "p95": 0.318,
+      "max": 0.499
+    },
+    "header": {
+      "shots": 372,
+      "saves": 113,
+      "goals": 22,
+      "xg": 0.3968,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.033,
+      "p95": 0.403,
+      "max": 0.539
+    },
+    "beaten": {
+      "shots": 26,
+      "saves": 1,
+      "goals": 6,
+      "xg": 0.0772,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.046,
+      "p95": 0.046,
+      "max": 0.046
+    },
+    "wrongFoot": {
+      "shots": 0,
+      "saves": 0,
+      "goals": 0,
+      "xg": 0,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "out": {
+      "shots": 97,
+      "saves": 31,
+      "goals": 7,
+      "xg": 0.1205,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.045,
+      "p95": 0.296,
+      "max": 0.321
+    },
+    "near": {
+      "shots": 1356,
+      "saves": 313,
+      "goals": 149,
+      "xg": 2.1739,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.043,
+      "p95": 0.325,
+      "max": 0.499
+    },
+    "far": {
+      "shots": 0,
+      "saves": 0,
+      "goals": 0,
+      "xg": 0,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "penalty": {
+      "shots": 18,
+      "saves": 3,
+      "goals": 14,
+      "xg": 0.2194,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.101,
+      "p95": 0.411,
+      "max": 0.411
+    }
+  }
+}

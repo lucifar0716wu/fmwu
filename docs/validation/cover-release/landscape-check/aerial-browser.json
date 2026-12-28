@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "seed": 17247,
+    "goal": 154.09999999999553,
+    "scorer": "Piero Hincapié",
+    "beforeEnd": 1.0999999999999375,
+    "runner": 2,
+    "marker": 21,
+    "keeper": 18,
+    "x": 99.17943624162581,
+    "y": 38.63819103781134,
+    "seconds": 0.6822415036915572,
+    "t": 152.9999999999956,
+    "z": 7.765994423189977
+  },
+  "portrait": {
+    "counts": [
+      30,
+      29,
+      31
+    ],
+    "caption": "02:34 · Hincapié · 阿森纳",
+    "remaining": 1.0999999999999344,
+    "clock": "02:54",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "contact": {
+    "counts": [
+      0,
+      0,
+      0
+    ],
+    "caption": "02:34 · Hincapié · 阿森纳",
+    "remaining": 0.05000000000001403,
+    "clock": "02:54",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "again": {
+    "counts": [
+      30,
+      29,
+      31
+    ],
+    "caption": "02:34 · Hincapié · 阿森纳",
+    "remaining": 1.0999999999999344,
+    "clock": "02:54",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "landscape": {
+    "counts": [
+      30,
+      29,
+      30
+    ],
+    "caption": "02:34 · Hincapié · 阿森纳",
+    "remaining": 1.0999999999999344,
+    "clock": "02:54",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "overview": {
+    "counts": [
+      33,
+      33,
+      32
+    ],
+    "caption": "02:34 · Hincapié · 阿森纳",
+    "remaining": 1.0999999999999344,
+    "clock": "02:54",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "files": [
+    "docs\\validation\\cover-release\\landscape-check\\aerial-portrait.png",
+    "docs\\validation\\cover-release\\landscape-check\\aerial-landscape.png",
+    "docs\\validation\\cover-release\\landscape-check\\aerial-overview.png"
+  ]
+}

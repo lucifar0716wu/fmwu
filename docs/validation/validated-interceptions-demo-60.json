@@ -1,0 +1,27 @@
+{
+  "matches": 60,
+  "mode": "demo",
+  "seed": 2026,
+  "mean": {
+    "laneCuts": 73.333,
+    "laneCutRolls": 256.117,
+    "laneContacts": 299.383,
+    "laneRepeatFrames": 43.267,
+    "arrivalInterceptions": 119.183,
+    "receptionDuelsWon": 119.183,
+    "recoveries": 0,
+    "passWins": 192.517,
+    "interceptions": 73.333,
+    "passes": 1204.833,
+    "passesOk": 954.183,
+    "goals": 3.317,
+    "shots": 27.55,
+    "xg": 3.045
+  },
+  "repeatsPerContact": 0.145,
+  "repeatShareOfContactFrames": 14.5,
+  "totalsInvariant": true,
+  "rollInvariant": true,
+  "laneCutsPer100Passes": 6.09,
+  "accuracy": 0.792
+}

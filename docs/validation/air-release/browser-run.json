@@ -1,0 +1,32 @@
+{
+  "stage": "browser",
+  "tag": "air-release",
+  "state": "passed",
+  "revision": {
+    "engine": "fa8a38eea9d20bf6fcb0b3658cf85d0906423dc3437a02262998570d6f41685e",
+    "roster": "a869f4878776ea5d19aac463737d7375279fb29924c2cb0ac5a3019df139928c",
+    "project": "b5498709ff3ee5f3c21bdc54b1414e94566939c7c18c366d75f3acbd8351f7fe"
+  },
+  "node": "v24.14.0",
+  "workers": 2,
+  "results": [
+    {
+      "command": "browser-check",
+      "args": [],
+      "ok": true,
+      "seconds": 84.39
+    },
+    {
+      "command": "role-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 9.82
+    },
+    {
+      "command": "roster-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 12.78
+    }
+  ]
+}

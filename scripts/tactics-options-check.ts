@@ -1,13 +1,15 @@
 /**
  * 验证第一档新增战术开关确实影响引擎行为。
- * 方法：同一批球队、同一种子，把某开关设为均衡(0.5)与极端(0/1)，各跑 N 场，
+ * 方法：同一批球队、同一种子，每对只切换一项指令，比较两端档位，
  * 比较关键统计指标是否有差异。
  * 用法：npx tsx scripts/tactics-options-check.ts
  */
+import { parallel } from './lib/parallel';
 import { readFileSync } from 'node:fs';
 import { createMatch, runToEnd, startMatch, DEFAULT_PARAMS, DEFAULT_TACTICS } from '../src/engine/engine';
 import { tacMods } from '../src/engine/tactics';
 import { DBG, resetDbg } from '../src/engine/debug';
+import { launchPass } from '../src/engine/actions';
 import { MemoryRadarSource } from '../src/data/radar';
 import { buildSquad, extraFromSource, type ExtraAttr } from '../src/data/sofascore';
 import { RNG } from '../src/engine/rng';
@@ -36,85 +38,62 @@ function mkTeams(): Team[] {
 const teams = mkTeams();
 
 type Metric = (s: MatchState) => number;
-function run(seed: number, tac: Partial<Tactics>, metric: Metric, n = 24): number {
-  let sum = 0;
-  for (let k = 0; k < n; k++) {
-    const a = teams[(k * 2) % teams.length];
-    const b = teams[(k * 2 + 1) % teams.length];
-    const s = createMatch([a, b], seed + k, { ...DEFAULT_PARAMS });
-    s.tactics[0] = { ...DEFAULT_TACTICS, ...tac };
-    s.tactics[1] = { ...DEFAULT_TACTICS, ...tac };
-    // Prevent coach adaptation from overwriting the exact value being checked.
-    s.aiSides = [false, false];
-    startMatch(s);
-    runToEnd(s);
-    sum += metric(s);
-  }
-  return sum / n;
+function trial(k:number,seed:number,tac:Partial<Tactics>) {
+  resetDbg();
+  const s=createMatch([teams[(k*2)%teams.length],teams[(k*2+1)%teams.length]],seed+k,{...DEFAULT_PARAMS});
+  s.tactics[0]={...DEFAULT_TACTICS,...tac};
+  s.tactics[1]={...DEFAULT_TACTICS,...tac};
+  s.aiSides=[false,false];
+  startMatch(s);
+  runToEnd(s);
+  if(!s.done)throw Error('未完场 '+k);
+  return s;
 }
 
-const goals = (s: MatchState) => s.stats[0].goals + s.stats[1].goals;
-const shots = (s: MatchState) => s.stats[0].shots + s.stats[1].shots;
-const passLength = (s: MatchState) => {
-  const passes = s.stats[0].passes + s.stats[1].passes;
-  return passes ? (s.stats[0].passMetres + s.stats[1].passMetres) / passes : 0;
-};
-
-// 用 debug 计数器需要 resetDbg；这里改用更稳妥的：直接比较进球/射门/传球等常规统计
-const cases: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
-  { name: '远射倾向影响射门', field: 'longShots', low: 0, high: 1, metric: shots, minDiff: 0.3 },
-  { name: '防守转换影响进球', field: 'defTransition', low: 0, high: 1, metric: goals, minDiff: 0.1 },
+const longShots = (s: MatchState) => s.events.filter(e => e.type === 'shot' && e.shotKind==='open' &&
+  Math.hypot((e.attackDir===1?105:0)-e.x,34-e.y)>17).length;
+const highPress = (s:MatchState) => s.stats[0].highPressTicks + s.stats[1].highPressTicks;
+const wide = (s:MatchState) => s.stats[0].widePasses + s.stats[1].widePasses;
+const backShare = (s: MatchState) =>
+  (s.stats[0].backPasses+s.stats[1].backPasses) / Math.max(1,s.stats[0].passes+s.stats[1].passes);
+const cases: { name:string;field:keyof Tactics;metric:Metric }[] = [
+  {name:'鼓励远射增加 17 米外运动战射门',field:'longShots',metric:longShots},
+  {name:'就地反抢增加前场逼抢步数',field:'defTransition',metric:highPress},
+  {name:'耐心渗透增加回传占比',field:'patience',metric:backShare},
+  {name:'走边路增加边路传球',field:'progChannel',metric:wide},
+  {name:'盘带倾向影响盘带决策',field:'dribbleStyle',metric:()=>DBG.decideDribbles},
+  {name:'进攻转换控制反击窗口开关',field:'attackTransition',metric:s=>s.stats[0].counterWindows},
 ];
 
-for (const c of cases) {
-  const lo = run(1000, { [c.field]: c.low }, c.metric);
-  const hi = run(1000, { [c.field]: c.high }, c.metric);
-  const diff = Math.abs(hi - lo);
-  ok(diff >= c.minDiff, c.name, `低档=${lo.toFixed(2)} 高档=${hi.toFixed(2)} 差=${diff.toFixed(2)}`);
-}
-
-function dribbleDecisionsFor(style: number): number {
-  resetDbg();
-  for (let k = 0; k < 24; k++) {
-    const s = createMatch([teams[(k * 2) % teams.length], teams[(k * 2 + 1) % teams.length]], 1000 + k, { ...DEFAULT_PARAMS });
-    s.tactics[0] = { ...DEFAULT_TACTICS, dribbleStyle: style };
-    s.tactics[1] = { ...DEFAULT_TACTICS, dribbleStyle: style };
-    s.aiSides = [false, false];
-    startMatch(s);runToEnd(s);
+// 一对取相同球队和随机种子。子进程独立重置统计，父进程按种子顺序归并。
+const count=24;
+const trials=await parallel(import.meta.url,count*cases.length+8,index=>{
+  const k=index%count, item=cases[Math.floor(index/count)];
+  if(!item){
+    const fingerprint=()=>{
+      const s=trial(k,2000,{});
+      return JSON.stringify([s.stats,s.events,s.possTicks]);
+    };
+    return {low:0,high:0,same:fingerprint()===fingerprint()};
   }
-  return DBG.decideDribbles;
-}
-const dribblesLow=dribbleDecisionsFor(0),dribblesHigh=dribbleDecisionsFor(1);
-ok(dribblesHigh>dribblesLow,'盘带倾向影响盘带决策',`低档=${dribblesLow} 高档=${dribblesHigh}`);
-
-// 进攻转换：读每队自己的窗口计数，避免全局 DBG 混入其他样本。
-function counterShotsFor(transition: number): number {
-  let starts = 0;
-  for (let k = 0; k < 24; k++) {
-    const s = createMatch([teams[(k * 2) % teams.length], teams[(k * 2 + 1) % teams.length]], 1000 + k, { ...DEFAULT_PARAMS });
-    s.tactics[0] = { ...DEFAULT_TACTICS, attackTransition: transition };
-    s.tactics[1] = { ...DEFAULT_TACTICS, attackTransition: transition };
-    s.aiSides = [false, false];
-    startMatch(s);
-    runToEnd(s);
-    starts += s.stats[0].counters;
-  }
-  return starts;
-}
-const csOff = counterShotsFor(0);
-const csFast = counterShotsFor(1);
-ok(csOff === 0 && csFast > 0, '进攻转换控制反击窗口开关', `保持阵型=${csOff}（应0） 快速反击=${csFast}（应>0）`);
-
-// 确定性：默认战术同种子跑两次应完全一致
-const d1 = run(2000, {}, goals, 8);
-const d2 = run(2000, {}, goals, 8);
-ok(d1 === d2, '相同种子结果确定一致', `${d1.toFixed(2)} vs ${d2.toFixed(2)}`);
+  const measure=(value:number)=>item.metric(trial(k,1000,{[item.field]:value}));
+  return {low:measure(0),high:measure(1),same:true};
+});
+if(!trials)process.exit(0);
+cases.forEach((c,i)=>{
+  const rows=trials.slice(i*count,(i+1)*count);
+  const mean=(key:'low'|'high')=>rows.reduce((s,row)=>s+row[key],0)/rows.length;
+  const lo=mean('low'),hi=mean('high');
+  ok(hi>lo&&(c.field!=='attackTransition'||lo===0),c.name,
+    `低档=${lo.toFixed(4)} 高档=${hi.toFixed(4)}`);
+});
+ok(trials.slice(-8).every(t=>t.same),'相同种子比赛统计与逐条事件完全一致');
 
 // 中性值精确断言：0.5 均衡时，所有派生倍率必须等于「未启用战术」的基准值
 {
   const s = createMatch([teams[0], teams[1]], 1, { ...DEFAULT_PARAMS });
   const tm = tacMods(s, 0);
-  const p = (s as any).p;
+  const p = s.p;
   ok(Math.abs(tm.counterDurK - 1) < 1e-9, '均衡档 counterDurK = 1', String(tm.counterDurK));
   ok(Math.abs(tm.counterRunK - 1) < 1e-9, '均衡档 counterRunK = 1', String(tm.counterRunK));
   ok(Math.abs(tm.counterProgK - 1) < 1e-9, '均衡档 counterProgK = 1', String(tm.counterProgK));
@@ -132,19 +111,20 @@ ok(d1 === d2, '相同种子结果确定一致', `${d1.toFixed(2)} vs ${d2.toFixe
   ok(Math.abs(tm.overlapK - 1) < 1e-9, '均衡档 overlapK = 1', String(tm.overlapK));
 }
 
-// 第二档开关生效
-{
-  const cases2: { name: string; field: keyof Tactics; low: number; high: number; metric: Metric; minDiff: number }[] = [
-    { name: '接球方式影响平均传球长度', field: 'passStyle', low: 0, high: 1, metric: passLength, minDiff: 0.2 },
-    { name: '耐心影响射门', field: 'patience', low: 0, high: 1, metric: shots, minDiff: 0.2 },
-    { name: '推进通道影响射门', field: 'progChannel', low: 0, high: 1, metric: shots, minDiff: 0.1 },
-  ];
-  for (const c of cases2) {
-    const lo = run(3000, { [c.field]: c.low }, c.metric, 16);
-    const hi = run(3000, { [c.field]: c.high }, c.metric, 16);
-    const diff = Math.abs(hi - lo);
-    ok(diff >= c.minDiff, c.name, `低档=${lo.toFixed(2)} 高档=${hi.toFixed(2)} 差=${diff.toFixed(2)}`);
+// 固定接球人、跑速、传球距离、压迫和随机流，比较向前的落点提前量。
+for(const side of [0,1] as const) {
+  function lead(style:number) {
+    const s=createMatch([teams[0],teams[1]],123);
+    s.aiSides=[false,false];
+    s.tactics[side].passStyle=style;
+    const [c,m]=s.players.filter(q=>q.side===side&&q.onPitch&&q.role!=='GK');
+    Object.assign(c,{x:50,y:34});
+    Object.assign(m,{x:c.x+12*s.dir[side],y:34});
+    launchPass(s,c,{m,score:1,prob:1,lofted:false,off:false,cross:false});
+    return (s.ball.flight!.x1-m.x)*s.dir[side];
   }
+  const toFeet=lead(0), normal=lead(.5), space=lead(1);
+  ok(space>normal&&normal>toFeet,'传空间让落点向进攻方向移动 '+side,`差 ${(space-toFeet).toFixed(2)} 米`);
 }
 
 console.log(fail === 0 ? '\nALL PASS' : `\n${fail} FAILED`);

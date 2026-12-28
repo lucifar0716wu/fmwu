@@ -1,17 +1,19 @@
+import { TacticFeedback } from './TacticFeedback';
+import { replacementFit } from '../engine/roleFit';
+import { replacementOptions } from '../game/replacements';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { benchOf, CHANNEL_LABELS, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, MENTALITY_LABELS, OVERLAP_LABELS, PASS_STYLE_LABELS, PATIENCE_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
-import { HALF_SEC } from '../engine/consts';
+import { benchOf, CHANNEL_LABELS, CROSS_LABELS, DEF_LINE_LABELS, DEF_TRANSITION_LABELS, DRIBBLE_LABELS, FORMATION_NAMES, GK_LABELS, lineupOf, OVERLAP_LABELS, PASS_STYLE_LABELS, PATIENCE_LABELS, rating, ROLE_IDX, SHOT_LABELS, TRANSITION_LABELS, TRAP_LABELS, unavailableOf } from '../engine/engine';
+import { mentalityLabel } from '../engine/tactics';
 import type { MatchEvent, MatchState, Player, Side, Tactics } from '../engine/types';
 import { useGame } from '../game/store';
-import { fmtClock, ratingColor, ROLE_LABEL, staminaColor } from './format';
+import { fmtPeriodClock, ratingColor, ROLE_LABEL, staminaColor } from './format';
 import { eventColor, eventTag, eventText, statRows } from './labels';
 import { FormationPitch } from './FormationPitch';
 import { RoleRow } from './RoleRow';
 
-/** 事件时钟：上下半场都显示成 0..45 / 45..90 的滚动钟 */
+/** 进球、牌和换人按发生时的半场显示实际补时。 */
 function evClock(e: MatchEvent): string {
-  const cap = e.half === 1 ? HALF_SEC : 2 * HALF_SEC;
-  return fmtClock(Math.min(e.clock, cap));
+  return fmtPeriodClock(e.clock,e.half);
 }
 
 function useMatch(): MatchState | null {
@@ -116,12 +118,14 @@ function canSub(s: MatchState, off: Player | undefined, on: Player): { ok: boole
 }
 
 function Row({
+  target,
   p,
   s,
   selected,
   onTap,
   why,
 }: {
+  target?: Player;
   p: Player;
   s: MatchState;
   selected: boolean;
@@ -137,7 +141,9 @@ function Row({
           {p.number}
         </span>
         <span className="pname">{p.name}</span>
-        <span className="prole">{ROLE_LABEL[p.slotRole]}</span>
+        <span className="prole">{ROLE_LABEL[p.slotRole]}
+          {target&&<small className="fit-option">选人 {Math.max(0,replacementFit(p,target)).toFixed(1)}</small>}
+        </span>
         <span className="pstam">
           <i style={{ width: `${Math.max(2, p.stamina * 100)}%`, background: staminaColor(p.stamina) }} />
         </span>
@@ -181,7 +187,8 @@ export function PlayersPanel() {
   const used = s.subsUsed[side];
   const quota = used >= s.maxSubs;
   const sentOff = s.players.filter((p) => p.side === side && p.sentOff);
-  const offPlayers = unavailableOf(s, side).filter((p) => !p.sentOff);
+  const pending=replacementOptions(s,side);
+  const offPlayers=unavailableOf(s,side).filter(p=>!p.sentOff&&!pending.some(t=>t.off.id===p.id));
 
   const setMode = (next: boolean): void => {
     if (zoneMode === next) return;
@@ -237,6 +244,21 @@ export function PlayersPanel() {
           </button>
         ))}
       </div>
+      {pending.length>0&&<section className="injury-list" aria-label="伤退补位">
+        {pending.map(({off:injured,choices})=><div key={injured.id} className="injury-slot">
+          <b>{injured.number} 号 {injured.name} 已伤退</b>
+          <p>选择替补接替{ROLE_LABEL[injured.slotRole]}位置，剩余 {s.maxSubs-used} 个换人名额。</p>
+          <div className="injury-choices">
+            {choices.map(candidate=><button type="button" key={candidate.id} className="btn ghost"
+              onClick={()=>{
+                if(!sub(injured.id,candidate.id))flash('无法补位，请检查换人名额和球员位置');
+                else setZoneMode(false);
+              }}>
+              <span>{candidate.number} · {candidate.name}</span><small>{ROLE_LABEL[candidate.role]} · 选人 {Math.max(0,replacementFit(candidate,injured)).toFixed(1)}</small>
+            </button>)}
+          </div>
+        </div>)}
+      </section>}
       <div className="sub-bar">
         <span>
           换人 <b>{used}</b>/{s.maxSubs}
@@ -299,6 +321,7 @@ export function PlayersPanel() {
       </div>
 
       <h3 className="sec">替补席（{bench.length}）</h3>
+      {off && !zoneMode && <p className="note">接替 {off.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
       <div className="plist">
         {bench.length === 0 && <p className="empty">替补席空了。</p>}
         {bench.map((p) => {
@@ -309,6 +332,7 @@ export function PlayersPanel() {
               p={p}
               s={s}
               selected={false}
+              target={c.ok ? off : undefined}
               why={c.ok ? '' : c.why}
               onTap={() => {
                 if (zoneMode) {
@@ -464,6 +488,7 @@ export function TacticsPanel() {
         ))}
       </div>
       <Hint />
+      <TacticFeedback s={s} side={side} />
 
       <h3 className="sec">阵型</h3>
       <div className="forms">
@@ -480,7 +505,7 @@ export function TacticsPanel() {
       </div>
       <p className="note">换阵型会按新阵型重排并重置负责区域；5×5 负责区域可在「球员」页的阵型图上调整。</p>
 
-      <h3 className="sec">无球阵型（FM26 双阵型）</h3>
+      <h3 className="sec">无球阵型</h3>
       <div className="forms">
         <button
           className={`form ${!s.formationOff[side] ? 'on' : ''}`}
@@ -502,7 +527,7 @@ export function TacticsPanel() {
       </div>
       <p className="note">
         {s.formationOff[side]
-          ? `持球用 ${s.formation[side]}、无球用 ${s.formationOff[side]}；球权切换时自动变换站位（FM26 风格）。`
+          ? `持球用 ${s.formation[side]}，无球用 ${s.formationOff[side]}。球权切换时自动变换站位。`
           : '未设置时无球沿用持球阵型。设置后，球队丢球会自动切到无球站位，夺回球权切回。'}
       </p>
 
@@ -513,7 +538,7 @@ export function TacticsPanel() {
         min={-2}
         max={2}
         step={1}
-        text={MENTALITY_LABELS[cur.mentality + 2] ?? '均衡'}
+        text={mentalityLabel(cur.mentality)}
         disabled={ended}
         onCommit={(v) => patch({ mentality: v })}
       />

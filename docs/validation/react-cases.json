@@ -1,0 +1,196 @@
+{
+  "rows": [
+    {
+      "seed": 11110,
+      "first": 127,
+      "last": 130,
+      "outcome": "block",
+      "xg": 0.1864214419076605,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.299999999997908
+    },
+    {
+      "seed": 11115,
+      "first": 279,
+      "last": 282,
+      "outcome": "goal",
+      "xg": 0.18929883269194353,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.8000000000065484
+    },
+    {
+      "seed": 11118,
+      "first": 206,
+      "last": 209,
+      "outcome": "block",
+      "xg": 0.17044705974412533,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.399999999997817
+    },
+    {
+      "seed": 11119,
+      "first": 9,
+      "last": 12,
+      "outcome": "miss",
+      "xg": 0.11946421278606152,
+      "one": false,
+      "kind": "header",
+      "key": true,
+      "seconds": 1.899999999999892
+    },
+    {
+      "seed": 11138,
+      "first": 285,
+      "last": 288,
+      "outcome": "goal",
+      "xg": 0.06463470196072664,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 1.500000000005457
+    },
+    {
+      "seed": 11143,
+      "first": 315,
+      "last": 318,
+      "outcome": "miss",
+      "xg": 0.12400638667103771,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.1000000000076398
+    },
+    {
+      "seed": 11147,
+      "first": 354,
+      "last": 357,
+      "outcome": "block",
+      "xg": 0.0724133679109902,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 1.3000000000047294
+    },
+    {
+      "seed": 11160,
+      "first": 199,
+      "last": 202,
+      "outcome": "miss",
+      "xg": 0.06840185651473728,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 1.999999999998181
+    },
+    {
+      "seed": 11176,
+      "first": 224,
+      "last": 227,
+      "outcome": "block",
+      "xg": 0.18154405924001316,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.799999999998363
+    },
+    {
+      "seed": 11179,
+      "first": 299,
+      "last": 302,
+      "outcome": "miss",
+      "xg": 0.13604164383399406,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.3000000000047294
+    },
+    {
+      "seed": 11186,
+      "first": 261,
+      "last": 264,
+      "outcome": "miss",
+      "xg": 0.18992455625094404,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.4000000000050932
+    },
+    {
+      "seed": 11191,
+      "first": 312,
+      "last": 315,
+      "outcome": "goal",
+      "xg": 0.11310977326682822,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.7000000000098225
+    },
+    {
+      "seed": 11193,
+      "first": 146,
+      "last": 149,
+      "outcome": "goal",
+      "xg": 0.12015767681357546,
+      "one": false,
+      "kind": "header",
+      "key": true,
+      "seconds": 2.399999999997817
+    },
+    {
+      "seed": 11195,
+      "first": 149,
+      "last": 152,
+      "outcome": "block",
+      "xg": 0.058239037159317344,
+      "one": false,
+      "kind": "freekick",
+      "key": false,
+      "seconds": 2.199999999997999
+    }
+  ],
+  "injuries": [
+    {
+      "seed": 11113,
+      "time": 38.70000000000028,
+      "player": 8,
+      "half": 1
+    },
+    {
+      "seed": 11161,
+      "time": 571.8000000000615,
+      "player": 2,
+      "half": 1
+    },
+    {
+      "seed": 11123,
+      "time": 578.600000000063,
+      "player": 8,
+      "half": 1
+    },
+    {
+      "seed": 11140,
+      "time": 2157.799999999133,
+      "player": 4,
+      "half": 1
+    },
+    {
+      "seed": 11161,
+      "time": 2953.3999999984094,
+      "player": 10,
+      "half": 1
+    },
+    {
+      "seed": 11111,
+      "time": 5248.900000001564,
+      "player": 8,
+      "half": 2
+    }
+  ]
+}

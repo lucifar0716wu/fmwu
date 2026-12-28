@@ -1,0 +1,44 @@
+[
+  {
+    "seed": 90,
+    "t": 745.500000000101,
+    "goalBefore": false,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 77,
+    "t": 2161.09999999913,
+    "goalBefore": false,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 58,
+    "t": 2698.599999998641,
+    "goalBefore": true,
+    "off": "William Saliba"
+  },
+  {
+    "seed": 75,
+    "t": 2706.399999998634,
+    "goalBefore": false,
+    "off": "Bukayo Saka"
+  },
+  {
+    "seed": 95,
+    "t": 3128.79999999825,
+    "goalBefore": true,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 64,
+    "t": 4707.699999999595,
+    "goalBefore": true,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 72,
+    "t": 5450.8000000022985,
+    "goalBefore": true,
+    "off": "Martin Ødegaard"
+  }
+]

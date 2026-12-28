@@ -1,0 +1,231 @@
+{
+  "mode": "real",
+  "seed": 8742391,
+  "pairs": 120,
+  "channelLevels": [
+    0.35,
+    0.65
+  ],
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "metrics": [
+    {
+      "metric": "widePasses",
+      "baseline": {
+        "mean": 23.3917,
+        "ci95": [
+          20.1436,
+          26.6397
+        ]
+      },
+      "candidate": {
+        "mean": 25.45,
+        "ci95": [
+          22.0786,
+          28.8214
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": 2.0583,
+        "ci95": [
+          -1.3619,
+          5.4785
+        ]
+      }
+    },
+    {
+      "metric": "crosses",
+      "baseline": {
+        "mean": -2.3083,
+        "ci95": [
+          -3.7436,
+          -0.873
+        ]
+      },
+      "candidate": {
+        "mean": -1.8083,
+        "ci95": [
+          -3.1463,
+          -0.4703
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": 0.5,
+        "ci95": [
+          -0.9501,
+          1.9501
+        ]
+      }
+    },
+    {
+      "metric": "cutbacks",
+      "baseline": {
+        "mean": -1.1,
+        "ci95": [
+          -1.9889,
+          -0.2111
+        ]
+      },
+      "candidate": {
+        "mean": -1.3917,
+        "ci95": [
+          -2.2603,
+          -0.5231
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.2917,
+        "ci95": [
+          -1.2591,
+          0.6757
+        ]
+      }
+    },
+    {
+      "metric": "xg",
+      "baseline": {
+        "mean": -0.0341,
+        "ci95": [
+          -0.1212,
+          0.0531
+        ]
+      },
+      "candidate": {
+        "mean": -0.0721,
+        "ci95": [
+          -0.1716,
+          0.0274
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.038,
+        "ci95": [
+          -0.1318,
+          0.0558
+        ]
+      }
+    },
+    {
+      "metric": "shots",
+      "baseline": {
+        "mean": -0.5,
+        "ci95": [
+          -1.163,
+          0.163
+        ]
+      },
+      "candidate": {
+        "mean": -0.625,
+        "ci95": [
+          -1.3848,
+          0.1348
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.125,
+        "ci95": [
+          -0.8584,
+          0.6084
+        ]
+      }
+    },
+    {
+      "metric": "boxShots",
+      "baseline": {
+        "mean": -0.5167,
+        "ci95": [
+          -1.0938,
+          0.0604
+        ]
+      },
+      "candidate": {
+        "mean": -0.6083,
+        "ci95": [
+          -1.2907,
+          0.074
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0917,
+        "ci95": [
+          -0.7244,
+          0.541
+        ]
+      }
+    },
+    {
+      "metric": "shotQuality",
+      "baseline": {
+        "mean": 0.0025,
+        "ci95": [
+          -0.0048,
+          0.0098
+        ]
+      },
+      "candidate": {
+        "mean": -0.0014,
+        "ci95": [
+          -0.0076,
+          0.0049
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0039,
+        "ci95": [
+          -0.0109,
+          0.0031
+        ]
+      }
+    },
+    {
+      "metric": "netXg",
+      "baseline": {
+        "mean": -0.1083,
+        "ci95": [
+          -0.2361,
+          0.0195
+        ]
+      },
+      "candidate": {
+        "mean": -0.1331,
+        "ci95": [
+          -0.2635,
+          -0.0027
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0247,
+        "ci95": [
+          -0.154,
+          0.1046
+        ]
+      }
+    },
+    {
+      "metric": "wideXg",
+      "baseline": {
+        "mean": 0.0126,
+        "ci95": [
+          -0.0439,
+          0.0691
+        ]
+      },
+      "candidate": {
+        "mean": -0.0235,
+        "ci95": [
+          -0.0819,
+          0.035
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0361,
+        "ci95": [
+          -0.0977,
+          0.0256
+        ]
+      }
+    }
+  ]
+}

@@ -22,9 +22,10 @@ import { zoneCenter, zoneCode, zoneLabel } from '../engine/zones';
 import { DUTY_LABEL, ROLE_LABEL, validRoleChoice } from '../engine/roles';
 import type { EventType, MatchEvent, MatchState, RoleSelection, Side, Tactics, Team } from '../engine/types';
 import { resolveKits } from '../ui/kit';
-import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
+import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
 import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
-import { commit, markPrev, reset, resync } from './view';
+import { aerialCue, type AerialCue, commit, facingAngle, markPrev, reset, resync } from './view';
+import { replacementOptions } from './replacements';
 
 export type Tab = 'match' | 'stats' | 'players' | 'tactics';
 export type Speed = 0 | 1 | 2 | 4 | 8 | 16;
@@ -40,7 +41,9 @@ export interface ReplayFrame {
   bx: number;
   by: number;
   bz: number;
+  aerial?: AerialCue;
   holder: number;
+  facing: number[];
   x: number[];
   y: number[];
   on: boolean[];
@@ -230,6 +233,7 @@ interface GameState {
   /** 赛前修改某一名首发（按首发数组下标）的角色/职责 */
   preRole: (side: Side, starterIdx: number, choice: RoleSelection) => boolean;
   /** 赛前换人：首发第 starterIdx 个换下，替补席第 benchIdx 个换上 */
+  preReserve: (side: Side, outsideId:string, outgoingId:string) => boolean;
   preSub: (side: Side, starterIdx: number, benchIdx: number) => boolean;
   preSwap: (side: Side, aIdx: number, bIdx: number) => boolean;
   preFormation: (side: Side, name: string) => boolean;
@@ -253,7 +257,18 @@ interface GameState {
 const REPLAY_MAX_SECONDS = 14;
 const REPLAY_MAX_FRAMES = 144;
 let watchUntil = 0;
-const replayedChain: [number, number] = [-1, -1];
+// 伤退窗口只在球员首次离场时开启，用户未处理时仍能自动继续比赛。
+let replacementUntil = 0;
+// 射门起脚后先等这次飞行结束，扑救、门柱和进球使用同一条录像。
+let pendingShot: MatchEvent | null = null;
+// 扑出、封堵和门柱反弹后保留当前活球画面，等二点球归属确定再出片。
+type Rebound = { event: MatchEvent; side: Side; chain: number; until: number };
+let rebound: Rebound | null = null;
+function clearShotSequence(): void {
+  rebound = null;
+  pendingShot = null;
+}
+let lastClipEnd = -Infinity;
 let poseHistory: ReplayFrame[] = [];
 let pendingReplay: GoalReplay | null = null;
 
@@ -262,18 +277,25 @@ function snapshotPose(s: MatchState): ReplayFrame {
   const x = new Array<number>(n);
   const y = new Array<number>(n);
   const on = new Array<boolean>(n);
+  const facing = new Array<number>(n);
+  const previous = poseHistory.at(-1);
+  const continuous = previous && s.t - previous.t <= 2 * TICK + 1e-6;
   for (let i = 0; i < n; i++) {
     const p = s.players[i];
     x[i] = p.x;
     y[i] = p.y;
     on[i] = p.onPitch && !p.sentOff;
+    const initial = s.dir[p.side] > 0 ? 0 : Math.PI;
+    facing[i] = facingAngle(p.vx, p.vy, continuous && previous.on[i] ? previous.facing[i] : initial);
   }
   return {
     t: s.t,
     bx: s.ball.x,
     by: s.ball.y,
     bz: s.ball.z,
+    aerial: aerialCue(s),
     holder: s.ball.mode === 'held' ? s.ball.owner : -1,
+    facing,
     x,
     y,
     on,
@@ -282,7 +304,9 @@ function snapshotPose(s: MatchState): ReplayFrame {
 
 /** 只留当前活球阶段的最近几秒；死球/进球庆祝不进入回放，避免把上一次庆祝录进来 */
 function recordPose(s: MatchState): void {
-  if (s.phase !== 'play') return;
+  if (s.phase !== 'play' && !(s.phase === 'dead' && s.restart &&
+    ['penalty','freekick','corner'].includes(s.restart.type) && s.restart.at-s.t <= 1.5)) return;
+  if (poseHistory.length && s.t - poseHistory[poseHistory.length-1].t > 2*TICK) poseHistory = [];
   poseHistory.push(snapshotPose(s));
   const cutoff = s.t - REPLAY_MAX_SECONDS;
   while (poseHistory.length && poseHistory[0].t < cutoff) poseHistory.shift();
@@ -290,24 +314,41 @@ function recordPose(s: MatchState): void {
 }
 
 function captureEventReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
-  if (s.done || e.type === 'goal') return null;
-  const chain = s.chains[e.side];
-  if (replayedChain[e.side] === chain) return null;
-  const frames = poseHistory.filter(f => f.t >= e.t - REPLAY_MAX_SECONDS && f.t <= e.t);
+  if (e.type === 'goal' || e.type === 'half' || e.type === 'full') return null;
+  // 一次出界通常同时产生射门结果和定位球。相同帧只保留一次。
+  if (s.t <= lastClipEnd + 1e-6) return null;
+  const from = Math.max(s.t - REPLAY_MAX_SECONDS, lastClipEnd);
+  const frames = poseHistory.filter(f => f.t >= from && f.t <= s.t);
+  if (frames.length && s.t - frames[frames.length - 1].t > 2 * TICK) return null;
+  if (frames.length && s.t > frames[frames.length-1].t + 0.01) {
+    // 结算时引擎可能已布置下一次定位球，录像应在出界或犯规点结束。
+    const frame = snapshotPose(s);
+    if (s.phase === 'dead') {
+      const last = frames[frames.length - 1];
+      frame.x = last.x;
+      frame.y = last.y;
+      frame.facing = last.facing;
+      frame.on = last.on;
+      frame.bx = ['save','miss','block','post','card'].includes(e.type) ? e.x : last.bx;
+      frame.by = ['save','miss','block','post','card'].includes(e.type) ? e.y : last.by;
+    }
+    frames.push(frame);
+  }
   if (frames.length < 4) return null;
-  replayedChain[e.side] = chain;
+  lastClipEnd = s.t;
   return {
     id: e.id, side: e.side, scorer: e.player, score: [s.stats[0].goals,s.stats[1].goals],
     half: e.half, clock: e.clock, frames: [...frames], kind:'event', detail:e.detail,
   };
 }
 
-function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
+export function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
   if (e.type === 'goal') return true;
   if (mode === 'instant' || mode === 'full') return false;
   if (mode === 'goals') return false;
   if (e.type === 'shot') return e.xg >= (mode === 'key' ? 0.14 : 0.065) || !!e.oneOnOne;
-  if (mode === 'key') return e.type === 'save' || e.type === 'post' || e.type === 'penalty' ||
+  if (mode === 'key') return (e.type === 'save' && e.xg >= 0.085) || e.type === 'post' || e.type === 'penalty' ||
+    (e.type === 'freekick' && Math.hypot((e.attackDir === 1 ? PITCH_L : 0) - e.x, e.y - CENTER_Y) < 30) ||
     e.type === 'half' || e.type === 'full' || (e.type === 'card' && e.card === 'red');
   return e.type === 'save' || e.type === 'post' || e.type === 'block' || e.type === 'corner' ||
     e.type === 'penalty' || e.type === 'freekick' || e.type === 'offside' || e.type === 'sub' ||
@@ -315,15 +356,16 @@ function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
 }
 
 function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
-  if (s.done || e.type !== 'goal') return null;
-  const from = e.t - REPLAY_MAX_SECONDS;
+  if (e.type !== 'goal') return null;
+  const from = Math.max(e.t - REPLAY_MAX_SECONDS, lastClipEnd);
   const frames = poseHistory.filter((f) => f.t >= from && f.t <= e.t);
-  if (s.phase === 'goal') {
+  if (s.phase === 'goal' || s.done) {
     const last = snapshotPose(s);
     if (!frames.length || last.t > frames[frames.length - 1].t + 0.01) frames.push(last);
   }
   poseHistory = [];
-  if (frames.length < 4) return null;
+  lastClipEnd = e.t;
+  if (frames.length < 2) return null;
   return {
     id: e.id,
     side: e.side,
@@ -410,6 +452,13 @@ export const useGame = create<GameState>()((set, get) => ({
       preRoles[side] = {};
       const preFormationOff: [string, string] = [s.preFormationOff[0], s.preFormationOff[1]];
       preFormationOff[side] = '';
+      const preview=buildPreview(s.source,homeKey,awayKey,preSubs,preSwaps,preRoles,preFormationOff);
+      // 保留另一队完整的赛前编辑，包括手选大名单、职责与区域。
+      const other=side===0?1:0;
+      if(s.preview)preview.teams[other]={...preview.teams[other],players:s.preview.teams[other].players,
+        subs:s.preview.teams[other].subs,reserves:s.preview.teams[other].reserves,
+        formation:s.preview.teams[other].formation,formationOff:s.preview.teams[other].formationOff,
+        strength:s.preview.teams[other].strength};
       return {
         homeKey,
         awayKey,
@@ -417,7 +466,7 @@ export const useGame = create<GameState>()((set, get) => ({
         preSwaps,
         preRoles,
         preFormationOff,
-        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles, preFormationOff),
+        preview,
       };
     }),
 
@@ -464,6 +513,14 @@ export const useGame = create<GameState>()((set, get) => ({
           preFormationOff[1] = '';
         }
       }
+      const preview=buildPreview(s.source,homeKey,awayKey,preSubs,preSwaps,preRoles,preFormationOff);
+      if(s.preview){
+        for(const side of [0,1] as const){
+          if(side===0?newHomeDemo:newAwayDemo)continue;
+          const {players,subs,reserves,formation,formationOff,strength}=s.preview.teams[side===0?1:0];
+          preview.teams[side]={...preview.teams[side],players,subs,reserves,formation,formationOff,strength};
+        }
+      }
       return {
         homeKey,
         awayKey,
@@ -471,7 +528,7 @@ export const useGame = create<GameState>()((set, get) => ({
         preSwaps,
         preRoles,
         preFormationOff,
-        preview: buildPreview(s.source, homeKey, awayKey, preSubs, preSwaps, preRoles, preFormationOff),
+        preview,
       };
     }),
 
@@ -483,8 +540,9 @@ export const useGame = create<GameState>()((set, get) => ({
       st.preview ?? buildPreview(st.source, st.homeKey, st.awayKey, st.preSubs, st.preSwaps, st.preRoles, st.preFormationOff);
     const teams = built.teams;
     const s = createMatch(teams, seed, DEFAULT_PARAMS, ((seed >>> 5) & 1) as Side);
-    watchUntil = 0;
-    replayedChain[0] = replayedChain[1] = -1;
+    watchUntil = replacementUntil = 0;
+    clearShotSequence();
+    lastClipEnd = -Infinity;
     // 玩家手控选中的一侧，另一侧交给 AI 自动换人/变阵
     s.aiSides = [st.controlledSide !== 0, st.controlledSide !== 1];
     startMatch(s);
@@ -536,6 +594,7 @@ export const useGame = create<GameState>()((set, get) => ({
     sound.stopBed();
     stopLoop();
     pendingReplay = null;
+    clearShotSequence();
     poseHistory = [];
     set((prev) => ({
       match: null,
@@ -551,39 +610,56 @@ export const useGame = create<GameState>()((set, get) => ({
   },
 
   setSpeed: (v) => {
-    const s = get().match;
-    if (!s || s.done) return;
-    watchUntil = 0;
+    const st = get();
+    const s = st.match;
+    if (!s || s.done || st.simBusy) return;
+    if (v === 0) {
+      set({ speed:0, skipping:false });
+      return;
+    }
+    if (st.speed === 0 && v === 1 && st.watchMode !== 'full') {
+      set({ speed:v, skipping:s.t >= Math.max(watchUntil,replacementUntil) && !pendingShot });
+      return;
+    }
+    clearShotSequence();
+    watchUntil = replacementUntil;
     set({ speed: v, skipping: false, watchMode: 'full' });
   },
 
   setWatchMode: (mode) => {
     const st = get();
     if (!st.match || st.match.done || st.simBusy) return;
-    watchUntil = 0;
-    if (mode === 'instant') {
+    clearShotSequence();
+    if (pendingReplay?.kind === 'event') pendingReplay = null;
+    // 玩家队刚刚伤退时，切换模式也要保留现场处理时间。
+    const reacting=st.match.t<replacementUntil;
+    watchUntil = replacementUntil;
+    if (mode === 'instant' && !reacting) {
       set({ watchMode: mode, skipping:false, replay:null, replayPaused:false });
       get().skipToEnd();
       return;
     }
-    set({ watchMode:mode, speed:1, skipping:mode!=='full', replayPaused:false });
+    const paused = st.speed === 0;
+    set({ watchMode:mode, speed:paused ? 0 : 1, skipping:!paused && !reacting && mode!=='full', replayPaused:false });
   },
 
   skipToKey: () => {
     const st = get();
     if (!st.match || st.match.done || st.simBusy) return;
     // 庆祝/回放期间不允许快进，保证进球后的画面固定 1×
-    if (st.match.phase === 'goal' || st.replay || pendingReplay) return;
+    if (st.match.phase === 'goal' || st.replay || pendingReplay || st.match.t<replacementUntil) return;
+    clearShotSequence();
     watchUntil = 0;
-    set({ skipping: true, watchMode:'full', hint: '' });
+    set({ skipping: true, speed:1, watchMode:'full', hint: '' });
   },
 
   skipToEnd: () => {
     const st = get();
     const s = st.match;
-    if (!s || s.done || st.simBusy) return;
+    if (!s || s.done || st.simBusy || s.t<replacementUntil) return;
     pendingReplay = null;
     poseHistory = [];
+    clearShotSequence();
     set({ simBusy: true, skipping: false, replay: null, hint: '' });
     // 先让「模拟中」画出来，再一口气踢完（引擎自己的 runToEnd）
     window.setTimeout(() => {
@@ -620,7 +696,7 @@ export const useGame = create<GameState>()((set, get) => ({
   closeDetail: () => set({ detailId: -1 }),
   skipReplay: () => {
     const s = get().match;
-    if (s && get().watchMode !== 'full') watchUntil = s.t + 2.6;
+    if (s && get().watchMode !== 'full') watchUntil = Math.max(watchUntil,replacementUntil,s.t+(s.phase==='play'?2.6:0.6));
     set({ replay:null, replayPaused:false });
   },
   toggleReplay: () => set(st => ({ replayPaused:!st.replayPaused })),
@@ -648,7 +724,13 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!s || s.done) return false;
     const off = s.players[offId];
     const on = s.players[onId];
-    if (!substitute(s, offId, onId)) return false;
+    if(!off||!on)return false;
+    const injury=!!off?.needsReplacement;
+    if (!substitute(s, offId, onId,injury?'伤退':'')) return false;
+    if (injury && !replacementOptions(s,off.side).length) {
+      replacementUntil=0;
+      watchUntil=s.t;
+    }
     // 换人发生在渲染循环之外，场上名单变了，直接对齐一次
     resync(s);
     drain(s, false);
@@ -675,6 +757,17 @@ export const useGame = create<GameState>()((set, get) => ({
       hint: `${a.name} 与 ${b.name} 互换位置`,
       frame: prev.frame + 1,
     }));
+    return true;
+  },
+
+  preReserve: (side, outsideId, outgoingId) => {
+    const {preview,match}=get();
+    if(!preview||match)return false;
+    const next=selectReserve(preview.teams[side],outsideId,outgoingId);
+    if(!next)return false;
+    const teams:[Team,Team]=[...preview.teams];
+    teams[side]=next;
+    set({preview:{...preview,teams}});
     return true;
   },
 
@@ -948,35 +1041,76 @@ function stepOnce(s: MatchState): void {
  */
 function drain(s: MatchState, quiet: boolean): MatchEvent | null {
   const ev = s.events;
-  if (ev.length <= readPos) return null;
+  if (ev.length <= readPos && !rebound) return null;
+  const hasEvents = ev.length > readPos;
   let hit: MatchEvent | null = null;
   for (let i = readPos; i < ev.length; i++) {
     const e = ev[i];
     feedBuf.push({ id: e.id, e });
     if (!quiet) sound.onEvent(e, s);
-    // 普通远射不打断关键镜头节奏，只停在有威胁的射门或确定事件上。
     const gs = useGame.getState();
+    if (gs.simBusy) continue;
+    if (e.type==='injury' && e.side===gs.controlledSide && gs.watchMode!=='instant' &&
+      replacementOptions(s,e.side).some(r=>r.off.id===e.player)) {
+      replacementUntil=s.t+8;
+      watchUntil=Math.max(watchUntil,replacementUntil);
+      hit=e;
+    }
     const targetEvent = gs.skipping && gs.watchMode !== 'full'
       ? watchQualifies(gs.watchMode,e)
       : gs.watchMode === 'full' && gs.skipping
         ? KEY_EVENTS.has(e.type) && (e.type !== 'shot' || e.xg >= 0.12)
         : gs.watchMode !== 'full' ? watchQualifies(gs.watchMode,e) : false;
-    if (targetEvent) hit = e;
+    const highlightMode = gs.watchMode === 'full' && gs.skipping ? 'key' : gs.watchMode;
+    const followUp = rebound && e.side === rebound.side && e.half === rebound.event.half &&
+      s.chains[e.side] === rebound.chain && e.t <= rebound.until + 1e-6;
+    // 同次进攻的补射即使低于单独入选门槛，也要等球飞完。
+    if (e.type === 'shot' && (targetEvent || followUp)) {
+      pendingShot = e;
+      continue;
+    }
+    const outcome = e.type === 'save' || e.type === 'miss' || e.type === 'post' ||
+      e.type === 'block' || e.type === 'goal';
+    const shot = outcome ? pendingShot : null;
+    const endOfPlay = e.type === 'offside' || e.type === 'var' || e.type === 'half' || e.type === 'full';
+    if (outcome || endOfPlay) pendingShot = null;
+    if (outcome && (shot || targetEvent) && !hit && !pendingReplay &&
+        (gs.watchMode === 'key' || gs.watchMode === 'extended') &&
+        (e.type === 'save' || e.type === 'post' || e.type === 'block') &&
+        s.phase === 'play' && s.ball.mode === 'loose') {
+      // save 记在门将一方，攻方以球权链为准。后续由正常的 10 Hz 步进继续推进。
+      const side = s.possSide;
+      rebound = {event:e,side,chain:s.chains[side],until:s.t+3};
+      continue;
+    }
+    if (outcome && (shot || targetEvent)) rebound = null;
+    if (targetEvent || shot) hit = e;
     if (e.type === 'goal') {
       const replay = captureGoalReplay(s, e);
       if (replay) pendingReplay = replay;
     } else {
-      const state = useGame.getState();
-      const replayEvent = state.watchMode === 'full' ? state.skipping && watchQualifies('key',e) : watchQualifies(state.watchMode,e);
-      if (replayEvent) {
+      const replayEvent = shot || watchQualifies(highlightMode,e);
+      if (replayEvent && !pendingReplay) {
         const replay = captureEventReplay(s, e);
         if (replay) pendingReplay = replay;
       }
     }
   }
-  readPos = ev.length;
-  if (feedBuf.length > FEED_MAX) feedBuf = feedBuf.slice(-FEED_MAX);
-  feedDirty = true;
+  if (rebound) {
+    const r = rebound;
+    const lost = s.possSide !== r.side || s.chains[r.side] !== r.chain;
+    const expired = s.t + 1e-6 >= r.until && !pendingShot;
+    if (lost || expired || s.phase !== 'play' || s.done || hit) {
+      rebound = null;
+      if (!pendingReplay) pendingReplay = captureEventReplay(s,r.event);
+      hit ??= r.event;
+    }
+  }
+  if (hasEvents) {
+    readPos = ev.length;
+    if (feedBuf.length > FEED_MAX) feedBuf = feedBuf.slice(-FEED_MAX);
+    feedDirty = true;
+  }
   return hit;
 }
 
@@ -997,6 +1131,7 @@ function stopLoop(): void {
 }
 
 function finish(s: MatchState): void {
+  clearShotSequence();
   loop.alpha = 1;
   poseHistory = [];
   sound.setExcitement(0.05);
@@ -1012,25 +1147,41 @@ function finish(s: MatchState): void {
   void s;
 }
 
-/** 「关键镜头」：每帧尽量多走几步，直到撞上一个关键事件（或终场），然后回到 1× */
+/** 在定位球准备结束前切回现场。即使直接任意球未达到射门筛选阈值，也能看到主罚。 */
+function watchRestart(s: MatchState, mode: WatchMode): boolean {
+  const r = s.restart;
+  if (!r || s.phase !== 'dead' || r.at - s.t > 1.5 || (mode !== 'key' && mode !== 'extended')) return false;
+  if (r.type === 'penalty') return true;
+  if (mode === 'extended' && r.type === 'corner') return true;
+  const goalX = s.dir[r.side] === 1 ? PITCH_L : 0;
+  return r.type === 'freekick' && Math.hypot(goalX-r.x,CENTER_Y-r.y) < (mode === 'key' ? 30 : 40);
+}
+
+/** 每帧限时快进，到达关键事件或主罚前切回 1×。 */
 function skipStep(s: MatchState): void {
   const t0 = performance.now();
+  const mode = useGame.getState().watchMode;
   let hit: MatchEvent | null = null;
-  while (!s.done && !hit && performance.now() - t0 < 12) {
+  let restart = watchRestart(s,mode);
+  while (!s.done && !hit && !restart && performance.now() - t0 < 12) {
     stepOnce(s);
     hit = drain(s, true);
+    restart = watchRestart(s,mode);
   }
   s.cut = false;
   resync(s);
   loop.alpha = 1;
-  if (hit || s.done) {
+  if (hit || restart || s.done) {
     if (hit) sound.onEvent(hit, s);
     if (s.done) {
       finish(s);
       return;
     }
     lastSig = signature(s);
-    if (useGame.getState().watchMode !== 'full') watchUntil = s.t + 2.6;
+    if (mode !== 'full') {
+      const until=restart&&s.restart?s.restart.at+3.2:s.t+(s.phase==='play'?2.6:.6);
+      watchUntil=Math.max(until,replacementUntil);
+    }
     useGame.setState((prev) => ({ skipping: false, speed: 1, feed: feedBuf.slice(), frame: prev.frame + 1 }));
   } else {
     feedDirty = false;
@@ -1048,8 +1199,22 @@ function frame(now: number): void {
     stopLoop();
     return;
   }
-  if (st.simBusy) return;
+  if (st.simBusy || st.speed === 0 || st.guideOpen) return;
   if (st.replay) return;
+  // 自动镜头保留进球后的第一段庆祝，其余时间沿用同一 10 Hz 步进到开球前。
+  if (s.phase === 'goal' && st.watchMode !== 'full' && s.phaseUntil - s.t <= s.p.goalPause - 1.8) {
+    const start = performance.now();
+    do {
+      stepOnce(s);
+      drain(s, true);
+    } while (s.phase === 'goal' && !s.done && performance.now() - start < 8);
+    s.cut = false;
+    resync(s);
+    sim = 0;
+    loop.alpha = 1;
+    if (s.done) finish(s);
+    return;
+  }
   if (pendingReplay && s.phase !== 'goal') {
     // 进球庆祝/烟花播完后，在重新开球前插播回放；终场进球则压在终场面板上播
     const r = pendingReplay;
@@ -1062,7 +1227,7 @@ function frame(now: number): void {
     }));
     return;
   }
-  if (st.watchMode !== 'full' && !st.skipping && !s.done && s.t >= watchUntil) {
+  if (st.watchMode !== 'full' && !st.skipping && !s.done && s.phase !== 'goal' && !pendingShot && s.t >= Math.max(watchUntil,replacementUntil)) {
     if (st.watchMode === 'instant') {
       st.skipToEnd();
       return;
@@ -1072,7 +1237,7 @@ function frame(now: number): void {
     return;
   }
   if (st.skipping) {
-    if (s.phase === 'goal' || pendingReplay) {
+    if (s.phase === 'goal' || pendingReplay || s.t<replacementUntil) {
       useGame.setState({ skipping: false });
     } else {
       skipStep(s);
@@ -1081,9 +1246,9 @@ function frame(now: number): void {
   }
   if (s.done) return;
 
-  // 进球庆祝/烟花固定 1×，不管玩家当前选的是 8× 还是 16×
+  // 庆祝可见的这段始终按 1× 播放。
   const goalPhase = s.phase === 'goal';
-  const sp = goalPhase && st.speed > 0 ? 1 : st.speed;
+  const sp = goalPhase || s.t<replacementUntil ? 1 : st.speed;
   if (sp > 0) {
     sim += dt * sp;
     const maxSteps = sp * 3;
@@ -1099,7 +1264,9 @@ function frame(now: number): void {
         resync(s);
         s.cut = false;
       }
+      const reactionBefore=replacementUntil;
       drain(s, false);
+      if (replacementUntil>reactionBefore) {sim=0;break;}
       if (s.phase === 'goal') {
         hitGoal = true;
         break;

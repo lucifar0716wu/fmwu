@@ -1,0 +1,32 @@
+{
+  "stage": "browser",
+  "tag": "choice-audit",
+  "state": "passed",
+  "revision": {
+    "engine": "d8985a52a6cc2916a7a951ba1702511f07b01198b0812f945156503286f1be06",
+    "roster": "2525ae83301a45d57a5ea66d5a0d393fdafeb3317bc962845c49932b4e67747f",
+    "project": "49ea799558c2a3d5999d59341a2fd498864340201b09a4fe188b2a0ee1c3646a"
+  },
+  "node": "v24.14.0",
+  "workers": 1,
+  "results": [
+    {
+      "command": "browser-check",
+      "args": [],
+      "ok": true,
+      "seconds": 42.3
+    },
+    {
+      "command": "role-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 9.19
+    },
+    {
+      "command": "roster-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 10.05
+    }
+  ]
+}

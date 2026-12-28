@@ -1,0 +1,2366 @@
+{
+  "mode": "demo",
+  "seed": 20261224,
+  "pairs": 64,
+  "matches": 1152,
+  "selectedRoles": [
+    "IWB",
+    "WCB",
+    "WB",
+    "CB_BALL",
+    "DLP",
+    "B2B",
+    "AP",
+    "IF",
+    "TM"
+  ],
+  "lineup": "fixed mirrored demo squad (海港竞技)",
+  "ai": false,
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "sampleSeconds": 0.1,
+  "sampleUnit": "one sample per simulation tick while the tested team has possession",
+  "methods": "Matched pair seed, team identity, player selection, formation, role duty, kickoff, and side are held fixed. Only the tactical role changes. Intervals are paired per-seed 95% normal intervals.",
+  "roles": {
+    "IWB": {
+      "formation": "4-3-3",
+      "group": "FB",
+      "control": "FB",
+      "role": "IWB",
+      "metrics": {
+        "samples": {
+          "control": 15726.1719,
+          "role": 16054.6719,
+          "delta": 328.5,
+          "ci95": [
+            -618.9294,
+            1275.9294
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 0.0625,
+          "role": 0.2188,
+          "delta": 0.1563,
+          "ci95": [
+            0.0037,
+            0.3088
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 0.0469,
+          "role": 0.2031,
+          "delta": 0.1563,
+          "ci95": [
+            0.0237,
+            0.2888
+          ]
+        },
+        "overlap": {
+          "control": 10.5469,
+          "role": 0,
+          "delta": -10.5469,
+          "ci95": [
+            -11.5612,
+            -9.5325
+          ]
+        },
+        "meanU": {
+          "control": 38.7263,
+          "role": 41.309,
+          "delta": 2.5826,
+          "ci95": [
+            2.3058,
+            2.8595
+          ]
+        },
+        "meanAbsW": {
+          "control": 24.2607,
+          "role": 11.6237,
+          "delta": -12.637,
+          "ci95": [
+            -12.7488,
+            -12.5252
+          ]
+        },
+        "centralShare": {
+          "control": 0.1479,
+          "role": 0.9414,
+          "delta": 0.7935,
+          "ci95": [
+            0.7885,
+            0.7985
+          ]
+        },
+        "progressivePasses": {
+          "control": 12.0313,
+          "role": 13.1094,
+          "delta": 1.0781,
+          "ci95": [
+            -0.3836,
+            2.5399
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.3487,
+          "role": 0.396,
+          "delta": 0.0473,
+          "ci95": [
+            0.0117,
+            0.0829
+          ]
+        },
+        "passLength": {
+          "control": 21.43,
+          "role": 22.058,
+          "delta": 0.6281,
+          "ci95": [
+            0.1064,
+            1.1497
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7463,
+          "role": 0.7555,
+          "delta": 0.0092,
+          "ci95": [
+            -0.0186,
+            0.0369
+          ]
+        },
+        "passes": {
+          "control": 34.8594,
+          "role": 34.375,
+          "delta": -0.4844,
+          "ci95": [
+            -3.5634,
+            2.5946
+          ]
+        },
+        "touches": {
+          "control": 24.1406,
+          "role": 25.5313,
+          "delta": 1.3906,
+          "ci95": [
+            -1.0913,
+            3.8725
+          ]
+        },
+        "shots": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "xg": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "goals": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "dribbles": {
+          "control": 0.7969,
+          "role": 0.875,
+          "delta": 0.0781,
+          "ci95": [
+            -0.2315,
+            0.3877
+          ]
+        },
+        "run": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.6406,
+          "delta": 0.2188,
+          "ci95": [
+            -1.0301,
+            1.4676
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.2752,
+          "delta": 0.0246,
+          "ci95": [
+            -0.1545,
+            0.2038
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.1719,
+          "delta": 0.0313,
+          "ci95": [
+            -0.3942,
+            0.4567
+          ]
+        }
+      }
+    },
+    "WCB": {
+      "formation": "3-5-2",
+      "group": "CB",
+      "control": "CB",
+      "role": "WCB",
+      "metrics": {
+        "samples": {
+          "control": 21374.75,
+          "role": 21000.5938,
+          "delta": -374.1563,
+          "ci95": [
+            -795.2327,
+            46.9202
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 0.2344,
+          "role": 0.5313,
+          "delta": 0.2969,
+          "ci95": [
+            0.0435,
+            0.5502
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 0.2344,
+          "role": 0.4531,
+          "delta": 0.2188,
+          "ci95": [
+            -0.0182,
+            0.4557
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 39.1924,
+          "role": 40.312,
+          "delta": 1.1196,
+          "ci95": [
+            0.8684,
+            1.3708
+          ]
+        },
+        "meanAbsW": {
+          "control": 5.7525,
+          "role": 15.0256,
+          "delta": 9.2732,
+          "ci95": [
+            9.2134,
+            9.3329
+          ]
+        },
+        "centralShare": {
+          "control": 0.9992,
+          "role": 0.9962,
+          "delta": -0.003,
+          "ci95": [
+            -0.0036,
+            -0.0024
+          ]
+        },
+        "progressivePasses": {
+          "control": 9.7031,
+          "role": 10.5156,
+          "delta": 0.8125,
+          "ci95": [
+            -0.4259,
+            2.0509
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.3008,
+          "role": 0.3054,
+          "delta": 0.0046,
+          "ci95": [
+            -0.0255,
+            0.0348
+          ]
+        },
+        "passLength": {
+          "control": 19.4425,
+          "role": 19.7102,
+          "delta": 0.2677,
+          "ci95": [
+            -0.1318,
+            0.6672
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.8786,
+          "role": 0.8709,
+          "delta": -0.0078,
+          "ci95": [
+            -0.0308,
+            0.0152
+          ]
+        },
+        "passes": {
+          "control": 31.8594,
+          "role": 34.375,
+          "delta": 2.5156,
+          "ci95": [
+            0.3651,
+            4.6662
+          ]
+        },
+        "touches": {
+          "control": 32.3281,
+          "role": 34.9844,
+          "delta": 2.6563,
+          "ci95": [
+            0.5745,
+            4.738
+          ]
+        },
+        "shots": {
+          "control": 0.2344,
+          "role": 0.2656,
+          "delta": 0.0313,
+          "ci95": [
+            -0.126,
+            0.1885
+          ]
+        },
+        "xg": {
+          "control": 0.0202,
+          "role": 0.0238,
+          "delta": 0.0036,
+          "ci95": [
+            -0.0104,
+            0.0177
+          ]
+        },
+        "goals": {
+          "control": 0.0156,
+          "role": 0.0156,
+          "delta": 0,
+          "ci95": [
+            -0.0437,
+            0.0437
+          ]
+        },
+        "dribbles": {
+          "control": 1.2188,
+          "role": 1.0156,
+          "delta": -0.2031,
+          "ci95": [
+            -0.594,
+            0.1878
+          ]
+        },
+        "run": {
+          "control": 0.0156,
+          "role": 0.0313,
+          "delta": 0.0156,
+          "ci95": [
+            -0.015,
+            0.0462
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 12.2656,
+          "role": 12.7188,
+          "delta": 0.4531,
+          "ci95": [
+            -0.8549,
+            1.7612
+          ]
+        },
+        "teamXg": {
+          "control": 1.0847,
+          "role": 1.1239,
+          "delta": 0.0391,
+          "ci95": [
+            -0.1041,
+            0.1824
+          ]
+        },
+        "teamGoals": {
+          "control": 1.125,
+          "role": 1.0938,
+          "delta": -0.0313,
+          "ci95": [
+            -0.4117,
+            0.3492
+          ]
+        }
+      }
+    },
+    "WB": {
+      "formation": "4-3-3",
+      "group": "FB",
+      "control": "FB",
+      "role": "WB",
+      "metrics": {
+        "samples": {
+          "control": 15726.1719,
+          "role": 16200.1406,
+          "delta": 473.9688,
+          "ci95": [
+            -227.7656,
+            1175.7031
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 0.0625,
+          "role": 0.1563,
+          "delta": 0.0938,
+          "ci95": [
+            -0.0106,
+            0.1981
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 0.0469,
+          "role": 0.1094,
+          "delta": 0.0625,
+          "ci95": [
+            -0.0339,
+            0.1589
+          ]
+        },
+        "overlap": {
+          "control": 10.5469,
+          "role": 13.4531,
+          "delta": 2.9063,
+          "ci95": [
+            1.3115,
+            4.501
+          ]
+        },
+        "meanU": {
+          "control": 38.7263,
+          "role": 40.3347,
+          "delta": 1.6083,
+          "ci95": [
+            1.2861,
+            1.9305
+          ]
+        },
+        "meanAbsW": {
+          "control": 24.2607,
+          "role": 27.1437,
+          "delta": 2.8831,
+          "ci95": [
+            2.7463,
+            3.0198
+          ]
+        },
+        "centralShare": {
+          "control": 0.1479,
+          "role": 0.0588,
+          "delta": -0.0892,
+          "ci95": [
+            -0.0942,
+            -0.0841
+          ]
+        },
+        "progressivePasses": {
+          "control": 12.0313,
+          "role": 11.1563,
+          "delta": -0.875,
+          "ci95": [
+            -2.0402,
+            0.2902
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.3487,
+          "role": 0.3307,
+          "delta": -0.0181,
+          "ci95": [
+            -0.0437,
+            0.0075
+          ]
+        },
+        "passLength": {
+          "control": 21.43,
+          "role": 20.6806,
+          "delta": -0.7494,
+          "ci95": [
+            -1.1906,
+            -0.3081
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7463,
+          "role": 0.759,
+          "delta": 0.0126,
+          "ci95": [
+            -0.0156,
+            0.0409
+          ]
+        },
+        "passes": {
+          "control": 34.8594,
+          "role": 33.9531,
+          "delta": -0.9063,
+          "ci95": [
+            -3.2279,
+            1.4154
+          ]
+        },
+        "touches": {
+          "control": 24.1406,
+          "role": 23.5938,
+          "delta": -0.5469,
+          "ci95": [
+            -2.4183,
+            1.3246
+          ]
+        },
+        "shots": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "xg": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "goals": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "dribbles": {
+          "control": 0.7969,
+          "role": 0.7188,
+          "delta": -0.0781,
+          "ci95": [
+            -0.3846,
+            0.2284
+          ]
+        },
+        "run": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.6875,
+          "delta": 0.2656,
+          "ci95": [
+            -0.9419,
+            1.4732
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.2985,
+          "delta": 0.048,
+          "ci95": [
+            -0.1487,
+            0.2446
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.1875,
+          "delta": 0.0469,
+          "ci95": [
+            -0.2868,
+            0.3806
+          ]
+        }
+      }
+    },
+    "CB_BALL": {
+      "formation": "4-3-3",
+      "group": "CB",
+      "control": "CB",
+      "role": "CB_BALL",
+      "metrics": {
+        "samples": {
+          "control": 16152.6875,
+          "role": 16158.1719,
+          "delta": 5.4844,
+          "ci95": [
+            -134.0712,
+            145.04
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 0.1406,
+          "role": 0.0938,
+          "delta": -0.0469,
+          "ci95": [
+            -0.1387,
+            0.045
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 0.0938,
+          "role": 0.0625,
+          "delta": -0.0313,
+          "ci95": [
+            -0.1182,
+            0.0557
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 38.8195,
+          "role": 38.8145,
+          "delta": -0.005,
+          "ci95": [
+            -0.1254,
+            0.1155
+          ]
+        },
+        "meanAbsW": {
+          "control": 5.6729,
+          "role": 5.7397,
+          "delta": 0.0668,
+          "ci95": [
+            0.0176,
+            0.1159
+          ]
+        },
+        "centralShare": {
+          "control": 0.9989,
+          "role": 0.999,
+          "delta": 0.0001,
+          "ci95": [
+            -0.0002,
+            0.0004
+          ]
+        },
+        "progressivePasses": {
+          "control": 7.1719,
+          "role": 7.7969,
+          "delta": 0.625,
+          "ci95": [
+            0.1282,
+            1.1218
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.5667,
+          "role": 0.6081,
+          "delta": 0.0413,
+          "ci95": [
+            0.0136,
+            0.069
+          ]
+        },
+        "passLength": {
+          "control": 25.4809,
+          "role": 26.2221,
+          "delta": 0.7412,
+          "ci95": [
+            0.3444,
+            1.1381
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7966,
+          "role": 0.7837,
+          "delta": -0.0129,
+          "ci95": [
+            -0.0294,
+            0.0036
+          ]
+        },
+        "passes": {
+          "control": 12.6719,
+          "role": 12.8594,
+          "delta": 0.1875,
+          "ci95": [
+            -0.4494,
+            0.8244
+          ]
+        },
+        "touches": {
+          "control": 12.9219,
+          "role": 13.0156,
+          "delta": 0.0938,
+          "ci95": [
+            -0.5262,
+            0.7137
+          ]
+        },
+        "shots": {
+          "control": 0.3281,
+          "role": 0.3438,
+          "delta": 0.0156,
+          "ci95": [
+            -0.066,
+            0.0972
+          ]
+        },
+        "xg": {
+          "control": 0.0304,
+          "role": 0.0314,
+          "delta": 0.0009,
+          "ci95": [
+            -0.0072,
+            0.0091
+          ]
+        },
+        "goals": {
+          "control": 0.0625,
+          "role": 0.0313,
+          "delta": -0.0313,
+          "ci95": [
+            -0.0925,
+            0.03
+          ]
+        },
+        "dribbles": {
+          "control": 0.3281,
+          "role": 0.3906,
+          "delta": 0.0625,
+          "ci95": [
+            -0.0339,
+            0.1589
+          ]
+        },
+        "run": {
+          "control": 0.0469,
+          "role": 0.0469,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.4688,
+          "delta": 0.0469,
+          "ci95": [
+            -0.6172,
+            0.711
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.2569,
+          "delta": 0.0064,
+          "ci95": [
+            -0.0704,
+            0.0832
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.2031,
+          "delta": 0.0625,
+          "ci95": [
+            -0.1321,
+            0.2571
+          ]
+        }
+      }
+    },
+    "DLP": {
+      "formation": "4-3-3",
+      "group": "DM",
+      "control": "DM",
+      "role": "DLP",
+      "metrics": {
+        "samples": {
+          "control": 16152.6875,
+          "role": 16266.9844,
+          "delta": 114.2969,
+          "ci95": [
+            -385.0128,
+            613.6065
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 4.4688,
+          "role": 4.1094,
+          "delta": -0.3594,
+          "ci95": [
+            -1.1926,
+            0.4739
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 3.8594,
+          "role": 3.3438,
+          "delta": -0.5156,
+          "ci95": [
+            -1.2474,
+            0.2161
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 51.9684,
+          "role": 51.1262,
+          "delta": -0.8422,
+          "ci95": [
+            -1.2124,
+            -0.472
+          ]
+        },
+        "meanAbsW": {
+          "control": 3.9509,
+          "role": 3.8068,
+          "delta": -0.1441,
+          "ci95": [
+            -0.2082,
+            -0.0801
+          ]
+        },
+        "centralShare": {
+          "control": 0.9866,
+          "role": 0.9886,
+          "delta": 0.002,
+          "ci95": [
+            0.0002,
+            0.0038
+          ]
+        },
+        "progressivePasses": {
+          "control": 9.4688,
+          "role": 8.75,
+          "delta": -0.7188,
+          "ci95": [
+            -1.7955,
+            0.358
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.3178,
+          "role": 0.3141,
+          "delta": -0.0037,
+          "ci95": [
+            -0.0373,
+            0.0299
+          ]
+        },
+        "passLength": {
+          "control": 27.2038,
+          "role": 27.1521,
+          "delta": -0.0517,
+          "ci95": [
+            -0.6754,
+            0.572
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.6313,
+          "role": 0.638,
+          "delta": 0.0067,
+          "ci95": [
+            -0.0265,
+            0.0399
+          ]
+        },
+        "passes": {
+          "control": 30.0156,
+          "role": 27.875,
+          "delta": -2.1406,
+          "ci95": [
+            -4.2345,
+            -0.0467
+          ]
+        },
+        "touches": {
+          "control": 22.3594,
+          "role": 20.8594,
+          "delta": -1.5,
+          "ci95": [
+            -3.1759,
+            0.1759
+          ]
+        },
+        "shots": {
+          "control": 0.625,
+          "role": 0.4844,
+          "delta": -0.1406,
+          "ci95": [
+            -0.3909,
+            0.1096
+          ]
+        },
+        "xg": {
+          "control": 0.0392,
+          "role": 0.0311,
+          "delta": -0.0081,
+          "ci95": [
+            -0.0252,
+            0.009
+          ]
+        },
+        "goals": {
+          "control": 0,
+          "role": 0.0313,
+          "delta": 0.0313,
+          "ci95": [
+            -0.0117,
+            0.0742
+          ]
+        },
+        "dribbles": {
+          "control": 0.5156,
+          "role": 0.6406,
+          "delta": 0.125,
+          "ci95": [
+            -0.1494,
+            0.3994
+          ]
+        },
+        "run": {
+          "control": 80.3125,
+          "role": 79.9531,
+          "delta": -0.3594,
+          "ci95": [
+            -4.5633,
+            3.8445
+          ]
+        },
+        "third": {
+          "control": 13.75,
+          "role": 13.1719,
+          "delta": -0.5781,
+          "ci95": [
+            -2.1754,
+            1.0191
+          ]
+        },
+        "far": {
+          "control": 8.2344,
+          "role": 8.5313,
+          "delta": 0.2969,
+          "ci95": [
+            -0.6267,
+            1.2205
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.2813,
+          "delta": -0.1406,
+          "ci95": [
+            -1.3248,
+            1.0435
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.2525,
+          "delta": 0.0019,
+          "ci95": [
+            -0.1637,
+            0.1676
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.1563,
+          "delta": 0.0156,
+          "ci95": [
+            -0.282,
+            0.3133
+          ]
+        }
+      }
+    },
+    "B2B": {
+      "formation": "4-3-3",
+      "group": "CM",
+      "control": "CM",
+      "role": "B2B",
+      "metrics": {
+        "samples": {
+          "control": 16152.6875,
+          "role": 16307.75,
+          "delta": 155.0625,
+          "ci95": [
+            -150.0083,
+            460.1333
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 8.4219,
+          "role": 8.6719,
+          "delta": 0.25,
+          "ci95": [
+            -0.7464,
+            1.2464
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 6.7188,
+          "role": 7,
+          "delta": 0.2813,
+          "ci95": [
+            -0.6524,
+            1.2149
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 56.7353,
+          "role": 57.543,
+          "delta": 0.8076,
+          "ci95": [
+            0.4721,
+            1.1431
+          ]
+        },
+        "meanAbsW": {
+          "control": 9.1488,
+          "role": 9.3686,
+          "delta": 0.2199,
+          "ci95": [
+            0.0828,
+            0.3569
+          ]
+        },
+        "centralShare": {
+          "control": 0.9563,
+          "role": 0.9514,
+          "delta": -0.0049,
+          "ci95": [
+            -0.0087,
+            -0.0011
+          ]
+        },
+        "progressivePasses": {
+          "control": 9.4375,
+          "role": 8.4375,
+          "delta": -1,
+          "ci95": [
+            -2.0002,
+            0.0002
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.1987,
+          "role": 0.1754,
+          "delta": -0.0233,
+          "ci95": [
+            -0.0407,
+            -0.0059
+          ]
+        },
+        "passLength": {
+          "control": 21.803,
+          "role": 21.0402,
+          "delta": -0.7628,
+          "ci95": [
+            -1.2303,
+            -0.2953
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7251,
+          "role": 0.7324,
+          "delta": 0.0073,
+          "ci95": [
+            -0.0187,
+            0.0333
+          ]
+        },
+        "passes": {
+          "control": 47.1719,
+          "role": 47.9531,
+          "delta": 0.7813,
+          "ci95": [
+            -1.5693,
+            3.1318
+          ]
+        },
+        "touches": {
+          "control": 48.9219,
+          "role": 50.0938,
+          "delta": 1.1719,
+          "ci95": [
+            -1.353,
+            3.6968
+          ]
+        },
+        "shots": {
+          "control": 0.25,
+          "role": 0.1094,
+          "delta": -0.1406,
+          "ci95": [
+            -0.291,
+            0.0098
+          ]
+        },
+        "xg": {
+          "control": 0.0205,
+          "role": 0.0094,
+          "delta": -0.0111,
+          "ci95": [
+            -0.0255,
+            0.0032
+          ]
+        },
+        "goals": {
+          "control": 0.0156,
+          "role": 0,
+          "delta": -0.0156,
+          "ci95": [
+            -0.0462,
+            0.015
+          ]
+        },
+        "dribbles": {
+          "control": 1.5938,
+          "role": 1.6719,
+          "delta": 0.0781,
+          "ci95": [
+            -0.3082,
+            0.4644
+          ]
+        },
+        "run": {
+          "control": 75.4375,
+          "role": 79.3594,
+          "delta": 3.9219,
+          "ci95": [
+            0.2889,
+            7.5548
+          ]
+        },
+        "third": {
+          "control": 12.6406,
+          "role": 16.0781,
+          "delta": 3.4375,
+          "ci95": [
+            2.0822,
+            4.7928
+          ]
+        },
+        "far": {
+          "control": 9.5156,
+          "role": 8.875,
+          "delta": -0.6406,
+          "ci95": [
+            -1.8049,
+            0.5237
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.5938,
+          "delta": 0.1719,
+          "ci95": [
+            -1.1139,
+            1.4576
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.3025,
+          "delta": 0.0519,
+          "ci95": [
+            -0.1203,
+            0.2242
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.2031,
+          "delta": 0.0625,
+          "ci95": [
+            -0.3101,
+            0.4351
+          ]
+        }
+      }
+    },
+    "AP": {
+      "formation": "4-2-3-1",
+      "group": "AM",
+      "control": "AM",
+      "role": "AP",
+      "metrics": {
+        "samples": {
+          "control": 18569.0156,
+          "role": 18514.8906,
+          "delta": -54.125,
+          "ci95": [
+            -420.3938,
+            312.1438
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 79.0313,
+          "role": 68.4531,
+          "delta": -10.5781,
+          "ci95": [
+            -13.5041,
+            -7.6522
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 65.7813,
+          "role": 55.4219,
+          "delta": -10.3594,
+          "ci95": [
+            -13.4036,
+            -7.3151
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 69.9717,
+          "role": 67.967,
+          "delta": -2.0047,
+          "ci95": [
+            -2.3796,
+            -1.6298
+          ]
+        },
+        "meanAbsW": {
+          "control": 4.9825,
+          "role": 4.9791,
+          "delta": -0.0034,
+          "ci95": [
+            -0.0879,
+            0.0811
+          ]
+        },
+        "centralShare": {
+          "control": 0.9899,
+          "role": 0.9872,
+          "delta": -0.0027,
+          "ci95": [
+            -0.0045,
+            -0.001
+          ]
+        },
+        "progressivePasses": {
+          "control": 5.6563,
+          "role": 7.8438,
+          "delta": 2.1875,
+          "ci95": [
+            1.1979,
+            3.1771
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.0422,
+          "role": 0.0571,
+          "delta": 0.0148,
+          "ci95": [
+            0.0077,
+            0.0219
+          ]
+        },
+        "passLength": {
+          "control": 17.0976,
+          "role": 18.1534,
+          "delta": 1.0558,
+          "ci95": [
+            0.7822,
+            1.3294
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7847,
+          "role": 0.7678,
+          "delta": -0.017,
+          "ci95": [
+            -0.0306,
+            -0.0033
+          ]
+        },
+        "passes": {
+          "control": 134.6406,
+          "role": 137.125,
+          "delta": 2.4844,
+          "ci95": [
+            -1.5692,
+            6.538
+          ]
+        },
+        "touches": {
+          "control": 138.4844,
+          "role": 137.25,
+          "delta": -1.2344,
+          "ci95": [
+            -5.319,
+            2.8503
+          ]
+        },
+        "shots": {
+          "control": 4.0781,
+          "role": 2.5,
+          "delta": -1.5781,
+          "ci95": [
+            -2.2597,
+            -0.8965
+          ]
+        },
+        "xg": {
+          "control": 0.3176,
+          "role": 0.158,
+          "delta": -0.1596,
+          "ci95": [
+            -0.2156,
+            -0.1036
+          ]
+        },
+        "goals": {
+          "control": 0.25,
+          "role": 0.2188,
+          "delta": -0.0313,
+          "ci95": [
+            -0.2001,
+            0.1376
+          ]
+        },
+        "dribbles": {
+          "control": 4.5156,
+          "role": 4.5313,
+          "delta": 0.0156,
+          "ci95": [
+            -0.7207,
+            0.7519
+          ]
+        },
+        "run": {
+          "control": 167.0781,
+          "role": 162.9844,
+          "delta": -4.0938,
+          "ci95": [
+            -9.7003,
+            1.5128
+          ]
+        },
+        "third": {
+          "control": 13.1563,
+          "role": 13.0313,
+          "delta": -0.125,
+          "ci95": [
+            -1.4863,
+            1.2363
+          ]
+        },
+        "far": {
+          "control": 4.8125,
+          "role": 4.2031,
+          "delta": -0.6094,
+          "ci95": [
+            -1.1977,
+            -0.0211
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 2.5313,
+          "delta": 2.5313,
+          "ci95": [
+            2.1714,
+            2.8911
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 12.2656,
+          "role": 11.4688,
+          "delta": -0.7969,
+          "ci95": [
+            -1.9286,
+            0.3349
+          ]
+        },
+        "teamXg": {
+          "control": 1.2443,
+          "role": 1.0123,
+          "delta": -0.232,
+          "ci95": [
+            -0.3746,
+            -0.0894
+          ]
+        },
+        "teamGoals": {
+          "control": 1.2813,
+          "role": 1.1719,
+          "delta": -0.1094,
+          "ci95": [
+            -0.4393,
+            0.2205
+          ]
+        }
+      }
+    },
+    "IF": {
+      "formation": "4-3-3",
+      "group": "WIDE",
+      "control": "W",
+      "role": "IF",
+      "metrics": {
+        "samples": {
+          "control": 15988.4531,
+          "role": 16646.7813,
+          "delta": 658.3281,
+          "ci95": [
+            32.1655,
+            1284.4908
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 34.1094,
+          "role": 40.25,
+          "delta": 6.1406,
+          "ci95": [
+            3.6825,
+            8.5987
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 26.4844,
+          "role": 31.0625,
+          "delta": 4.5781,
+          "ci95": [
+            2.463,
+            6.6933
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 70.7282,
+          "role": 71.0576,
+          "delta": 0.3293,
+          "ci95": [
+            -0.0524,
+            0.711
+          ]
+        },
+        "meanAbsW": {
+          "control": 18.726,
+          "role": 16.5297,
+          "delta": -2.1963,
+          "ci95": [
+            -2.3736,
+            -2.0189
+          ]
+        },
+        "centralShare": {
+          "control": 0.4706,
+          "role": 0.5842,
+          "delta": 0.1137,
+          "ci95": [
+            0.1036,
+            0.1237
+          ]
+        },
+        "progressivePasses": {
+          "control": 1.3281,
+          "role": 2.2656,
+          "delta": 0.9375,
+          "ci95": [
+            0.4305,
+            1.4445
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.0147,
+          "role": 0.0214,
+          "delta": 0.0066,
+          "ci95": [
+            0.0015,
+            0.0117
+          ]
+        },
+        "passLength": {
+          "control": 20.0271,
+          "role": 20.0206,
+          "delta": -0.0065,
+          "ci95": [
+            -0.3784,
+            0.3653
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.7616,
+          "role": 0.7586,
+          "delta": -0.003,
+          "ci95": [
+            -0.0173,
+            0.0113
+          ]
+        },
+        "passes": {
+          "control": 90.0156,
+          "role": 103.3906,
+          "delta": 13.375,
+          "ci95": [
+            7.9439,
+            18.8061
+          ]
+        },
+        "touches": {
+          "control": 94.6875,
+          "role": 109.7656,
+          "delta": 15.0781,
+          "ci95": [
+            9.6546,
+            20.5017
+          ]
+        },
+        "shots": {
+          "control": 1.5,
+          "role": 2.4844,
+          "delta": 0.9844,
+          "ci95": [
+            0.48,
+            1.4887
+          ]
+        },
+        "xg": {
+          "control": 0.2267,
+          "role": 0.3159,
+          "delta": 0.0893,
+          "ci95": [
+            -0.0089,
+            0.1875
+          ]
+        },
+        "goals": {
+          "control": 0.2188,
+          "role": 0.2813,
+          "delta": 0.0625,
+          "ci95": [
+            -0.0941,
+            0.2191
+          ]
+        },
+        "dribbles": {
+          "control": 2.8281,
+          "role": 3.2656,
+          "delta": 0.4375,
+          "ci95": [
+            -0.2243,
+            1.0993
+          ]
+        },
+        "run": {
+          "control": 128.9219,
+          "role": 134.0781,
+          "delta": 5.1563,
+          "ci95": [
+            -1.4604,
+            11.7729
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 10.7031,
+          "role": 12.8906,
+          "delta": 2.1875,
+          "ci95": [
+            0.8196,
+            3.5554
+          ]
+        },
+        "drop": {
+          "control": 5.1563,
+          "role": 4.8281,
+          "delta": -0.3281,
+          "ci95": [
+            -0.9299,
+            0.2737
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 12.9844,
+          "delta": 1.5625,
+          "ci95": [
+            0.4003,
+            2.7247
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.4693,
+          "delta": 0.2187,
+          "ci95": [
+            0.0504,
+            0.3871
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.5,
+          "delta": 0.3594,
+          "ci95": [
+            0.0092,
+            0.7096
+          ]
+        }
+      }
+    },
+    "TM": {
+      "formation": "4-3-3",
+      "group": "ST",
+      "control": "ST",
+      "role": "TM",
+      "metrics": {
+        "samples": {
+          "control": 16152.6875,
+          "role": 16380.5938,
+          "delta": 227.9063,
+          "ci95": [
+            -228.6561,
+            684.4686
+          ]
+        },
+        "quickThirdPasses": {
+          "control": 29.7031,
+          "role": 35.2188,
+          "delta": 5.5156,
+          "ci95": [
+            2.9714,
+            8.0599
+          ]
+        },
+        "quickThirdCompletions": {
+          "control": 24.1406,
+          "role": 29.7656,
+          "delta": 5.625,
+          "ci95": [
+            3.2486,
+            8.0014
+          ]
+        },
+        "overlap": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanU": {
+          "control": 73.6497,
+          "role": 73.4691,
+          "delta": -0.1807,
+          "ci95": [
+            -0.5721,
+            0.2108
+          ]
+        },
+        "meanAbsW": {
+          "control": 3.3469,
+          "role": 3.3097,
+          "delta": -0.0372,
+          "ci95": [
+            -0.0891,
+            0.0148
+          ]
+        },
+        "centralShare": {
+          "control": 0.9959,
+          "role": 0.9964,
+          "delta": 0.0005,
+          "ci95": [
+            -0.0006,
+            0.0015
+          ]
+        },
+        "progressivePasses": {
+          "control": 0.4063,
+          "role": 0.5781,
+          "delta": 0.1719,
+          "ci95": [
+            -0.0573,
+            0.401
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.0075,
+          "role": 0.0097,
+          "delta": 0.0022,
+          "ci95": [
+            -0.0019,
+            0.0062
+          ]
+        },
+        "passLength": {
+          "control": 15.5322,
+          "role": 14.4121,
+          "delta": -1.1201,
+          "ci95": [
+            -1.4706,
+            -0.7695
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.8155,
+          "role": 0.8431,
+          "delta": 0.0276,
+          "ci95": [
+            0.0106,
+            0.0447
+          ]
+        },
+        "passes": {
+          "control": 56.1719,
+          "role": 60.9688,
+          "delta": 4.7969,
+          "ci95": [
+            1.4945,
+            8.0993
+          ]
+        },
+        "touches": {
+          "control": 64.0938,
+          "role": 68.2188,
+          "delta": 4.125,
+          "ci95": [
+            0.3738,
+            7.8762
+          ]
+        },
+        "shots": {
+          "control": 6.5625,
+          "role": 6.4844,
+          "delta": -0.0781,
+          "ci95": [
+            -0.8928,
+            0.7366
+          ]
+        },
+        "xg": {
+          "control": 0.743,
+          "role": 0.7033,
+          "delta": -0.0398,
+          "ci95": [
+            -0.1375,
+            0.058
+          ]
+        },
+        "goals": {
+          "control": 0.6875,
+          "role": 0.7188,
+          "delta": 0.0313,
+          "ci95": [
+            -0.2306,
+            0.2931
+          ]
+        },
+        "dribbles": {
+          "control": 1.4531,
+          "role": 1.5625,
+          "delta": 0.1094,
+          "ci95": [
+            -0.2374,
+            0.4562
+          ]
+        },
+        "run": {
+          "control": 145.4844,
+          "role": 148.8438,
+          "delta": 3.3594,
+          "ci95": [
+            -1.7828,
+            8.5016
+          ]
+        },
+        "third": {
+          "control": 0,
+          "role": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "far": {
+          "control": 7.2188,
+          "role": 7.1406,
+          "delta": -0.0781,
+          "ci95": [
+            -1.1521,
+            0.9959
+          ]
+        },
+        "drop": {
+          "control": 5.6563,
+          "role": 8.75,
+          "delta": 3.0938,
+          "ci95": [
+            2.168,
+            4.0195
+          ]
+        },
+        "targetReceives": {
+          "control": 0,
+          "role": 24.5938,
+          "delta": 24.5938,
+          "ci95": [
+            23.2815,
+            25.906
+          ]
+        },
+        "thirdManRuns": {
+          "control": 0,
+          "role": 13.3438,
+          "delta": 13.3438,
+          "ci95": [
+            12.4103,
+            14.2772
+          ]
+        },
+        "layoffAttempts": {
+          "control": 0,
+          "role": 6.7969,
+          "delta": 6.7969,
+          "ci95": [
+            6.1232,
+            7.4706
+          ]
+        },
+        "layoffCompletions": {
+          "control": 0,
+          "role": 6.2656,
+          "delta": 6.2656,
+          "ci95": [
+            5.6237,
+            6.9075
+          ]
+        },
+        "teamShots": {
+          "control": 11.4219,
+          "role": 11.5469,
+          "delta": 0.125,
+          "ci95": [
+            -1.0796,
+            1.3296
+          ]
+        },
+        "teamXg": {
+          "control": 1.2506,
+          "role": 1.2064,
+          "delta": -0.0442,
+          "ci95": [
+            -0.2152,
+            0.1269
+          ]
+        },
+        "teamGoals": {
+          "control": 1.1406,
+          "role": 1.1563,
+          "delta": 0.0156,
+          "ci95": [
+            -0.3376,
+            0.3689
+          ]
+        }
+      }
+    }
+  }
+}

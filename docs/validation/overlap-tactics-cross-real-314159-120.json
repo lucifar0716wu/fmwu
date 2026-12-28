@@ -1,0 +1,339 @@
+{
+  "mode": "real",
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "matchSeed": 314159,
+  "pairs": 120,
+  "profile": "moderate",
+  "balancedSideAndKick": true,
+  "ai": false,
+  "scenarios": [
+    {
+      "name": "短传 vs 直接进攻",
+      "changed": "directness",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "metrics": {
+        "passLength": {
+          "a": 17.717,
+          "b": 21.597,
+          "delta": 3.88,
+          "ci95": [
+            3.781,
+            3.979
+          ],
+          "signal": true
+        },
+        "passes": {
+          "a": 602.617,
+          "b": 528.925,
+          "delta": -73.692,
+          "ci95": [
+            -82.467,
+            -64.917
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "a": 0.814,
+          "b": 0.774,
+          "delta": -0.04,
+          "ci95": [
+            -0.044,
+            -0.036
+          ],
+          "signal": true
+        },
+        "possession": {
+          "a": 0.499,
+          "b": 0.472,
+          "delta": -0.027,
+          "ci95": [
+            -0.032,
+            -0.022
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 1.14,
+          "b": 1.244,
+          "delta": 0.104,
+          "ci95": [
+            -0.025,
+            0.234
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 10.575,
+          "b": 11.725,
+          "delta": 1.15,
+          "ci95": [
+            0.188,
+            2.112
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "低压迫 vs 高位逼抢",
+      "changed": "pressing",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "metrics": {
+        "pressTicks": {
+          "a": 18215.625,
+          "b": 19274.4,
+          "delta": 1058.775,
+          "ci95": [
+            761.002,
+            1356.548
+          ],
+          "signal": true
+        },
+        "highPressTicks": {
+          "a": 1036.925,
+          "b": 2394.075,
+          "delta": 1357.15,
+          "ci95": [
+            1304.523,
+            1409.777
+          ],
+          "signal": true
+        },
+        "tackles": {
+          "a": 27.983,
+          "b": 33.983,
+          "delta": 6,
+          "ci95": [
+            4.749,
+            7.251
+          ],
+          "signal": true
+        },
+        "fouls": {
+          "a": 10.817,
+          "b": 14.167,
+          "delta": 3.35,
+          "ci95": [
+            2.585,
+            4.115
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.459,
+          "b": 0.373,
+          "delta": -0.086,
+          "ci95": [
+            -0.095,
+            -0.077
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "中路 vs 边路推进",
+      "changed": "progChannel",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "metrics": {
+        "widePasses": {
+          "a": 132.792,
+          "b": 165.767,
+          "delta": 32.975,
+          "ci95": [
+            29.835,
+            36.115
+          ],
+          "signal": true
+        },
+        "crosses": {
+          "a": 24.8,
+          "b": 24.383,
+          "delta": -0.417,
+          "ci95": [
+            -1.71,
+            0.877
+          ],
+          "signal": false
+        },
+        "cutbacks": {
+          "a": 7.3,
+          "b": 7.017,
+          "delta": -0.283,
+          "ci95": [
+            -1.056,
+            0.489
+          ],
+          "signal": false
+        },
+        "xg": {
+          "a": 1.35,
+          "b": 1.246,
+          "delta": -0.104,
+          "ci95": [
+            -0.225,
+            0.017
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 12.342,
+          "b": 11.208,
+          "delta": -1.133,
+          "ci95": [
+            -1.996,
+            -0.271
+          ],
+          "signal": true
+        },
+        "corners": {
+          "a": 5.158,
+          "b": 5.175,
+          "delta": 0.017,
+          "ci95": [
+            -0.642,
+            0.676
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "内套 vs 边后卫套边",
+      "changed": "overlap",
+      "a": 0.2,
+      "b": 0.8,
+      "pairs": 120,
+      "metrics": {
+        "wideRuns": {
+          "a": 46.708,
+          "b": 67.017,
+          "delta": 20.308,
+          "ci95": [
+            18.213,
+            22.403
+          ],
+          "signal": true
+        },
+        "widePasses": {
+          "a": 147.467,
+          "b": 150.292,
+          "delta": 2.825,
+          "ci95": [
+            -0.223,
+            5.873
+          ],
+          "signal": false
+        },
+        "crosses": {
+          "a": 23.492,
+          "b": 24.492,
+          "delta": 1,
+          "ci95": [
+            -0.183,
+            2.183
+          ],
+          "signal": false
+        },
+        "cutbacks": {
+          "a": 7.017,
+          "b": 7.117,
+          "delta": 0.1,
+          "ci95": [
+            -0.716,
+            0.916
+          ],
+          "signal": false
+        },
+        "xg": {
+          "a": 1.323,
+          "b": 1.361,
+          "delta": 0.038,
+          "ci95": [
+            -0.079,
+            0.155
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 12.15,
+          "b": 12.083,
+          "delta": -0.067,
+          "ci95": [
+            -0.917,
+            0.784
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "低防线 vs 高防线",
+      "changed": "line",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 120,
+      "metrics": {
+        "lineDepth": {
+          "a": 25.902,
+          "b": 27.579,
+          "delta": 1.677,
+          "ci95": [
+            1.492,
+            1.863
+          ],
+          "signal": true
+        },
+        "opponentXg": {
+          "a": 0.843,
+          "b": 0.646,
+          "delta": -0.197,
+          "ci95": [
+            -0.296,
+            -0.098
+          ],
+          "signal": true
+        },
+        "opponentGoals": {
+          "a": 0.758,
+          "b": 0.575,
+          "delta": -0.183,
+          "ci95": [
+            -0.391,
+            0.024
+          ],
+          "signal": false
+        },
+        "opponentOffsides": {
+          "a": 1.883,
+          "b": 2.858,
+          "delta": 0.975,
+          "ci95": [
+            0.642,
+            1.308
+          ],
+          "signal": true
+        },
+        "offsides": {
+          "a": 0.95,
+          "b": 1.458,
+          "delta": 0.508,
+          "ci95": [
+            0.268,
+            0.748
+          ],
+          "signal": true
+        }
+      }
+    }
+  ]
+}

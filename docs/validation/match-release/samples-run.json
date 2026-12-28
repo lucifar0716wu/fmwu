@@ -1,0 +1,54 @@
+{
+  "stage": "samples",
+  "tag": "match-release",
+  "state": "passed",
+  "revision": {
+    "engine": "6d7e6256946a38ac9fbb5cdb3230413f1b5644d9189d577b109d95bed21d84fc",
+    "roster": "0b3547916c5eb492179d4f5b263b2d3635b7b5b4637866c5b1515f60a55e9c78",
+    "project": "3032187b1a10f52b63e22dff3c79522cd6adac5b417256e10f0937a92b820554"
+  },
+  "node": "v24.14.0",
+  "workers": 2,
+  "results": [
+    {
+      "command": "probe-rebounds",
+      "args": [
+        "448",
+        "docs\\validation\\match-release\\rebound-cases.json",
+        "11100"
+      ],
+      "ok": true,
+      "seconds": 795.92
+    },
+    {
+      "command": "probe-aerial-replay",
+      "args": [
+        "17100",
+        "192",
+        "docs\\validation\\match-release\\aerial-replay-cases.json"
+      ],
+      "ok": true,
+      "seconds": 145.59
+    },
+    {
+      "command": "probe-browser-injury",
+      "args": [
+        "1",
+        "96",
+        "docs\\validation\\match-release\\browser-injury-cases.json"
+      ],
+      "ok": true,
+      "seconds": 326.14
+    },
+    {
+      "command": "watch-cases-check",
+      "args": [
+        "docs\\validation\\match-release\\rebound-cases.json",
+        "docs\\validation\\match-release\\browser-injury-cases.json",
+        "docs\\validation\\match-release\\aerial-replay-cases.json"
+      ],
+      "ok": true,
+      "seconds": 0.98
+    }
+  ]
+}

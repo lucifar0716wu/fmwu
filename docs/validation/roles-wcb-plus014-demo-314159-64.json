@@ -1,0 +1,338 @@
+{
+  "seed": 314159,
+  "pairs": 64,
+  "matches": 256,
+  "teams": "fixed mirrored demo squad (海港竞技)",
+  "mode": "demo",
+  "extraWcbProgBias": 0.14,
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "ai": false,
+  "sampleUnit": "one sample per second when the subject team has possession",
+  "scenarios": {
+    "IWB": {
+      "midfieldPocket": {
+        "base": 0.0187,
+        "role": 0.6981,
+        "delta": 0.6795,
+        "ci95": [
+          0.6751,
+          0.6839
+        ],
+        "signal": true
+      },
+      "central": {
+        "base": 0.1414,
+        "role": 0.9541,
+        "delta": 0.8127,
+        "ci95": [
+          0.8082,
+          0.8172
+        ],
+        "signal": true
+      },
+      "wide": {
+        "base": 0.9556,
+        "role": 0.0921,
+        "delta": -0.8635,
+        "ci95": [
+          -0.8671,
+          -0.8599
+        ],
+        "signal": true
+      },
+      "meanU": {
+        "base": 38.9678,
+        "role": 41.3678,
+        "delta": 2.4,
+        "ci95": [
+          2.1606,
+          2.6394
+        ],
+        "signal": true
+      },
+      "meanAbsW": {
+        "base": 24.3104,
+        "role": 11.529,
+        "delta": -12.7814,
+        "ci95": [
+          -12.8884,
+          -12.6745
+        ],
+        "signal": true
+      },
+      "playerPasses": {
+        "base": 29.125,
+        "role": 28.4531,
+        "delta": -0.6719,
+        "ci95": [
+          -2.9368,
+          1.593
+        ],
+        "signal": false
+      },
+      "playerPassAccuracy": {
+        "base": 0.7861,
+        "role": 0.7711,
+        "delta": -0.015,
+        "ci95": [
+          -0.042,
+          0.012
+        ],
+        "signal": false
+      },
+      "playerPassLength": {
+        "base": 21.4746,
+        "role": 22.223,
+        "delta": 0.7484,
+        "ci95": [
+          0.3437,
+          1.153
+        ],
+        "signal": true
+      },
+      "playerProgressivePasses": {
+        "base": 13.3281,
+        "role": 14.1563,
+        "delta": 0.8281,
+        "ci95": [
+          -0.5444,
+          2.2006
+        ],
+        "signal": false
+      },
+      "playerProgressiveShare": {
+        "base": 0.4606,
+        "role": 0.4979,
+        "delta": 0.0373,
+        "ci95": [
+          0.0044,
+          0.0702
+        ],
+        "signal": true
+      },
+      "teamPassLength": {
+        "base": 20.7155,
+        "role": 20.8,
+        "delta": 0.0845,
+        "ci95": [
+          -0.0804,
+          0.2494
+        ],
+        "signal": false
+      },
+      "teamWidePasses": {
+        "base": 184.4531,
+        "role": 180.1875,
+        "delta": -4.2656,
+        "ci95": [
+          -8.1299,
+          -0.4014
+        ],
+        "signal": true
+      },
+      "teamCutbacks": {
+        "base": 10.4688,
+        "role": 10.5781,
+        "delta": 0.1094,
+        "ci95": [
+          -1.3496,
+          1.5684
+        ],
+        "signal": false
+      },
+      "teamShots": {
+        "base": 15.1875,
+        "role": 14.8906,
+        "delta": -0.2969,
+        "ci95": [
+          -1.5398,
+          0.946
+        ],
+        "signal": false
+      },
+      "teamXg": {
+        "base": 1.6652,
+        "role": 1.7143,
+        "delta": 0.0491,
+        "ci95": [
+          -0.1286,
+          0.2267
+        ],
+        "signal": false
+      },
+      "teamGoals": {
+        "base": 1.6406,
+        "role": 1.7656,
+        "delta": 0.125,
+        "ci95": [
+          -0.2857,
+          0.5357
+        ],
+        "signal": false
+      }
+    },
+    "WCB": {
+      "midfieldPocket": {
+        "base": 0.3727,
+        "role": 0.5293,
+        "delta": 0.1566,
+        "ci95": [
+          0.1492,
+          0.1639
+        ],
+        "signal": true
+      },
+      "central": {
+        "base": 0.9993,
+        "role": 0.9981,
+        "delta": -0.0012,
+        "ci95": [
+          -0.0017,
+          -0.0007
+        ],
+        "signal": true
+      },
+      "wide": {
+        "base": 0.0021,
+        "role": 0.8005,
+        "delta": 0.7984,
+        "ci95": [
+          0.7935,
+          0.8033
+        ],
+        "signal": true
+      },
+      "meanU": {
+        "base": 38.3262,
+        "role": 39.9105,
+        "delta": 1.5843,
+        "ci95": [
+          1.3349,
+          1.8337
+        ],
+        "signal": true
+      },
+      "meanAbsW": {
+        "base": 5.8112,
+        "role": 15.1211,
+        "delta": 9.3099,
+        "ci95": [
+          9.256,
+          9.3638
+        ],
+        "signal": true
+      },
+      "playerPasses": {
+        "base": 41.1406,
+        "role": 39.4688,
+        "delta": -1.6719,
+        "ci95": [
+          -3.9606,
+          0.6169
+        ],
+        "signal": false
+      },
+      "playerPassAccuracy": {
+        "base": 0.8858,
+        "role": 0.868,
+        "delta": -0.0179,
+        "ci95": [
+          -0.035,
+          -0.0007
+        ],
+        "signal": true
+      },
+      "playerPassLength": {
+        "base": 19.4052,
+        "role": 20.0854,
+        "delta": 0.6802,
+        "ci95": [
+          0.3967,
+          0.9636
+        ],
+        "signal": true
+      },
+      "playerProgressivePasses": {
+        "base": 11.875,
+        "role": 12.6563,
+        "delta": 0.7813,
+        "ci95": [
+          -0.4805,
+          2.043
+        ],
+        "signal": false
+      },
+      "playerProgressiveShare": {
+        "base": 0.2878,
+        "role": 0.3235,
+        "delta": 0.0357,
+        "ci95": [
+          0.0091,
+          0.0623
+        ],
+        "signal": true
+      },
+      "teamPassLength": {
+        "base": 16.9911,
+        "role": 17,
+        "delta": 0.0089,
+        "ci95": [
+          -0.0961,
+          0.1139
+        ],
+        "signal": false
+      },
+      "teamWidePasses": {
+        "base": 84.125,
+        "role": 81.7969,
+        "delta": -2.3281,
+        "ci95": [
+          -6.2649,
+          1.6086
+        ],
+        "signal": false
+      },
+      "teamCutbacks": {
+        "base": 8.9688,
+        "role": 8.9219,
+        "delta": -0.0469,
+        "ci95": [
+          -1.1687,
+          1.0749
+        ],
+        "signal": false
+      },
+      "teamShots": {
+        "base": 11.2656,
+        "role": 10.8281,
+        "delta": -0.4375,
+        "ci95": [
+          -1.4759,
+          0.6009
+        ],
+        "signal": false
+      },
+      "teamXg": {
+        "base": 1.0022,
+        "role": 0.9994,
+        "delta": -0.0028,
+        "ci95": [
+          -0.1357,
+          0.1301
+        ],
+        "signal": false
+      },
+      "teamGoals": {
+        "base": 0.8594,
+        "role": 1.25,
+        "delta": 0.3906,
+        "ci95": [
+          0.0564,
+          0.7248
+        ],
+        "signal": true
+      }
+    }
+  }
+}

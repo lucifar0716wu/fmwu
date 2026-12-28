@@ -27,4 +27,8 @@ Thumbs.db
 .env
 .edgeone/*
 .tef_dist/*
+
+# 与 FM 项目无关的本地目录
+zywjy/
+astra-local-audit-20261225/
   

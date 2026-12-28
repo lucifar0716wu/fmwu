@@ -1,0 +1,980 @@
+{
+  "mode": "real",
+  "seed": 8675309,
+  "matchesPerCondition": 60,
+  "report": [
+    {
+      "trap": 0.5,
+      "means": {
+        "possession": 0.5089,
+        "maxHeld": 9.3667,
+        "maxQuiet": 1.7017,
+        "stationarySeconds": 0.005,
+        "holds20s": 0.0333,
+        "reachFraction": 0.7461,
+        "longestLoose": 3.1633,
+        "longestStill": 1.8033,
+        "blockedSeconds": 0,
+        "duelAttempts": 53.85,
+        "passes": 559.8833,
+        "shots": 9.0333,
+        "xg": 1.0211
+      },
+      "worstHold": 23.5,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5089,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 9.3667,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.7017,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0.005,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0.0333,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7461,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.1633,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.8033,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 53.85,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 559.8833,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 9.0333,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 1.0211,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "trap": 0,
+      "means": {
+        "possession": 0.5355,
+        "maxHeld": 17.31,
+        "maxQuiet": 4.06,
+        "stationarySeconds": 2.645,
+        "holds20s": 0.6333,
+        "reachFraction": 0.6273,
+        "longestLoose": 3.3183,
+        "longestStill": 1.895,
+        "blockedSeconds": 0,
+        "duelAttempts": 46.2833,
+        "passes": 535.9833,
+        "shots": 8.9333,
+        "xg": 0.9266
+      },
+      "worstHold": 29.8,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5355,
+          "delta": 0.0267,
+          "ci95": [
+            0.0199,
+            0.0334
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 17.31,
+          "delta": 7.9433,
+          "ci95": [
+            6.3833,
+            9.5034
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 4.06,
+          "delta": 2.3583,
+          "ci95": [
+            1.5949,
+            3.1218
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 2.645,
+          "delta": 2.64,
+          "ci95": [
+            1.7027,
+            3.5773
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0.6333,
+          "delta": 0.6,
+          "ci95": [
+            0.3632,
+            0.8368
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.6273,
+          "delta": -0.1188,
+          "ci95": [
+            -0.127,
+            -0.1106
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.3183,
+          "delta": 0.155,
+          "ci95": [
+            -0.0213,
+            0.3313
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.895,
+          "delta": 0.0917,
+          "ci95": [
+            -0.0652,
+            0.2485
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 46.2833,
+          "delta": -7.5667,
+          "ci95": [
+            -9.8312,
+            -5.3021
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 535.9833,
+          "delta": -23.9,
+          "ci95": [
+            -35.0444,
+            -12.7556
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 8.9333,
+          "delta": -0.1,
+          "ci95": [
+            -1.3391,
+            1.1391
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 0.9266,
+          "delta": -0.0945,
+          "ci95": [
+            -0.2616,
+            0.0726
+          ]
+        }
+      }
+    },
+    {
+      "trap": 0.3,
+      "means": {
+        "possession": 0.5208,
+        "maxHeld": 12.3,
+        "maxQuiet": 1.9633,
+        "stationarySeconds": 0.06,
+        "holds20s": 0.05,
+        "reachFraction": 0.7177,
+        "longestLoose": 3.1717,
+        "longestStill": 1.7133,
+        "blockedSeconds": 0,
+        "duelAttempts": 51.6833,
+        "passes": 555.9833,
+        "shots": 8.3667,
+        "xg": 0.888
+      },
+      "worstHold": 22.6,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5208,
+          "delta": 0.0119,
+          "ci95": [
+            0.0059,
+            0.0179
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 12.3,
+          "delta": 2.9333,
+          "ci95": [
+            1.9386,
+            3.928
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.9633,
+          "delta": 0.2617,
+          "ci95": [
+            0.0985,
+            0.4248
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0.06,
+          "delta": 0.055,
+          "ci95": [
+            -0.0052,
+            0.1152
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0.05,
+          "delta": 0.0167,
+          "ci95": [
+            -0.0574,
+            0.0907
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7177,
+          "delta": -0.0284,
+          "ci95": [
+            -0.0342,
+            -0.0225
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.1717,
+          "delta": 0.0083,
+          "ci95": [
+            -0.1935,
+            0.2102
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.7133,
+          "delta": -0.09,
+          "ci95": [
+            -0.2947,
+            0.1147
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 51.6833,
+          "delta": -2.1667,
+          "ci95": [
+            -4.6192,
+            0.2858
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 555.9833,
+          "delta": -3.9,
+          "ci95": [
+            -15.2924,
+            7.4924
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 8.3667,
+          "delta": -0.6667,
+          "ci95": [
+            -1.6671,
+            0.3338
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 0.888,
+          "delta": -0.1331,
+          "ci95": [
+            -0.2981,
+            0.0319
+          ]
+        }
+      }
+    },
+    {
+      "trap": 0.45,
+      "means": {
+        "possession": 0.5088,
+        "maxHeld": 9.8833,
+        "maxQuiet": 1.7233,
+        "stationarySeconds": 0.015,
+        "holds20s": 0,
+        "reachFraction": 0.7425,
+        "longestLoose": 3.17,
+        "longestStill": 1.67,
+        "blockedSeconds": 0,
+        "duelAttempts": 53.7667,
+        "passes": 557.1333,
+        "shots": 9.1167,
+        "xg": 0.9673
+      },
+      "worstHold": 19.9,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5088,
+          "delta": -0.0001,
+          "ci95": [
+            -0.0074,
+            0.0073
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 9.8833,
+          "delta": 0.5167,
+          "ci95": [
+            -0.6138,
+            1.6471
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.7233,
+          "delta": 0.0217,
+          "ci95": [
+            -0.0798,
+            0.1232
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0.015,
+          "delta": 0.01,
+          "ci95": [
+            -0.0213,
+            0.0413
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0,
+          "delta": -0.0333,
+          "ci95": [
+            -0.0787,
+            0.0121
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7425,
+          "delta": -0.0036,
+          "ci95": [
+            -0.0125,
+            0.0052
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.17,
+          "delta": 0.0067,
+          "ci95": [
+            -0.1798,
+            0.1931
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.67,
+          "delta": -0.1333,
+          "ci95": [
+            -0.3233,
+            0.0566
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 53.7667,
+          "delta": -0.0833,
+          "ci95": [
+            -2.4129,
+            2.2463
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 557.1333,
+          "delta": -2.75,
+          "ci95": [
+            -14.5274,
+            9.0274
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 9.1167,
+          "delta": 0.0833,
+          "ci95": [
+            -0.9841,
+            1.1508
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 0.9673,
+          "delta": -0.0538,
+          "ci95": [
+            -0.2233,
+            0.1157
+          ]
+        }
+      }
+    },
+    {
+      "trap": 0.65,
+      "means": {
+        "possession": 0.5021,
+        "maxHeld": 8.86,
+        "maxQuiet": 1.7233,
+        "stationarySeconds": 0.0133,
+        "holds20s": 0,
+        "reachFraction": 0.7582,
+        "longestLoose": 3.1517,
+        "longestStill": 1.685,
+        "blockedSeconds": 0,
+        "duelAttempts": 53.4667,
+        "passes": 556.1167,
+        "shots": 9.3833,
+        "xg": 0.9474
+      },
+      "worstHold": 18.4,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5021,
+          "delta": -0.0068,
+          "ci95": [
+            -0.0139,
+            0.0004
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 8.86,
+          "delta": -0.5067,
+          "ci95": [
+            -1.8783,
+            0.865
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.7233,
+          "delta": 0.0217,
+          "ci95": [
+            -0.0751,
+            0.1184
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0.0133,
+          "delta": 0.0083,
+          "ci95": [
+            -0.0199,
+            0.0366
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0,
+          "delta": -0.0333,
+          "ci95": [
+            -0.0787,
+            0.0121
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7582,
+          "delta": 0.0121,
+          "ci95": [
+            0.0045,
+            0.0198
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.1517,
+          "delta": -0.0117,
+          "ci95": [
+            -0.1749,
+            0.1516
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.685,
+          "delta": -0.1183,
+          "ci95": [
+            -0.2693,
+            0.0326
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 53.4667,
+          "delta": -0.3833,
+          "ci95": [
+            -2.659,
+            1.8924
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 556.1167,
+          "delta": -3.7667,
+          "ci95": [
+            -12.066,
+            4.5327
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 9.3833,
+          "delta": 0.35,
+          "ci95": [
+            -0.97,
+            1.67
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 0.9474,
+          "delta": -0.0737,
+          "ci95": [
+            -0.2453,
+            0.098
+          ]
+        }
+      }
+    },
+    {
+      "trap": 0.7,
+      "means": {
+        "possession": 0.5007,
+        "maxHeld": 8.465,
+        "maxQuiet": 1.665,
+        "stationarySeconds": 0,
+        "holds20s": 0.0333,
+        "reachFraction": 0.7593,
+        "longestLoose": 3.1617,
+        "longestStill": 1.7167,
+        "blockedSeconds": 0,
+        "duelAttempts": 55.3167,
+        "passes": 553.0167,
+        "shots": 9.35,
+        "xg": 0.9628
+      },
+      "worstHold": 21.9,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5007,
+          "delta": -0.0082,
+          "ci95": [
+            -0.0135,
+            -0.0029
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 8.465,
+          "delta": -0.9017,
+          "ci95": [
+            -1.9047,
+            0.1014
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.665,
+          "delta": -0.0367,
+          "ci95": [
+            -0.0944,
+            0.0211
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0,
+          "delta": -0.005,
+          "ci95": [
+            -0.0148,
+            0.0048
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0.0333,
+          "delta": 0,
+          "ci95": [
+            -0.047,
+            0.047
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7593,
+          "delta": 0.0132,
+          "ci95": [
+            0.0062,
+            0.0202
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.1617,
+          "delta": -0.0017,
+          "ci95": [
+            -0.1512,
+            0.1478
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.7167,
+          "delta": -0.0867,
+          "ci95": [
+            -0.234,
+            0.0606
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 55.3167,
+          "delta": 1.4667,
+          "ci95": [
+            -0.943,
+            3.8763
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 553.0167,
+          "delta": -6.8667,
+          "ci95": [
+            -17.3157,
+            3.5824
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 9.35,
+          "delta": 0.3167,
+          "ci95": [
+            -0.7282,
+            1.3615
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 0.9628,
+          "delta": -0.0583,
+          "ci95": [
+            -0.1902,
+            0.0736
+          ]
+        }
+      }
+    },
+    {
+      "trap": 1,
+      "means": {
+        "possession": 0.5052,
+        "maxHeld": 7.15,
+        "maxQuiet": 1.665,
+        "stationarySeconds": 0,
+        "holds20s": 0,
+        "reachFraction": 0.7522,
+        "longestLoose": 3.16,
+        "longestStill": 1.6733,
+        "blockedSeconds": 0,
+        "duelAttempts": 54.0167,
+        "passes": 561.15,
+        "shots": 11.4167,
+        "xg": 1.2157
+      },
+      "worstHold": 17.5,
+      "over75": 0,
+      "paired": {
+        "possession": {
+          "base": 0.5089,
+          "trial": 0.5052,
+          "delta": -0.0036,
+          "ci95": [
+            -0.0111,
+            0.0039
+          ]
+        },
+        "maxHeld": {
+          "base": 9.3667,
+          "trial": 7.15,
+          "delta": -2.2167,
+          "ci95": [
+            -3.2228,
+            -1.2105
+          ]
+        },
+        "maxQuiet": {
+          "base": 1.7017,
+          "trial": 1.665,
+          "delta": -0.0367,
+          "ci95": [
+            -0.0986,
+            0.0253
+          ]
+        },
+        "stationarySeconds": {
+          "base": 0.005,
+          "trial": 0,
+          "delta": -0.005,
+          "ci95": [
+            -0.0148,
+            0.0048
+          ]
+        },
+        "holds20s": {
+          "base": 0.0333,
+          "trial": 0,
+          "delta": -0.0333,
+          "ci95": [
+            -0.0787,
+            0.0121
+          ]
+        },
+        "reachFraction": {
+          "base": 0.7461,
+          "trial": 0.7522,
+          "delta": 0.0061,
+          "ci95": [
+            -0.0009,
+            0.013
+          ]
+        },
+        "longestLoose": {
+          "base": 3.1633,
+          "trial": 3.16,
+          "delta": -0.0033,
+          "ci95": [
+            -0.1633,
+            0.1566
+          ]
+        },
+        "longestStill": {
+          "base": 1.8033,
+          "trial": 1.6733,
+          "delta": -0.13,
+          "ci95": [
+            -0.3028,
+            0.0428
+          ]
+        },
+        "blockedSeconds": {
+          "base": 0,
+          "trial": 0,
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "duelAttempts": {
+          "base": 53.85,
+          "trial": 54.0167,
+          "delta": 0.1667,
+          "ci95": [
+            -2.1682,
+            2.5016
+          ]
+        },
+        "passes": {
+          "base": 559.8833,
+          "trial": 561.15,
+          "delta": 1.2667,
+          "ci95": [
+            -9.1015,
+            11.6348
+          ]
+        },
+        "shots": {
+          "base": 9.0333,
+          "trial": 11.4167,
+          "delta": 2.3833,
+          "ci95": [
+            0.9985,
+            3.7682
+          ]
+        },
+        "xg": {
+          "base": 1.0211,
+          "trial": 1.2157,
+          "delta": 0.1946,
+          "ci95": [
+            -0.0296,
+            0.4189
+          ]
+        }
+      }
+    }
+  ]
+}

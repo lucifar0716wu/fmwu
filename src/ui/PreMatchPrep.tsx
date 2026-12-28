@@ -69,7 +69,7 @@ export function PreMatchPrep({ onBack, onNext }: { onBack: () => void; onNext: (
         </div>
         <p className="note prep-note">换阵型会保留这 18 人，按新阵型重排首发、替补、位置角色和负责区域。</p>
 
-        <h3 className="sec">无球阵型（FM26 双阵型）</h3>
+        <h3 className="sec">无球阵型</h3>
         <div className="forms">
           <button
             className={`form ${!team.formationOff ? 'on' : ''}`}

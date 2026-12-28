@@ -18,8 +18,8 @@ function play(index:number,formation:string,changed:boolean):Metrics {
   const teams:[Team,Team]=[clone(),clone()];
   const s=createMatch(teams,seed*7919+index,undefined,Math.floor(index/2)%2 as 0|1);
   s.aiSides=[false,false];
-  setFormation(s,0,'4-4-2'); setFormation(s,1,'4-4-2');
-  if(changed)setFormation(s,index%2 as 0|1,formation);
+  if(!setFormation(s,0,'4-4-2')||!setFormation(s,1,'4-4-2'))throw Error('基准阵型设置失败');
+  if(changed&&!setFormation(s,index%2 as 0|1,formation))throw Error('切换阵型失败 '+formation);
   startMatch(s);runToEnd(s);
   if(!s.done)throw Error(`未完场 ${index}/${formation}`);
   const side=index%2,st=s.stats[side],other=1-side;
@@ -36,9 +36,12 @@ function compare(rows:Array<{base:Metrics;test:Metrics}>,key:keyof Metrics) {
   return {base:+mean(a).toFixed(3),test:+mean(b).toFixed(3),delta:+delta.toFixed(3),
     ci95:[+(delta-half).toFixed(3),+(delta+half).toFixed(3)],signal:delta-half>0||delta+half<0};
 }
-const results=await parallel(import.meta.url,n,index=>Object.fromEntries(formations.map(formation=>[
-  formation,{base:play(index,formation,false),test:play(index,formation,true)}
-])));
+const results=await parallel(import.meta.url,n,index=>{
+  const base=play(index,'4-4-2',false);
+  return Object.fromEntries(formations.map(formation=>[
+    formation,{base,test:play(index,formation,true)}
+  ]));
+});
 if(!results)process.exit(0);
 const metrics=['goals','shots','xg','passes','passLength','accuracy','possession','corners','fouls','tackles'] as const;
 const report={pairs:n,seed,teamSeed:5512026,baseFormation:'4-4-2',changedSideBalanced:true,firstKickBalanced:true,

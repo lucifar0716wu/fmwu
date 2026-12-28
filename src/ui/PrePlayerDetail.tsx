@@ -1,3 +1,5 @@
+import { PlayerEvidence } from './PlayerEvidence';
+import { RoleFit } from './RoleFit';
 import { DUTY_LABEL, ROLE_LABEL as TACTIC_ROLE_LABEL } from '../engine/roles';
 import { TRAIT_HINT, TRAIT_LABEL } from '../engine/traits';
 import type { PlayerDef, Team } from '../engine/types';
@@ -60,6 +62,8 @@ export function PrePlayerDetail({
             </div>
           )}
 
+          <RoleFit player={p} active={isStarter} />
+          <PlayerEvidence player={p} />
           <h3 className="sec">
             综合评分
             <small>基于 {ATTR_KEYS.length} 项能力 · 按位置加权</small>

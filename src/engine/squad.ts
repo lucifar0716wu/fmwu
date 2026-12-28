@@ -1,8 +1,8 @@
+import { assignSquad, formationFit } from './roleFit';
 import { emit } from './events';
-import { FORMATIONS, ROLE_IDX, type Slot } from './formations';
+import { FORMATIONS, ROLE_IDX } from './formations';
 import { syncSnapshotFromPlayer } from './phases';
-import { dist, toWorld } from './geom';
-import { defaultRoleFields, DUTY_LABEL, effectiveRoleMods, ROLE_GROUP_INFO, ROLE_LABEL } from './roles';
+import { defaultRoleFields, DUTY_LABEL, effectiveRoleMods, ROLE_GROUP_INFO, ROLE_LABEL, validRoleChoice } from './roles';
 import type { Duty, MatchState, Player, RoleGroupId, Side, TacticRoleId } from './types';
 import { zoneCenter } from './zones';
 
@@ -18,15 +18,9 @@ export const unavailableOf = (s: MatchState, side: Side): Player[] =>
 
 export const FORMATION_NAMES = Object.keys(FORMATIONS);
 
-/** 换阵型时：同角色组就尽量保留自定义角色，否则回到该位置默认角色 */
+/** 换阵型时：目标位置组允许当前角色和职责时保留，否则回到该位置默认角色 */
 function applyRoleForSlot(p: Player, group: RoleGroupId): void {
-  const g = ROLE_GROUP_INFO[group];
-  const keep =
-    p.roleGroup === group &&
-    !!p.tacticRole &&
-    !!p.duty &&
-    g.roles.includes(p.tacticRole) &&
-    g.duties.includes(p.duty);
+  const keep = !!p.tacticRole && !!p.duty && validRoleChoice(group, p.tacticRole, p.duty);
   if (!keep) {
     const d = defaultRoleFields(group);
     p.roleGroup = d.roleGroup;
@@ -132,7 +126,7 @@ function reline(s: MatchState, side: Side): void {
 
 /**
  * 比赛中换阵型：把场上 11 人重新分配到新阵型的 11 个槽位。
- * 门将位只给门将；其余槽位按「位置对口 + 离得近」贪心分配。
+ * 门将位只给门将，其余槽位按角色、能力与原站位统一分配。
  */
 export function setFormation(s: MatchState, side: Side, name: string, reduced = false): boolean {
   const slots = FORMATIONS[name];
@@ -173,30 +167,12 @@ export function setFormation(s: MatchState, side: Side, name: string, reduced = 
   }
   if (rest.length !== outSlots.length) return false; // 有球员被罚下，槽位数对不上
 
-  const used = new Set<number>();
-  const assign = new Map<number, Slot>();
-  const order = [...outSlots].sort((a, b) => ROLE_IDX[a.role] - ROLE_IDX[b.role] || a.u - b.u);
-  for (const sl of order) {
-    const [wx, wy] = toWorld(s, side, sl.u, sl.w);
-    let best = -1;
-    let bv = -1e9;
-    for (const p of rest) {
-      if (used.has(p.id)) continue;
-      const v =
-        -3 * Math.abs(ROLE_IDX[p.role] - ROLE_IDX[sl.role]) -
-        0.04 * dist(p.x, p.y, wx, wy) +
-        (p.slotRole === sl.role ? 0.5 : 0);
-      if (v > bv) {
-        bv = v;
-        best = p.id;
-      }
-    }
-    if (best < 0) return false;
-    used.add(best);
-    assign.set(best, sl);
-  }
-  for (const p of rest) {
-    const sl = assign.get(p.id)!;
+  const picks = assignSquad(rest, outSlots, formationFit);
+  if (picks.some(p => !p)) return false;
+  for (let index=0; index<outSlots.length; index++) {
+    const sl = outSlots[index], p = picks[index]!;
+    p.intentKind = '';
+    p.intentUntil = 0;
     p.slotRole = sl.role;
     p.slotU = sl.u;
     p.slotW = sl.w;

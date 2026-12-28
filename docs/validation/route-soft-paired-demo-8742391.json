@@ -1,0 +1,231 @@
+{
+  "mode": "demo",
+  "seed": 8742391,
+  "pairs": 120,
+  "channelLevels": [
+    0.35,
+    0.65
+  ],
+  "teams": [
+    "海港竞技",
+    "北岸联"
+  ],
+  "metrics": [
+    {
+      "metric": "widePasses",
+      "baseline": {
+        "mean": 26.4917,
+        "ci95": [
+          23.6071,
+          29.3762
+        ]
+      },
+      "candidate": {
+        "mean": 27.3833,
+        "ci95": [
+          24.3342,
+          30.4325
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": 0.8917,
+        "ci95": [
+          -1.2177,
+          3.001
+        ]
+      }
+    },
+    {
+      "metric": "crosses",
+      "baseline": {
+        "mean": 1.0833,
+        "ci95": [
+          0.2208,
+          1.9458
+        ]
+      },
+      "candidate": {
+        "mean": 1.3917,
+        "ci95": [
+          0.5138,
+          2.2695
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": 0.3083,
+        "ci95": [
+          -0.2779,
+          0.8946
+        ]
+      }
+    },
+    {
+      "metric": "cutbacks",
+      "baseline": {
+        "mean": 0.8333,
+        "ci95": [
+          -0.611,
+          2.2777
+        ]
+      },
+      "candidate": {
+        "mean": 0.625,
+        "ci95": [
+          -0.7455,
+          1.9955
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.2083,
+        "ci95": [
+          -1.4501,
+          1.0334
+        ]
+      }
+    },
+    {
+      "metric": "xg",
+      "baseline": {
+        "mean": -0.145,
+        "ci95": [
+          -0.2565,
+          -0.0335
+        ]
+      },
+      "candidate": {
+        "mean": -0.1959,
+        "ci95": [
+          -0.3137,
+          -0.0781
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0509,
+        "ci95": [
+          -0.1463,
+          0.0445
+        ]
+      }
+    },
+    {
+      "metric": "shots",
+      "baseline": {
+        "mean": -1.1583,
+        "ci95": [
+          -2.0134,
+          -0.3032
+        ]
+      },
+      "candidate": {
+        "mean": -2,
+        "ci95": [
+          -2.8999,
+          -1.1001
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.8417,
+        "ci95": [
+          -1.5002,
+          -0.1831
+        ]
+      }
+    },
+    {
+      "metric": "boxShots",
+      "baseline": {
+        "mean": -1.1333,
+        "ci95": [
+          -1.9438,
+          -0.3228
+        ]
+      },
+      "candidate": {
+        "mean": -1.8667,
+        "ci95": [
+          -2.6998,
+          -1.0336
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.7333,
+        "ci95": [
+          -1.4095,
+          -0.0572
+        ]
+      }
+    },
+    {
+      "metric": "shotQuality",
+      "baseline": {
+        "mean": -0.0013,
+        "ci95": [
+          -0.0056,
+          0.003
+        ]
+      },
+      "candidate": {
+        "mean": 0.0016,
+        "ci95": [
+          -0.0034,
+          0.0065
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": 0.0029,
+        "ci95": [
+          -0.0013,
+          0.007
+        ]
+      }
+    },
+    {
+      "metric": "netXg",
+      "baseline": {
+        "mean": -0.148,
+        "ci95": [
+          -0.318,
+          0.022
+        ]
+      },
+      "candidate": {
+        "mean": -0.2176,
+        "ci95": [
+          -0.377,
+          -0.0582
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0696,
+        "ci95": [
+          -0.2044,
+          0.0652
+        ]
+      }
+    },
+    {
+      "metric": "wideXg",
+      "baseline": {
+        "mean": 0.0148,
+        "ci95": [
+          -0.0374,
+          0.0671
+        ]
+      },
+      "candidate": {
+        "mean": -0.0064,
+        "ci95": [
+          -0.0631,
+          0.0503
+        ]
+      },
+      "candidateMinusBaseline": {
+        "mean": -0.0212,
+        "ci95": [
+          -0.0593,
+          0.0169
+        ]
+      }
+    }
+  ]
+}

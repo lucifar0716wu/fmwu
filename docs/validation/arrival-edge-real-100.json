@@ -1,0 +1,469 @@
+{
+  "n": 100,
+  "mode": "real",
+  "seed": 2026,
+  "base": 0,
+  "params": {
+    "speedBase": 5.8,
+    "speedPerPace": 0.12,
+    "accel": 9,
+    "arriveGain": 1.6,
+    "ballSpeedFactor": 0.8,
+    "fatigueFloor": 0.78,
+    "staminaDrain": 0.000023,
+    "staminaRecover": 0.000004,
+    "looseDecel": 5,
+    "controlRadius": 0.9,
+    "kDef": 0.5,
+    "kMid": 0.5,
+    "kFwd": 0.6,
+    "pushAtt": 5,
+    "dropDef": 3,
+    "compact": 0.77,
+    "ballSideShift": 0.33,
+    "markDist": 15,
+    "markPull": 0.56,
+    "weakSideTuck": 3.2,
+    "cbCoverK": 0.6,
+    "lineCompactK": 0.5,
+    "runRate": 0.023,
+    "counterDur": 5,
+    "counterRunK": 2,
+    "counterProgK": 1.42,
+    "counterThinkK": 0.84,
+    "runWideRate": 0.004,
+    "runBoxRate": 0.003,
+    "dropRate": 0.005,
+    "runThirdRate": 0.002,
+    "runFarRate": 0.005,
+    "cutInsideRate": 0.35,
+    "injuryRate": 0.012,
+    "injurySevereRate": 0.45,
+    "offsideDelay": 1.1,
+    "advantageRate": 0.1,
+    "lowCrossRate": 0.35,
+    "gkLongRate": 0.38,
+    "passBase": 0.93,
+    "passDistSlope": 0.0035,
+    "passSkill": 0.1,
+    "recvSkill": 0.05,
+    "passPressClose": 0.12,
+    "passPressNear": 0.05,
+    "recvTight": 0.15,
+    "recvNear": 0.06,
+    "laneTight": 0.22,
+    "laneNear": 0.08,
+    "loftPenalty": 0.1,
+    "fatigueErr": 0.08,
+    "passSpeed": 12.4,
+    "passTemp": 0.041,
+    "wideErr": 0.48,
+    "recvStretch": 1.4,
+    "arriveMateBase": 0.72,
+    "arrivalDistanceK": 0,
+    "laneCutBase": 0.22,
+    "airCutBase": 0.12,
+    "progW": 0.87,
+    "channelBiasStrength": 0.5,
+    "xgW": 1.2,
+    "engageDist": 15,
+    "offsideAvoid": 0.64,
+    "crossBoost": 0.15,
+    "thinkMin": 1.42,
+    "thinkMax": 2.8,
+    "dribbleW": 0.796,
+    "dribbleProg": 0.14,
+    "dribbleSkillK": 0.6,
+    "dribbleRoleK": 0.18,
+    "dribbleZoneK": 0.85,
+    "clearProb": 0.5,
+    "pressureDist": 4.5,
+    "miscontrolRate": 0.05,
+    "shootRange": 30,
+    "shootThresh": 0.139,
+    "shootPressBonus": 0.2,
+    "longShotRange": 30,
+    "longShotRate": 0.006,
+    "shootCrowd": 0.2,
+    "sightDist": 12,
+    "sightLane": 1.5,
+    "xgFree": 0.24,
+    "xgDecay": 0.032,
+    "xgAngleNorm": 0.643,
+    "xgAngleMax": 1.64,
+    "xgPressured": 0.67,
+    "xgHeader": 0.53,
+    "xgFkBase": 0.09,
+    "xgFkSlope": 0.0045,
+    "xgPenalty": 0.78,
+    "xgFinishing": 0.12,
+    "conversionK": 1,
+    "blockRadius": 2,
+    "blockBase": 0.14,
+    "blockPer": 0.09,
+    "blockMax": 0.7,
+    "otClose": 0.57,
+    "otMid": 0.45,
+    "otFar": 0.34,
+    "shotSpeed": 27,
+    "parryRate": 0.46,
+    "blockOut": 0.62,
+    "deflectOut": 0.245,
+    "tackleRange": 1.38,
+    "tackleCooldown": 2.6,
+    "tackleBase": 0.58,
+    "tackleSkill": 0.35,
+    "tackleBehind": 0.15,
+    "tackleFront": 0.05,
+    "tackleClean": 0.75,
+    "tackleTry": 0.0082,
+    "tackleBox": 0.06,
+    "foulRate": 0.211,
+    "foulBehindBonus": 0.8,
+    "yellowRate": 0.133,
+    "secondYellowK": 0.1,
+    "redRate": 0.0025,
+    "penFoulRate": 0.062,
+    "cornerHeader": 0.29,
+    "crossHeader": 0.33,
+    "boxMarkGap": 1.7,
+    "fkShoot": 0.45,
+    "fkCross": 0.55,
+    "clearOut": 0.164,
+    "goalPause": 20,
+    "halfPause": 5,
+    "throwinPause": 24,
+    "cornerPause": 29,
+    "goalkickPause": 34,
+    "freekickPause": 31,
+    "penaltyPause": 35,
+    "kickoffPause": 12,
+    "logPasses": false,
+    "gameStateK": 0,
+    "drawHoldMin": 10,
+    "drawHoldK": 1.12,
+    "aiProtectMinute": 60,
+    "aiChaseK": 0.6,
+    "aiLeadK": 0.55,
+    "homeAdv": 0.035,
+    "homeShotK": 0.02
+  },
+  "data": [
+    {
+      "k": 0.05,
+      "metrics": {
+        "passes": {
+          "base": 1167.08,
+          "trial": 1174.22,
+          "delta": 7.14,
+          "ci95": [
+            -13.3464,
+            27.6264
+          ]
+        },
+        "lanes": {
+          "base": 53.46,
+          "trial": 53.77,
+          "delta": 0.31,
+          "ci95": [
+            -2.2312,
+            2.8512
+          ]
+        },
+        "duels": {
+          "base": 120.12,
+          "trial": 113.43,
+          "delta": -6.69,
+          "ci95": [
+            -10.1283,
+            -3.2517
+          ]
+        },
+        "recoveries": {
+          "base": 0.05,
+          "trial": 0.04,
+          "delta": -0.01,
+          "ci95": [
+            -0.0693,
+            0.0493
+          ]
+        },
+        "directWins": {
+          "base": 173.63,
+          "trial": 167.24,
+          "delta": -6.39,
+          "ci95": [
+            -11.2839,
+            -1.4961
+          ]
+        },
+        "passLossesPer100": {
+          "base": 14.763,
+          "trial": 14.132,
+          "delta": -0.631,
+          "ci95": [
+            -0.8728,
+            -0.3893
+          ]
+        },
+        "switches": {
+          "base": 260.16,
+          "trial": 256.24,
+          "delta": -3.92,
+          "ci95": [
+            -9.7563,
+            1.9163
+          ]
+        },
+        "loose": {
+          "base": 0.15,
+          "trial": 0.1,
+          "delta": -0.05,
+          "ci95": [
+            -0.1254,
+            0.0254
+          ]
+        },
+        "accuracy": {
+          "base": 0.7924,
+          "trial": 0.7992,
+          "delta": 0.0068,
+          "ci95": [
+            0.0039,
+            0.0098
+          ]
+        },
+        "shots": {
+          "base": 24.63,
+          "trial": 25,
+          "delta": 0.37,
+          "ci95": [
+            -0.7728,
+            1.5128
+          ]
+        },
+        "onTarget": {
+          "base": 8.42,
+          "trial": 8.68,
+          "delta": 0.26,
+          "ci95": [
+            -0.4283,
+            0.9483
+          ]
+        },
+        "goals": {
+          "base": 2.81,
+          "trial": 2.55,
+          "delta": -0.26,
+          "ci95": [
+            -0.6727,
+            0.1527
+          ]
+        },
+        "xg": {
+          "base": 2.6268,
+          "trial": 2.6315,
+          "delta": 0.0047,
+          "ci95": [
+            -0.1495,
+            0.1588
+          ]
+        },
+        "offsides": {
+          "base": 2.79,
+          "trial": 2.84,
+          "delta": 0.05,
+          "ci95": [
+            -0.4017,
+            0.5017
+          ]
+        },
+        "draws": {
+          "base": 0.29,
+          "trial": 0.3,
+          "delta": 0.01,
+          "ci95": [
+            -0.1286,
+            0.1486
+          ]
+        },
+        "corners": {
+          "base": 9.98,
+          "trial": 10.59,
+          "delta": 0.61,
+          "ci95": [
+            -0.2751,
+            1.4951
+          ]
+        },
+        "fouls": {
+          "base": 21.05,
+          "trial": 21,
+          "delta": -0.05,
+          "ci95": [
+            -1.1496,
+            1.0496
+          ]
+        }
+      }
+    },
+    {
+      "k": 0.1,
+      "metrics": {
+        "passes": {
+          "base": 1167.08,
+          "trial": 1164.62,
+          "delta": -2.46,
+          "ci95": [
+            -24.4672,
+            19.5472
+          ]
+        },
+        "lanes": {
+          "base": 53.46,
+          "trial": 54.1,
+          "delta": 0.64,
+          "ci95": [
+            -1.9981,
+            3.2781
+          ]
+        },
+        "duels": {
+          "base": 120.12,
+          "trial": 106.32,
+          "delta": -13.8,
+          "ci95": [
+            -17.5279,
+            -10.0721
+          ]
+        },
+        "recoveries": {
+          "base": 0.05,
+          "trial": 0.09,
+          "delta": 0.04,
+          "ci95": [
+            -0.0384,
+            0.1184
+          ]
+        },
+        "directWins": {
+          "base": 173.63,
+          "trial": 160.51,
+          "delta": -13.12,
+          "ci95": [
+            -18.333,
+            -7.907
+          ]
+        },
+        "passLossesPer100": {
+          "base": 14.763,
+          "trial": 13.6879,
+          "delta": -1.0751,
+          "ci95": [
+            -1.3314,
+            -0.8188
+          ]
+        },
+        "switches": {
+          "base": 260.16,
+          "trial": 248.68,
+          "delta": -11.48,
+          "ci95": [
+            -17.4795,
+            -5.4805
+          ]
+        },
+        "loose": {
+          "base": 0.15,
+          "trial": 0.09,
+          "delta": -0.06,
+          "ci95": [
+            -0.1374,
+            0.0174
+          ]
+        },
+        "accuracy": {
+          "base": 0.7924,
+          "trial": 0.8031,
+          "delta": 0.0107,
+          "ci95": [
+            0.0076,
+            0.0138
+          ]
+        },
+        "shots": {
+          "base": 24.63,
+          "trial": 24.19,
+          "delta": -0.44,
+          "ci95": [
+            -1.7324,
+            0.8524
+          ]
+        },
+        "onTarget": {
+          "base": 8.42,
+          "trial": 8.39,
+          "delta": -0.03,
+          "ci95": [
+            -0.9125,
+            0.8525
+          ]
+        },
+        "goals": {
+          "base": 2.81,
+          "trial": 2.56,
+          "delta": -0.25,
+          "ci95": [
+            -0.7034,
+            0.2034
+          ]
+        },
+        "xg": {
+          "base": 2.6268,
+          "trial": 2.5499,
+          "delta": -0.0769,
+          "ci95": [
+            -0.2716,
+            0.1179
+          ]
+        },
+        "offsides": {
+          "base": 2.79,
+          "trial": 3.03,
+          "delta": 0.24,
+          "ci95": [
+            -0.2271,
+            0.7071
+          ]
+        },
+        "draws": {
+          "base": 0.29,
+          "trial": 0.33,
+          "delta": 0.04,
+          "ci95": [
+            -0.0847,
+            0.1647
+          ]
+        },
+        "corners": {
+          "base": 9.98,
+          "trial": 9.72,
+          "delta": -0.26,
+          "ci95": [
+            -1.1862,
+            0.6662
+          ]
+        },
+        "fouls": {
+          "base": 21.05,
+          "trial": 21.18,
+          "delta": 0.13,
+          "ci95": [
+            -1.0556,
+            1.3156
+          ]
+        }
+      }
+    }
+  ]
+}

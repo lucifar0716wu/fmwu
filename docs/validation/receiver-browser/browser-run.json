@@ -1,0 +1,32 @@
+{
+  "stage": "browser",
+  "tag": "receiver-browser",
+  "state": "passed",
+  "revision": {
+    "engine": "a42874f305480814b3ecaddac15df62c9973edd11c3b660fe745a538a33cec1f",
+    "roster": "2525ae83301a45d57a5ea66d5a0d393fdafeb3317bc962845c49932b4e67747f",
+    "project": "e34d5e886a9f90b882fd9c9d4db71e7858bdd0a246213f27a4402d33169cd3ea"
+  },
+  "node": "v24.14.0",
+  "workers": 2,
+  "results": [
+    {
+      "command": "browser-check",
+      "args": [],
+      "ok": true,
+      "seconds": 118.96
+    },
+    {
+      "command": "role-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 10.72
+    },
+    {
+      "command": "roster-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 10.61
+    }
+  ]
+}

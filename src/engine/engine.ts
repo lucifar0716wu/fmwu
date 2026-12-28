@@ -1,3 +1,6 @@
+import { recordActivity } from './activity';
+import { observeTransition } from './transitions';
+import { recordProcess } from './process';
 import { HALF_SEC, TICK } from './consts';
 import { emit } from './events';
 import { attackX, dist } from './geom';
@@ -29,6 +32,7 @@ export type { Slot } from './formations';
 export type { TacMods } from './tactics';
 
 export function startMatch(s: MatchState): void {
+  recordProcess(s,true);
   s.nextKickoff = s.firstKick;
   setupKickoff(s);
 }
@@ -50,6 +54,7 @@ function endHalf(s: MatchState): void {
     finalizeRatings(s);
     emit(s, 'full', s.possSide, -1, '全场结束');
   }
+  recordProcess(s,true);
   recordTimeline(s, true);
 }
 
@@ -58,6 +63,7 @@ function startSecondHalf(s: MatchState): void {
   s.counterUntil = [0, 0];
   s.dir = [-s.dir[0], -s.dir[1]];
   s.halfStartT = s.t;
+  s.halfBreak = s.t - (s.events.find(e=>e.type==='half')?.t ?? HALF_SEC);
   s.clock = HALF_SEC;
   s.halfEndClock = 2 * HALF_SEC + s.added[1] * 60;
   s.nextKickoff = s.firstKick === 0 ? 1 : 0;
@@ -69,14 +75,16 @@ function recordTimeline(s: MatchState, replaceCurrent = false): void {
   const minute = s.half === 1
     ? Math.min(45, Math.floor(s.clock / 60))
     : 45 + Math.floor((s.clock - HALF_SEC) / 60);
+  const last = s.timeline[s.timeline.length - 1];
+  if (last && minute <= last.minute && !replaceCurrent) return;
   const point = {
     minute,
+    elapsed: s.t - s.halfBreak,
     score: [s.stats[0].goals, s.stats[1].goals] as [number, number],
     xg: [s.stats[0].xg, s.stats[1].xg] as [number, number],
     shots: [s.stats[0].shots, s.stats[1].shots] as [number, number],
     possessionTicks: [s.possTicks[0], s.possTicks[1]] as [number, number],
   };
-  const last = s.timeline[s.timeline.length - 1];
   if (!last || minute > last.minute) s.timeline.push(point);
   else if (replaceCurrent && minute === last.minute) s.timeline[s.timeline.length - 1] = point;
 }
@@ -96,19 +104,30 @@ function tick(s: MatchState): void {
     case 'dead':
       if (s.restart && s.t >= s.restart.at) executeRestart(s);
       break;
-    case 'play':
+    case 'play': {
+      recordActivity(s);
       s.possTicks[s.possSide]++;
+      const previous = s.possessionRuns.at(-1);
+      if (previous && previous.side === s.possSide && previous.endTick === s.matchTicks) {
+        previous.endTick++;
+      } else {
+        s.possessionRuns.push({startTick:s.matchTicks,endTick:s.matchTicks+1,side:s.possSide});
+      }
       updateBall(s);
       if (s.phase === 'play') {
         updateCarrier(s);
         if (s.phase === 'play') updateDuels(s);
       }
       break;
+    }
   }
+  if (s.phase !== 'half' && s.halfStartT !== s.t) s.matchTicks++;
+  if(s.transition)observeTransition(s);
   syncPhase(s);
   updateMovement(s);
   // AI 球队自动换人/变阵（只对 aiSides=true 的一侧生效）
   updateAI(s);
+  recordProcess(s);
 
   // 延迟举旗：等一段时间再判越位；如果这段时间里射门进球，交给 resolveShot 的 VAR 处理
   if (s.offsidePending) {

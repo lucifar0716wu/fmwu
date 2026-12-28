@@ -1,7 +1,7 @@
-import { HALF_SEC } from '../engine/consts';
+import { replacementOptions } from '../game/replacements';
 import type { MatchState } from '../engine/types';
 import { inAddedTime, useGame, WATCH_MODES, type Speed } from '../game/store';
-import { fmtClock } from './format';
+import { fmtPeriodClock } from './format';
 import { textOn } from './kit';
 
 const SPEEDS: { v: Speed; label: string }[] = [
@@ -40,6 +40,7 @@ export function Scoreboard() {
   const speed = useGame((g) => g.speed);
   const skipping = useGame((g) => g.skipping);
   const simBusy = useGame((g) => g.simBusy);
+  const controlled=useGame(g=>g.controlledSide);
   const muted = useGame((g) => g.muted);
   const setSpeed = useGame((g) => g.setSpeed);
   const watchMode = useGame((g) => g.watchMode);
@@ -56,6 +57,7 @@ export function Scoreboard() {
   const ended = s.done || s.phase === 'full';
   const live = !ended && !simBusy;
   const goalPhase = s.phase === 'goal';
+  const vacancy=live?replacementOptions(s,controlled)[0]:undefined;
 
   return (
     <header className="sb">
@@ -72,54 +74,76 @@ export function Scoreboard() {
       <div className="sb-row sb-clock">
         <span className="sb-period">{periodText(s)}</span>
         <span className="sb-time">
-          {fmtClock(Math.min(s.clock, s.half === 1 ? HALF_SEC : 2 * HALF_SEC))}
+          {fmtPeriodClock(s.clock, s.half)}
         </span>
-        {added > 0 && <span className="sb-added" aria-label={`补时 ${added} 分钟`} title={`补时 ${added} 分钟`}>+{added}</span>}
+        {goalPhase && speed > 0 && <span className="sb-forced">庆祝 1×</span>}
+        {added > 0 && <span className="sb-added" aria-label={`补时 ${added} 分钟`} title={`补时 ${added} 分钟`}>补 {added}′</span>}
       </div>
 
       <div className="sb-row sb-ctrl">
-        <div className="watch-modes" role="group" aria-label="观看模式">
-          {WATCH_MODES.map((mode) => (
-            <button key={mode.key} className={`watch-btn ${watchMode === mode.key ? 'on' : ''}`}
-              disabled={!live} onClick={() => setWatchMode(mode.key)}>
-              {mode.label}
-            </button>
-          ))}
+        <div className="sb-actions">
+          <select className="watch-picker" aria-label="观看模式" value={watchMode} disabled={!live}
+            onChange={event=>{
+              const choice=WATCH_MODES.find(mode=>mode.key===event.currentTarget.value);
+              if(choice)setWatchMode(choice.key);
+            }}>
+            {WATCH_MODES.map(mode=><option key={mode.key} value={mode.key}>{mode.label}</option>)}
+          </select>
+          <div className="watch-modes" role="group" aria-label="观看模式">
+            {WATCH_MODES.map((mode) => (
+              <button key={mode.key} className={`watch-btn ${watchMode === mode.key ? 'on' : ''}`} aria-pressed={watchMode === mode.key}
+                disabled={!live} onClick={() => setWatchMode(mode.key)}>
+                {mode.label}
+              </button>
+            ))}
+          </div>
+          <div className="seg" role="group" aria-label="播放速度">
+            {SPEEDS.map((o) => (
+              <button
+                key={o.v}
+                className={`seg-btn ${!skipping && speed === o.v ? 'on' : ''}`}
+                aria-pressed={!skipping && speed === o.v}
+                onClick={() => setSpeed(o.v)}
+                disabled={!live}
+              >
+                {o.v === 1 && speed === 0 && watchMode !== 'full' ? '继续' : o.label}
+              </button>
+            ))}
+          </div>
+          <button
+            className={`btn ${skipping ? 'on' : ''}`}
+            onClick={skipToKey}
+            disabled={!live || skipping || goalPhase}
+            title={goalPhase ? '进球庆祝固定 1×' : '快进到下一次射门、进球、得牌、点球、换人或半场/终场，然后回到 1×'}
+          >
+            {skipping ? '快进中…' : '下一镜头'}
+          </button>
+          <button className="btn" onClick={skipToEnd} disabled={!live}>
+            {simBusy ? '模拟中…' : '跳过到终场'}
+          </button>
         </div>
-        <div className="seg" role="group" aria-label="播放速度">
-          {SPEEDS.map((o) => (
-            <button
-              key={o.v}
-              className={`seg-btn ${!skipping && speed === o.v ? 'on' : ''}`}
-              onClick={() => setSpeed(o.v)}
-              disabled={!live}
-            >
-              {o.label}
-            </button>
-          ))}
+        <div className="sb-tools" role="group" aria-label="比赛工具">
+          <button className="btn icon" onClick={toggleMute} title={muted ? '打开声音' : '静音'} aria-pressed={muted}>
+            {muted ? '🔇' : '🔊'}
+          </button>
+          <button className="btn ghost" onClick={openGuide} title="查看16项属性说明">
+            属性说明
+          </button>
+          <button className="btn ghost" onClick={backToSetup} title="回到选队页面">
+            重选
+          </button>
         </div>
-        {goalPhase && speed > 0 && <span className="sb-forced">庆祝 1×</span>}
-        <button
-          className={`btn ${skipping ? 'on' : ''}`}
-          onClick={skipToKey}
-          disabled={!live || skipping || goalPhase}
-          title={goalPhase ? '进球庆祝固定 1×' : '快进到下一次射门、进球、得牌、点球、换人或半场/终场，然后回到 1×'}
-        >
-          {skipping ? '快进中…' : '关键镜头'}
-        </button>
-        <button className="btn" onClick={skipToEnd} disabled={!live}>
-          {simBusy ? '模拟中…' : '跳过到终场'}
-        </button>
-        <button className="btn icon" onClick={toggleMute} title={muted ? '打开声音' : '静音'} aria-pressed={muted}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-        <button className="btn ghost" onClick={openGuide} title="查看16项属性说明">
-          属性说明
-        </button>
-        <button className="btn ghost" onClick={backToSetup} title="回到选队页面">
-          重选
-        </button>
       </div>
+      {vacancy && <button type="button" className="injury-alert" onClick={()=>{
+        const state=useGame.getState();
+        state.setSpeed(0);
+        state.setSquadSide(vacancy.off.side);
+        state.setTab('players');
+        requestAnimationFrame(()=>document.querySelector('.injury-list')?.scrollIntoView({block:'nearest'}));
+      }}>
+        <span>{vacancy.off.name} 伤退</span>
+        <b>{speed===0?'选择替补':'暂停并补位'}</b>
+      </button>}
     </header>
   );
 }

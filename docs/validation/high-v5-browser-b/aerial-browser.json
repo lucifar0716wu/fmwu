@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "seed": 17142,
+    "goal": 1724.0999999995274,
+    "scorer": "Christos Tzolis",
+    "beforeEnd": 0.9999999999990905,
+    "runner": 10,
+    "marker": 23,
+    "keeper": 18,
+    "x": 98.30034751771018,
+    "y": 35.93850455619395,
+    "seconds": 0.6477184404116088,
+    "t": 1723.0999999995283,
+    "z": 5.175537635814088
+  },
+  "portrait": {
+    "counts": [
+      29,
+      29,
+      31
+    ],
+    "caption": "28:44 · Tzolis · 阿森纳",
+    "remaining": 0.999999999999095,
+    "clock": "29:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "contact": {
+    "counts": [
+      0,
+      0,
+      0
+    ],
+    "caption": "28:44 · Tzolis · 阿森纳",
+    "remaining": 0.04999999999995497,
+    "clock": "29:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "again": {
+    "counts": [
+      29,
+      29,
+      31
+    ],
+    "caption": "28:44 · Tzolis · 阿森纳",
+    "remaining": 0.999999999999095,
+    "clock": "29:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "landscape": {
+    "counts": [
+      27,
+      28,
+      34
+    ],
+    "caption": "28:44 · Tzolis · 阿森纳",
+    "remaining": 0.999999999999095,
+    "clock": "29:04",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "overview": {
+    "counts": [
+      28,
+      29,
+      32
+    ],
+    "caption": "28:44 · Tzolis · 阿森纳",
+    "remaining": 0.999999999999095,
+    "clock": "29:04",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "files": [
+    "docs\\validation\\high-v5-browser-b\\aerial-portrait.png",
+    "docs\\validation\\high-v5-browser-b\\aerial-landscape.png",
+    "docs\\validation\\high-v5-browser-b\\aerial-overview.png"
+  ]
+}

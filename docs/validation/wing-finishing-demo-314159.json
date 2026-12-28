@@ -1,0 +1,390 @@
+{
+  "matches": 500,
+  "mode": "demo",
+  "seed": 314159,
+  "params": {
+    "speedBase": 5.8,
+    "speedPerPace": 0.12,
+    "accel": 9,
+    "arriveGain": 1.6,
+    "ballSpeedFactor": 0.8,
+    "fatigueFloor": 0.78,
+    "staminaDrain": 0.000023,
+    "staminaRecover": 0.000004,
+    "looseDecel": 5,
+    "controlRadius": 0.9,
+    "kDef": 0.5,
+    "kMid": 0.5,
+    "kFwd": 0.6,
+    "pushAtt": 5,
+    "dropDef": 3,
+    "compact": 0.77,
+    "ballSideShift": 0.33,
+    "markDist": 15,
+    "markPull": 0.56,
+    "weakSideTuck": 3.2,
+    "cbCoverK": 0.6,
+    "lineCompactK": 0.5,
+    "runRate": 0.023,
+    "counterDur": 5,
+    "counterRunK": 2,
+    "counterProgK": 1.42,
+    "counterThinkK": 0.84,
+    "runWideRate": 0.004,
+    "runBoxRate": 0.003,
+    "dropRate": 0.005,
+    "runThirdRate": 0.002,
+    "runFarRate": 0.005,
+    "cutInsideRate": 0.35,
+    "injuryRate": 0.012,
+    "injurySevereRate": 0.45,
+    "offsideDelay": 1.1,
+    "advantageRate": 0.1,
+    "lowCrossRate": 0.35,
+    "gkLongRate": 0.38,
+    "passBase": 0.93,
+    "passDistSlope": 0.0035,
+    "passSkill": 0.1,
+    "recvSkill": 0.05,
+    "passPressClose": 0.12,
+    "passPressNear": 0.05,
+    "recvTight": 0.15,
+    "recvNear": 0.06,
+    "laneTight": 0.22,
+    "laneNear": 0.08,
+    "loftPenalty": 0.1,
+    "fatigueErr": 0.08,
+    "passSpeed": 12.4,
+    "passTemp": 0.041,
+    "wideErr": 0.48,
+    "recvStretch": 1.4,
+    "arriveMateBase": 0.72,
+    "arrivalDistanceK": 0.1,
+    "laneCutBase": 0.22,
+    "airCutBase": 0.12,
+    "progW": 0.87,
+    "channelBiasStrength": 0.5,
+    "xgW": 1.2,
+    "engageDist": 15,
+    "offsideAvoid": 0.64,
+    "crossBoost": 0.15,
+    "thinkMin": 1.42,
+    "thinkMax": 2.8,
+    "dribbleW": 0.796,
+    "dribbleProg": 0.14,
+    "dribbleSkillK": 0.6,
+    "dribbleRoleK": 0.18,
+    "dribbleZoneK": 0.85,
+    "clearProb": 0.5,
+    "pressureDist": 4.5,
+    "miscontrolRate": 0.05,
+    "shootRange": 30,
+    "shootThresh": 0.144,
+    "shootPressBonus": 0.2,
+    "longShotRange": 30,
+    "longShotRate": 0.006,
+    "shootCrowd": 0.2,
+    "sightDist": 12,
+    "sightLane": 1.5,
+    "xgFree": 0.24,
+    "xgDecay": 0.032,
+    "xgAngleNorm": 0.643,
+    "xgAngleMax": 1.64,
+    "xgPressured": 0.67,
+    "xgHeader": 0.53,
+    "xgFkBase": 0.09,
+    "xgFkSlope": 0.0045,
+    "xgPenalty": 0.78,
+    "xgFinishing": 0.12,
+    "conversionK": 0.95,
+    "blockRadius": 2,
+    "blockBase": 0.14,
+    "blockPer": 0.09,
+    "blockMax": 0.7,
+    "otClose": 0.57,
+    "otMid": 0.45,
+    "otFar": 0.34,
+    "shotSpeed": 27,
+    "parryRate": 0.46,
+    "blockOut": 0.62,
+    "deflectOut": 0.245,
+    "tackleRange": 1.38,
+    "tackleCooldown": 2.6,
+    "tackleBase": 0.58,
+    "tackleSkill": 0.35,
+    "tackleBehind": 0.15,
+    "tackleFront": 0.05,
+    "tackleClean": 0.75,
+    "tackleTry": 0.0082,
+    "tackleBox": 0.06,
+    "foulRate": 0.211,
+    "foulBehindBonus": 0.8,
+    "yellowRate": 0.133,
+    "secondYellowK": 0.1,
+    "redRate": 0.0025,
+    "penFoulRate": 0.062,
+    "cornerHeader": 0.29,
+    "crossHeader": 0.33,
+    "boxMarkGap": 1.7,
+    "fkShoot": 0.45,
+    "fkCross": 0.55,
+    "clearOut": 0.164,
+    "goalPause": 20,
+    "halfPause": 5,
+    "throwinPause": 24,
+    "cornerPause": 29,
+    "goalkickPause": 34,
+    "freekickPause": 31,
+    "penaltyPause": 35,
+    "kickoffPause": 12,
+    "logPasses": false,
+    "gameStateK": 0,
+    "drawHoldMin": 10,
+    "drawHoldK": 1.12,
+    "aiProtectMinute": 60,
+    "aiChaseK": 0.4,
+    "aiLeadK": 0.35,
+    "homeAdv": 0.035,
+    "homeShotK": 0.02
+  },
+  "groups": {
+    "all": {
+      "shots": 27.55,
+      "goals": 3.246,
+      "xg": 3.0431,
+      "expected": 3.0533,
+      "blocked": 6.698,
+      "onTarget": 9.7,
+      "keeper": 14.6314,
+      "finishing": 14.1338,
+      "actualMinusExpected": {
+        "delta": 0.1927,
+        "ci95": [
+          0.044,
+          0.3414
+        ]
+      }
+    },
+    "open11to16": {
+      "shots": 3.234,
+      "goals": 0.262,
+      "xg": 0.2292,
+      "expected": 0.2297,
+      "blocked": 1.028,
+      "onTarget": 0.918,
+      "keeper": 14.6166,
+      "finishing": 14.705,
+      "actualMinusExpected": {
+        "delta": 0.0323,
+        "ci95": [
+          -0.0078,
+          0.0724
+        ]
+      }
+    },
+    "away": {
+      "shots": 13.79,
+      "goals": 1.602,
+      "xg": 1.5172,
+      "expected": 1.4973,
+      "blocked": 3.468,
+      "onTarget": 4.794,
+      "keeper": 14.6506,
+      "finishing": 14.1227,
+      "actualMinusExpected": {
+        "delta": 0.1047,
+        "ci95": [
+          -0.0029,
+          0.2124
+        ]
+      }
+    },
+    "05to12": {
+      "shots": 12.88,
+      "goals": 1.078,
+      "xg": 1.0156,
+      "expected": 1.01,
+      "blocked": 3.13,
+      "onTarget": 4.382,
+      "keeper": 14.6492,
+      "finishing": 13.5005,
+      "actualMinusExpected": {
+        "delta": 0.068,
+        "ci95": [
+          -0.0196,
+          0.1555
+        ]
+      }
+    },
+    "open0to6": {
+      "shots": 3.892,
+      "goals": 0.798,
+      "xg": 0.7572,
+      "expected": 0.7598,
+      "blocked": 1.078,
+      "onTarget": 1.496,
+      "keeper": 14.6208,
+      "finishing": 14.7153,
+      "actualMinusExpected": {
+        "delta": 0.0382,
+        "ci95": [
+          -0.0358,
+          0.1121
+        ]
+      }
+    },
+    "home": {
+      "shots": 13.76,
+      "goals": 1.644,
+      "xg": 1.5259,
+      "expected": 1.556,
+      "blocked": 3.23,
+      "onTarget": 4.906,
+      "keeper": 14.6122,
+      "finishing": 14.1449,
+      "actualMinusExpected": {
+        "delta": 0.088,
+        "ci95": [
+          -0.0099,
+          0.1858
+        ]
+      }
+    },
+    "12to25": {
+      "shots": 9.81,
+      "goals": 1.73,
+      "xg": 1.6314,
+      "expected": 1.6401,
+      "blocked": 2.83,
+      "onTarget": 3.68,
+      "keeper": 14.5876,
+      "finishing": 14.7633,
+      "actualMinusExpected": {
+        "delta": 0.0899,
+        "ci95": [
+          -0.0217,
+          0.2016
+        ]
+      }
+    },
+    "under05": {
+      "shots": 4.45,
+      "goals": 0.19,
+      "xg": 0.1583,
+      "expected": 0.1588,
+      "blocked": 0.734,
+      "onTarget": 1.31,
+      "keeper": 14.6876,
+      "finishing": 14.5213,
+      "actualMinusExpected": {
+        "delta": 0.0312,
+        "ci95": [
+          -0.0059,
+          0.0682
+        ]
+      }
+    },
+    "open6to11": {
+      "shots": 9.264,
+      "goals": 1.356,
+      "xg": 1.2386,
+      "expected": 1.2455,
+      "blocked": 2.806,
+      "onTarget": 3.426,
+      "keeper": 14.6008,
+      "finishing": 14.7802,
+      "actualMinusExpected": {
+        "delta": 0.1105,
+        "ci95": [
+          0.0223,
+          0.1987
+        ]
+      }
+    },
+    "freekick": {
+      "shots": 1.732,
+      "goals": 0.11,
+      "xg": 0.102,
+      "expected": 0.104,
+      "blocked": 0.61,
+      "onTarget": 0.43,
+      "keeper": 14.6582,
+      "finishing": 11.2575,
+      "actualMinusExpected": {
+        "delta": 0.006,
+        "ci95": [
+          -0.0218,
+          0.0337
+        ]
+      }
+    },
+    "open16plus": {
+      "shots": 2.616,
+      "goals": 0.096,
+      "xg": 0.0927,
+      "expected": 0.0927,
+      "blocked": 0.722,
+      "onTarget": 0.648,
+      "keeper": 14.7309,
+      "finishing": 14.4083,
+      "actualMinusExpected": {
+        "delta": 0.0033,
+        "ci95": [
+          -0.0238,
+          0.0304
+        ]
+      }
+    },
+    "header": {
+      "shots": 6.58,
+      "goals": 0.428,
+      "xg": 0.4424,
+      "expected": 0.4328,
+      "blocked": 0.454,
+      "onTarget": 2.558,
+      "keeper": 14.6471,
+      "finishing": 13.1851,
+      "actualMinusExpected": {
+        "delta": -0.0048,
+        "ci95": [
+          -0.0579,
+          0.0482
+        ]
+      }
+    },
+    "over25": {
+      "shots": 0.41,
+      "goals": 0.248,
+      "xg": 0.2377,
+      "expected": 0.2444,
+      "blocked": 0.004,
+      "onTarget": 0.328,
+      "keeper": 14.5122,
+      "finishing": 14.761,
+      "actualMinusExpected": {
+        "delta": 0.0036,
+        "ci95": [
+          -0.019,
+          0.0263
+        ]
+      }
+    },
+    "penalty": {
+      "shots": 0.232,
+      "goals": 0.196,
+      "xg": 0.181,
+      "expected": 0.1887,
+      "blocked": 0,
+      "onTarget": 0.224,
+      "keeper": 14.4741,
+      "finishing": 15.8879,
+      "actualMinusExpected": {
+        "delta": 0.0073,
+        "ci95": [
+          -0.009,
+          0.0236
+        ]
+      }
+    }
+  }
+}

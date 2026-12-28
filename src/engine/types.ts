@@ -9,8 +9,10 @@ export type TacticRoleId =
   | 'GKS'
   | 'CB'
   | 'CB_BALL'
+  | 'WCB'
   | 'FB'
   | 'WB'
+  | 'IWB'
   | 'DM'
   | 'DLP'
   | 'CM'
@@ -49,7 +51,7 @@ export interface RoleMods {
   shootThresh: number;
 }
 
-/** 球队指令：基础 6 项 + FM26 风格的阶段化指令（全部 0..1，0.5 为均衡/复现旧行为） */
+/** 球队指令。心态为 -2 至 2，其余指令为 0 至 1，0.5 为均衡。 */
 export interface Tactics {
   /** -2 死守 … +2 压上 */
   mentality: number;
@@ -113,6 +115,8 @@ export type EventType =
   | 'card'
   | 'offside'
   | 'interception'
+  | 'receptionDuel'
+  | 'recovery'
   | 'clearance'
   | 'sub'
   | 'tactic'
@@ -122,7 +126,7 @@ export type EventType =
   | 'half'
   | 'full';
 
-export type IntentKind = '' | 'receive' | 'intercept' | 'run' | 'drop' | 'third' | 'far' | 'dive' | 'box' | 'wall' | 'celebrate';
+export type IntentKind = '' | 'receive' | 'intercept' | 'run' | 'overlap' | 'drop' | 'third' | 'far' | 'dive' | 'box' | 'wall' | 'celebrate';
 
 /** 属性 1..20 */
 export interface Attributes {
@@ -220,6 +224,8 @@ export interface Team {
   strength: number;
   players: PlayerDef[];
   subs: PlayerDef[];
+  /** 只用于赛前挑选比赛名单，不进入球场或临场可换人名单。 */
+  reserves?: PlayerDef[];
 }
 
 export interface PlayerStats {
@@ -234,9 +240,13 @@ export interface PlayerStats {
   xg: number;
   passes: number;
   passesOk: number;
+  passMetres: number;
+  progressivePasses: number;
   keyPasses: number;
   tackles: number;
   interceptions: number;
+  receptionDuelsWon: number;
+  recoveries: number;
   clearances: number;
   saves: number;
   fouls: number;
@@ -276,6 +286,10 @@ export interface Player extends PlayerDef {
   needsReplacement?: boolean;
   /** 当前角色和职责换算出的引擎修正（默认角色/职责为全 0） */
   roleMods: RoleMods;
+  /** 跑动者接到套边传球后，短时间内的传中或倒三角才记入本次配合。 */
+  overlapUntil?: number;
+  /** 回做意图仅在这次支点接球时有效。 */
+  link?: { runner: number; expires: number; from: number };
   intentKind: IntentKind;
   intentX: number;
   intentY: number;
@@ -284,6 +298,8 @@ export interface Player extends PlayerDef {
   tackleReady: number;
   isPresser: boolean;
   isCover: boolean;
+  /** Player tracked away from the ball this tick, or -1 when holding shape. */
+  markId: number;
   st: PlayerStats;
 }
 
@@ -297,6 +313,13 @@ export interface ShotInfo {
 }
 
 export interface Flight {
+  /** 高球飞行期间固定争顶人。外侧球员绕到先占位者身旁争顶。 */
+  duel?: {
+    runner: number; marker: number; runnerStart: number; markerStart: number;
+    outside: number; dx: number; dy: number;
+  };
+  /** 同一记身后球只争一次。记录出击和实际到达时间，供落点与飞行中共用。 */
+  sweep?: { keeper: number; started: number; arrived?: number; result?: 'clear'|'won'|'miss' };
   kind: 'ground' | 'air';
   t0: number;
   T: number;
@@ -312,6 +335,8 @@ export interface Flight {
   passKind: PassKind | '';
   from: number;
   to: number;
+  /** 传球出脚时保存接应路线，接球者的跑动意图随后会切换到 receive。 */
+  route?: 'overlap' | 'layoff' | 'drop' | 'far' | 'third';
   /** 传球时接球人处于越位位置 */
   flagged: boolean;
   /** 传球失误：到位但停不住 */
@@ -346,6 +371,7 @@ export interface Restart {
 
 export interface MatchTimelinePoint {
   minute: number;
+  elapsed: number;
   score: [number, number];
   xg: [number, number];
   shots: [number, number];
@@ -360,12 +386,26 @@ export interface TeamStats {
   switches: number;
   backPasses: number;
   cutbacks: number;
+  crosses: number;
+  overlapRuns: number;
+  overlapTargets: number;
+  overlapReceives: number;
+  overlapDeliveries: number;
+  farTargets: number;
+  farFinishes: number;
+  targetReceives: number;
+  thirdManRuns: number;
+  layoffAttempts: number;
+  layoffCompletions: number;
   pressTicks: number;
   highPressTicks: number;
   lineSum: number;
   lineSamples: number;
   highWins: number;
+  counterWindows: number;
+  regainsInBuildUp: number;
   counters: number;
+  counterShots: number;
   duelAttempts: number;
   goals: number;
   /** 球队平均评分的累计值 */
@@ -384,9 +424,21 @@ export interface TeamStats {
   passesOk: number;
   tackles: number;
   interceptions: number;
+  receptionDuelsWon: number;
+  recoveries: number;
   clearances: number;
   saves: number;
   penalties: number;
+}
+
+/** Freeze player positions in the attacking team's coordinates, independent of later substitutions. */
+export interface ShotFrame {
+  players: { id: number; u: number; w: number; keeper: boolean; attacking: boolean }[];
+  screens: number;
+  blocker: number;
+  provider: number;
+  nearest: number;
+  ballHeight: number;
 }
 
 export interface MatchEvent {
@@ -408,9 +460,23 @@ export interface MatchEvent {
   attackW?: number;
   changes?: string[];
   shotKind?: ShotKind;
+  /** Role at the moment of the shot, before later substitutions or formation changes. */
+  shotGroup?: RoleGroupId;
+  /** Attacking possession at the instant of the attempt, including same-tick turnovers. */
+  shotChain?: number;
+  shotFrame?: ShotFrame;
   result?: ShotResult;
   attackDir?: number;
   oneOnOne?: boolean;
+  /** 结算前的进球概率，含射手和门将能力。纯机会质量留在 xg。 */
+  goalProbability?: number;
+  /** 起脚时的门将位置和不计门将失位的机会质量，供录像、分析和批量诊断使用。 */
+  positionXg?: number;
+  keeperExposure?: number;
+  keeperGap?: number;
+  keeperDepth?: number;
+  keeperBeaten?: boolean;
+  keeperRecovering?: boolean;
 }
 
 export interface RNGLike {
@@ -453,6 +519,11 @@ export interface MatchState {
   clock: number;
   half: 1 | 2;
   halfStartT: number;
+  /** 中场实际暂停时长。停止的时钟不算在战术窗口内。 */
+  halfBreak: number;
+  matchTicks: number;
+  /** 活球段按持球队记录，死球时间在相邻段之间自然留空。 */
+  possessionRuns: {startTick:number;endTick:number;side:Side}[];
   halfEndClock: number;
   /** 上下半场补时（分钟） */
   added: [number, number];
@@ -482,6 +553,7 @@ export interface MatchState {
   nextKickoff: Side;
   firstKick: Side;
   /** 反击窗口截止时间（s.t），0 表示没有反击 */
+  transition?: {side:Side;u:number;at:number;advanced:boolean;shot:boolean};
   counterUntil: [number, number];
   lostAt: [number, number];
   /** 各位置线的阵型平均深度 [GK, DEF, MID, FWD] */
@@ -513,6 +585,9 @@ export interface MatchState {
   /** 画面需要硬切（球员瞬移）时置 true，由渲染层消费 */
   cut: boolean;
   timeline: MatchTimelinePoint[];
+  processSamples: import('./process').ProcessSample[];
+  /** 每秒采集活球站位，球员下场后保留实际角色和职责。 */
+  activity: import('./activity').ActivityLog;
   done: boolean;
 }
 
@@ -606,6 +681,8 @@ export interface Params {
   recvStretch: number;
   /** 到位时攻方与守方争抢，攻方的基础胜率 */
   arriveMateBase: number;
+  /** 争抢中接球人相对落点的距离优势，每米增加的控制概率。 */
+  arrivalDistanceK: number;
   /** 传球途中被断的基础概率（地面 / 高空） */
   laneCutBase: number;
   airCutBase: number;
@@ -722,6 +799,9 @@ export interface Params {
   drawHoldK: number;
   /** AI 开始用领先心态控节奏的比赛分钟，默认 60′ */
   aiProtectMinute: number;
+  /** 相对初始战术应用追分和控场指令的幅度，1 为全量。 */
+  aiChaseK: number;
+  aiLeadK: number;
   /** 主场终结修正，点球除外，不改变机会 xG */
   homeAdv: number;
   /** 主队（side 0）射门门槛的折扣，0.1 = 主队起脚的 xG 门槛低 10%（真实数据里主队射门数也更多） */

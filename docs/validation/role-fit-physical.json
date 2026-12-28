@@ -1,0 +1,12 @@
+{
+  "clubs": 96,
+  "shapes": 384,
+  "firstEleven": 4224,
+  "missing": 0,
+  "reservePads": 0,
+  "crossLineAssignments": 262,
+  "goalkeeperChanged": 12,
+  "meanKeepingBefore": 12.916666666666666,
+  "meanKeepingAfter": 13.03125,
+  "exhaustiveAssignments": 96
+}

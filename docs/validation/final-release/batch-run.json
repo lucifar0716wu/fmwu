@@ -1,0 +1,163 @@
+{
+  "stage": "batch",
+  "tag": "final-release",
+  "state": "passed",
+  "revision": {
+    "engine": "8d19b4e28e3d7f70de3046175f112a41568e344bd8b7b4fb0ecd03e44c185cf8",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "e62f4ac6d29cd2d2fd9e480a2af5bdb1a3396094caff41264c7fe65291a191b0"
+  },
+  "node": "v24.14.0",
+  "workers": 4,
+  "results": [
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "2026",
+        "docs\\validation\\final-release\\demo-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 313.59
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\final-release\\real-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 426.79
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "2026",
+        "docs\\validation\\final-release\\ui-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 436.81
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "8675309",
+        "docs\\validation\\final-release\\demo-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 281.49
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "8675309",
+        "docs\\validation\\final-release\\real-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 425.84
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "8675309",
+        "docs\\validation\\final-release\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 455.34
+    },
+    {
+      "command": "distribution-check",
+      "args": [
+        "docs\\validation\\final-release\\distribution.json",
+        "docs\\validation\\final-release\\demo-2026-500.json",
+        "docs\\validation\\final-release\\real-2026-500.json",
+        "docs\\validation\\final-release\\ui-2026-500.json",
+        "docs\\validation\\final-release\\demo-8675309-500.json",
+        "docs\\validation\\final-release\\real-8675309-500.json",
+        "docs\\validation\\final-release\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 0.51
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\final-release\\keeper-demo.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 42.5
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\final-release\\coverage-demo.json"
+      ],
+      "ok": true,
+      "seconds": 40.56
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\final-release\\keeper-real.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 62.29
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\final-release\\coverage-real.json"
+      ],
+      "ok": true,
+      "seconds": 62.8
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\final-release\\keeper-ui.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 61.88
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\final-release\\coverage-ui.json"
+      ],
+      "ok": true,
+      "seconds": 61.38
+    }
+  ]
+}

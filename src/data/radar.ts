@@ -27,6 +27,10 @@ export interface RadarProfile {
   id: string;
   name: string;
   pos: RadarPos;
+  /** 可选的官方阵容位置覆盖。原始来源位置保留给能力映射使用。 */
+  selectionPos?: RadarPos;
+  /** selectionPos 的来源，例如 PL 2026/27 official squad。 */
+  selectionPosSource?: string;
   team: string;
   /** 所属联赛标识（EPL / LALIGA / SERIEA / BUNDESLIGA / LIGUE1） */
   league?: string;
@@ -66,7 +70,22 @@ export function profileAverage(p: RadarProfile): number {
 }
 
 /** 数据源接口：UI 只通过它取五维图 */
+export interface RosterReview {
+  season:string;
+  built:string;
+  teams:Record<string,{date:string;total:number;matched:number;pending:string[]}>;
+}
+
+export interface RadarBundle {
+  source?: string;
+  players: RadarProfile[];
+  extras?: Record<string, Record<string,number>>;
+  rosterReview?: RosterReview;
+  leagueSupplement?: {season:string;built:string;players:RadarProfile[]};
+}
+
 export interface RadarSource {
+  readonly rosterReview?: RosterReview;
   readonly name: string;
   all(): RadarProfile[];
   byId(id: string): RadarProfile | undefined;
@@ -82,7 +101,7 @@ export class MemoryRadarSource implements RadarSource {
   private readonly index = new Map<string, RadarProfile>();
   private readonly extras: Record<string, Record<string, number>>;
 
-  constructor(list: RadarProfile[], name = 'memory', extras: Record<string, Record<string, number>> = {}) {
+  constructor(list: RadarProfile[], name = 'memory', extras: Record<string, Record<string, number>> = {}, readonly rosterReview?: RosterReview) {
     this.name = name;
     this.list = list;
     this.extras = extras;
@@ -114,17 +133,32 @@ export class MemoryRadarSource implements RadarSource {
  * 从打包好的 JSON 载入。JSON 形状：{ source, players: RadarProfile[], extras? }。
  * 载入失败（文件不存在等）返回 null，调用方应当回退到虚构球员，而不是抛错。
  */
+export function sourceFromBundle(data:RadarBundle):MemoryRadarSource {
+  const supplement=data.leagueSupplement;
+  const list=data.players.slice();
+  if(supplement && data.rosterReview && supplement.season===data.rosterReview.season &&
+     supplement.built===data.rosterReview.built && Array.isArray(supplement.players)) {
+    const known=new Set(list.map(p=>p.id));
+    const teams=new Map(list.map(p=>[p.team,p.league]));
+    for(const p of supplement.players) {
+      if(!p || p.source!=='league-estimate'||!p.league||teams.get(p.team)!==p.league ||
+        !p.id?.startsWith('league:'+p.league+':')||known.has(p.id)||!p.name?.trim()||
+        !['G','D','M','F'].includes(p.pos)||!Array.isArray(p.axes)||p.axes.length!==5||
+        p.axes.some(a=>!a||!Number.isFinite(a.value)||a.value<0||a.value>100))continue;
+      known.add(p.id);
+      list.push(p);
+    }
+  }
+  return new MemoryRadarSource(list,data.source??'json',data.extras??{},data.rosterReview);
+}
+
 export async function loadRadarJson(url: string): Promise<RadarSource | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      source?: string;
-      players?: RadarProfile[];
-      extras?: Record<string, Record<string, number>>;
-    };
+    const data = (await res.json()) as RadarBundle;
     if (!data || !Array.isArray(data.players)) return null;
-    return new MemoryRadarSource(data.players, data.source ?? 'json', data.extras ?? {});
+    return sourceFromBundle(data);
   } catch {
     return null;
   }

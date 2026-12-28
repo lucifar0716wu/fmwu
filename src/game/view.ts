@@ -1,5 +1,28 @@
 import type { MatchState } from '../engine/types';
 
+/** A snapshot of the participants and the time remaining, without retaining
+ * the mutable flight. Replays must keep their own cue even after a substitution. */
+export interface AerialCue {
+  runner: number;
+  marker: number;
+  keeper: number;
+  x: number;
+  y: number;
+  seconds: number;
+}
+
+export function aerialCue(s: MatchState): AerialCue | undefined {
+  const flight = s.ball.flight;
+  if (s.phase !== 'play' || s.ball.mode !== 'flight' || flight?.action !== 'header' || !flight.duel) return;
+  const seconds = flight.t0 + flight.T - s.t;
+  if (seconds < 0 || seconds > 1.25) return;
+  const {runner, marker} = flight.duel;
+  const crossingSide = s.players[flight.from].side;
+  const keeper = s.players.find(p => p.onPitch && p.side !== crossingSide && p.role === 'GK' &&
+    Math.hypot(p.tx - flight.x1, p.ty - flight.y1) < .05 && p.stun <= s.t && p.noBallUntil <= s.t);
+  return {runner, marker, keeper:keeper?.id ?? -1, x:flight.x1, y:flight.y1, seconds};
+}
+
 /**
  * 渲染插值缓冲。
  *
@@ -16,6 +39,8 @@ export const view = {
   /** 上一步的位置 */
   px: new Float32Array(0),
   py: new Float32Array(0),
+  angle: new Float32Array(0),
+  previousAngle: new Float32Array(0),
   /** 上一步时是否在场上（没上过场的球员上一帧位置是脏的，不拿来插值） */
   on: new Uint8Array(0),
   bx: 0,
@@ -32,11 +57,23 @@ function alloc(n: number): void {
   view.y = new Float32Array(n);
   view.px = new Float32Array(n);
   view.py = new Float32Array(n);
+  view.angle = new Float32Array(n);
+  view.previousAngle = new Float32Array(n);
   view.on = new Uint8Array(n);
 }
 
 function ensure(s: MatchState): void {
   if (view.n !== s.players.length) alloc(s.players.length);
+}
+
+/** 只做显示插值。低速时保留最后朝向，运动时沿短弧转身。 */
+export function facingAngle(vx: number, vy: number, previous: number): number {
+  return vx * vx + vy * vy > .16 ? Math.atan2(vy, vx) : previous;
+}
+
+export function turnAngle(a: number, b: number, fraction: number): number {
+  const delta = b - a;
+  return a + Math.atan2(Math.sin(delta), Math.cos(delta)) * fraction;
 }
 
 /** 换了一场比赛：丢掉旧缓冲 */
@@ -55,6 +92,7 @@ export function resync(s: MatchState): void {
     const p = players[i];
     x[i] = px[i] = p.x;
     y[i] = py[i] = p.y;
+    view.angle[i] = view.previousAngle[i] = facingAngle(p.vx, p.vy, s.dir[p.side] > 0 ? 0 : Math.PI);
     on[i] = p.onPitch && !p.sentOff ? 1 : 0;
   }
   const b = s.ball;
@@ -68,6 +106,7 @@ export function resync(s: MatchState): void {
 export function markPrev(): void {
   view.px.set(view.x);
   view.py.set(view.y);
+  view.previousAngle.set(view.angle);
   view.bpx = view.bx;
   view.bpy = view.by;
   view.bpz = view.bz;
@@ -84,7 +123,9 @@ export function commit(s: MatchState): void {
     const jump = Math.abs(p.x - x[i]) + Math.abs(p.y - y[i]) > 2.5;
     x[i] = p.x;
     y[i] = p.y;
+    view.angle[i] = facingAngle(p.vx, p.vy, view.previousAngle[i]);
     if (jump || !on[i] || !vis) {
+      view.angle[i] = view.previousAngle[i] = facingAngle(p.vx, p.vy, s.dir[p.side] > 0 ? 0 : Math.PI);
       px[i] = p.x;
       py[i] = p.y;
     }

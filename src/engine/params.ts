@@ -65,6 +65,7 @@ export const DEFAULT_PARAMS: Params = {
   wideErr: 0.48,
   recvStretch: 1.4,
   arriveMateBase: 0.72,
+  arrivalDistanceK: 0.1,
   laneCutBase: 0.22,
   airCutBase: 0.12,
   progW: 0.87,
@@ -90,7 +91,7 @@ export const DEFAULT_PARAMS: Params = {
   // 射门
   shootRange: 30,
   // 在机会选择中使用连续曲线，门槛表示中性情况下的起脚偏好。
-  shootThresh: 0.139,
+  shootThresh: 0.144,
   shootPressBonus: 0.2,
   longShotRange: 30,
   longShotRate: 0.006,
@@ -107,7 +108,8 @@ export const DEFAULT_PARAMS: Params = {
   xgFkSlope: 0.0045,
   xgPenalty: 0.78,
   xgFinishing: 0.12,
-  conversionK: 1,
+  // 非点球统一基准。逐球统计中，射手、门将和主场修正合计平均上移约 4%–5%。
+  conversionK: 0.95,
   blockRadius: 2,
   blockBase: 0.14,
   blockPer: 0.09,
@@ -164,6 +166,8 @@ export const DEFAULT_PARAMS: Params = {
   drawHoldMin: 10,
   drawHoldK: 1.12,
   aiProtectMinute: 60,
+  aiChaseK: 0.4,
+  aiLeadK: 0.35,
   homeAdv: 0.035,
   /** 主队射门门槛的折扣：0.1 表示主队更容易起脚（真实数据里主队射门也多） */
   homeShotK: 0.02,

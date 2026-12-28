@@ -1,0 +1,307 @@
+{
+  "origin": "http://127.0.0.1:8901",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "matchSeed": 20261224,
+  "manual": {
+    "prev": 0,
+    "team": "阿森纳",
+    "time": "04:45",
+    "after": 1,
+    "frozen": true,
+    "process": {
+      "count": 12,
+      "over": false,
+      "content": "查看传球、逼抢、防线和反击变化\n比赛数据\t调整前\t调整后\n传球次数\t20\t26\n平均传球距离\t21.4 米\t18.3 米\n传向边路\t50%\t19%\n高位逼抢占比\t4%\t12%\n后卫距本方球门\t30.5 米\t36.0 米\n前场夺回球权\t0\t0\n套边启动\t1\t2\n套边接球\t0\t0\n传中\t2\t1\n倒三角传球\t0\t0\n反击推进\t1\t2\n反击射门\t1\t0\n\n传向边路按传球次数计算，高位逼抢按逼抢时间计算。中后场夺回球权后，8 秒内带球或接球推进至少 20 米并进入前场三区，计一次反击推进。该次控球在夺回后 15 秒内完成射门，计一次反击射门。没有样本时显示 —。"
+    },
+    "feedback": "战术反馈\n近 4.8 分钟\n指标\t当前时段\n传球次数\t20\n平均传球距离\t21.4 米\n传向边路\t50%\n高位逼抢占比\t4%\n后卫距本方球门\t30.5 米\n前场夺回球权\t0\n套边启动\t1\n套边接球\t0\n传中\t2\n倒三角传球\t0\n反击推进\t1\n反击射门\t1\n\n前后各满 4 分钟可比较最近一次调整。 传向边路按传球次数计算，高位逼抢按逼抢时间计算。各项按发生时刻计数，暂无样本时显示 —。",
+    "logged": true
+  },
+  "injury": {
+    "name": "9 号 Noni Madueke 已伤退",
+    "count": 6,
+    "chosen": "17 · Max Dowman",
+    "before": 0,
+    "clock": "12:25",
+    "players": "场上阵型（10）",
+    "paused": true,
+    "hit": true,
+    "x": 195,
+    "y": 671.265625,
+    "after": {
+      "used": 1,
+      "clock": "12:25",
+      "players": 11,
+      "incoming": "Max Dowman",
+      "inLineup": true,
+      "overflow": false
+    },
+    "firstShown": "12:25",
+    "seed": 90,
+    "resumed": "仅进球"
+  },
+  "viewportPortrait": [
+    390,
+    844
+  ],
+  "setup": {
+    "title": "比赛日 · FM",
+    "viewport": [
+      390,
+      844
+    ],
+    "body": [
+      390,
+      844
+    ],
+    "text": "比赛日\n16项属性说明\n\n已载入 96 支真实球队（2026/27 五大联赛），也可以用演示球队。\n\n能力资料 2026-12-17 · 名单核对情况\n1\n选择球队\n2\n阵型与首发\n3\n确认开赛\n主场\n阿森纳\nARS\n英超\n西甲\n意甲\n德甲\n法甲\n演示\n阿森纳\n阿斯顿维拉\n伯恩茅斯\n布伦特福德\n布莱顿\n切尔西\n同队\n考文垂\n水晶宫\n埃弗顿\n富勒姆\n赫尔城\n伊"
+  },
+  "matchPortrait": {
+    "score": "0\n:\n0",
+    "canvas": [
+      [
+        390,
+        255
+      ],
+      [
+        390,
+        255
+      ]
+    ],
+    "overflow": false
+  },
+  "matchLandscape": {
+    "viewport": [
+      844,
+      390
+    ],
+    "canvas": [
+      [
+        540,
+        250
+      ],
+      [
+        540,
+        250
+      ]
+    ],
+    "overflow": false
+  },
+  "modeChecks": [
+    {
+      "label": "仅进球",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "关键镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "扩展镜头",
+      "active": true,
+      "disabled": false
+    },
+    {
+      "label": "完整比赛",
+      "active": true,
+      "disabled": false
+    }
+  ],
+  "retained": true,
+  "replay": {
+    "text": "已暂停 · 5′ · 1.6×\n看全景\n继续\n跳过回放",
+    "width": 328,
+    "clock": "04:45",
+    "scrub": {
+      "fraction": 0.6290536556603764,
+      "readout": "8.7 / 13.9 秒",
+      "clock": "04:45"
+    },
+    "cameraChecked": true,
+    "landscape": {
+      "size": [
+        844,
+        390
+      ],
+      "fits": true
+    },
+    "small": {
+      "size": [
+        320,
+        568
+      ],
+      "fits": true
+    },
+    "still": "8.7 / 13.9 秒"
+  },
+  "shotCheck": {
+    "score": [
+      1,
+      0
+    ],
+    "markers": [
+      1,
+      0
+    ],
+    "trials": [
+      20,
+      5
+    ],
+    "allDefence": true,
+    "players": 23,
+    "sheetOverflow": false,
+    "after": 3,
+    "touchPassed": true,
+    "near": {
+      "size": 12,
+      "selection": [
+        16,
+        13,
+        12
+      ],
+      "changed": true
+    },
+    "periods": {
+      "rows": 6,
+      "goals": [
+        1,
+        0
+      ],
+      "shots": [
+        20,
+        5
+      ]
+    },
+    "reviews": [
+      {
+        "id": 94,
+        "text": "查看本队 32′ 射门 · 0.19 xG",
+        "index": 0,
+        "pressed": true,
+        "detail": "32′ · Bukayo Saka · 被封堵 · xG 0.19\n6 / 20 · 运动战 · 4 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 189,
+        "text": "查看对手 58′ 射门 · 0.16 xG",
+        "index": 1,
+        "pressed": true,
+        "detail": "58′ · João Pedro · 被封堵 · xG 0.16\n4 / 5 · 运动战 · 7 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 189,
+        "text": "查看本队 58′ 射门 · 0.16 xG",
+        "index": 1,
+        "pressed": true,
+        "detail": "58′ · João Pedro · 被封堵 · xG 0.16\n4 / 5 · 运动战 · 7 米",
+        "visible": true,
+        "fits": true
+      },
+      {
+        "id": 94,
+        "text": "查看对手 32′ 射门 · 0.19 xG",
+        "index": 0,
+        "pressed": true,
+        "detail": "32′ · Bukayo Saka · 被封堵 · xG 0.19\n6 / 20 · 运动战 · 4 米",
+        "visible": true,
+        "fits": true
+      }
+    ]
+  },
+  "compact": {
+    "outer": false,
+    "inner": false,
+    "navigation": [
+      {
+        "section": "走势",
+        "top": 117,
+        "visible": true
+      },
+      {
+        "section": "事件",
+        "top": 117,
+        "visible": true
+      },
+      {
+        "section": "射门",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "战术",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "评分",
+        "top": 118,
+        "visible": true
+      },
+      {
+        "section": "概览",
+        "top": 72,
+        "visible": true
+      }
+    ],
+    "timeline": {
+      "rows": 12,
+      "collisions": 0
+    }
+  },
+  "pauseResumePassed": true,
+  "fullTop": {
+    "score": "ARS\n阿森纳\n1\n:\n0\n切尔西\nCHE",
+    "scroll": [
+      388,
+      388,
+      758,
+      6592
+    ],
+    "overflow": false
+  },
+  "fullBottom": {
+    "scrollTop": 6357,
+    "scrollHeight": 7115,
+    "tail": " 42′\n0 关键传球 · 16 成功传球\n6.4\n6 Moisés Caicedo 中场 · 97′\n0 关键传球 · 13 成功传球\n6.3\n8 Valentín Barco 中场 · 97′\n0 关键传球 · 23 成功传球\n6.2\n7 Cole Palmer 中场 · 55′\n0 关键传球 · 21 成功传球\n6.1\n10 João Pedro 前锋 · 97′\n4 射门 · xG 0.37\n6.0\n查看球场\n重选球队\n再来一场"
+  },
+  "landscapeFull": {
+    "viewport": [
+      844,
+      390
+    ],
+    "sheet": [
+      518,
+      349
+    ],
+    "overflow": false
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-setup.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-match.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-replay.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-wide.png",
+    "docs\\validation\\receiver-browser\\ui-revision-landscape-replay.png",
+    "docs\\validation\\receiver-browser\\ui-revision-small-replay.png",
+    "docs\\validation\\receiver-browser\\ui-live-feedback.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-tactics.png",
+    "docs\\validation\\receiver-browser\\ui-revision-landscape-match.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-fulltime.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-chart.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-shot.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-overlap.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-observations.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-reviewed.png",
+    "docs\\validation\\receiver-browser\\ui-revision-small-adjustments.png",
+    "docs\\validation\\receiver-browser\\ui-small-process.png",
+    "docs\\validation\\receiver-browser\\ui-revision-small-timeline.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-fulltime-bottom.png",
+    "docs\\validation\\receiver-browser\\ui-revision-landscape-fulltime.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-injury.png",
+    "docs\\validation\\receiver-browser\\ui-revision-mobile-replaced.png"
+  ]
+}

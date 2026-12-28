@@ -11,7 +11,7 @@ export function fmtClock(sec: number): string {
 
 /** 比赛事件时钟 → 常见的 1′–90′ 与补时分钟记法。 */
 export function fmtMatchMinute(clock: number, half: 1 | 2): string {
-  const elapsed = Math.max(0, Math.floor((clock - (half === 2 ? HALF_SEC : 0)) / 60));
+  const elapsed = Math.max(0, Math.floor((clock - (half === 2 ? HALF_SEC : 0) + 1e-6) / 60));
   const regularStart = half === 2 ? 45 : 0;
   const stoppageBase = half === 2 ? 90 : 45;
   return elapsed >= 45
@@ -19,13 +19,19 @@ export function fmtMatchMinute(clock: number, half: 1 | 2): string {
     : `${regularStart + elapsed + 1}′`;
 }
 
+/** 计时牌同时展示常规时间和实际已走过的补时。 */
+export function fmtPeriodClock(clock: number, half: 1 | 2): string {
+  const end = half * HALF_SEC;
+  return clock < end ? fmtClock(clock) : fmtClock(end) + ' +' + fmtClock(clock - end);
+}
+
 export const ROLE_LABEL: Record<Role, string> = { GK: '门将', DEF: '后卫', MID: '中场', FWD: '前锋' };
 
 /** 五维数据来源的显示名；原始 source 同时用于数据排查。 */
 export function radarSourceLabel(source: string): string {
   const labels: Record<string, string> = {
-    'attr+rating': '官方26/27属性 + 评分',
-    attr: '官方26/27属性',
+    'attr+rating': '26/27 五维资料与评分',
+    attr: '26/27 五维资料',
     fc27: 'FC27卡面',
     estimated: '位置估算',
     official: '官方',

@@ -1,0 +1,1292 @@
+{
+  "seed": 620913,
+  "mode": "real",
+  "n": 64,
+  "teams": [
+    "1. FC Köln",
+    "1. FC Union Berlin"
+  ],
+  "matches": 256,
+  "ai": false,
+  "homeAdv": 0,
+  "homeShotK": 0,
+  "note": "xgd 为己方 xG 减对手 xG。vs442 为同一副阵容与对手下改阵后的净 xG 变化。按阵容配对，分组仅作探索。",
+  "overall": [
+    {
+      "name": "4-4-2",
+      "n": 64,
+      "processes": {
+        "passes": 615.9688,
+        "accuracy": 0.8157,
+        "counters": 30.2344,
+        "poss": 0.5117,
+        "highWins": 3.4063,
+        "wide": 147.1875,
+        "crosses": 15.7344,
+        "cutbacks": 22.2656,
+        "overlaps": 31.5,
+        "wideXg": 0.1448,
+        "stXg": 0.7969,
+        "centralXg": 0.1333,
+        "header": 0.2156,
+        "one": 0.0313,
+        "perShot": 0.0921,
+        "shots": 11.9375
+      },
+      "for": 1.1268,
+      "against": 1.3102,
+      "xgd": {
+        "delta": -0.1834,
+        "ci95": [
+          -0.3637,
+          -0.0031
+        ]
+      },
+      "gd": {
+        "delta": 0.0156,
+        "ci95": [
+          -0.4391,
+          0.4703
+        ]
+      },
+      "vs442": {
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "4-3-3",
+      "n": 64,
+      "processes": {
+        "passes": 471.6094,
+        "accuracy": 0.7678,
+        "counters": 24.1406,
+        "poss": 0.5017,
+        "highWins": 2.3438,
+        "wide": 184.9219,
+        "crosses": 28.3125,
+        "cutbacks": 13.2813,
+        "overlaps": 23.8281,
+        "wideXg": 0.2533,
+        "stXg": 0.8911,
+        "centralXg": 0.07,
+        "header": 0.2777,
+        "one": 0.0469,
+        "perShot": 0.1035,
+        "shots": 11.9375
+      },
+      "for": 1.2701,
+      "against": 1.0887,
+      "xgd": {
+        "delta": 0.1814,
+        "ci95": [
+          0.0141,
+          0.3487
+        ]
+      },
+      "gd": {
+        "delta": 0.1406,
+        "ci95": [
+          -0.219,
+          0.5002
+        ]
+      },
+      "vs442": {
+        "delta": 0.3648,
+        "ci95": [
+          0.108,
+          0.6216
+        ]
+      }
+    },
+    {
+      "name": "4-2-3-1",
+      "n": 64,
+      "processes": {
+        "passes": 538.3906,
+        "accuracy": 0.7945,
+        "counters": 31.1563,
+        "poss": 0.4913,
+        "highWins": 2.625,
+        "wide": 159.4063,
+        "crosses": 14.125,
+        "cutbacks": 21.2344,
+        "overlaps": 22.1719,
+        "wideXg": 0.2184,
+        "stXg": 0.6048,
+        "centralXg": 0.2089,
+        "header": 0.2105,
+        "one": 0.0313,
+        "perShot": 0.0983,
+        "shots": 10.9844
+      },
+      "for": 1.0778,
+      "against": 1.004,
+      "xgd": {
+        "delta": 0.0738,
+        "ci95": [
+          -0.0879,
+          0.2356
+        ]
+      },
+      "gd": {
+        "delta": -0.0156,
+        "ci95": [
+          -0.4121,
+          0.3809
+        ]
+      },
+      "vs442": {
+        "delta": 0.2572,
+        "ci95": [
+          0.0074,
+          0.507
+        ]
+      }
+    },
+    {
+      "name": "3-5-2",
+      "n": 64,
+      "processes": {
+        "passes": 674.2813,
+        "accuracy": 0.8323,
+        "counters": 32.8906,
+        "poss": 0.5041,
+        "highWins": 4.6406,
+        "wide": 99.0781,
+        "crosses": 10.4844,
+        "cutbacks": 24.0156,
+        "overlaps": 13.3281,
+        "wideXg": 0.2509,
+        "stXg": 0.7897,
+        "centralXg": 0.1509,
+        "header": 0.1569,
+        "one": 0.0313,
+        "perShot": 0.0996,
+        "shots": 12.1563
+      },
+      "for": 1.2256,
+      "against": 1.1582,
+      "xgd": {
+        "delta": 0.0673,
+        "ci95": [
+          -0.1195,
+          0.2542
+        ]
+      },
+      "gd": {
+        "delta": 0.1406,
+        "ci95": [
+          -0.2543,
+          0.5356
+        ]
+      },
+      "vs442": {
+        "delta": 0.2507,
+        "ci95": [
+          0.0357,
+          0.4657
+        ]
+      }
+    }
+  ],
+  "byNative": {
+    "4-3-3": [
+      {
+        "name": "4-4-2",
+        "n": 32,
+        "processes": {
+          "passes": 611.6563,
+          "accuracy": 0.8141,
+          "counters": 29.9375,
+          "poss": 0.5054,
+          "highWins": 3.2188,
+          "wide": 143.4688,
+          "crosses": 14.4688,
+          "cutbacks": 21.2188,
+          "overlaps": 31,
+          "wideXg": 0.1431,
+          "stXg": 0.7643,
+          "centralXg": 0.1797,
+          "header": 0.1891,
+          "one": 0.0625,
+          "perShot": 0.0959,
+          "shots": 11.4688
+        },
+        "for": 1.1387,
+        "against": 1.323,
+        "xgd": {
+          "delta": -0.1843,
+          "ci95": [
+            -0.462,
+            0.0935
+          ]
+        },
+        "gd": {
+          "delta": 0.0625,
+          "ci95": [
+            -0.5142,
+            0.6392
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 32,
+        "processes": {
+          "passes": 466.6875,
+          "accuracy": 0.7624,
+          "counters": 23.9063,
+          "poss": 0.5011,
+          "highWins": 2.6563,
+          "wide": 185.1875,
+          "crosses": 28.2188,
+          "cutbacks": 12.375,
+          "overlaps": 23.7813,
+          "wideXg": 0.2828,
+          "stXg": 0.8375,
+          "centralXg": 0.094,
+          "header": 0.2847,
+          "one": 0.0938,
+          "perShot": 0.1055,
+          "shots": 11.75
+        },
+        "for": 1.2745,
+        "against": 1.151,
+        "xgd": {
+          "delta": 0.1235,
+          "ci95": [
+            -0.1216,
+            0.3686
+          ]
+        },
+        "gd": {
+          "delta": 0.125,
+          "ci95": [
+            -0.4012,
+            0.6512
+          ]
+        },
+        "vs442": {
+          "delta": 0.3077,
+          "ci95": [
+            -0.0988,
+            0.7143
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 32,
+        "processes": {
+          "passes": 538.2188,
+          "accuracy": 0.7944,
+          "counters": 31.375,
+          "poss": 0.4908,
+          "highWins": 2.75,
+          "wide": 159.5625,
+          "crosses": 14.375,
+          "cutbacks": 21.5938,
+          "overlaps": 22.9063,
+          "wideXg": 0.246,
+          "stXg": 0.6392,
+          "centralXg": 0.2313,
+          "header": 0.2306,
+          "one": 0,
+          "perShot": 0.1041,
+          "shots": 11.3125
+        },
+        "for": 1.1663,
+        "against": 0.9354,
+        "xgd": {
+          "delta": 0.2309,
+          "ci95": [
+            -0.0215,
+            0.4834
+          ]
+        },
+        "gd": {
+          "delta": 0.3125,
+          "ci95": [
+            -0.2675,
+            0.8925
+          ]
+        },
+        "vs442": {
+          "delta": 0.4152,
+          "ci95": [
+            0.0433,
+            0.7871
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 32,
+        "processes": {
+          "passes": 683.4063,
+          "accuracy": 0.8325,
+          "counters": 33.5625,
+          "poss": 0.5091,
+          "highWins": 4.3125,
+          "wide": 97.8438,
+          "crosses": 10.4063,
+          "cutbacks": 23.1563,
+          "overlaps": 13.875,
+          "wideXg": 0.2877,
+          "stXg": 0.7831,
+          "centralXg": 0.1901,
+          "header": 0.1664,
+          "one": 0,
+          "perShot": 0.0999,
+          "shots": 12.75
+        },
+        "for": 1.3069,
+        "against": 1.0611,
+        "xgd": {
+          "delta": 0.2457,
+          "ci95": [
+            -0.043,
+            0.5344
+          ]
+        },
+        "gd": {
+          "delta": 0.125,
+          "ci95": [
+            -0.502,
+            0.752
+          ]
+        },
+        "vs442": {
+          "delta": 0.43,
+          "ci95": [
+            0.1115,
+            0.7485
+          ]
+        }
+      }
+    ],
+    "4-4-2": [
+      {
+        "name": "4-4-2",
+        "n": 32,
+        "processes": {
+          "passes": 620.2813,
+          "accuracy": 0.8172,
+          "counters": 30.5313,
+          "poss": 0.518,
+          "highWins": 3.5938,
+          "wide": 150.9063,
+          "crosses": 17,
+          "cutbacks": 23.3125,
+          "overlaps": 32,
+          "wideXg": 0.1465,
+          "stXg": 0.8296,
+          "centralXg": 0.087,
+          "header": 0.2422,
+          "one": 0,
+          "perShot": 0.0882,
+          "shots": 12.4063
+        },
+        "for": 1.1148,
+        "against": 1.2973,
+        "xgd": {
+          "delta": -0.1825,
+          "ci95": [
+            -0.417,
+            0.0521
+          ]
+        },
+        "gd": {
+          "delta": -0.0313,
+          "ci95": [
+            -0.7434,
+            0.6809
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 32,
+        "processes": {
+          "passes": 476.5313,
+          "accuracy": 0.7732,
+          "counters": 24.375,
+          "poss": 0.5024,
+          "highWins": 2.0313,
+          "wide": 184.6563,
+          "crosses": 28.4063,
+          "cutbacks": 14.1875,
+          "overlaps": 23.875,
+          "wideXg": 0.2238,
+          "stXg": 0.9448,
+          "centralXg": 0.046,
+          "header": 0.2707,
+          "one": 0,
+          "perShot": 0.1015,
+          "shots": 12.125
+        },
+        "for": 1.2658,
+        "against": 1.0265,
+        "xgd": {
+          "delta": 0.2393,
+          "ci95": [
+            0.0093,
+            0.4693
+          ]
+        },
+        "gd": {
+          "delta": 0.1563,
+          "ci95": [
+            -0.3424,
+            0.6549
+          ]
+        },
+        "vs442": {
+          "delta": 0.4218,
+          "ci95": [
+            0.1025,
+            0.7412
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 32,
+        "processes": {
+          "passes": 538.5625,
+          "accuracy": 0.7947,
+          "counters": 30.9375,
+          "poss": 0.4918,
+          "highWins": 2.5,
+          "wide": 159.25,
+          "crosses": 13.875,
+          "cutbacks": 20.875,
+          "overlaps": 21.4375,
+          "wideXg": 0.1909,
+          "stXg": 0.5704,
+          "centralXg": 0.1865,
+          "header": 0.1903,
+          "one": 0.0625,
+          "perShot": 0.0925,
+          "shots": 10.6563
+        },
+        "for": 0.9892,
+        "against": 1.0725,
+        "xgd": {
+          "delta": -0.0833,
+          "ci95": [
+            -0.2743,
+            0.1077
+          ]
+        },
+        "gd": {
+          "delta": -0.3438,
+          "ci95": [
+            -0.8689,
+            0.1814
+          ]
+        },
+        "vs442": {
+          "delta": 0.0992,
+          "ci95": [
+            -0.2311,
+            0.4295
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 32,
+        "processes": {
+          "passes": 665.1563,
+          "accuracy": 0.8321,
+          "counters": 32.2188,
+          "poss": 0.4991,
+          "highWins": 4.9688,
+          "wide": 100.3125,
+          "crosses": 10.5625,
+          "cutbacks": 24.875,
+          "overlaps": 12.7813,
+          "wideXg": 0.214,
+          "stXg": 0.7963,
+          "centralXg": 0.1116,
+          "header": 0.1474,
+          "one": 0.0625,
+          "perShot": 0.0992,
+          "shots": 11.5625
+        },
+        "for": 1.1443,
+        "against": 1.2553,
+        "xgd": {
+          "delta": -0.111,
+          "ci95": [
+            -0.3362,
+            0.1141
+          ]
+        },
+        "gd": {
+          "delta": 0.1563,
+          "ci95": [
+            -0.3346,
+            0.6471
+          ]
+        },
+        "vs442": {
+          "delta": 0.0715,
+          "ci95": [
+            -0.2088,
+            0.3517
+          ]
+        }
+      }
+    ]
+  },
+  "byRival": {
+    "4-4-2": [
+      {
+        "name": "4-4-2",
+        "n": 16,
+        "processes": {
+          "passes": 625.5625,
+          "accuracy": 0.8182,
+          "counters": 37.3125,
+          "poss": 0.5054,
+          "highWins": 3.625,
+          "wide": 113.5,
+          "crosses": 14.5625,
+          "cutbacks": 21.0625,
+          "overlaps": 27.625,
+          "wideXg": 0.1445,
+          "stXg": 1.0564,
+          "centralXg": 0.2272,
+          "header": 0.2076,
+          "one": 0.125,
+          "perShot": 0.0979,
+          "shots": 15
+        },
+        "for": 1.4627,
+        "against": 1.4097,
+        "xgd": {
+          "delta": 0.053,
+          "ci95": [
+            -0.2596,
+            0.3656
+          ]
+        },
+        "gd": {
+          "delta": 0.0625,
+          "ci95": [
+            -0.8922,
+            1.0172
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 16,
+        "processes": {
+          "passes": 486.1875,
+          "accuracy": 0.7644,
+          "counters": 30.5,
+          "poss": 0.4898,
+          "highWins": 2.3125,
+          "wide": 169,
+          "crosses": 28.875,
+          "cutbacks": 9.875,
+          "overlaps": 20.9375,
+          "wideXg": 0.1539,
+          "stXg": 0.9715,
+          "centralXg": 0.0575,
+          "header": 0.2654,
+          "one": 0.0625,
+          "perShot": 0.0947,
+          "shots": 12.125
+        },
+        "for": 1.2448,
+        "against": 1.1753,
+        "xgd": {
+          "delta": 0.0695,
+          "ci95": [
+            -0.3156,
+            0.4545
+          ]
+        },
+        "gd": {
+          "delta": 0.4375,
+          "ci95": [
+            -0.4743,
+            1.3493
+          ]
+        },
+        "vs442": {
+          "delta": 0.0165,
+          "ci95": [
+            -0.568,
+            0.601
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 16,
+        "processes": {
+          "passes": 566.5,
+          "accuracy": 0.8083,
+          "counters": 33.1875,
+          "poss": 0.4969,
+          "highWins": 2.5625,
+          "wide": 149.75,
+          "crosses": 11.6875,
+          "cutbacks": 22,
+          "overlaps": 22.9375,
+          "wideXg": 0.1839,
+          "stXg": 0.6135,
+          "centralXg": 0.2725,
+          "header": 0.2324,
+          "one": 0.125,
+          "perShot": 0.0879,
+          "shots": 12.5625
+        },
+        "for": 1.1206,
+        "against": 0.9989,
+        "xgd": {
+          "delta": 0.1216,
+          "ci95": [
+            -0.1146,
+            0.3578
+          ]
+        },
+        "gd": {
+          "delta": -0.125,
+          "ci95": [
+            -1.0351,
+            0.7851
+          ]
+        },
+        "vs442": {
+          "delta": 0.0687,
+          "ci95": [
+            -0.3129,
+            0.4502
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 16,
+        "processes": {
+          "passes": 675.75,
+          "accuracy": 0.83,
+          "counters": 39.1875,
+          "poss": 0.4993,
+          "highWins": 5.3125,
+          "wide": 73.5,
+          "crosses": 9.8125,
+          "cutbacks": 25.6875,
+          "overlaps": 13.0625,
+          "wideXg": 0.2898,
+          "stXg": 1.0119,
+          "centralXg": 0.2388,
+          "header": 0.1544,
+          "one": 0,
+          "perShot": 0.1107,
+          "shots": 14.3125
+        },
+        "for": 1.5863,
+        "against": 1.0285,
+        "xgd": {
+          "delta": 0.5578,
+          "ci95": [
+            0.1734,
+            0.9422
+          ]
+        },
+        "gd": {
+          "delta": 0.6875,
+          "ci95": [
+            -0.2021,
+            1.5771
+          ]
+        },
+        "vs442": {
+          "delta": 0.5048,
+          "ci95": [
+            0.0724,
+            0.9372
+          ]
+        }
+      }
+    ],
+    "4-3-3": [
+      {
+        "name": "4-4-2",
+        "n": 16,
+        "processes": {
+          "passes": 602.4375,
+          "accuracy": 0.8184,
+          "counters": 29.6875,
+          "poss": 0.5205,
+          "highWins": 3.375,
+          "wide": 168.125,
+          "crosses": 15.5,
+          "cutbacks": 20.875,
+          "overlaps": 31.1875,
+          "wideXg": 0.1548,
+          "stXg": 0.9291,
+          "centralXg": 0.0741,
+          "header": 0.2592,
+          "one": 0,
+          "perShot": 0.0969,
+          "shots": 12.125
+        },
+        "for": 1.204,
+        "against": 1.4228,
+        "xgd": {
+          "delta": -0.2187,
+          "ci95": [
+            -0.6279,
+            0.1904
+          ]
+        },
+        "gd": {
+          "delta": -0.125,
+          "ci95": [
+            -1.1509,
+            0.9009
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 16,
+        "processes": {
+          "passes": 454.4375,
+          "accuracy": 0.7698,
+          "counters": 15.6875,
+          "poss": 0.5075,
+          "highWins": 2,
+          "wide": 195.3125,
+          "crosses": 19.625,
+          "cutbacks": 10.625,
+          "overlaps": 21.5,
+          "wideXg": 0.2234,
+          "stXg": 0.9264,
+          "centralXg": 0.051,
+          "header": 0.2257,
+          "one": 0,
+          "perShot": 0.1151,
+          "shots": 10.8125
+        },
+        "for": 1.252,
+        "against": 1.1906,
+        "xgd": {
+          "delta": 0.0615,
+          "ci95": [
+            -0.1807,
+            0.3037
+          ]
+        },
+        "gd": {
+          "delta": -0.25,
+          "ci95": [
+            -0.8568,
+            0.3568
+          ]
+        },
+        "vs442": {
+          "delta": 0.2802,
+          "ci95": [
+            -0.2549,
+            0.8154
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 16,
+        "processes": {
+          "passes": 527,
+          "accuracy": 0.7907,
+          "counters": 24.875,
+          "poss": 0.4996,
+          "highWins": 2.625,
+          "wide": 161.9375,
+          "crosses": 12.8125,
+          "cutbacks": 15.9375,
+          "overlaps": 20.6875,
+          "wideXg": 0.2924,
+          "stXg": 0.4969,
+          "centralXg": 0.1382,
+          "header": 0.188,
+          "one": 0,
+          "perShot": 0.1002,
+          "shots": 9.75
+        },
+        "for": 0.9591,
+        "against": 1.1475,
+        "xgd": {
+          "delta": -0.1884,
+          "ci95": [
+            -0.5202,
+            0.1434
+          ]
+        },
+        "gd": {
+          "delta": -0.3125,
+          "ci95": [
+            -1.0866,
+            0.4616
+          ]
+        },
+        "vs442": {
+          "delta": 0.0303,
+          "ci95": [
+            -0.4705,
+            0.5311
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 16,
+        "processes": {
+          "passes": 639.25,
+          "accuracy": 0.8422,
+          "counters": 26.4375,
+          "poss": 0.5004,
+          "highWins": 3.25,
+          "wide": 107.1875,
+          "crosses": 8.75,
+          "cutbacks": 19.5625,
+          "overlaps": 12.5,
+          "wideXg": 0.3937,
+          "stXg": 0.9474,
+          "centralXg": 0.0787,
+          "header": 0.1676,
+          "one": 0,
+          "perShot": 0.108,
+          "shots": 13.25
+        },
+        "for": 1.4415,
+        "against": 1.5771,
+        "xgd": {
+          "delta": -0.1356,
+          "ci95": [
+            -0.5117,
+            0.2404
+          ]
+        },
+        "gd": {
+          "delta": -0.375,
+          "ci95": [
+            -1.2493,
+            0.4993
+          ]
+        },
+        "vs442": {
+          "delta": 0.0831,
+          "ci95": [
+            -0.3914,
+            0.5576
+          ]
+        }
+      }
+    ],
+    "4-2-3-1": [
+      {
+        "name": "4-4-2",
+        "n": 16,
+        "processes": {
+          "passes": 610.375,
+          "accuracy": 0.8223,
+          "counters": 24.125,
+          "poss": 0.5302,
+          "highWins": 3.8125,
+          "wide": 169.3125,
+          "crosses": 13.625,
+          "cutbacks": 20.1875,
+          "overlaps": 31.9375,
+          "wideXg": 0.165,
+          "stXg": 0.6513,
+          "centralXg": 0.1445,
+          "header": 0.2084,
+          "one": 0,
+          "perShot": 0.0957,
+          "shots": 10.625
+        },
+        "for": 1.0368,
+        "against": 1.0128,
+        "xgd": {
+          "delta": 0.0239,
+          "ci95": [
+            -0.2977,
+            0.3455
+          ]
+        },
+        "gd": {
+          "delta": 0.5625,
+          "ci95": [
+            -0.3837,
+            1.5087
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 16,
+        "processes": {
+          "passes": 470.9375,
+          "accuracy": 0.7585,
+          "counters": 23.375,
+          "poss": 0.51,
+          "highWins": 2.5,
+          "wide": 188.5,
+          "crosses": 26.125,
+          "cutbacks": 8.5625,
+          "overlaps": 23.875,
+          "wideXg": 0.2385,
+          "stXg": 0.6686,
+          "centralXg": 0.0575,
+          "header": 0.3192,
+          "one": 0,
+          "perShot": 0.0856,
+          "shots": 11.125
+        },
+        "for": 1.0063,
+        "against": 0.784,
+        "xgd": {
+          "delta": 0.2223,
+          "ci95": [
+            -0.093,
+            0.5375
+          ]
+        },
+        "gd": {
+          "delta": 0.0625,
+          "ci95": [
+            -0.6636,
+            0.7886
+          ]
+        },
+        "vs442": {
+          "delta": 0.1984,
+          "ci95": [
+            -0.2373,
+            0.6341
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 16,
+        "processes": {
+          "passes": 521.875,
+          "accuracy": 0.7824,
+          "counters": 31.3125,
+          "poss": 0.4918,
+          "highWins": 2.6875,
+          "wide": 161.9375,
+          "crosses": 13.0625,
+          "cutbacks": 16.8125,
+          "overlaps": 19.5,
+          "wideXg": 0.1525,
+          "stXg": 0.694,
+          "centralXg": 0.2043,
+          "header": 0.2164,
+          "one": 0,
+          "perShot": 0.0991,
+          "shots": 10.9375
+        },
+        "for": 1.1176,
+        "against": 0.9327,
+        "xgd": {
+          "delta": 0.1848,
+          "ci95": [
+            -0.225,
+            0.5947
+          ]
+        },
+        "gd": {
+          "delta": 0.0625,
+          "ci95": [
+            -0.7665,
+            0.8915
+          ]
+        },
+        "vs442": {
+          "delta": 0.1609,
+          "ci95": [
+            -0.3777,
+            0.6995
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 16,
+        "processes": {
+          "passes": 657.5625,
+          "accuracy": 0.8384,
+          "counters": 25.1875,
+          "poss": 0.5148,
+          "highWins": 4,
+          "wide": 119.0625,
+          "crosses": 9.125,
+          "cutbacks": 17.3125,
+          "overlaps": 12.5625,
+          "wideXg": 0.1436,
+          "stXg": 0.6164,
+          "centralXg": 0.211,
+          "header": 0.1735,
+          "one": 0.0625,
+          "perShot": 0.0964,
+          "shots": 10.875
+        },
+        "for": 1.0284,
+        "against": 1.0334,
+        "xgd": {
+          "delta": -0.005,
+          "ci95": [
+            -0.3506,
+            0.3406
+          ]
+        },
+        "gd": {
+          "delta": -0.25,
+          "ci95": [
+            -0.9768,
+            0.4768
+          ]
+        },
+        "vs442": {
+          "delta": -0.0289,
+          "ci95": [
+            -0.3801,
+            0.3222
+          ]
+        }
+      }
+    ],
+    "3-5-2": [
+      {
+        "name": "4-4-2",
+        "n": 16,
+        "processes": {
+          "passes": 625.5,
+          "accuracy": 0.8037,
+          "counters": 29.8125,
+          "poss": 0.4906,
+          "highWins": 2.8125,
+          "wide": 137.8125,
+          "crosses": 19.25,
+          "cutbacks": 26.9375,
+          "overlaps": 35.25,
+          "wideXg": 0.1149,
+          "stXg": 0.5509,
+          "centralXg": 0.0875,
+          "header": 0.1874,
+          "one": 0,
+          "perShot": 0.0779,
+          "shots": 10
+        },
+        "for": 0.8037,
+        "against": 1.3953,
+        "xgd": {
+          "delta": -0.5916,
+          "ci95": [
+            -0.9223,
+            -0.261
+          ]
+        },
+        "gd": {
+          "delta": -0.4375,
+          "ci95": [
+            -1.1297,
+            0.2547
+          ]
+        },
+        "vs442": {
+          "delta": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "name": "4-3-3",
+        "n": 16,
+        "processes": {
+          "passes": 474.875,
+          "accuracy": 0.7783,
+          "counters": 27,
+          "poss": 0.4996,
+          "highWins": 2.5625,
+          "wide": 186.875,
+          "crosses": 38.625,
+          "cutbacks": 24.0625,
+          "overlaps": 29,
+          "wideXg": 0.3973,
+          "stXg": 0.9979,
+          "centralXg": 0.114,
+          "header": 0.3003,
+          "one": 0.125,
+          "perShot": 0.1186,
+          "shots": 13.6875
+        },
+        "for": 1.5774,
+        "against": 1.205,
+        "xgd": {
+          "delta": 0.3724,
+          "ci95": [
+            -0.0115,
+            0.7563
+          ]
+        },
+        "gd": {
+          "delta": 0.3125,
+          "ci95": [
+            -0.3,
+            0.925
+          ]
+        },
+        "vs442": {
+          "delta": 0.9641,
+          "ci95": [
+            0.5664,
+            1.3617
+          ]
+        }
+      },
+      {
+        "name": "4-2-3-1",
+        "n": 16,
+        "processes": {
+          "passes": 538.1875,
+          "accuracy": 0.7968,
+          "counters": 35.25,
+          "poss": 0.4769,
+          "highWins": 2.625,
+          "wide": 164,
+          "crosses": 18.9375,
+          "cutbacks": 30.1875,
+          "overlaps": 25.5625,
+          "wideXg": 0.2448,
+          "stXg": 0.6148,
+          "centralXg": 0.2205,
+          "header": 0.2052,
+          "one": 0,
+          "perShot": 0.1058,
+          "shots": 10.6875
+        },
+        "for": 1.1139,
+        "against": 0.9366,
+        "xgd": {
+          "delta": 0.1772,
+          "ci95": [
+            -0.1084,
+            0.4628
+          ]
+        },
+        "gd": {
+          "delta": 0.3125,
+          "ci95": [
+            -0.3739,
+            0.9989
+          ]
+        },
+        "vs442": {
+          "delta": 0.7688,
+          "ci95": [
+            0.2491,
+            1.2885
+          ]
+        }
+      },
+      {
+        "name": "3-5-2",
+        "n": 16,
+        "processes": {
+          "passes": 724.5625,
+          "accuracy": 0.8186,
+          "counters": 40.75,
+          "poss": 0.502,
+          "highWins": 6,
+          "wide": 96.5625,
+          "crosses": 14.25,
+          "cutbacks": 33.5,
+          "overlaps": 15.1875,
+          "wideXg": 0.1764,
+          "stXg": 0.583,
+          "centralXg": 0.0749,
+          "header": 0.1319,
+          "one": 0.0625,
+          "perShot": 0.0831,
+          "shots": 10.1875
+        },
+        "for": 0.8462,
+        "against": 0.9939,
+        "xgd": {
+          "delta": -0.1478,
+          "ci95": [
+            -0.452,
+            0.1564
+          ]
+        },
+        "gd": {
+          "delta": 0.5,
+          "ci95": [
+            -0.0658,
+            1.0658
+          ]
+        },
+        "vs442": {
+          "delta": 0.4438,
+          "ci95": [
+            0.0102,
+            0.8775
+          ]
+        }
+      }
+    ]
+  }
+}

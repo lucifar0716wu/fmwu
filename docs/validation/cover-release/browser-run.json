@@ -1,0 +1,32 @@
+{
+  "stage": "browser",
+  "tag": "cover-release",
+  "state": "passed",
+  "revision": {
+    "engine": "5e32e66293282835b40479e24f8f5491dd4b24362750749a864ebed354f57cc0",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "58e7ead81415278a215684a106562811e9b0329bbfa3a1aa97d8d8f76e00e0d2"
+  },
+  "node": "v24.14.0",
+  "workers": 1,
+  "results": [
+    {
+      "command": "browser-check",
+      "args": [],
+      "ok": true,
+      "seconds": 74.29
+    },
+    {
+      "command": "role-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 17.6
+    },
+    {
+      "command": "roster-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 17.05
+    }
+  ]
+}

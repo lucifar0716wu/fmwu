@@ -1,0 +1,50 @@
+[
+  {
+    "seed": 57,
+    "t": 122.19999999999733,
+    "goalBefore": true,
+    "off": "Martin Ødegaard"
+  },
+  {
+    "seed": 26,
+    "t": 203.59999999999272,
+    "goalBefore": true,
+    "off": "Martín Zubimendi"
+  },
+  {
+    "seed": 89,
+    "t": 571.4000000000614,
+    "goalBefore": false,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 51,
+    "t": 1320.4999999998945,
+    "goalBefore": false,
+    "off": "Gabriel Magalhães"
+  },
+  {
+    "seed": 37,
+    "t": 4157.699999997594,
+    "goalBefore": true,
+    "off": "Piero Hincapié"
+  },
+  {
+    "seed": 62,
+    "t": 4461.5999999987,
+    "goalBefore": true,
+    "off": "William Saliba"
+  },
+  {
+    "seed": 95,
+    "t": 5378.900000002037,
+    "goalBefore": true,
+    "off": "Declan Rice"
+  },
+  {
+    "seed": 8,
+    "t": 5876.100000003846,
+    "goalBefore": true,
+    "off": "Noni Madueke"
+  }
+]

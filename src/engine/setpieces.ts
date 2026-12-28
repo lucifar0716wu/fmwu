@@ -74,7 +74,11 @@ export function setupKickoff(s: MatchState): void {
   emit(s, 'kickoff', side, taker.id, '开球');
 }
 
-function crossIntoBox(s: MatchState, taker: { id: number; side: 0 | 1; x: number; y: number; st: { passes: number } }, corner: boolean): void {
+function crossIntoBox(
+  s: MatchState,
+  taker: { id: number; side: 0 | 1; x: number; y: number; st: { passes: number; passMetres: number } },
+  corner: boolean,
+): void {
   const rng = s.rng;
   const side = taker.side;
   const [tx, ty] = toWorld(s, side, PITCH_L - rng.range(5.5, 11), CENTER_Y + rng.range(-6, 6));
@@ -90,6 +94,7 @@ function crossIntoBox(s: MatchState, taker: { id: number; side: 0 | 1; x: number
   }
   const d = dist(taker.x, taker.y, tx, ty);
   s.stats[side].passMetres += d;
+  taker.st.passMetres += d;
   taker.st.passes++;
   s.stats[side].passes++;
   s.ball.lastTouchSide = side;

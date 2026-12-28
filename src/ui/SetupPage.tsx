@@ -101,6 +101,24 @@ function TeamPicker({ side }: { side: 0 | 1 }) {
   );
 }
 
+function SquadSources({home,away}:{home:string;away:string}) {
+  const source=useGame(s=>s.source);
+  const infos=useGame(s=>s.infos);
+  const info=source?.rosterReview;
+  if(!info)return null;
+  const sides=[...new Set([home,away])].filter(k=>info.teams[k]);
+  if(!sides.length)return null;
+  return <details className="squad-sources">
+    <summary>能力资料 {info.built.slice(0,10)} · 名单核对情况</summary>
+    {sides.map(team=>{
+      const {date,matched,total,pending}=info.teams[team];
+      const added=source.byTeam(team).filter(p=>p.source==='league-estimate').length;
+      return <p key={team}><b>{infos.find(t=>t.key===team)?.name??team}</b> · {date}<br/>联赛列出 {total} 人，已核对 {matched} 人{added?'，补录 '+added+' 人':''}{pending.length?'，另有 '+pending.length+' 名本地球员待核对':''}。</p>;
+    })}
+    <p>补录球员按同位置样本估算能力，可在全队名单搜索“补录”后手动选入。球员详情可查看资料来源。</p>
+  </details>;
+}
+
 export function SetupPage() {
   const swapSides = useGame((s) => s.swapSides);
   const dataStatus = useGame((s) => s.dataStatus);
@@ -137,6 +155,7 @@ export function SetupPage() {
           {dataStatus === 'failed' && '真实球队名单没载入，这场会用两支演示球队。'}
           {dataStatus === 'idle' && ' '}
         </p>
+        {step===0&&<SquadSources home={homeKey} away={awayKey} />}
         <ol className="setup-steps" aria-label="赛前流程">
           {STEPS.map((label, i) => (
             <li

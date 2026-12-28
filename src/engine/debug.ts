@@ -38,6 +38,7 @@ export interface EngineCounters {
   runDrop: number;
   runThird: number;
   runFar: number;
+  crosses: number;
   /** 传球实际找到了上述跑动球员的次数（含回撤/第三人/远端） */
   passToDrop: number;
   passToThird: number;
@@ -75,6 +76,7 @@ export const DBG: EngineCounters = {
   runDrop: 0,
   runThird: 0,
   runFar: 0,
+  crosses: 0,
   passToDrop: 0,
   passToThird: 0,
   passToFar: 0,

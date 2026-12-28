@@ -1,0 +1,723 @@
+{
+  "mode": "apply",
+  "season": "2026/27",
+  "officialSnapshotRetrievedAt": "2026-12-24T07:24:43.037Z",
+  "radarBuilt": "2026-12-17T06:38:51Z",
+  "source": "Premier League official current squad position groups",
+  "profilesReviewed": 567,
+  "uniqueProfileIds": 567,
+  "selectionPositionOverrides": 71,
+  "preservedSourcePositions": true,
+  "changes": [
+    {
+      "id": "1154861",
+      "name": "Ben Gannon-Doak",
+      "team": "Bournemouth",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Ben Gannon-Doak",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "851596",
+      "name": "Justin Kluivert",
+      "team": "Bournemouth",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Justin Kluivert",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "991478",
+      "name": "Amine Adli",
+      "team": "Bournemouth",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Amine Adli",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1426228",
+      "name": "Eli Junior Kroupi",
+      "team": "Bournemouth",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Junior Kroupi",
+      "officialPosition": "F",
+      "score": 0.9
+    },
+    {
+      "id": "1464966",
+      "name": "Rayan",
+      "team": "Bournemouth",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Rayan",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1031259",
+      "name": "Christos Tzolis",
+      "team": "Arsenal",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Christos Tzolis",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1917626",
+      "name": "Max Dowman",
+      "team": "Arsenal",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Max Dowman",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1398204",
+      "name": "George Hemmings",
+      "team": "Aston Villa",
+      "sourcePosition": "F",
+      "selectionPosition": "M",
+      "officialName": "George Hemmings",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1631879",
+      "name": "Alysson",
+      "team": "Aston Villa",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Alysson",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "991604",
+      "name": "Fabio Carvalho",
+      "team": "Brentford",
+      "sourcePosition": "F",
+      "selectionPosition": "M",
+      "officialName": "Fábio Carvalho",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1106451",
+      "name": "Dango Ouattara",
+      "team": "Brentford",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Dango Ouattara",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1020680",
+      "name": "Jaidon Anthony",
+      "team": "Brentford",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jaidon Anthony",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "972421",
+      "name": "Keane Lewis-Potter",
+      "team": "Brentford",
+      "sourcePosition": "D",
+      "selectionPosition": "F",
+      "officialName": "Keane Lewis-Potter",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "959628",
+      "name": "Mats Wieffer",
+      "team": "Brighton & Hove Albion",
+      "sourcePosition": "D",
+      "selectionPosition": "M",
+      "officialName": "Mats Wieffer",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1400106",
+      "name": "Yankuba Minteh",
+      "team": "Brighton & Hove Albion",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Yankuba Minteh",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1007093",
+      "name": "Femi Azeez",
+      "team": "Brighton & Hove Albion",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Femi Azeez",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1471095",
+      "name": "Ibrahim Osman",
+      "team": "Brighton & Hove Albion",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Ibrahim Osman",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1397736",
+      "name": "Marco Palestra",
+      "team": "Chelsea",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Marco Palestra",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "879349",
+      "name": "Pedro Neto",
+      "team": "Chelsea",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Pedro Neto",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1140599",
+      "name": "Jamie Gittens",
+      "team": "Chelsea",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jamie Gittens",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1597265",
+      "name": "Estêvão",
+      "team": "Chelsea",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Estêvão",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1004505",
+      "name": "Loum Tchaouna",
+      "team": "Coventry City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Loum Tchaouna",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "988275",
+      "name": "Tyrick Mitchell",
+      "team": "Crystal Palace",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Tyrick Mitchell",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "1403362",
+      "name": "Anan Khalaili",
+      "team": "Crystal Palace",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Anan Khalaili",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "859773",
+      "name": "Óscar Mingueza",
+      "team": "Crystal Palace",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Óscar Mingueza",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "984624",
+      "name": "Yéremy Pino",
+      "team": "Crystal Palace",
+      "sourcePosition": "F",
+      "selectionPosition": "M",
+      "officialName": "Yéremy Pino",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "935543",
+      "name": "Dwight McNeil",
+      "team": "Crystal Palace",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Dwight McNeil",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1578999",
+      "name": "Zavier Gozo",
+      "team": "Crystal Palace",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Zavier Gozo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "352768",
+      "name": "Ainsley Maitland-Niles",
+      "team": "Everton",
+      "sourcePosition": "D",
+      "selectionPosition": "M",
+      "officialName": "Ainsley Maitland-Niles",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1174472",
+      "name": "Tyler Dibling",
+      "team": "Everton",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Tyler Dibling",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "836698",
+      "name": "Ryan Sessegnon",
+      "team": "Fulham",
+      "sourcePosition": "D",
+      "selectionPosition": "M",
+      "officialName": "Ryan Sessegnon",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1112879",
+      "name": "Kevin",
+      "team": "Fulham",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Kevin",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "352770",
+      "name": "Alex Iwobi",
+      "team": "Fulham",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Alex Iwobi",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1087514",
+      "name": "Brooke Norton-Cuffy",
+      "team": "Hull City",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Brooke Norton-Cuffy",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "911039",
+      "name": "Sorba Thomas",
+      "team": "Hull City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Sorba Thomas",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1125839",
+      "name": "Mohamed Belloumi",
+      "team": "Hull City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Mohamed Belloumi",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "945806",
+      "name": "Joe Gelhardt",
+      "team": "Hull City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Joe Gelhardt",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1930811",
+      "name": "Abdoul Ouattara",
+      "team": "Ipswich Town",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Abdoul Ouattara",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "1103589",
+      "name": "Abdul Fatawu Issahaku",
+      "team": "Ipswich Town",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Abdul Fatawu Issahaku",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1154598",
+      "name": "Sindre Walle Egeli",
+      "team": "Ipswich Town",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Sindre Egeli",
+      "officialPosition": "F",
+      "score": 0.9
+    },
+    {
+      "id": "1014461",
+      "name": "Jaden Philogene-Bidace",
+      "team": "Ipswich Town",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jaden Philogene",
+      "officialPosition": "F",
+      "score": 0.9
+    },
+    {
+      "id": "921005",
+      "name": "Jack Clarke",
+      "team": "Ipswich Town",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jack Clarke",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "929132",
+      "name": "Jayden Bogle",
+      "team": "Leeds United",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Jayden Bogle",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "834308",
+      "name": "Gabriel Gudmundsson",
+      "team": "Leeds United",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Gabriel Gudmundsson",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "973431",
+      "name": "Brenden Aaronson",
+      "team": "Leeds United",
+      "sourcePosition": "F",
+      "selectionPosition": "M",
+      "officialName": "Brenden Aaronson",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "828639",
+      "name": "Daniel James",
+      "team": "Leeds United",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Daniel James",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "355528",
+      "name": "Harry Wilson",
+      "team": "Leeds United",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Harry Wilson",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1134530",
+      "name": "Luke Chambers",
+      "team": "Liverpool FC",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Luke Chambers",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "862967",
+      "name": "Cody Gakpo",
+      "team": "Liverpool FC",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Cody Gakpo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1145642",
+      "name": "Víctor Muñoz",
+      "team": "Liverpool FC",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Víctor Muñoz",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "945122",
+      "name": "Matheus Nunes",
+      "team": "Manchester City",
+      "sourcePosition": "D",
+      "selectionPosition": "M",
+      "officialName": "Matheus Nunes",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "914309",
+      "name": "Iliman Ndiaye",
+      "team": "Manchester City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Iliman Ndiaye",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "934386",
+      "name": "Jérémy Doku",
+      "team": "Manchester City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jérémy Doku",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1835889",
+      "name": "Allan",
+      "team": "Manchester City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Allan",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "934354",
+      "name": "Antoine Semenyo",
+      "team": "Manchester City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Antoine Semenyo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1826151",
+      "name": "Ryan McAidoo",
+      "team": "Manchester City",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Ryan McAidoo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1397168",
+      "name": "Patrick Dorgu",
+      "team": "Manchester United",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Patrick Dorgu",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "1461595",
+      "name": "Harry Amass",
+      "team": "Manchester United",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Harry Amass",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "971037",
+      "name": "Amad Diallo",
+      "team": "Manchester United",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Amad Diallo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1465865",
+      "name": "Shea Lacey",
+      "team": "Manchester United",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Shea Lacey",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1568123",
+      "name": "Bazoumana Touré",
+      "team": "Newcastle United",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Bazoumana Touré",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "870360",
+      "name": "Daniel Muñoz",
+      "team": "Nottingham Forest",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Daniel Muñoz",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "867442",
+      "name": "Callum Hudson Odoi",
+      "team": "Nottingham Forest",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Callum Hudson-Odoi",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "944327",
+      "name": "Dan Ndoye",
+      "team": "Nottingham Forest",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Dan Ndoye",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1894003",
+      "name": "Dayann Methalie",
+      "team": "Sunderland",
+      "sourcePosition": "M",
+      "selectionPosition": "D",
+      "officialName": "Dayann Méthalie",
+      "officialPosition": "D",
+      "score": 0.95
+    },
+    {
+      "id": "365812",
+      "name": "Luke O'Nien",
+      "team": "Sunderland",
+      "sourcePosition": "D",
+      "selectionPosition": "M",
+      "officialName": "Luke O'Nien",
+      "officialPosition": "M",
+      "score": 0.95
+    },
+    {
+      "id": "1142675",
+      "name": "Chemsdine Talbi",
+      "team": "Sunderland",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Chemsdine Talbi",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1116571",
+      "name": "Nilson Angulo",
+      "team": "Sunderland",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Nilson Angulo",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "2138729",
+      "name": "Jocelin Ta Bi",
+      "team": "Sunderland",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Jocelin Ta Bi",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1195784",
+      "name": "Malick Fofana",
+      "team": "Sunderland",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Malick Fofana",
+      "officialPosition": "F",
+      "score": 0.95
+    },
+    {
+      "id": "1046795",
+      "name": "Sávio",
+      "team": "Tottenham Hotspur",
+      "sourcePosition": "M",
+      "selectionPosition": "F",
+      "officialName": "Sávio",
+      "officialPosition": "F",
+      "score": 0.95
+    }
+  ]
+}

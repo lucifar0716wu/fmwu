@@ -1,0 +1,139 @@
+{
+  "n": 48,
+  "mode": "demo",
+  "seed": 550033,
+  "groups": {
+    "all": {
+      "attempts": 1575,
+      "shots": 341,
+      "goals": 24,
+      "xg": 0.445,
+      "perGame": 7.104,
+      "rate": 0.217,
+      "cleared": 896,
+      "claimed": 293,
+      "loose": 31
+    },
+    "corner": {
+      "attempts": 525,
+      "shots": 118,
+      "goals": 9,
+      "xg": 0.1846,
+      "perGame": 2.458,
+      "rate": 0.225,
+      "cleared": 227,
+      "claimed": 169,
+      "loose": 10
+    },
+    "ground": {
+      "attempts": 0,
+      "shots": 0,
+      "goals": 0,
+      "xg": 0,
+      "perGame": 0,
+      "rate": 0,
+      "cleared": 0,
+      "claimed": 0,
+      "loose": 0
+    },
+    "uncontested": {
+      "attempts": 43,
+      "shots": 22,
+      "goals": 1,
+      "xg": 0.0464,
+      "perGame": 0.458,
+      "rate": 0.512,
+      "cleared": 0,
+      "claimed": 7,
+      "loose": 14
+    },
+    "contested": {
+      "attempts": 1532,
+      "shots": 319,
+      "goals": 23,
+      "xg": 0.3987,
+      "perGame": 6.646,
+      "rate": 0.208,
+      "cleared": 896,
+      "claimed": 286,
+      "loose": 17
+    },
+    "defenderFirst": {
+      "attempts": 1,
+      "shots": 0,
+      "goals": 0,
+      "xg": 0,
+      "perGame": 0,
+      "rate": 0,
+      "cleared": 1,
+      "claimed": 0,
+      "loose": 0
+    },
+    "attackerFirst": {
+      "attempts": 344,
+      "shots": 88,
+      "goals": 3,
+      "xg": 0.139,
+      "perGame": 1.833,
+      "rate": 0.256,
+      "cleared": 119,
+      "claimed": 118,
+      "loose": 17
+    },
+    "late": {
+      "attempts": 2,
+      "shots": 0,
+      "goals": 0,
+      "xg": 0,
+      "perGame": 0,
+      "rate": 0,
+      "cleared": 1,
+      "claimed": 0,
+      "loose": 0
+    },
+    "outOfReach": {
+      "attempts": 2,
+      "shots": 0,
+      "goals": 0,
+      "xg": 0,
+      "perGame": 0,
+      "rate": 0,
+      "cleared": 1,
+      "claimed": 0,
+      "loose": 0
+    },
+    "lateDefence": {
+      "attempts": 43,
+      "shots": 17,
+      "goals": 2,
+      "xg": 0.0292,
+      "perGame": 0.354,
+      "rate": 0.395,
+      "cleared": 0,
+      "claimed": 14,
+      "loose": 10
+    },
+    "keeperFar": {
+      "attempts": 141,
+      "shots": 30,
+      "goals": 2,
+      "xg": 0.0522,
+      "perGame": 0.625,
+      "rate": 0.213,
+      "cleared": 104,
+      "claimed": 0,
+      "loose": 4
+    },
+    "outside": {
+      "attempts": 1,
+      "shots": 0,
+      "goals": 0,
+      "xg": 0,
+      "perGame": 0,
+      "rate": 0,
+      "cleared": 0,
+      "claimed": 0,
+      "loose": 0
+    }
+  }
+}

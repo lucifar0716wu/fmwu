@@ -1,0 +1,95 @@
+{
+  "stage": "batch",
+  "tag": "choice-audit",
+  "state": "failed",
+  "revision": {
+    "engine": "d8985a52a6cc2916a7a951ba1702511f07b01198b0812f945156503286f1be06",
+    "roster": "2525ae83301a45d57a5ea66d5a0d393fdafeb3317bc962845c49932b4e67747f",
+    "project": "49ea799558c2a3d5999d59341a2fd498864340201b09a4fe188b2a0ee1c3646a"
+  },
+  "node": "v24.14.0",
+  "workers": 13,
+  "results": [
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "2026",
+        "docs\\validation\\choice-audit\\demo-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 120.89
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\choice-audit\\real-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 240.46
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "2026",
+        "docs\\validation\\choice-audit\\ui-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 270.9
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "8675309",
+        "docs\\validation\\choice-audit\\demo-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 175.96
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "8675309",
+        "docs\\validation\\choice-audit\\real-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 237.97
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "8675309",
+        "docs\\validation\\choice-audit\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 215.57
+    },
+    {
+      "command": "distribution-check",
+      "args": [
+        "docs\\validation\\choice-audit\\distribution.json",
+        "docs\\validation\\choice-audit\\demo-2026-500.json",
+        "docs\\validation\\choice-audit\\real-2026-500.json",
+        "docs\\validation\\choice-audit\\ui-2026-500.json",
+        "docs\\validation\\choice-audit\\demo-8675309-500.json",
+        "docs\\validation\\choice-audit\\real-8675309-500.json",
+        "docs\\validation\\choice-audit\\ui-8675309-500.json"
+      ],
+      "ok": false,
+      "seconds": 0.8,
+      "detail": "docs\\validation\\choice-audit\\batch-7-distribution-check.log"
+    }
+  ]
+}

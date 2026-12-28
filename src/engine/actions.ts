@@ -2,6 +2,7 @@ import { CENTER_Y, HALF_SEC, PITCH_L, PITCH_W } from './consts';
 import { emit, nm } from './events';
 import { attackX, clamp, dist, nearestOpp, segDist, toLocal } from './geom';
 import { clearBall, kickBall, setIntent } from './ball';
+import { isLinkedRunner, isOverlap } from './combination';
 import { DBG } from './debug';
 import { shoot } from './resolve';
 import { tacMods } from './tactics';
@@ -97,7 +98,17 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
     let xgM = 0;
     let cross = false;
     if (dGm < p.shootRange) {
-      xgM = shotXg(s, side, m.x, m.y, 0);
+      // Pass completion and the next shot are different questions. A defender
+      // on the goal side can screen the shot without obstructing the delivery.
+      const pressure = mo ? clamp(1 - mo.d / p.pressureDist, 0, 1) : 0;
+      xgM = shotXg(s, side, m.x, m.y, pressure);
+      if (dGm < 19) {
+        const screens = crowdInSight(s, m, gx);
+        // A runner can still carry or turn during the flight. Discount only
+        // part of the current screen, especially on longer passes.
+        if (screens) xgM *= 1 - Math.min(p.blockMax, p.blockBase + p.blockPer * screens)
+          * clamp(1 - d / 55, .35, .9);
+      }
       cross = (cw < 16 || cw > 52) && cu > 75 && dGm < 18 && Math.abs(mw - CENTER_Y) < 12;
     }
     // 推进通道：channelBias>0 走边路时，边路接球人加权；<0 走中路时中路接球人加权
@@ -106,7 +117,7 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
     const cutback = cu > 88 && Math.abs(cw - CENTER_Y) > 8 && mu < cu && mu > 82 && Math.abs(mw - CENTER_Y) < 10;
     const recycle = clamp(1 - nd / 6, 0, 1) * (mu < cu + 4 && d < 21 ? 0.115 : 0);
     const changeSide = Math.abs(cw - mw) > 28 && open > 0.55 ? 0.14 * visionK : 0;
-    const forwardRun = m.intentKind === 'third' || m.intentKind === 'far' || m.intentKind === 'run';
+    const forwardRun = m.intentKind === 'third' || m.intentKind === 'far' || m.intentKind === 'run' || m.intentKind === 'overlap';
     const safety = d > 20 ? (d - 20) * (0.004 - tm.direct * 0.005) : 0;
     const runner = forwardRun && mu > cu ? 0.09 * visionK : m.intentKind === 'drop' ? 0.1 : 0;
     // 接球方式：传空间(open 权重高) vs 传脚下(open 权重低、更看重接球成功率)
@@ -121,6 +132,17 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
       (cross ? p.crossBoost + rm.crossBias : 0) +
       (d > 24 ? tm.direct * 0.12 : 0);
     if (m.roleGroup === 'ST' && m.slotU > 53 && mu > 70 && Math.abs(mw - CENTER_Y) < 17) val += 0.05;
+    if (!off && isLinkedRunner(s,c,m) && d<22 && prob>.45) {
+      // 有接应、路线安全才做球，保留转身、射门和转移的选择。
+      val += (.32 + .24*open) * visionK;
+    }
+    if (m.tacticRole==='TM' && m.intentKind==='drop' && mu>=cu+3 && d<27 && !off)
+      val += .14*visionK*clamp(m.attr.firstTouch/12,.6,1.3);
+    if (isOverlap(s,m) && !off && d<24 && mu>=cu-4 && prob>.45 &&
+        (mw-CENTER_Y)*(cw-CENTER_Y)>0) {
+      val += (.1+.14*open)*tm.overlapK*visionK;
+    }
+    if (m.intentKind==='far' && cross && !off) val+=.08*visionK;
     if (off) val *= 0.96;
     if (m.role === 'GK') val -= 0.18;
     if (m.id === s.lastPassFrom && s.t - s.lastPassT < 4) val -= 0.09;
@@ -140,10 +162,25 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   const [u, w] = toLocal(s,c.side,c.x,c.y);
   const [v, wide] = toLocal(s,c.side,m.x,m.y);
   const cutback = u > 88 && Math.abs(w - CENTER_Y) > 8 && v < u && v > 82 && Math.abs(wide - CENTER_Y) < 10;
+  if (ch.cross) DBG.crosses++;
   const st = s.stats[c.side];
+  const route = asThrow ? undefined : isLinkedRunner(s,c,m) ? 'layoff' :
+    isOverlap(s,m) ? 'overlap' : m.intentKind==='drop' ? 'drop' :
+    m.intentKind==='far' ? 'far' : m.intentKind==='third' ? 'third' : undefined;
+  if (ch.cross && !asThrow) st.crosses++;
+  if (route==='overlap') st.overlapTargets++;
+  if (route==='far') st.farTargets++;
+  if (route==='layoff') st.layoffAttempts++;
+  if ((c.overlapUntil??0)>s.t && (ch.cross||cutback) && !asThrow) st.overlapDeliveries++;
+  c.overlapUntil=undefined;
+  c.link=undefined;
   st.passMetres += d;
+  c.st.passMetres += d;
   if (d < 16) st.shortPasses++;
-  if (v - u >= 20) st.directPasses++;
+  if (v - u >= 20) {
+    st.directPasses++;
+    c.st.progressivePasses++;
+  }
   if (Math.abs(wide - CENTER_Y) >= 17) st.widePasses++;
   if (v < u - 3) st.backPasses++;
   if (Math.abs(wide - w) > 28) st.switches++;
@@ -157,8 +194,9 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
     lowCross = cutback || s.rng.chance(lowP);
   }
   const highCross = ch.cross && !lowCross;
-  const speed = p.passSpeed * tm.passSpeedK * (air ? 0.78 : 1);
-  const T = Math.max(0.4, d / speed);
+  // High deliveries travel faster than floated passes into space.
+  const speed = p.passSpeed * tm.passSpeedK * (highCross ? 1.17 : air ? 0.78 : 1);
+  const T = Math.max(highCross ? .85 : .4, d / speed);
   // 传空间：落点朝进攻方向前移，让接球人跑向空当而不是原地等球
   const lead = (tm.spaceWeight - 1) * 2.2 * s.dir[c.side];
   let tx = m.x + m.vx * T * 0.5 + lead;
@@ -189,7 +227,8 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
   s.stats[c.side].passes++;
   s.ball.lastTouchSide = c.side;
   s.ball.lastTouchPlayer = c.id;
-  kickBall(s, tx, ty, asThrow ? (d < 16 ? 1.1 : 1.6) : lowCross ? 0.25 : 0, T, {
+  const contactHeight = asThrow ? (d < 16 ? 1.1 : 1.6) : lowCross ? .25 : highCross ? 1.95 : 0;
+  const flight = kickBall(s, tx, ty, contactHeight, T, {
     kind: air ? 'air' : 'ground',
     action: highCross ? 'header' : 'control',
     actor: highCross ? m.id : -1,
@@ -200,6 +239,7 @@ export function launchPass(s: MatchState, c: Player, ch: PassChoice, asThrow = f
     miscontrol: mis,
     apex: asThrow && d < 16 ? 0.25 : lowCross ? 0.28 : undefined,
   });
+  flight.route = route;
   setIntent(s, m, 'receive', tx, ty, T + 1.2);
   c.noBallUntil = s.t + 0.5;
   if (p.logPasses) emit(s, 'pass', c.side, c.id, `${nm(s, c.id)} → ${nm(s, m.id)}`, c.x, c.y, 0, m.id);
@@ -274,6 +314,36 @@ function clear(s: MatchState, c: Player): void {
   clearBall(s, c);
 }
 
+/** Read a better square ball before committing to a shot. Keep this scan
+ * deterministic: comparing options does not consume the pass selection RNG. */
+function finishChoice(s: MatchState, c: Player, gx: number, nd: number, xg: number, crowd: number): number {
+  const p=s.p;
+  const line=offsideLineU(s,c.side);
+  const own=xg*(crowd ? 1-Math.min(p.blockMax,p.blockBase+p.blockPer*crowd) : 1);
+  let best=0;
+  for (const m of s.players) {
+    if (!m.onPitch||m.side!==c.side||m.id===c.id||m.role==='GK'||s.t<m.stun) continue;
+    if (Math.abs(m.y-CENTER_Y)>12 || Math.abs(gx-m.x)>15 || (m.x-c.x)*s.dir[c.side]<-6) continue;
+    const d=dist(c.x,c.y,m.x,m.y);
+    if (d<5 || d>19 || toLocal(s,c.side,m.x,m.y)[0]>line+.12) continue;
+    const gap=nearestOpp(s,c.side,m.x,m.y,true)?.d??30;
+    if (gap<1.5) continue;
+    const row=shotXg(s,c.side,m.x,m.y,clamp(1-gap/p.pressureDist,0,1));
+    if (row<=best) continue;
+    const delivery=passProb(s,c,m,d,nd);
+    if (delivery<.48) continue;
+    const screens=crowdInSight(s,m,gx);
+    const after=row*delivery*(screens ? 1-Math.min(p.blockMax,p.blockBase+p.blockPer*screens) : 1);
+    best=Math.max(after,best);
+  }
+  // A blocked, marginal chance is a reason to square the ball. When isolated,
+  // a clear view of goal should be taken before recovering defenders arrive.
+  const read=clamp(.75+.034*(c.attr.vision-10)+.018*(c.attr.composure-10),.45,1);
+  const layoff=clamp((best-own+.025)/.115,0,1)*read;
+  const window=clamp((own-.095)/.085,0,1)*clamp((own-best)/.1,0,1);
+  return 1+.075*window-.18*layoff;
+}
+
 /** 持球人的决策：射门 / 传球 / 带球 / 解围 */
 export function decide(s: MatchState, c: Player): void {
   const p = s.p;
@@ -287,18 +357,23 @@ export function decide(s: MatchState, c: Player): void {
   const pressure = clamp((p.pressureDist - nd) / p.pressureDist, 0, 1);
   const isGK = c.role === 'GK';
   const tm = tacMods(s, side);
-  // 终场前比分打平：双方更谨慎，不急着远射/勉强起脚
+  // 玩家自行决定是否保平，AI 压上追求胜利时也不抑制起脚。
   const tiedLate =
-    s.half === 2 && s.stats[0].goals === s.stats[1].goals && s.clock >= 2 * HALF_SEC - p.drawHoldMin * 60;
+    s.aiSides[side] && s.tactics[side].mentality <= 0 && s.half === 2 &&
+    s.stats[0].goals === s.stats[1].goals && s.clock >= 2 * HALF_SEC - p.drawHoldMin * 60;
 
   if (!isGK && dGoal < p.shootRange) {
-    const xg = shotXg(s, side, c.x, c.y, pressure);
+    // A keeper closing down space is not an outfield marker in the shot lane.
+    const marked = near?.p.role === 'GK'
+      ? clamp(1-(nearestOpp(s,side,c.x,c.y,true)?.d??99)/p.pressureDist,0,1) : pressure;
+    const shotPressure = Math.max(marked,pressure*.36);
+    const xg = shotXg(s, side, c.x, c.y, shotPressure);
     const crowd = crowdInSight(s, c, gx);
     const thresh =
       p.shootThresh *
       tm.shootK *
       (1 + p.shootCrowd * crowd) *
-      (1 + p.shootPressBonus * pressure) *
+      (1 + p.shootPressBonus * shotPressure) *
       (side === 0 ? 1 - p.homeShotK : 1) *
       (tiedLate ? p.drawHoldK : 1) *
       clamp(1 + c.roleMods.shootThresh, 0.5, 1.5);
@@ -307,8 +382,14 @@ export function decide(s: MatchState, c: Player): void {
       crowd <= 1 &&
       rng.chance(p.longShotRate * tm.longShotK * (c.traits?.includes('longShot') ? 2.2 : 1));
     // 连续选择曲线。空当、镇静和射术影响起脚，角度狭小或防线密集时寻求传球。
-    const confidence = 1 + 0.014 * (c.attr.finishing - 10) + 0.009 * (c.attr.composure - 10) * pressure;
-    const ratio = xg * confidence / Math.max(0.001, thresh);
+    // A clear short window calls for a quick finish, especially if the
+    // marker is closing from behind rather than screening the shot.
+    const openLane = crowd===0 && dGoal<16
+      ? clamp((16-dGoal)/6,0,1)*clamp((c.attr.anticipation+c.attr.composure-13)/13,0,1) : 0;
+    const confidence = 1 + 0.014 * (c.attr.finishing - 10) + 0.009 * (c.attr.composure - 10) * pressure
+      + .075*openLane;
+    const choice = dGoal<17 ? finishChoice(s,c,gx,nd,xg,crowd) : 1;
+    const ratio = xg * confidence * choice / Math.max(0.001, thresh);
     const take = 0.83 * ratio ** 4 / (1 + ratio ** 4);
     if (long || rng.chance(take)) {
       DBG.decideShots++;

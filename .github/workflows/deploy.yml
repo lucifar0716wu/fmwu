@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify quick gate
+        run: npm run verify-match -- quick ci
+
       - name: Build
         run: npm run build
 

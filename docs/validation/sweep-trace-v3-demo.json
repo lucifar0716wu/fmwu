@@ -1,0 +1,3347 @@
+{
+  "mode": "demo",
+  "seed": 20261225,
+  "n": 64,
+  "rows": [
+    {
+      "index": 1,
+      "from": 8,
+      "to": 9,
+      "depth": 16.938,
+      "flight": 3.259,
+      "frames": [
+        {
+          "t": 3569.6,
+          "timeLeft": 3.259,
+          "keeperDistance": 7.779,
+          "keeperTime": 1.239,
+          "rival": 9,
+          "rivalTime": 1.701,
+          "rivalDistance": 14.098,
+          "targeted": true
+        },
+        {
+          "t": 3569.7,
+          "timeLeft": 3.159,
+          "keeperDistance": 7.628,
+          "keeperTime": 1.133,
+          "rival": 9,
+          "rivalTime": 1.601,
+          "rivalDistance": 13.405,
+          "targeted": true
+        },
+        {
+          "t": 3569.8,
+          "timeLeft": 3.059,
+          "keeperDistance": 7.387,
+          "keeperTime": 1.026,
+          "rival": 9,
+          "rivalTime": 1.501,
+          "rivalDistance": 12.711,
+          "targeted": true
+        },
+        {
+          "t": 3569.9,
+          "timeLeft": 2.959,
+          "keeperDistance": 7.057,
+          "keeperTime": 0.92,
+          "rival": 9,
+          "rivalTime": 1.401,
+          "rivalDistance": 12.017,
+          "targeted": true
+        },
+        {
+          "t": 3570,
+          "timeLeft": 2.859,
+          "keeperDistance": 6.636,
+          "keeperTime": 0.813,
+          "rival": 9,
+          "rivalTime": 1.301,
+          "rivalDistance": 11.324,
+          "targeted": true
+        },
+        {
+          "t": 3570.1,
+          "timeLeft": 2.759,
+          "keeperDistance": 6.125,
+          "keeperTime": 0.706,
+          "rival": 9,
+          "rivalTime": 1.201,
+          "rivalDistance": 10.63,
+          "targeted": true
+        },
+        {
+          "t": 3570.2,
+          "timeLeft": 2.659,
+          "keeperDistance": 5.525,
+          "keeperTime": 0.6,
+          "rival": 9,
+          "rivalTime": 1.101,
+          "rivalDistance": 9.937,
+          "targeted": true
+        },
+        {
+          "t": 3570.3,
+          "timeLeft": 2.559,
+          "keeperDistance": 4.848,
+          "keeperTime": 0.495,
+          "rival": 9,
+          "rivalTime": 1.001,
+          "rivalDistance": 9.243,
+          "targeted": true
+        },
+        {
+          "t": 3570.4,
+          "timeLeft": 2.459,
+          "keeperDistance": 4.172,
+          "keeperTime": 0.395,
+          "rival": 9,
+          "rivalTime": 0.901,
+          "rivalDistance": 8.549,
+          "targeted": true
+        },
+        {
+          "t": 3570.5,
+          "timeLeft": 2.359,
+          "keeperDistance": 3.504,
+          "keeperTime": 0.296,
+          "rival": 9,
+          "rivalTime": 0.801,
+          "rivalDistance": 7.856,
+          "targeted": true
+        },
+        {
+          "t": 3570.6,
+          "timeLeft": 2.259,
+          "keeperDistance": 2.927,
+          "keeperTime": 0.219,
+          "rival": 9,
+          "rivalTime": 0.701,
+          "rivalDistance": 7.162,
+          "targeted": true
+        },
+        {
+          "t": 3570.7,
+          "timeLeft": 2.159,
+          "keeperDistance": 2.439,
+          "keeperTime": 0.167,
+          "rival": 9,
+          "rivalTime": 0.601,
+          "rivalDistance": 6.469,
+          "targeted": true
+        },
+        {
+          "t": 3570.8,
+          "timeLeft": 2.059,
+          "keeperDistance": 2.042,
+          "keeperTime": 0.12,
+          "rival": 9,
+          "rivalTime": 0.501,
+          "rivalDistance": 5.775,
+          "targeted": true
+        },
+        {
+          "t": 3570.9,
+          "timeLeft": 1.959,
+          "keeperDistance": 1.715,
+          "keeperTime": 0.061,
+          "rival": 9,
+          "rivalTime": 0.401,
+          "rivalDistance": 5.081,
+          "targeted": true
+        },
+        {
+          "t": 3571,
+          "timeLeft": 1.859,
+          "keeperDistance": 1.441,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.301,
+          "rivalDistance": 4.388,
+          "targeted": true
+        },
+        {
+          "t": 3571.1,
+          "timeLeft": 1.759,
+          "keeperDistance": 1.21,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.201,
+          "rivalDistance": 3.694,
+          "targeted": true
+        },
+        {
+          "t": 3571.2,
+          "timeLeft": 1.659,
+          "keeperDistance": 1.017,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.12,
+          "rivalDistance": 3.091,
+          "targeted": true
+        },
+        {
+          "t": 3571.3,
+          "timeLeft": 1.559,
+          "keeperDistance": 0.854,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.052,
+          "rivalDistance": 2.577,
+          "targeted": true
+        },
+        {
+          "t": 3571.4,
+          "timeLeft": 1.459,
+          "keeperDistance": 0.717,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 2.154,
+          "targeted": true
+        },
+        {
+          "t": 3571.5,
+          "timeLeft": 1.359,
+          "keeperDistance": 0.603,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.809,
+          "targeted": true
+        },
+        {
+          "t": 3571.6,
+          "timeLeft": 1.259,
+          "keeperDistance": 0.506,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.52,
+          "targeted": true
+        },
+        {
+          "t": 3571.7,
+          "timeLeft": 1.159,
+          "keeperDistance": 0.425,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.276,
+          "targeted": true
+        },
+        {
+          "t": 3571.8,
+          "timeLeft": 1.059,
+          "keeperDistance": 0.357,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.072,
+          "targeted": true
+        },
+        {
+          "t": 3571.9,
+          "timeLeft": 0.959,
+          "keeperDistance": 0.3,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.901,
+          "targeted": true
+        },
+        {
+          "t": 3572,
+          "timeLeft": 0.859,
+          "keeperDistance": 0.252,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.757,
+          "targeted": true
+        },
+        {
+          "t": 3572.1,
+          "timeLeft": 0.759,
+          "keeperDistance": 0.212,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.636,
+          "targeted": true
+        },
+        {
+          "t": 3572.2,
+          "timeLeft": 0.659,
+          "keeperDistance": 0.178,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.534,
+          "targeted": true
+        },
+        {
+          "t": 3572.3,
+          "timeLeft": 0.559,
+          "keeperDistance": 0.149,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.448,
+          "targeted": true
+        },
+        {
+          "t": 3572.4,
+          "timeLeft": 0.459,
+          "keeperDistance": 0.125,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.377,
+          "targeted": true
+        },
+        {
+          "t": 3572.5,
+          "timeLeft": 0.359,
+          "keeperDistance": 0.105,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.316,
+          "targeted": true
+        },
+        {
+          "t": 3572.6,
+          "timeLeft": 0.259,
+          "keeperDistance": 0.089,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.266,
+          "targeted": true
+        },
+        {
+          "t": 3572.7,
+          "timeLeft": 0.159,
+          "keeperDistance": 0.074,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.223,
+          "targeted": true
+        },
+        {
+          "t": 3572.8,
+          "timeLeft": 0.059,
+          "keeperDistance": 0.062,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.188,
+          "targeted": true
+        },
+        {
+          "t": 3572.9,
+          "timeLeft": -0.041,
+          "keeperDistance": 0.139,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.202,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 13,
+      "from": 10,
+      "to": 9,
+      "depth": 18.915,
+      "flight": 2.973,
+      "frames": [
+        {
+          "t": 4341.8,
+          "timeLeft": 2.973,
+          "keeperDistance": 9.211,
+          "keeperTime": 1.444,
+          "rival": 9,
+          "rivalTime": 1.651,
+          "rivalDistance": 13.535,
+          "targeted": true
+        },
+        {
+          "t": 4341.9,
+          "timeLeft": 2.873,
+          "keeperDistance": 9.051,
+          "keeperTime": 1.337,
+          "rival": 9,
+          "rivalTime": 1.548,
+          "rivalDistance": 12.913,
+          "targeted": true
+        },
+        {
+          "t": 4342,
+          "timeLeft": 2.773,
+          "keeperDistance": 8.801,
+          "keeperTime": 1.23,
+          "rival": 9,
+          "rivalTime": 1.445,
+          "rivalDistance": 12.226,
+          "targeted": true
+        },
+        {
+          "t": 4342.1,
+          "timeLeft": 2.673,
+          "keeperDistance": 8.46,
+          "keeperTime": 1.124,
+          "rival": 9,
+          "rivalTime": 1.345,
+          "rivalDistance": 11.539,
+          "targeted": true
+        },
+        {
+          "t": 4342.2,
+          "timeLeft": 2.573,
+          "keeperDistance": 8.03,
+          "keeperTime": 1.017,
+          "rival": 9,
+          "rivalTime": 1.245,
+          "rivalDistance": 10.852,
+          "targeted": true
+        },
+        {
+          "t": 4342.3,
+          "timeLeft": 2.473,
+          "keeperDistance": 7.51,
+          "keeperTime": 0.91,
+          "rival": 9,
+          "rivalTime": 1.145,
+          "rivalDistance": 10.165,
+          "targeted": true
+        },
+        {
+          "t": 4342.4,
+          "timeLeft": 2.373,
+          "keeperDistance": 6.9,
+          "keeperTime": 0.804,
+          "rival": 9,
+          "rivalTime": 1.045,
+          "rivalDistance": 9.478,
+          "targeted": true
+        },
+        {
+          "t": 4342.5,
+          "timeLeft": 2.273,
+          "keeperDistance": 6.225,
+          "keeperTime": 0.7,
+          "rival": 9,
+          "rivalTime": 0.945,
+          "rivalDistance": 8.791,
+          "targeted": true
+        },
+        {
+          "t": 4342.6,
+          "timeLeft": 2.173,
+          "keeperDistance": 5.55,
+          "keeperTime": 0.6,
+          "rival": 9,
+          "rivalTime": 0.845,
+          "rivalDistance": 8.104,
+          "targeted": true
+        },
+        {
+          "t": 4342.7,
+          "timeLeft": 2.073,
+          "keeperDistance": 4.876,
+          "keeperTime": 0.5,
+          "rival": 9,
+          "rivalTime": 0.745,
+          "rivalDistance": 7.416,
+          "targeted": true
+        },
+        {
+          "t": 4342.8,
+          "timeLeft": 1.973,
+          "keeperDistance": 4.201,
+          "keeperTime": 0.4,
+          "rival": 9,
+          "rivalTime": 0.645,
+          "rivalDistance": 6.729,
+          "targeted": true
+        },
+        {
+          "t": 4342.9,
+          "timeLeft": 1.873,
+          "keeperDistance": 3.529,
+          "keeperTime": 0.301,
+          "rival": 9,
+          "rivalTime": 0.545,
+          "rivalDistance": 6.042,
+          "targeted": true
+        },
+        {
+          "t": 4343,
+          "timeLeft": 1.773,
+          "keeperDistance": 2.947,
+          "keeperTime": 0.221,
+          "rival": 9,
+          "rivalTime": 0.445,
+          "rivalDistance": 5.355,
+          "targeted": true
+        },
+        {
+          "t": 4343.1,
+          "timeLeft": 1.673,
+          "keeperDistance": 2.454,
+          "keeperTime": 0.168,
+          "rival": 9,
+          "rivalTime": 0.345,
+          "rivalDistance": 4.668,
+          "targeted": true
+        },
+        {
+          "t": 4343.2,
+          "timeLeft": 1.573,
+          "keeperDistance": 2.052,
+          "keeperTime": 0.121,
+          "rival": 9,
+          "rivalTime": 0.245,
+          "rivalDistance": 3.981,
+          "targeted": true
+        },
+        {
+          "t": 4343.3,
+          "timeLeft": 1.473,
+          "keeperDistance": 1.724,
+          "keeperTime": 0.063,
+          "rival": 9,
+          "rivalTime": 0.154,
+          "rivalDistance": 3.344,
+          "targeted": true
+        },
+        {
+          "t": 4343.4,
+          "timeLeft": 1.373,
+          "keeperDistance": 1.448,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.085,
+          "rivalDistance": 2.797,
+          "targeted": true
+        },
+        {
+          "t": 4343.5,
+          "timeLeft": 1.273,
+          "keeperDistance": 1.216,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0.009,
+          "rivalDistance": 2.34,
+          "targeted": true
+        },
+        {
+          "t": 4343.6,
+          "timeLeft": 1.173,
+          "keeperDistance": 1.022,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.966,
+          "targeted": true
+        },
+        {
+          "t": 4343.7,
+          "timeLeft": 1.073,
+          "keeperDistance": 0.858,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.651,
+          "targeted": true
+        },
+        {
+          "t": 4343.8,
+          "timeLeft": 0.973,
+          "keeperDistance": 0.721,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.387,
+          "targeted": true
+        },
+        {
+          "t": 4343.9,
+          "timeLeft": 0.873,
+          "keeperDistance": 0.606,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 1.165,
+          "targeted": true
+        },
+        {
+          "t": 4344,
+          "timeLeft": 0.773,
+          "keeperDistance": 0.509,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.979,
+          "targeted": true
+        },
+        {
+          "t": 4344.1,
+          "timeLeft": 0.673,
+          "keeperDistance": 0.427,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.822,
+          "targeted": true
+        },
+        {
+          "t": 4344.2,
+          "timeLeft": 0.573,
+          "keeperDistance": 0.359,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.691,
+          "targeted": true
+        },
+        {
+          "t": 4344.3,
+          "timeLeft": 0.473,
+          "keeperDistance": 0.38,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.58,
+          "targeted": false
+        },
+        {
+          "t": 4344.4,
+          "timeLeft": 0.373,
+          "keeperDistance": 0.492,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.487,
+          "targeted": false
+        },
+        {
+          "t": 4344.5,
+          "timeLeft": 0.273,
+          "keeperDistance": 0.693,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.409,
+          "targeted": false
+        },
+        {
+          "t": 4344.6,
+          "timeLeft": 0.173,
+          "keeperDistance": 0.985,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.344,
+          "targeted": false
+        },
+        {
+          "t": 4344.7,
+          "timeLeft": 0.073,
+          "keeperDistance": 1.367,
+          "keeperTime": 0,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.289,
+          "targeted": false
+        },
+        {
+          "t": 4344.8,
+          "timeLeft": -0.027,
+          "keeperDistance": 1.839,
+          "keeperTime": 1.116,
+          "rival": 9,
+          "rivalTime": 0,
+          "rivalDistance": 0.273,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 23,
+      "from": 8,
+      "to": 10,
+      "depth": 17.731,
+      "flight": 4.57,
+      "frames": [
+        {
+          "t": 3036.9,
+          "timeLeft": 4.57,
+          "keeperDistance": 11.54,
+          "keeperTime": 1.761,
+          "rival": 9,
+          "rivalTime": 2.106,
+          "rivalDistance": 14.146,
+          "targeted": true
+        },
+        {
+          "t": 3037,
+          "timeLeft": 4.47,
+          "keeperDistance": 11.365,
+          "keeperTime": 1.654,
+          "rival": 9,
+          "rivalTime": 2.045,
+          "rivalDistance": 14.033,
+          "targeted": true
+        },
+        {
+          "t": 3037.1,
+          "timeLeft": 4.37,
+          "keeperDistance": 11.1,
+          "keeperTime": 1.547,
+          "rival": 10,
+          "rivalTime": 1.966,
+          "rivalDistance": 15.943,
+          "targeted": true
+        },
+        {
+          "t": 3037.2,
+          "timeLeft": 4.27,
+          "keeperDistance": 10.744,
+          "keeperTime": 1.441,
+          "rival": 10,
+          "rivalTime": 1.866,
+          "rivalDistance": 15.249,
+          "targeted": true
+        },
+        {
+          "t": 3037.3,
+          "timeLeft": 4.17,
+          "keeperDistance": 10.299,
+          "keeperTime": 1.334,
+          "rival": 10,
+          "rivalTime": 1.766,
+          "rivalDistance": 14.555,
+          "targeted": true
+        },
+        {
+          "t": 3037.4,
+          "timeLeft": 4.07,
+          "keeperDistance": 9.764,
+          "keeperTime": 1.228,
+          "rival": 10,
+          "rivalTime": 1.666,
+          "rivalDistance": 13.861,
+          "targeted": true
+        },
+        {
+          "t": 3037.5,
+          "timeLeft": 3.97,
+          "keeperDistance": 9.139,
+          "keeperTime": 1.121,
+          "rival": 10,
+          "rivalTime": 1.566,
+          "rivalDistance": 13.167,
+          "targeted": true
+        },
+        {
+          "t": 3037.6,
+          "timeLeft": 3.87,
+          "keeperDistance": 8.456,
+          "keeperTime": 1.018,
+          "rival": 10,
+          "rivalTime": 1.466,
+          "rivalDistance": 12.473,
+          "targeted": true
+        },
+        {
+          "t": 3037.7,
+          "timeLeft": 3.77,
+          "keeperDistance": 7.773,
+          "keeperTime": 0.918,
+          "rival": 10,
+          "rivalTime": 1.366,
+          "rivalDistance": 11.779,
+          "targeted": true
+        },
+        {
+          "t": 3037.8,
+          "timeLeft": 3.67,
+          "keeperDistance": 7.09,
+          "keeperTime": 0.818,
+          "rival": 10,
+          "rivalTime": 1.266,
+          "rivalDistance": 11.085,
+          "targeted": true
+        },
+        {
+          "t": 3037.9,
+          "timeLeft": 3.57,
+          "keeperDistance": 6.407,
+          "keeperTime": 0.718,
+          "rival": 10,
+          "rivalTime": 1.166,
+          "rivalDistance": 10.391,
+          "targeted": true
+        },
+        {
+          "t": 3038,
+          "timeLeft": 3.47,
+          "keeperDistance": 5.724,
+          "keeperTime": 0.618,
+          "rival": 10,
+          "rivalTime": 1.066,
+          "rivalDistance": 9.697,
+          "targeted": true
+        },
+        {
+          "t": 3038.1,
+          "timeLeft": 3.37,
+          "keeperDistance": 5.041,
+          "keeperTime": 0.518,
+          "rival": 10,
+          "rivalTime": 0.966,
+          "rivalDistance": 9.003,
+          "targeted": true
+        },
+        {
+          "t": 3038.2,
+          "timeLeft": 3.27,
+          "keeperDistance": 4.358,
+          "keeperTime": 0.418,
+          "rival": 10,
+          "rivalTime": 0.866,
+          "rivalDistance": 8.309,
+          "targeted": true
+        },
+        {
+          "t": 3038.3,
+          "timeLeft": 3.17,
+          "keeperDistance": 3.675,
+          "keeperTime": 0.318,
+          "rival": 10,
+          "rivalTime": 0.766,
+          "rivalDistance": 7.616,
+          "targeted": true
+        },
+        {
+          "t": 3038.4,
+          "timeLeft": 3.07,
+          "keeperDistance": 3.082,
+          "keeperTime": 0.238,
+          "rival": 10,
+          "rivalTime": 0.666,
+          "rivalDistance": 6.922,
+          "targeted": true
+        },
+        {
+          "t": 3038.5,
+          "timeLeft": 2.97,
+          "keeperDistance": 2.579,
+          "keeperTime": 0.184,
+          "rival": 10,
+          "rivalTime": 0.566,
+          "rivalDistance": 6.228,
+          "targeted": true
+        },
+        {
+          "t": 3038.6,
+          "timeLeft": 2.87,
+          "keeperDistance": 2.166,
+          "keeperTime": 0.14,
+          "rival": 10,
+          "rivalTime": 0.466,
+          "rivalDistance": 5.534,
+          "targeted": true
+        },
+        {
+          "t": 3038.7,
+          "timeLeft": 2.77,
+          "keeperDistance": 1.819,
+          "keeperTime": 0.083,
+          "rival": 10,
+          "rivalTime": 0.366,
+          "rivalDistance": 4.84,
+          "targeted": true
+        },
+        {
+          "t": 3038.8,
+          "timeLeft": 2.67,
+          "keeperDistance": 1.528,
+          "keeperTime": 0.01,
+          "rival": 10,
+          "rivalTime": 0.266,
+          "rivalDistance": 4.146,
+          "targeted": true
+        },
+        {
+          "t": 3038.9,
+          "timeLeft": 2.57,
+          "keeperDistance": 1.284,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0.171,
+          "rivalDistance": 3.483,
+          "targeted": true
+        },
+        {
+          "t": 3039,
+          "timeLeft": 2.47,
+          "keeperDistance": 1.078,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0.099,
+          "rivalDistance": 2.909,
+          "targeted": true
+        },
+        {
+          "t": 3039.1,
+          "timeLeft": 2.37,
+          "keeperDistance": 0.906,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0.025,
+          "rivalDistance": 2.426,
+          "targeted": true
+        },
+        {
+          "t": 3039.2,
+          "timeLeft": 2.27,
+          "keeperDistance": 0.761,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 2.033,
+          "targeted": true
+        },
+        {
+          "t": 3039.3,
+          "timeLeft": 2.17,
+          "keeperDistance": 0.639,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 1.707,
+          "targeted": true
+        },
+        {
+          "t": 3039.4,
+          "timeLeft": 2.07,
+          "keeperDistance": 0.537,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 1.434,
+          "targeted": true
+        },
+        {
+          "t": 3039.5,
+          "timeLeft": 1.97,
+          "keeperDistance": 0.451,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 1.205,
+          "targeted": true
+        },
+        {
+          "t": 3039.6,
+          "timeLeft": 1.87,
+          "keeperDistance": 0.379,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 1.012,
+          "targeted": true
+        },
+        {
+          "t": 3039.7,
+          "timeLeft": 1.77,
+          "keeperDistance": 0.318,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.85,
+          "targeted": true
+        },
+        {
+          "t": 3039.8,
+          "timeLeft": 1.67,
+          "keeperDistance": 0.267,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.714,
+          "targeted": true
+        },
+        {
+          "t": 3039.9,
+          "timeLeft": 1.57,
+          "keeperDistance": 0.225,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.6,
+          "targeted": true
+        },
+        {
+          "t": 3040,
+          "timeLeft": 1.47,
+          "keeperDistance": 0.189,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.504,
+          "targeted": true
+        },
+        {
+          "t": 3040.1,
+          "timeLeft": 1.37,
+          "keeperDistance": 0.158,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.423,
+          "targeted": true
+        },
+        {
+          "t": 3040.2,
+          "timeLeft": 1.27,
+          "keeperDistance": 0.133,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.355,
+          "targeted": true
+        },
+        {
+          "t": 3040.3,
+          "timeLeft": 1.17,
+          "keeperDistance": 0.112,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.299,
+          "targeted": true
+        },
+        {
+          "t": 3040.4,
+          "timeLeft": 1.07,
+          "keeperDistance": 0.094,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.251,
+          "targeted": true
+        },
+        {
+          "t": 3040.5,
+          "timeLeft": 0.97,
+          "keeperDistance": 0.079,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.211,
+          "targeted": true
+        },
+        {
+          "t": 3040.6,
+          "timeLeft": 0.87,
+          "keeperDistance": 0.066,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.177,
+          "targeted": true
+        },
+        {
+          "t": 3040.7,
+          "timeLeft": 0.77,
+          "keeperDistance": 0.056,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.149,
+          "targeted": true
+        },
+        {
+          "t": 3040.8,
+          "timeLeft": 0.67,
+          "keeperDistance": 0.047,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.125,
+          "targeted": true
+        },
+        {
+          "t": 3040.9,
+          "timeLeft": 0.57,
+          "keeperDistance": 0.039,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.105,
+          "targeted": true
+        },
+        {
+          "t": 3041,
+          "timeLeft": 0.47,
+          "keeperDistance": 0.033,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.088,
+          "targeted": true
+        },
+        {
+          "t": 3041.1,
+          "timeLeft": 0.37,
+          "keeperDistance": 0.115,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.074,
+          "targeted": false
+        },
+        {
+          "t": 3041.2,
+          "timeLeft": 0.27,
+          "keeperDistance": 0.289,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.062,
+          "targeted": false
+        },
+        {
+          "t": 3041.3,
+          "timeLeft": 0.17,
+          "keeperDistance": 0.553,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.052,
+          "targeted": false
+        },
+        {
+          "t": 3041.4,
+          "timeLeft": 0.07,
+          "keeperDistance": 0.907,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.044,
+          "targeted": false
+        },
+        {
+          "t": 3041.5,
+          "timeLeft": -0.03,
+          "keeperDistance": 1.351,
+          "keeperTime": 0,
+          "rival": 10,
+          "rivalTime": 0,
+          "rivalDistance": 0.053,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 34,
+      "from": 28,
+      "to": 27,
+      "depth": 18.597,
+      "flight": 3.133,
+      "frames": [
+        {
+          "t": 1407.9,
+          "timeLeft": 3.133,
+          "keeperDistance": 8.964,
+          "keeperTime": 1.401,
+          "rival": 27,
+          "rivalTime": 1.513,
+          "rivalDistance": 13.282,
+          "targeted": true
+        },
+        {
+          "t": 1408,
+          "timeLeft": 3.033,
+          "keeperDistance": 8.815,
+          "keeperTime": 1.294,
+          "rival": 27,
+          "rivalTime": 1.413,
+          "rivalDistance": 12.556,
+          "targeted": true
+        },
+        {
+          "t": 1408.1,
+          "timeLeft": 2.933,
+          "keeperDistance": 8.575,
+          "keeperTime": 1.188,
+          "rival": 27,
+          "rivalTime": 1.313,
+          "rivalDistance": 11.83,
+          "targeted": true
+        },
+        {
+          "t": 1408.2,
+          "timeLeft": 2.833,
+          "keeperDistance": 8.246,
+          "keeperTime": 1.081,
+          "rival": 27,
+          "rivalTime": 1.213,
+          "rivalDistance": 11.105,
+          "targeted": true
+        },
+        {
+          "t": 1408.3,
+          "timeLeft": 2.733,
+          "keeperDistance": 7.827,
+          "keeperTime": 0.975,
+          "rival": 27,
+          "rivalTime": 1.114,
+          "rivalDistance": 10.379,
+          "targeted": true
+        },
+        {
+          "t": 1408.4,
+          "timeLeft": 2.633,
+          "keeperDistance": 7.317,
+          "keeperTime": 0.868,
+          "rival": 27,
+          "rivalTime": 1.014,
+          "rivalDistance": 9.654,
+          "targeted": true
+        },
+        {
+          "t": 1408.5,
+          "timeLeft": 2.533,
+          "keeperDistance": 6.718,
+          "keeperTime": 0.762,
+          "rival": 27,
+          "rivalTime": 0.914,
+          "rivalDistance": 8.928,
+          "targeted": true
+        },
+        {
+          "t": 1408.6,
+          "timeLeft": 2.433,
+          "keeperDistance": 6.028,
+          "keeperTime": 0.655,
+          "rival": 27,
+          "rivalTime": 0.814,
+          "rivalDistance": 8.203,
+          "targeted": true
+        },
+        {
+          "t": 1408.7,
+          "timeLeft": 2.333,
+          "keeperDistance": 5.337,
+          "keeperTime": 0.555,
+          "rival": 27,
+          "rivalTime": 0.714,
+          "rivalDistance": 7.477,
+          "targeted": true
+        },
+        {
+          "t": 1408.8,
+          "timeLeft": 2.233,
+          "keeperDistance": 4.646,
+          "keeperTime": 0.455,
+          "rival": 27,
+          "rivalTime": 0.614,
+          "rivalDistance": 6.751,
+          "targeted": true
+        },
+        {
+          "t": 1408.9,
+          "timeLeft": 2.133,
+          "keeperDistance": 3.955,
+          "keeperTime": 0.355,
+          "rival": 27,
+          "rivalTime": 0.514,
+          "rivalDistance": 6.026,
+          "targeted": true
+        },
+        {
+          "t": 1409,
+          "timeLeft": 2.033,
+          "keeperDistance": 3.323,
+          "keeperTime": 0.266,
+          "rival": 27,
+          "rivalTime": 0.414,
+          "rivalDistance": 5.3,
+          "targeted": true
+        },
+        {
+          "t": 1409.1,
+          "timeLeft": 1.933,
+          "keeperDistance": 2.78,
+          "keeperTime": 0.203,
+          "rival": 27,
+          "rivalTime": 0.314,
+          "rivalDistance": 4.575,
+          "targeted": true
+        },
+        {
+          "t": 1409.2,
+          "timeLeft": 1.833,
+          "keeperDistance": 2.327,
+          "keeperTime": 0.158,
+          "rival": 27,
+          "rivalTime": 0.214,
+          "rivalDistance": 3.849,
+          "targeted": true
+        },
+        {
+          "t": 1409.3,
+          "timeLeft": 1.733,
+          "keeperDistance": 1.955,
+          "keeperTime": 0.108,
+          "rival": 27,
+          "rivalTime": 0.132,
+          "rivalDistance": 3.214,
+          "targeted": true
+        },
+        {
+          "t": 1409.4,
+          "timeLeft": 1.633,
+          "keeperDistance": 1.642,
+          "keeperTime": 0.043,
+          "rival": 27,
+          "rivalTime": 0.064,
+          "rivalDistance": 2.668,
+          "targeted": true
+        },
+        {
+          "t": 1409.5,
+          "timeLeft": 1.533,
+          "keeperDistance": 1.379,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 2.213,
+          "targeted": true
+        },
+        {
+          "t": 1409.6,
+          "timeLeft": 1.433,
+          "keeperDistance": 1.158,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.847,
+          "targeted": true
+        },
+        {
+          "t": 1409.7,
+          "timeLeft": 1.333,
+          "keeperDistance": 0.973,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.552,
+          "targeted": true
+        },
+        {
+          "t": 1409.8,
+          "timeLeft": 1.233,
+          "keeperDistance": 0.817,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.303,
+          "targeted": true
+        },
+        {
+          "t": 1409.9,
+          "timeLeft": 1.133,
+          "keeperDistance": 0.687,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.095,
+          "targeted": true
+        },
+        {
+          "t": 1410,
+          "timeLeft": 1.033,
+          "keeperDistance": 0.577,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.92,
+          "targeted": true
+        },
+        {
+          "t": 1410.1,
+          "timeLeft": 0.933,
+          "keeperDistance": 0.484,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.773,
+          "targeted": true
+        },
+        {
+          "t": 1410.2,
+          "timeLeft": 0.833,
+          "keeperDistance": 0.407,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.649,
+          "targeted": true
+        },
+        {
+          "t": 1410.3,
+          "timeLeft": 0.733,
+          "keeperDistance": 0.342,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.545,
+          "targeted": true
+        },
+        {
+          "t": 1410.4,
+          "timeLeft": 0.633,
+          "keeperDistance": 0.287,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.458,
+          "targeted": true
+        },
+        {
+          "t": 1410.5,
+          "timeLeft": 0.533,
+          "keeperDistance": 0.241,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.385,
+          "targeted": true
+        },
+        {
+          "t": 1410.6,
+          "timeLeft": 0.433,
+          "keeperDistance": 0.203,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.323,
+          "targeted": true
+        },
+        {
+          "t": 1410.7,
+          "timeLeft": 0.333,
+          "keeperDistance": 0.17,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.271,
+          "targeted": true
+        },
+        {
+          "t": 1410.8,
+          "timeLeft": 0.233,
+          "keeperDistance": 0.143,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.228,
+          "targeted": true
+        },
+        {
+          "t": 1410.9,
+          "timeLeft": 0.133,
+          "keeperDistance": 0.12,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.191,
+          "targeted": true
+        },
+        {
+          "t": 1411,
+          "timeLeft": 0.033,
+          "keeperDistance": 0.101,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.161,
+          "targeted": true
+        },
+        {
+          "t": 1411.1,
+          "timeLeft": -0.067,
+          "keeperDistance": 0.101,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.214,
+          "targeted": false
+        }
+      ],
+      "outcome": "won"
+    },
+    {
+      "index": 40,
+      "from": 28,
+      "to": 27,
+      "depth": 17.332,
+      "flight": 3.198,
+      "frames": [
+        {
+          "t": 1201.7,
+          "timeLeft": 3.198,
+          "keeperDistance": 8.685,
+          "keeperTime": 1.349,
+          "rival": 27,
+          "rivalTime": 1.569,
+          "rivalDistance": 13.693,
+          "targeted": true
+        },
+        {
+          "t": 1201.8,
+          "timeLeft": 3.098,
+          "keeperDistance": 8.527,
+          "keeperTime": 1.242,
+          "rival": 27,
+          "rivalTime": 1.463,
+          "rivalDistance": 13.011,
+          "targeted": true
+        },
+        {
+          "t": 1201.9,
+          "timeLeft": 2.998,
+          "keeperDistance": 8.279,
+          "keeperTime": 1.136,
+          "rival": 27,
+          "rivalTime": 1.361,
+          "rivalDistance": 12.278,
+          "targeted": true
+        },
+        {
+          "t": 1202,
+          "timeLeft": 2.898,
+          "keeperDistance": 7.941,
+          "keeperTime": 1.03,
+          "rival": 27,
+          "rivalTime": 1.261,
+          "rivalDistance": 11.545,
+          "targeted": true
+        },
+        {
+          "t": 1202.1,
+          "timeLeft": 2.798,
+          "keeperDistance": 7.514,
+          "keeperTime": 0.923,
+          "rival": 27,
+          "rivalTime": 1.161,
+          "rivalDistance": 10.812,
+          "targeted": true
+        },
+        {
+          "t": 1202.2,
+          "timeLeft": 2.698,
+          "keeperDistance": 6.996,
+          "keeperTime": 0.817,
+          "rival": 27,
+          "rivalTime": 1.061,
+          "rivalDistance": 10.079,
+          "targeted": true
+        },
+        {
+          "t": 1202.3,
+          "timeLeft": 2.598,
+          "keeperDistance": 6.388,
+          "keeperTime": 0.71,
+          "rival": 27,
+          "rivalTime": 0.961,
+          "rivalDistance": 9.346,
+          "targeted": true
+        },
+        {
+          "t": 1202.4,
+          "timeLeft": 2.498,
+          "keeperDistance": 5.694,
+          "keeperTime": 0.604,
+          "rival": 27,
+          "rivalTime": 0.861,
+          "rivalDistance": 8.613,
+          "targeted": true
+        },
+        {
+          "t": 1202.5,
+          "timeLeft": 2.398,
+          "keeperDistance": 5,
+          "keeperTime": 0.504,
+          "rival": 27,
+          "rivalTime": 0.761,
+          "rivalDistance": 7.88,
+          "targeted": true
+        },
+        {
+          "t": 1202.6,
+          "timeLeft": 2.298,
+          "keeperDistance": 4.306,
+          "keeperTime": 0.404,
+          "rival": 27,
+          "rivalTime": 0.661,
+          "rivalDistance": 7.147,
+          "targeted": true
+        },
+        {
+          "t": 1202.7,
+          "timeLeft": 2.198,
+          "keeperDistance": 3.617,
+          "keeperTime": 0.305,
+          "rival": 27,
+          "rivalTime": 0.561,
+          "rivalDistance": 6.414,
+          "targeted": true
+        },
+        {
+          "t": 1202.8,
+          "timeLeft": 2.098,
+          "keeperDistance": 3.018,
+          "keeperTime": 0.226,
+          "rival": 27,
+          "rivalTime": 0.461,
+          "rivalDistance": 5.681,
+          "targeted": true
+        },
+        {
+          "t": 1202.9,
+          "timeLeft": 1.998,
+          "keeperDistance": 2.509,
+          "keeperTime": 0.172,
+          "rival": 27,
+          "rivalTime": 0.361,
+          "rivalDistance": 4.948,
+          "targeted": true
+        },
+        {
+          "t": 1203,
+          "timeLeft": 1.898,
+          "keeperDistance": 2.09,
+          "keeperTime": 0.124,
+          "rival": 27,
+          "rivalTime": 0.261,
+          "rivalDistance": 4.215,
+          "targeted": true
+        },
+        {
+          "t": 1203.1,
+          "timeLeft": 1.798,
+          "keeperDistance": 1.756,
+          "keeperTime": 0.07,
+          "rival": 27,
+          "rivalTime": 0.172,
+          "rivalDistance": 3.541,
+          "targeted": true
+        },
+        {
+          "t": 1203.2,
+          "timeLeft": 1.698,
+          "keeperDistance": 1.475,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.104,
+          "rivalDistance": 2.956,
+          "targeted": true
+        },
+        {
+          "t": 1203.3,
+          "timeLeft": 1.598,
+          "keeperDistance": 1.239,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.032,
+          "rivalDistance": 2.462,
+          "targeted": true
+        },
+        {
+          "t": 1203.4,
+          "timeLeft": 1.498,
+          "keeperDistance": 1.041,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 2.057,
+          "targeted": true
+        },
+        {
+          "t": 1203.5,
+          "timeLeft": 1.398,
+          "keeperDistance": 0.874,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.728,
+          "targeted": true
+        },
+        {
+          "t": 1203.6,
+          "timeLeft": 1.298,
+          "keeperDistance": 0.734,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.452,
+          "targeted": true
+        },
+        {
+          "t": 1203.7,
+          "timeLeft": 1.198,
+          "keeperDistance": 0.617,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.219,
+          "targeted": true
+        },
+        {
+          "t": 1203.8,
+          "timeLeft": 1.098,
+          "keeperDistance": 0.518,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.024,
+          "targeted": true
+        },
+        {
+          "t": 1203.9,
+          "timeLeft": 0.998,
+          "keeperDistance": 0.435,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.86,
+          "targeted": true
+        },
+        {
+          "t": 1204,
+          "timeLeft": 0.898,
+          "keeperDistance": 0.366,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.723,
+          "targeted": true
+        },
+        {
+          "t": 1204.1,
+          "timeLeft": 0.798,
+          "keeperDistance": 0.307,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.607,
+          "targeted": true
+        },
+        {
+          "t": 1204.2,
+          "timeLeft": 0.698,
+          "keeperDistance": 0.258,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.51,
+          "targeted": true
+        },
+        {
+          "t": 1204.3,
+          "timeLeft": 0.598,
+          "keeperDistance": 0.217,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.428,
+          "targeted": true
+        },
+        {
+          "t": 1204.4,
+          "timeLeft": 0.498,
+          "keeperDistance": 0.182,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.36,
+          "targeted": true
+        },
+        {
+          "t": 1204.5,
+          "timeLeft": 0.398,
+          "keeperDistance": 0.153,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.302,
+          "targeted": true
+        },
+        {
+          "t": 1204.6,
+          "timeLeft": 0.298,
+          "keeperDistance": 0.128,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.254,
+          "targeted": true
+        },
+        {
+          "t": 1204.7,
+          "timeLeft": 0.198,
+          "keeperDistance": 0.108,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.213,
+          "targeted": true
+        },
+        {
+          "t": 1204.8,
+          "timeLeft": 0.098,
+          "keeperDistance": 0.091,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.179,
+          "targeted": true
+        },
+        {
+          "t": 1204.9,
+          "timeLeft": -0.002,
+          "keeperDistance": 0.163,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.181,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 44,
+      "from": 26,
+      "to": 27,
+      "depth": 18.811,
+      "flight": 3.072,
+      "frames": [
+        {
+          "t": 1771,
+          "timeLeft": 3.072,
+          "keeperDistance": 9.148,
+          "keeperTime": 1.408,
+          "rival": 27,
+          "rivalTime": 1.57,
+          "rivalDistance": 13.359,
+          "targeted": true
+        },
+        {
+          "t": 1771.1,
+          "timeLeft": 2.972,
+          "keeperDistance": 8.977,
+          "keeperTime": 1.301,
+          "rival": 27,
+          "rivalTime": 1.471,
+          "rivalDistance": 12.792,
+          "targeted": true
+        },
+        {
+          "t": 1771.2,
+          "timeLeft": 2.872,
+          "keeperDistance": 8.716,
+          "keeperTime": 1.195,
+          "rival": 27,
+          "rivalTime": 1.37,
+          "rivalDistance": 12.157,
+          "targeted": true
+        },
+        {
+          "t": 1771.3,
+          "timeLeft": 2.772,
+          "keeperDistance": 8.365,
+          "keeperTime": 1.088,
+          "rival": 27,
+          "rivalTime": 1.268,
+          "rivalDistance": 11.454,
+          "targeted": true
+        },
+        {
+          "t": 1771.4,
+          "timeLeft": 2.672,
+          "keeperDistance": 7.924,
+          "keeperTime": 0.982,
+          "rival": 27,
+          "rivalTime": 1.167,
+          "rivalDistance": 10.732,
+          "targeted": true
+        },
+        {
+          "t": 1771.5,
+          "timeLeft": 2.572,
+          "keeperDistance": 7.393,
+          "keeperTime": 0.875,
+          "rival": 27,
+          "rivalTime": 1.067,
+          "rivalDistance": 10.009,
+          "targeted": true
+        },
+        {
+          "t": 1771.6,
+          "timeLeft": 2.472,
+          "keeperDistance": 6.773,
+          "keeperTime": 0.768,
+          "rival": 27,
+          "rivalTime": 0.967,
+          "rivalDistance": 9.287,
+          "targeted": true
+        },
+        {
+          "t": 1771.7,
+          "timeLeft": 2.372,
+          "keeperDistance": 6.083,
+          "keeperTime": 0.665,
+          "rival": 27,
+          "rivalTime": 0.867,
+          "rivalDistance": 8.565,
+          "targeted": true
+        },
+        {
+          "t": 1771.8,
+          "timeLeft": 2.272,
+          "keeperDistance": 5.394,
+          "keeperTime": 0.565,
+          "rival": 27,
+          "rivalTime": 0.767,
+          "rivalDistance": 7.843,
+          "targeted": true
+        },
+        {
+          "t": 1771.9,
+          "timeLeft": 2.172,
+          "keeperDistance": 4.704,
+          "keeperTime": 0.465,
+          "rival": 27,
+          "rivalTime": 0.667,
+          "rivalDistance": 7.12,
+          "targeted": true
+        },
+        {
+          "t": 1772,
+          "timeLeft": 2.072,
+          "keeperDistance": 4.015,
+          "keeperTime": 0.365,
+          "rival": 27,
+          "rivalTime": 0.567,
+          "rivalDistance": 6.398,
+          "targeted": true
+        },
+        {
+          "t": 1772.1,
+          "timeLeft": 1.972,
+          "keeperDistance": 3.372,
+          "keeperTime": 0.273,
+          "rival": 27,
+          "rivalTime": 0.467,
+          "rivalDistance": 5.676,
+          "targeted": true
+        },
+        {
+          "t": 1772.2,
+          "timeLeft": 1.872,
+          "keeperDistance": 2.82,
+          "keeperTime": 0.207,
+          "rival": 27,
+          "rivalTime": 0.367,
+          "rivalDistance": 4.953,
+          "targeted": true
+        },
+        {
+          "t": 1772.3,
+          "timeLeft": 1.772,
+          "keeperDistance": 2.358,
+          "keeperTime": 0.16,
+          "rival": 27,
+          "rivalTime": 0.267,
+          "rivalDistance": 4.231,
+          "targeted": true
+        },
+        {
+          "t": 1772.4,
+          "timeLeft": 1.672,
+          "keeperDistance": 1.98,
+          "keeperTime": 0.112,
+          "rival": 27,
+          "rivalTime": 0.175,
+          "rivalDistance": 3.554,
+          "targeted": true
+        },
+        {
+          "t": 1772.5,
+          "timeLeft": 1.572,
+          "keeperDistance": 1.664,
+          "keeperTime": 0.048,
+          "rival": 27,
+          "rivalTime": 0.105,
+          "rivalDistance": 2.967,
+          "targeted": true
+        },
+        {
+          "t": 1772.6,
+          "timeLeft": 1.472,
+          "keeperDistance": 1.397,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.033,
+          "rivalDistance": 2.47,
+          "targeted": true
+        },
+        {
+          "t": 1772.7,
+          "timeLeft": 1.372,
+          "keeperDistance": 1.174,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 2.063,
+          "targeted": true
+        },
+        {
+          "t": 1772.8,
+          "timeLeft": 1.272,
+          "keeperDistance": 0.986,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.733,
+          "targeted": true
+        },
+        {
+          "t": 1772.9,
+          "timeLeft": 1.172,
+          "keeperDistance": 0.828,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.456,
+          "targeted": true
+        },
+        {
+          "t": 1773,
+          "timeLeft": 1.072,
+          "keeperDistance": 0.696,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.223,
+          "targeted": true
+        },
+        {
+          "t": 1773.1,
+          "timeLeft": 0.972,
+          "keeperDistance": 0.584,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.027,
+          "targeted": true
+        },
+        {
+          "t": 1773.2,
+          "timeLeft": 0.872,
+          "keeperDistance": 0.491,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.863,
+          "targeted": true
+        },
+        {
+          "t": 1773.3,
+          "timeLeft": 0.772,
+          "keeperDistance": 0.412,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.725,
+          "targeted": true
+        },
+        {
+          "t": 1773.4,
+          "timeLeft": 0.672,
+          "keeperDistance": 0.346,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.609,
+          "targeted": true
+        },
+        {
+          "t": 1773.5,
+          "timeLeft": 0.572,
+          "keeperDistance": 0.291,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.511,
+          "targeted": true
+        },
+        {
+          "t": 1773.6,
+          "timeLeft": 0.472,
+          "keeperDistance": 0.244,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.43,
+          "targeted": true
+        },
+        {
+          "t": 1773.7,
+          "timeLeft": 0.372,
+          "keeperDistance": 0.205,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.361,
+          "targeted": true
+        },
+        {
+          "t": 1773.8,
+          "timeLeft": 0.272,
+          "keeperDistance": 0.172,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.303,
+          "targeted": true
+        },
+        {
+          "t": 1773.9,
+          "timeLeft": 0.172,
+          "keeperDistance": 0.145,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.255,
+          "targeted": true
+        },
+        {
+          "t": 1774,
+          "timeLeft": 0.072,
+          "keeperDistance": 0.207,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.214,
+          "targeted": false
+        },
+        {
+          "t": 1774.1,
+          "timeLeft": -0.028,
+          "keeperDistance": 0.359,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.216,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 46,
+      "from": 28,
+      "to": 27,
+      "depth": 16.815,
+      "flight": 3.353,
+      "frames": [
+        {
+          "t": 5486.8,
+          "timeLeft": 3.353,
+          "keeperDistance": 8.335,
+          "keeperTime": 1.333,
+          "rival": 27,
+          "rivalTime": 2.436,
+          "rivalDistance": 18.447,
+          "targeted": true
+        },
+        {
+          "t": 5486.9,
+          "timeLeft": 3.253,
+          "keeperDistance": 8.183,
+          "keeperTime": 1.226,
+          "rival": 27,
+          "rivalTime": 2.335,
+          "rivalDistance": 17.784,
+          "targeted": true
+        },
+        {
+          "t": 5487,
+          "timeLeft": 3.153,
+          "keeperDistance": 7.941,
+          "keeperTime": 1.119,
+          "rival": 27,
+          "rivalTime": 2.235,
+          "rivalDistance": 17.121,
+          "targeted": true
+        },
+        {
+          "t": 5487.1,
+          "timeLeft": 3.053,
+          "keeperDistance": 7.609,
+          "keeperTime": 1.012,
+          "rival": 27,
+          "rivalTime": 2.135,
+          "rivalDistance": 16.458,
+          "targeted": true
+        },
+        {
+          "t": 5487.2,
+          "timeLeft": 2.953,
+          "keeperDistance": 7.187,
+          "keeperTime": 0.906,
+          "rival": 27,
+          "rivalTime": 2.035,
+          "rivalDistance": 15.795,
+          "targeted": true
+        },
+        {
+          "t": 5487.3,
+          "timeLeft": 2.853,
+          "keeperDistance": 6.675,
+          "keeperTime": 0.799,
+          "rival": 27,
+          "rivalTime": 1.935,
+          "rivalDistance": 15.132,
+          "targeted": true
+        },
+        {
+          "t": 5487.4,
+          "timeLeft": 2.753,
+          "keeperDistance": 6.073,
+          "keeperTime": 0.692,
+          "rival": 27,
+          "rivalTime": 1.835,
+          "rivalDistance": 14.469,
+          "targeted": true
+        },
+        {
+          "t": 5487.5,
+          "timeLeft": 2.653,
+          "keeperDistance": 5.409,
+          "keeperTime": 0.589,
+          "rival": 27,
+          "rivalTime": 1.735,
+          "rivalDistance": 13.806,
+          "targeted": true
+        },
+        {
+          "t": 5487.6,
+          "timeLeft": 2.553,
+          "keeperDistance": 4.745,
+          "keeperTime": 0.489,
+          "rival": 27,
+          "rivalTime": 1.635,
+          "rivalDistance": 13.143,
+          "targeted": true
+        },
+        {
+          "t": 5487.7,
+          "timeLeft": 2.453,
+          "keeperDistance": 4.081,
+          "keeperTime": 0.389,
+          "rival": 27,
+          "rivalTime": 1.535,
+          "rivalDistance": 12.48,
+          "targeted": true
+        },
+        {
+          "t": 5487.8,
+          "timeLeft": 2.353,
+          "keeperDistance": 3.428,
+          "keeperTime": 0.291,
+          "rival": 27,
+          "rivalTime": 1.435,
+          "rivalDistance": 11.817,
+          "targeted": true
+        },
+        {
+          "t": 5487.9,
+          "timeLeft": 2.253,
+          "keeperDistance": 2.865,
+          "keeperTime": 0.214,
+          "rival": 27,
+          "rivalTime": 1.335,
+          "rivalDistance": 11.154,
+          "targeted": true
+        },
+        {
+          "t": 5488,
+          "timeLeft": 2.153,
+          "keeperDistance": 2.392,
+          "keeperTime": 0.163,
+          "rival": 27,
+          "rivalTime": 1.235,
+          "rivalDistance": 10.491,
+          "targeted": true
+        },
+        {
+          "t": 5488.1,
+          "timeLeft": 2.053,
+          "keeperDistance": 2.009,
+          "keeperTime": 0.117,
+          "rival": 27,
+          "rivalTime": 1.135,
+          "rivalDistance": 9.828,
+          "targeted": true
+        },
+        {
+          "t": 5488.2,
+          "timeLeft": 1.953,
+          "keeperDistance": 1.688,
+          "keeperTime": 0.054,
+          "rival": 27,
+          "rivalTime": 1.035,
+          "rivalDistance": 9.165,
+          "targeted": true
+        },
+        {
+          "t": 5488.3,
+          "timeLeft": 1.853,
+          "keeperDistance": 1.418,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.935,
+          "rivalDistance": 8.502,
+          "targeted": true
+        },
+        {
+          "t": 5488.4,
+          "timeLeft": 1.753,
+          "keeperDistance": 1.191,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.835,
+          "rivalDistance": 7.839,
+          "targeted": true
+        },
+        {
+          "t": 5488.5,
+          "timeLeft": 1.653,
+          "keeperDistance": 1,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.735,
+          "rivalDistance": 7.176,
+          "targeted": true
+        },
+        {
+          "t": 5488.6,
+          "timeLeft": 1.553,
+          "keeperDistance": 0.84,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.635,
+          "rivalDistance": 6.513,
+          "targeted": true
+        },
+        {
+          "t": 5488.7,
+          "timeLeft": 1.453,
+          "keeperDistance": 0.706,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.535,
+          "rivalDistance": 5.85,
+          "targeted": true
+        },
+        {
+          "t": 5488.8,
+          "timeLeft": 1.353,
+          "keeperDistance": 0.593,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.435,
+          "rivalDistance": 5.187,
+          "targeted": true
+        },
+        {
+          "t": 5488.9,
+          "timeLeft": 1.253,
+          "keeperDistance": 0.498,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.335,
+          "rivalDistance": 4.524,
+          "targeted": true
+        },
+        {
+          "t": 5489,
+          "timeLeft": 1.153,
+          "keeperDistance": 0.418,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.235,
+          "rivalDistance": 3.861,
+          "targeted": true
+        },
+        {
+          "t": 5489.1,
+          "timeLeft": 1.053,
+          "keeperDistance": 0.351,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.144,
+          "rivalDistance": 3.243,
+          "targeted": true
+        },
+        {
+          "t": 5489.2,
+          "timeLeft": 0.953,
+          "keeperDistance": 0.295,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0.074,
+          "rivalDistance": 2.715,
+          "targeted": true
+        },
+        {
+          "t": 5489.3,
+          "timeLeft": 0.853,
+          "keeperDistance": 0.329,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 2.278,
+          "targeted": false
+        },
+        {
+          "t": 5489.4,
+          "timeLeft": 0.753,
+          "keeperDistance": 0.452,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.913,
+          "targeted": false
+        },
+        {
+          "t": 5489.5,
+          "timeLeft": 0.653,
+          "keeperDistance": 0.666,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.607,
+          "targeted": false
+        },
+        {
+          "t": 5489.6,
+          "timeLeft": 0.553,
+          "keeperDistance": 0.97,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.35,
+          "targeted": false
+        },
+        {
+          "t": 5489.7,
+          "timeLeft": 0.453,
+          "keeperDistance": 1.364,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.134,
+          "targeted": false
+        },
+        {
+          "t": 5489.8,
+          "timeLeft": 0.353,
+          "keeperDistance": 1.848,
+          "keeperTime": 1.143,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.953,
+          "targeted": false
+        },
+        {
+          "t": 5489.9,
+          "timeLeft": 0.253,
+          "keeperDistance": 2.422,
+          "keeperTime": 1.421,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.8,
+          "targeted": false
+        },
+        {
+          "t": 5490,
+          "timeLeft": 0.153,
+          "keeperDistance": 3.085,
+          "keeperTime": 1.714,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.672,
+          "targeted": false
+        },
+        {
+          "t": 5490.1,
+          "timeLeft": 0.053,
+          "keeperDistance": 3.749,
+          "keeperTime": 1.814,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.565,
+          "targeted": false
+        },
+        {
+          "t": 5490.2,
+          "timeLeft": -0.047,
+          "keeperDistance": 4.413,
+          "keeperTime": 1.914,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.518,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 54,
+      "from": 26,
+      "to": 27,
+      "depth": 17.242,
+      "flight": 2.973,
+      "frames": [
+        {
+          "t": 4761.3,
+          "timeLeft": 2.973,
+          "keeperDistance": 13.105,
+          "keeperTime": 2.002,
+          "rival": 27,
+          "rivalTime": 1.814,
+          "rivalDistance": 14.68,
+          "targeted": true
+        },
+        {
+          "t": 4761.4,
+          "timeLeft": 2.873,
+          "keeperDistance": 12.926,
+          "keeperTime": 1.896,
+          "rival": 27,
+          "rivalTime": 1.713,
+          "rivalDistance": 14.022,
+          "targeted": true
+        },
+        {
+          "t": 4761.5,
+          "timeLeft": 2.773,
+          "keeperDistance": 12.658,
+          "keeperTime": 1.789,
+          "rival": 27,
+          "rivalTime": 1.613,
+          "rivalDistance": 13.337,
+          "targeted": true
+        },
+        {
+          "t": 4761.6,
+          "timeLeft": 2.673,
+          "keeperDistance": 12.299,
+          "keeperTime": 1.682,
+          "rival": 27,
+          "rivalTime": 1.513,
+          "rivalDistance": 12.653,
+          "targeted": true
+        },
+        {
+          "t": 4761.7,
+          "timeLeft": 2.573,
+          "keeperDistance": 11.851,
+          "keeperTime": 1.576,
+          "rival": 27,
+          "rivalTime": 1.413,
+          "rivalDistance": 11.968,
+          "targeted": true
+        },
+        {
+          "t": 4761.8,
+          "timeLeft": 2.473,
+          "keeperDistance": 11.312,
+          "keeperTime": 1.469,
+          "rival": 27,
+          "rivalTime": 1.313,
+          "rivalDistance": 11.284,
+          "targeted": true
+        },
+        {
+          "t": 4761.9,
+          "timeLeft": 2.373,
+          "keeperDistance": 10.683,
+          "keeperTime": 1.362,
+          "rival": 27,
+          "rivalTime": 1.213,
+          "rivalDistance": 10.6,
+          "targeted": true
+        },
+        {
+          "t": 4762,
+          "timeLeft": 2.273,
+          "keeperDistance": 10.009,
+          "keeperTime": 1.261,
+          "rival": 27,
+          "rivalTime": 1.113,
+          "rivalDistance": 9.915,
+          "targeted": true
+        },
+        {
+          "t": 4762.1,
+          "timeLeft": 2.173,
+          "keeperDistance": 9.334,
+          "keeperTime": 1.161,
+          "rival": 27,
+          "rivalTime": 1.013,
+          "rivalDistance": 9.231,
+          "targeted": true
+        },
+        {
+          "t": 4762.2,
+          "timeLeft": 2.073,
+          "keeperDistance": 8.659,
+          "keeperTime": 1.061,
+          "rival": 27,
+          "rivalTime": 0.913,
+          "rivalDistance": 8.546,
+          "targeted": true
+        },
+        {
+          "t": 4762.3,
+          "timeLeft": 1.973,
+          "keeperDistance": 7.984,
+          "keeperTime": 0.961,
+          "rival": 27,
+          "rivalTime": 0.813,
+          "rivalDistance": 7.862,
+          "targeted": true
+        },
+        {
+          "t": 4762.4,
+          "timeLeft": 1.873,
+          "keeperDistance": 7.309,
+          "keeperTime": 0.861,
+          "rival": 27,
+          "rivalTime": 0.713,
+          "rivalDistance": 7.178,
+          "targeted": true
+        },
+        {
+          "t": 4762.5,
+          "timeLeft": 1.773,
+          "keeperDistance": 6.634,
+          "keeperTime": 0.761,
+          "rival": 27,
+          "rivalTime": 0.613,
+          "rivalDistance": 6.493,
+          "targeted": true
+        },
+        {
+          "t": 4762.6,
+          "timeLeft": 1.673,
+          "keeperDistance": 5.959,
+          "keeperTime": 0.661,
+          "rival": 27,
+          "rivalTime": 0.513,
+          "rivalDistance": 5.809,
+          "targeted": true
+        },
+        {
+          "t": 4762.7,
+          "timeLeft": 1.573,
+          "keeperDistance": 5.284,
+          "keeperTime": 0.561,
+          "rival": 27,
+          "rivalTime": 0.413,
+          "rivalDistance": 5.125,
+          "targeted": true
+        },
+        {
+          "t": 4762.8,
+          "timeLeft": 1.473,
+          "keeperDistance": 4.609,
+          "keeperTime": 0.461,
+          "rival": 27,
+          "rivalTime": 0.313,
+          "rivalDistance": 4.44,
+          "targeted": true
+        },
+        {
+          "t": 4762.9,
+          "timeLeft": 1.373,
+          "keeperDistance": 3.934,
+          "keeperTime": 0.361,
+          "rival": 27,
+          "rivalTime": 0.213,
+          "rivalDistance": 3.756,
+          "targeted": true
+        },
+        {
+          "t": 4763,
+          "timeLeft": 1.273,
+          "keeperDistance": 3.305,
+          "keeperTime": 0.269,
+          "rival": 27,
+          "rivalTime": 0.131,
+          "rivalDistance": 3.155,
+          "targeted": true
+        },
+        {
+          "t": 4763.1,
+          "timeLeft": 1.173,
+          "keeperDistance": 2.765,
+          "keeperTime": 0.203,
+          "rival": 27,
+          "rivalTime": 0.064,
+          "rivalDistance": 2.644,
+          "targeted": true
+        },
+        {
+          "t": 4763.2,
+          "timeLeft": 1.073,
+          "keeperDistance": 2.316,
+          "keeperTime": 0.157,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 2.221,
+          "targeted": true
+        },
+        {
+          "t": 4763.3,
+          "timeLeft": 0.973,
+          "keeperDistance": 1.945,
+          "keeperTime": 0.106,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.866,
+          "targeted": true
+        },
+        {
+          "t": 4763.4,
+          "timeLeft": 0.873,
+          "keeperDistance": 1.634,
+          "keeperTime": 0.041,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.567,
+          "targeted": true
+        },
+        {
+          "t": 4763.5,
+          "timeLeft": 0.773,
+          "keeperDistance": 1.373,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.316,
+          "targeted": true
+        },
+        {
+          "t": 4763.6,
+          "timeLeft": 0.673,
+          "keeperDistance": 1.153,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 1.106,
+          "targeted": true
+        },
+        {
+          "t": 4763.7,
+          "timeLeft": 0.573,
+          "keeperDistance": 0.969,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.929,
+          "targeted": true
+        },
+        {
+          "t": 4763.8,
+          "timeLeft": 0.473,
+          "keeperDistance": 0.814,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.78,
+          "targeted": true
+        },
+        {
+          "t": 4763.9,
+          "timeLeft": 0.373,
+          "keeperDistance": 0.683,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.655,
+          "targeted": true
+        },
+        {
+          "t": 4764,
+          "timeLeft": 0.273,
+          "keeperDistance": 0.574,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.551,
+          "targeted": true
+        },
+        {
+          "t": 4764.1,
+          "timeLeft": 0.173,
+          "keeperDistance": 0.482,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.462,
+          "targeted": true
+        },
+        {
+          "t": 4764.2,
+          "timeLeft": 0.073,
+          "keeperDistance": 0.405,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.388,
+          "targeted": true
+        },
+        {
+          "t": 4764.3,
+          "timeLeft": -0.027,
+          "keeperDistance": 0.418,
+          "keeperTime": 0,
+          "rival": 27,
+          "rivalTime": 0,
+          "rivalDistance": 0.399,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    },
+    {
+      "index": 60,
+      "from": 26,
+      "to": 28,
+      "depth": 17.326,
+      "flight": 4.707,
+      "frames": [
+        {
+          "t": 4324.1,
+          "timeLeft": 4.707,
+          "keeperDistance": 11.87,
+          "keeperTime": 1.843,
+          "rival": 28,
+          "rivalTime": 3.404,
+          "rivalDistance": 25.055,
+          "targeted": true
+        },
+        {
+          "t": 4324.2,
+          "timeLeft": 4.607,
+          "keeperDistance": 11.712,
+          "keeperTime": 1.736,
+          "rival": 28,
+          "rivalTime": 3.304,
+          "rivalDistance": 24.387,
+          "targeted": true
+        },
+        {
+          "t": 4324.3,
+          "timeLeft": 4.507,
+          "keeperDistance": 11.465,
+          "keeperTime": 1.63,
+          "rival": 28,
+          "rivalTime": 3.204,
+          "rivalDistance": 23.718,
+          "targeted": true
+        },
+        {
+          "t": 4324.4,
+          "timeLeft": 4.407,
+          "keeperDistance": 11.128,
+          "keeperTime": 1.523,
+          "rival": 28,
+          "rivalTime": 3.104,
+          "rivalDistance": 23.05,
+          "targeted": true
+        },
+        {
+          "t": 4324.5,
+          "timeLeft": 4.307,
+          "keeperDistance": 10.701,
+          "keeperTime": 1.416,
+          "rival": 28,
+          "rivalTime": 3.004,
+          "rivalDistance": 22.381,
+          "targeted": true
+        },
+        {
+          "t": 4324.6,
+          "timeLeft": 4.207,
+          "keeperDistance": 10.184,
+          "keeperTime": 1.31,
+          "rival": 28,
+          "rivalTime": 2.904,
+          "rivalDistance": 21.713,
+          "targeted": true
+        },
+        {
+          "t": 4324.7,
+          "timeLeft": 4.107,
+          "keeperDistance": 9.577,
+          "keeperTime": 1.203,
+          "rival": 28,
+          "rivalTime": 2.804,
+          "rivalDistance": 21.044,
+          "targeted": true
+        },
+        {
+          "t": 4324.8,
+          "timeLeft": 4.007,
+          "keeperDistance": 8.903,
+          "keeperTime": 1.1,
+          "rival": 28,
+          "rivalTime": 2.704,
+          "rivalDistance": 20.376,
+          "targeted": true
+        },
+        {
+          "t": 4324.9,
+          "timeLeft": 3.907,
+          "keeperDistance": 8.23,
+          "keeperTime": 1,
+          "rival": 28,
+          "rivalTime": 2.604,
+          "rivalDistance": 19.707,
+          "targeted": true
+        },
+        {
+          "t": 4325,
+          "timeLeft": 3.807,
+          "keeperDistance": 7.557,
+          "keeperTime": 0.9,
+          "rival": 28,
+          "rivalTime": 2.504,
+          "rivalDistance": 19.039,
+          "targeted": true
+        },
+        {
+          "t": 4325.1,
+          "timeLeft": 3.707,
+          "keeperDistance": 6.883,
+          "keeperTime": 0.8,
+          "rival": 28,
+          "rivalTime": 2.404,
+          "rivalDistance": 18.37,
+          "targeted": true
+        },
+        {
+          "t": 4325.2,
+          "timeLeft": 3.607,
+          "keeperDistance": 6.21,
+          "keeperTime": 0.7,
+          "rival": 28,
+          "rivalTime": 2.304,
+          "rivalDistance": 17.702,
+          "targeted": true
+        },
+        {
+          "t": 4325.3,
+          "timeLeft": 3.507,
+          "keeperDistance": 5.537,
+          "keeperTime": 0.6,
+          "rival": 28,
+          "rivalTime": 2.204,
+          "rivalDistance": 17.033,
+          "targeted": true
+        },
+        {
+          "t": 4325.4,
+          "timeLeft": 3.407,
+          "keeperDistance": 4.863,
+          "keeperTime": 0.5,
+          "rival": 28,
+          "rivalTime": 2.104,
+          "rivalDistance": 16.365,
+          "targeted": true
+        },
+        {
+          "t": 4325.5,
+          "timeLeft": 3.307,
+          "keeperDistance": 4.19,
+          "keeperTime": 0.4,
+          "rival": 28,
+          "rivalTime": 2.004,
+          "rivalDistance": 15.696,
+          "targeted": true
+        },
+        {
+          "t": 4325.6,
+          "timeLeft": 3.207,
+          "keeperDistance": 3.52,
+          "keeperTime": 0.3,
+          "rival": 28,
+          "rivalTime": 1.904,
+          "rivalDistance": 15.028,
+          "targeted": true
+        },
+        {
+          "t": 4325.7,
+          "timeLeft": 3.107,
+          "keeperDistance": 2.939,
+          "keeperTime": 0.221,
+          "rival": 28,
+          "rivalTime": 1.804,
+          "rivalDistance": 14.359,
+          "targeted": true
+        },
+        {
+          "t": 4325.8,
+          "timeLeft": 3.007,
+          "keeperDistance": 2.449,
+          "keeperTime": 0.168,
+          "rival": 28,
+          "rivalTime": 1.704,
+          "rivalDistance": 13.691,
+          "targeted": true
+        },
+        {
+          "t": 4325.9,
+          "timeLeft": 2.907,
+          "keeperDistance": 2.048,
+          "keeperTime": 0.121,
+          "rival": 28,
+          "rivalTime": 1.604,
+          "rivalDistance": 13.022,
+          "targeted": true
+        },
+        {
+          "t": 4326,
+          "timeLeft": 2.807,
+          "keeperDistance": 1.721,
+          "keeperTime": 0.062,
+          "rival": 28,
+          "rivalTime": 1.504,
+          "rivalDistance": 12.354,
+          "targeted": true
+        },
+        {
+          "t": 4326.1,
+          "timeLeft": 2.707,
+          "keeperDistance": 1.445,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 1.404,
+          "rivalDistance": 11.686,
+          "targeted": true
+        },
+        {
+          "t": 4326.2,
+          "timeLeft": 2.607,
+          "keeperDistance": 1.214,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 1.304,
+          "rivalDistance": 11.017,
+          "targeted": true
+        },
+        {
+          "t": 4326.3,
+          "timeLeft": 2.507,
+          "keeperDistance": 1.02,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 1.204,
+          "rivalDistance": 10.349,
+          "targeted": true
+        },
+        {
+          "t": 4326.4,
+          "timeLeft": 2.407,
+          "keeperDistance": 0.857,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 1.104,
+          "rivalDistance": 9.68,
+          "targeted": true
+        },
+        {
+          "t": 4326.5,
+          "timeLeft": 2.307,
+          "keeperDistance": 0.72,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 1.004,
+          "rivalDistance": 9.012,
+          "targeted": true
+        },
+        {
+          "t": 4326.6,
+          "timeLeft": 2.207,
+          "keeperDistance": 0.604,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.904,
+          "rivalDistance": 8.343,
+          "targeted": true
+        },
+        {
+          "t": 4326.7,
+          "timeLeft": 2.107,
+          "keeperDistance": 0.508,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.804,
+          "rivalDistance": 7.675,
+          "targeted": true
+        },
+        {
+          "t": 4326.8,
+          "timeLeft": 2.007,
+          "keeperDistance": 0.427,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.704,
+          "rivalDistance": 7.006,
+          "targeted": true
+        },
+        {
+          "t": 4326.9,
+          "timeLeft": 1.907,
+          "keeperDistance": 0.358,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.604,
+          "rivalDistance": 6.338,
+          "targeted": true
+        },
+        {
+          "t": 4327,
+          "timeLeft": 1.807,
+          "keeperDistance": 0.301,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.504,
+          "rivalDistance": 5.67,
+          "targeted": true
+        },
+        {
+          "t": 4327.1,
+          "timeLeft": 1.707,
+          "keeperDistance": 0.253,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.404,
+          "rivalDistance": 5.001,
+          "targeted": true
+        },
+        {
+          "t": 4327.2,
+          "timeLeft": 1.607,
+          "keeperDistance": 0.212,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.304,
+          "rivalDistance": 4.333,
+          "targeted": true
+        },
+        {
+          "t": 4327.3,
+          "timeLeft": 1.507,
+          "keeperDistance": 0.178,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.204,
+          "rivalDistance": 3.664,
+          "targeted": true
+        },
+        {
+          "t": 4327.4,
+          "timeLeft": 1.407,
+          "keeperDistance": 0.15,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.122,
+          "rivalDistance": 3.078,
+          "targeted": true
+        },
+        {
+          "t": 4327.5,
+          "timeLeft": 1.307,
+          "keeperDistance": 0.126,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0.054,
+          "rivalDistance": 2.582,
+          "targeted": true
+        },
+        {
+          "t": 4327.6,
+          "timeLeft": 1.207,
+          "keeperDistance": 0.106,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 2.169,
+          "targeted": true
+        },
+        {
+          "t": 4327.7,
+          "timeLeft": 1.107,
+          "keeperDistance": 0.089,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 1.822,
+          "targeted": true
+        },
+        {
+          "t": 4327.8,
+          "timeLeft": 1.007,
+          "keeperDistance": 0.075,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 1.53,
+          "targeted": true
+        },
+        {
+          "t": 4327.9,
+          "timeLeft": 0.907,
+          "keeperDistance": 0.063,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 1.285,
+          "targeted": true
+        },
+        {
+          "t": 4328,
+          "timeLeft": 0.807,
+          "keeperDistance": 0.053,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 1.08,
+          "targeted": true
+        },
+        {
+          "t": 4328.1,
+          "timeLeft": 0.707,
+          "keeperDistance": 0.044,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.907,
+          "targeted": true
+        },
+        {
+          "t": 4328.2,
+          "timeLeft": 0.607,
+          "keeperDistance": 0.037,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.762,
+          "targeted": true
+        },
+        {
+          "t": 4328.3,
+          "timeLeft": 0.507,
+          "keeperDistance": 0.031,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.64,
+          "targeted": true
+        },
+        {
+          "t": 4328.4,
+          "timeLeft": 0.407,
+          "keeperDistance": 0.026,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.538,
+          "targeted": true
+        },
+        {
+          "t": 4328.5,
+          "timeLeft": 0.307,
+          "keeperDistance": 0.022,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.452,
+          "targeted": true
+        },
+        {
+          "t": 4328.6,
+          "timeLeft": 0.207,
+          "keeperDistance": 0.018,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.379,
+          "targeted": true
+        },
+        {
+          "t": 4328.7,
+          "timeLeft": 0.107,
+          "keeperDistance": 0.016,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.319,
+          "targeted": true
+        },
+        {
+          "t": 4328.8,
+          "timeLeft": 0.007,
+          "keeperDistance": 0.013,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.268,
+          "targeted": true
+        },
+        {
+          "t": 4328.9,
+          "timeLeft": -0.093,
+          "keeperDistance": 0.1,
+          "keeperTime": 0,
+          "rival": 28,
+          "rivalTime": 0,
+          "rivalDistance": 0.279,
+          "targeted": false
+        }
+      ],
+      "outcome": "opponent"
+    }
+  ]
+}

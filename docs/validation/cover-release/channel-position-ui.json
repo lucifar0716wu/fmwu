@@ -1,0 +1,136 @@
+{
+  "mode": "ui",
+  "seed": 799103,
+  "matches": 48,
+  "interval": 0.5,
+  "comparison": [
+    0.35,
+    0.65
+  ],
+  "ai": false,
+  "groups": {
+    "build": {
+      "matches": 48,
+      "positions": 65431,
+      "changed": 14.4047,
+      "wideTarget": {
+        "central": 33.5663,
+        "wide": 44.5717,
+        "delta": 11.0053,
+        "ci95": [
+          10.2883,
+          11.7223
+        ]
+      },
+      "onsideBox": {
+        "central": 0.0245,
+        "wide": 0.0213,
+        "delta": -0.0032,
+        "ci95": [
+          -0.0076,
+          0.0012
+        ]
+      },
+      "cutback": {
+        "central": 0,
+        "wide": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "cross": {
+        "central": 0,
+        "wide": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "finalWide": {
+      "matches": 48,
+      "positions": 15866,
+      "changed": 7.592,
+      "wideTarget": {
+        "central": 7.2122,
+        "wide": 10.8893,
+        "delta": 3.6771,
+        "ci95": [
+          3.015,
+          4.3393
+        ]
+      },
+      "onsideBox": {
+        "central": 28.8263,
+        "wide": 27.7708,
+        "delta": -1.0555,
+        "ci95": [
+          -1.3245,
+          -0.7865
+        ]
+      },
+      "cutback": {
+        "central": 0,
+        "wide": 0,
+        "delta": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      },
+      "cross": {
+        "central": 20.1796,
+        "wide": 19.4814,
+        "delta": -0.6982,
+        "ci95": [
+          -0.9492,
+          -0.4472
+        ]
+      }
+    },
+    "byline": {
+      "matches": 48,
+      "positions": 8048,
+      "changed": 5.1894,
+      "wideTarget": {
+        "central": 8.327,
+        "wide": 11.0561,
+        "delta": 2.7292,
+        "ci95": [
+          2.0112,
+          3.4471
+        ]
+      },
+      "onsideBox": {
+        "central": 67.31,
+        "wide": 65.8572,
+        "delta": -1.4529,
+        "ci95": [
+          -1.8091,
+          -1.0966
+        ]
+      },
+      "cutback": {
+        "central": 33.2387,
+        "wide": 33.0547,
+        "delta": -0.184,
+        "ci95": [
+          -0.4101,
+          0.0421
+        ]
+      },
+      "cross": {
+        "central": 43.275,
+        "wide": 42.1807,
+        "delta": -1.0943,
+        "ci95": [
+          -1.4321,
+          -0.7566
+        ]
+      }
+    }
+  }
+}

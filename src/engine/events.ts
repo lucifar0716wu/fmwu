@@ -1,3 +1,4 @@
+import { recordProcess } from './process';
 import { HALF_SEC } from './consts';
 import type { EventType, MatchEvent, MatchState, Side } from './types';
 
@@ -47,6 +48,7 @@ export function emit(
     card,
     detail,
   };
+  if(type==='tactic') recordProcess(s,true);
   s.events.push(ev);
   const add = STOPPAGE_SEC[type];
   if (add) addStoppage(s, add);

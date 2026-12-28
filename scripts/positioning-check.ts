@@ -30,6 +30,23 @@ const right=(s:MatchState)=>s.players.find(p=>p.side===0&&p.slotRole==='MID'&&p.
 const [_,onW]=(()=>{const [u,w]=target(tuckOn,right(tuckOn).id);return [u,w] as const})();
 const [__,offW]=(()=>{const [u,w]=target(tuckOff,right(tuckOff).id);return [u,w] as const})();
 ok(onW<offW-1,'弱侧中场内收','目标 '+onW.toFixed(1)+'m / '+offW.toFixed(1)+'m');
+// 球在中线附近横向挪动时，防守人不能瞬间横跳数米。只比较内收一项。
+for(const dir of [1,-1] as const) {
+  const base=setup({weakSideTuck:0}), tuck=setup({weakSideTuck:4});
+  for (const s of [base,tuck]) s.dir=[dir,dir===1?-1:1];
+  const targetWidth=(s:MatchState, ballW:number, wing:number)=>{
+    [s.ball.x,s.ball.y]=toWorld(s,0,35,ballW);
+    const p=s.players.find(p=>p.side===0&&p.onPitch&&p.slotRole==='MID'&&(p.slotW-34)*wing>16)!;
+    const [x,y]=target(s,p.id);
+    return toLocal(s,0,x,y)[1];
+  };
+  for(const wing of [-1,1]){
+    const shift=(w:number)=>wing*(targetWidth(base,w,wing)-targetWidth(tuck,w,wing));
+    const wide=shift(34-wing*24),middle=shift(34),edge=shift(34-wing*.1),near=shift(34+wing*24);
+    ok(Math.abs(wide-4)<1e-6 && Math.abs(middle)<1e-6 && Math.abs(edge)<.1 && Math.abs(near)<1e-6,
+      '内收只计算一次，球在中路或同侧时不额外收缩', [dir,wing,wide,middle,edge,near].join(' / '));
+  }
+}
 
 const lineOn=setup({weakSideTuck:0,lineCompactK:1,cbCoverK:0});
 const lineOff=setup({weakSideTuck:0,lineCompactK:0,cbCoverK:0});

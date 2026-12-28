@@ -1,8 +1,10 @@
 import { DUTY_LABEL, ROLE_GROUP_INFO, ROLE_HINT, ROLE_LABEL } from '../engine/roles';
-import type { Duty, RoleGroupId, TacticRoleId } from '../engine/types';
+import { roleAbility } from '../engine/roleFit';
+import type { Attributes, Duty, RoleGroupId, TacticRoleId } from '../engine/types';
 import { shortName } from './format';
 
 export interface RoleRowPlayer {
+  attr: Attributes;
   name: string;
   number: number;
   roleGroup?: RoleGroupId;
@@ -34,7 +36,10 @@ export function RoleRow({
         <span className="pnum" style={{ borderColor: color }}>
           {p.number}
         </span>
-        <span className="role-name">{shortName(p.name)}</span>
+        <span className="role-id">
+          <span className="role-name">{shortName(p.name)}</span>
+          <small className="fit-number" title={ROLE_HINT[role]}>适配 {roleAbility(p.attr,role,duty).toFixed(1)}</small>
+        </span>
       </span>
       <select
         className="role-select"
@@ -63,7 +68,7 @@ export function RoleRow({
           </option>
         ))}
       </select>
-      <button className="pinfo" onClick={onInfo} title="查看球员属性">
+      <button className="pinfo" onClick={onInfo} aria-label={p.name + " 属性与角色适配"} title="查看球员属性与角色适配">
         属性
       </button>
     </div>

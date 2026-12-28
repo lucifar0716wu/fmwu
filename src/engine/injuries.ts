@@ -2,11 +2,7 @@ import { emit } from './events';
 import { substitute } from './substitute';
 import type { MatchState, Player } from './types';
 
-/** 自动换人时的简单能力排序：尽量用同位置、综合属性更高的人 */
-function playerValue(q: Player): number {
-  const a = q.attr;
-  return a.pace + a.passing + a.finishing + a.dribbling + a.defending + a.stamina + a.strength;
-}
+import { replacementFit } from './roleFit';
 
 function autoReplace(s: MatchState, victim: Player): boolean {
   if (s.subsUsed[victim.side] >= s.maxSubs) return false;
@@ -21,8 +17,7 @@ function autoReplace(s: MatchState, victim: Player): boolean {
       (q.role === 'GK') === gk,
   );
   if (!pool.length) return false;
-  const same = pool.filter((q) => q.role === victim.role);
-  const choices = (same.length ? same : pool).slice().sort((a, b) => playerValue(b) - playerValue(a));
+  const choices = pool.sort((a,b) => replacementFit(b,victim) - replacementFit(a,victim) || a.number-b.number);
   return substitute(s, victim.id, choices[0].id, '伤退');
 }
 

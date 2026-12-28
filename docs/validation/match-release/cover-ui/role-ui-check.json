@@ -1,0 +1,88 @@
+{
+  "duties": [
+    {
+      "role": "WB",
+      "duty": "support",
+      "text": "。对手压入本方半场时退到中卫外侧，球在另一边时收向后点。",
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "role": "WB",
+      "duty": "attack",
+      "text": "。进攻时积极前插，回防时比支援型翼卫站得更高。",
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "role": "IF",
+      "duty": "attack",
+      "text": "。无球时留在中场接应，身后的边路由外侧中卫保护。",
+      "visible": true,
+      "overflow": false
+    }
+  ],
+  "origin": "http://127.0.0.1:5187",
+  "fit": {
+    "count": 11,
+    "list": 8.1
+  },
+  "detail": {
+    "header": "内切边锋 · 当前\n8.1",
+    "value": 8.1,
+    "keys": 3,
+    "overflow": false
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390
+  },
+  "before": {
+    "selects": 11,
+    "hasIWB": true,
+    "hasWCB": true
+  },
+  "changed": [
+    {
+      "label": "内收边后卫",
+      "selected": "IWB",
+      "options": [
+        "边后卫",
+        "翼卫",
+        "内收边后卫"
+      ]
+    },
+    {
+      "label": "宽中卫",
+      "selected": "WCB",
+      "options": [
+        "中卫",
+        "出球中卫",
+        "宽中卫"
+      ]
+    }
+  ],
+  "after": [
+    "IWB",
+    "WCB"
+  ],
+  "preFormationRetention": {
+    "playerLabel": "Gabriel Magalhães 角色",
+    "sourceFormation": "3-5-2",
+    "targetFormation": "4-2-3-1",
+    "mappedRole": "IF",
+    "targetSupportsIf": true,
+    "ok": true
+  },
+  "playerStats": {
+    "averagePassLength": true,
+    "progressivePasses": true,
+    "text": "✕\n10\nJoão Pedro\n\n切尔西 · 前锋 · 抢点中锋（进攻） · 场上\n\n内切\n远射\n评分\n6.4\n体能\n100%\n出场时间\n0′\n活动区域与平均站位\n角色适配\n中锋 · 进攻 · 满分 20\n\n标准中锋，优先抢点和射门\n\n射门 14\n无球跑动 12\n镇定 13\n抢点中锋 · 当前\n12.2\n支点中锋\n11.0\n按职责和关键能力加权，换角色会改变跑位与决策。\n球员资料\n6 场样本\n综合评分\n基于 16 项能力 · 按位置加权\n★★★半☆\n3.6\n/ 5.0\n引擎属性\n1–20\n属性说明\n速度\n10\n传球\n12\n射门\n14\n盘带\n13\n防守\n6\n门将\n1\n体能\n11\n力量\n10\n无球跑动\n12\n停球\n12\n传中\n13\n争顶\n8\n镇定\n13\n视野\n11\n积极性\n10\n预判\n13\n本场数据\n进球\n0\n助攻\n0\n射门\n0（射正 0）\n预期进球 xG\n0.00\n关键传球\n0\n传球\n0\n平均传球距离\n—\n推进传球（前进20米+）\n0\n过人\n0\n抢断\n0\n线路拦截\n0\n落点争抢成功\n0\n回收误传\n0\n在场进失球\n0 / 0\n解围\n0\n扑救\n0\n犯规\n0\n被犯规\n0\n黄牌 / 红牌\n0 / 0\n触球\n0",
+    "scrollCheck": {
+      "rowVisible": true,
+      "scrollable": true
+    }
+  },
+  "errors": []
+}

@@ -19,9 +19,13 @@ export function newPlayerStats(): PlayerStats {
     xg: 0,
     passes: 0,
     passesOk: 0,
+    passMetres: 0,
+    progressivePasses: 0,
     keyPasses: 0,
     tackles: 0,
     interceptions: 0,
+    receptionDuelsWon: 0,
+    recoveries: 0,
     clearances: 0,
     saves: 0,
     fouls: 0,
@@ -31,7 +35,7 @@ export function newPlayerStats(): PlayerStats {
     touches: 0,
     miscontrols: 0,
     dribbles: 0,
-    rating: 6.5,
+    rating: 0,
   };
 }
 
@@ -39,8 +43,11 @@ export function newTeamStats(): TeamStats {
   return {
     goals: 0,
     passMetres: 0, shortPasses: 0, directPasses: 0, widePasses: 0, switches: 0,
-    backPasses: 0, cutbacks: 0, pressTicks: 0, highPressTicks: 0, highWins: 0,
-    counters: 0, lineSum: 0, lineSamples: 0, duelAttempts: 0,
+    backPasses: 0, cutbacks: 0, crosses: 0,
+    overlapRuns: 0, overlapTargets: 0, overlapReceives: 0, overlapDeliveries: 0,
+    farTargets: 0, farFinishes: 0, targetReceives: 0, thirdManRuns: 0, layoffAttempts: 0, layoffCompletions: 0,
+    pressTicks: 0, highPressTicks: 0, highWins: 0,
+    counterWindows: 0, regainsInBuildUp: 0, counters: 0, counterShots: 0, lineSum: 0, lineSamples: 0, duelAttempts: 0,
     ratingSum: 0,
     ratedPlayers: 0,
     shots: 0,
@@ -56,6 +63,8 @@ export function newTeamStats(): TeamStats {
     passesOk: 0,
     tackles: 0,
     interceptions: 0,
+    receptionDuelsWon: 0,
+    recoveries: 0,
     clearances: 0,
     saves: 0,
     penalties: 0,
@@ -120,6 +129,7 @@ export function createMatch(
         tackleReady: 0,
         isPresser: false,
         isCover: false,
+        markId: -1,
         st: newPlayerStats(),
       });
     });
@@ -139,6 +149,9 @@ export function createMatch(
     clock: 0,
     half: 1,
     halfStartT: 0,
+    halfBreak: 0,
+    matchTicks: 0,
+    possessionRuns: [],
     halfEndClock: HALF_SEC + Math.ceil(stoppage[0] / 60) * 60,
     added: [Math.ceil(stoppage[0] / 60), Math.ceil(stoppage[1] / 60)],
     stoppage,
@@ -194,7 +207,9 @@ export function createMatch(
     ],
     acc: 0,
     cut: true,
-    timeline: [{ minute: 0, score: [0, 0], xg: [0, 0], shots: [0, 0], possessionTicks: [0, 0] }],
+    activity: [],
+    processSamples: [],
+    timeline: [{ minute: 0, elapsed: 0, score: [0, 0], xg: [0, 0], shots: [0, 0], possessionTicks: [0, 0] }],
     done: false,
   };
 }

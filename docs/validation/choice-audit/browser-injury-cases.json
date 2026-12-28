@@ -1,0 +1,32 @@
+[
+  {
+    "seed": 90,
+    "t": 745.500000000101,
+    "goalBefore": false,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 56,
+    "t": 3626.0999999977976,
+    "goalBefore": false,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 64,
+    "t": 4707.699999999595,
+    "goalBefore": true,
+    "off": "Noni Madueke"
+  },
+  {
+    "seed": 86,
+    "t": 4855.200000000132,
+    "goalBefore": false,
+    "off": "Martin Ødegaard"
+  },
+  {
+    "seed": 39,
+    "t": 5311.700000001792,
+    "goalBefore": true,
+    "off": "Bukayo Saka"
+  }
+]

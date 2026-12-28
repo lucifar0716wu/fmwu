@@ -45,7 +45,7 @@ for (let i=0;i<N;i++) {
     const reason=e.detail.match(/（(.+)）/)?.[1]??'未注明';
     aiSubReasons[reason]=(aiSubReasons[reason]??0)+1;
   }
-  // 玩家队的换人应该只有伤退（reason='伤退'），不应有体能换人
+  // 玩家队伤退后保留待补位资格，由玩家选人。
   humanStaminaSubs += s.events.filter(e => e.type === 'sub' && e.side === 0 && /体能/.test(e.detail||'')).length;
   humanTactics += s.events.filter(e => e.type === 'tactic' && e.side === 0).length;
   const tacticEvents=s.events.filter(e=>e.type==='tactic'&&e.side===1&&e.changes?.length);
@@ -57,13 +57,14 @@ for (let i=0;i<N;i++) {
     if(emergencyEvent)emergencyChanges++;else rapidChanges++;
   }
 }
-console.log(`${N}场: AI队换人=${aiSubs}(场均${(aiSubs/N).toFixed(2)}) 玩家队换人=${humanSubs}(其中伤退) AI变阵=${shifts}次`);
+console.log(`${N}场: AI队换人=${aiSubs}(场均${(aiSubs/N).toFixed(2)}) 玩家队自动换人=${humanSubs} AI变阵=${shifts}次`);
 console.log(`AI换人分钟均值=${(aiSubMinutes.reduce((a,b)=>a+b,0)/Math.max(1,aiSubMinutes.length)).toFixed(1)}′ 原因=${JSON.stringify(aiSubReasons)}`);
 console.log(`AI被换下时平均体能=${(aiSubStamina.reduce((a,b)=>a+b,0)/Math.max(1,aiSubStamina.length)).toFixed(2)}，低于 0.40 的换人=${aiSubStamina.filter(v=>v<0.4).length}/${aiSubStamina.length}`);
 console.log(`场均 AI 换人 ${(aiSubs/N).toFixed(2)}，用满 5 人的比赛 ${allFive}/${N}；战术调整 ${tacticChanges} 次，阵型调整 ${formationEvents} 次，急事插队 ${emergencyChanges} 次`);
 ok(aiSubs > 0, 'AI 球队会自动换人', `总换人=${aiSubs}`);
 ok(allFive < N, '换人决策会按比赛需要变化', `用满名额=${allFive}/${N}`);
 ok(humanStaminaSubs === 0, '玩家手控球队无自动体能换人', `体能换人=${humanStaminaSubs}`);
+ok(humanSubs===0,'玩家队伤退由玩家选择替补',`所有自动换人=${humanSubs}`);
 ok(humanTactics === 0, '玩家手控球队无 AI 战术改动', `AI 改动=${humanTactics}`);
 ok(rapidChanges === 0, 'AI 战术调整符合冷却时间', `不足 6 分钟间隔=${rapidChanges}`);
 ok(tacticChanges > 0, 'AI 会根据比赛改变战术', `调整=${tacticChanges}`);
@@ -95,5 +96,23 @@ function testTrap(progChannel:number,width:number,expected:number,expectedTeamWi
 }
 testTrap(0.85,0.5,0.5,0.65,'AI 对边路进攻保持陷阱中性');
 testTrap(0.15,0.35,0.45,0.5,'AI 对中路进攻设置轻度赶边陷阱');
+{
+  const s=createMatch([attackingTeam,opponentTeam],90199,{...DEFAULT_PARAMS},0);
+  startMatch(s);
+  s.aiSides=[true,false];
+  const human=JSON.stringify(s.tactics[1]);
+  const plan=(minute:number,home:number,away:number)=>{
+    s.clock=s.t=minute*60;
+    s.stats[0].goals=home;
+    s.stats[1].goals=away;
+    updateAI(s);
+    return s.tactics[0].mentality;
+  };
+  const attack=plan(56,0,1), cooldown=plan(59,2,1), hold=plan(64,2,1), level=plan(71,2,2), late=plan(79,2,3);
+  ok(attack>0 && cooldown===attack && hold<0 && level===0 && late>attack,'同一场内追分、冷却、守成、扳平与末段加压',[attack,cooldown,hold,level,late].join(' / '));
+  ok(human===JSON.stringify(s.tactics[1]),'多次比分变化不干预玩家战术');
+  const changes=s.events.flatMap(e=>e.changes??[]).filter(v=>v.startsWith('心态'));
+  ok(changes.length===4 && changes.every(v=>!v.includes('均衡→均衡')),'教练小幅心态变化在战术记录中可见',changes.join(' / '));
+}
 console.log(fail===0?'\nALL PASS':`\n${fail} FAILED`);
 if(fail>0) process.exit(1);

@@ -1,0 +1,679 @@
+{
+  "rows": [
+    {
+      "seed": 11100,
+      "separate": false,
+      "secondKey": true,
+      "first": 225,
+      "last": 228,
+      "outcome": "miss",
+      "xg": 0.16456456159334204,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.5999999999976353
+    },
+    {
+      "seed": 11108,
+      "separate": false,
+      "secondKey": false,
+      "first": 319,
+      "last": 322,
+      "outcome": "miss",
+      "xg": 0.05201184004820924,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 2.500000000009095
+    },
+    {
+      "seed": 11131,
+      "separate": false,
+      "secondKey": true,
+      "first": 54,
+      "last": 57,
+      "outcome": "block",
+      "xg": 0.10502650210991965,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.700000000000614
+    },
+    {
+      "seed": 11147,
+      "separate": true,
+      "secondKey": true,
+      "first": 87,
+      "last": 90,
+      "outcome": "block",
+      "xg": 0.18116914624270644,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.5999999999985448
+    },
+    {
+      "seed": 11153,
+      "separate": false,
+      "secondKey": true,
+      "first": 17,
+      "last": 20,
+      "outcome": "miss",
+      "xg": 0.1577136878534272,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.4000000000003183
+    },
+    {
+      "seed": 11181,
+      "separate": false,
+      "secondKey": true,
+      "first": 287,
+      "last": 290,
+      "outcome": "goal",
+      "xg": 0.041065467872157,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 2.7000000000098225
+    },
+    {
+      "seed": 11191,
+      "separate": false,
+      "secondKey": true,
+      "first": 213,
+      "last": 216,
+      "outcome": "goal",
+      "xg": 0.13984772779678276,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.6999999999984539
+    },
+    {
+      "seed": 11204,
+      "separate": false,
+      "secondKey": true,
+      "first": 154,
+      "last": 157,
+      "outcome": "block",
+      "xg": 0.14526855930988514,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.3999999999987267
+    },
+    {
+      "seed": 11216,
+      "separate": false,
+      "secondKey": false,
+      "first": 36,
+      "last": 39,
+      "outcome": "block",
+      "xg": 0.11648751399330276,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.2000000000005002
+    },
+    {
+      "seed": 11216,
+      "separate": false,
+      "secondKey": true,
+      "first": 251,
+      "last": 254,
+      "outcome": "block",
+      "xg": 0.21955421002763043,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.9000000000069122
+    },
+    {
+      "seed": 11231,
+      "separate": false,
+      "secondKey": true,
+      "first": 232,
+      "last": 235,
+      "outcome": "block",
+      "xg": 0.11146660487968801,
+      "one": false,
+      "kind": "header",
+      "key": true,
+      "seconds": 1.899999999998272
+    },
+    {
+      "seed": 11233,
+      "separate": false,
+      "secondKey": true,
+      "first": 181,
+      "last": 184,
+      "outcome": "goal",
+      "xg": 0.15349429438447806,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.6999999999984539
+    },
+    {
+      "seed": 11264,
+      "separate": false,
+      "secondKey": false,
+      "first": 297,
+      "last": 300,
+      "outcome": "miss",
+      "xg": 0.047386733230259805,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 2.400000000008731
+    },
+    {
+      "seed": 11286,
+      "separate": false,
+      "secondKey": true,
+      "first": 200,
+      "last": 203,
+      "outcome": "block",
+      "xg": 0.120502727810141,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.2999999999988177
+    },
+    {
+      "seed": 11294,
+      "separate": false,
+      "secondKey": true,
+      "first": 288,
+      "last": 291,
+      "outcome": "miss",
+      "xg": 0.07880973478465651,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 1.7000000000061846
+    },
+    {
+      "seed": 11296,
+      "separate": false,
+      "secondKey": true,
+      "first": 42,
+      "last": 45,
+      "outcome": "miss",
+      "xg": 0.31924082851972024,
+      "one": true,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.2000000000002728
+    },
+    {
+      "seed": 11336,
+      "separate": false,
+      "secondKey": true,
+      "first": 42,
+      "last": 45,
+      "outcome": "block",
+      "xg": 0.14537968957629704,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.4000000000005457
+    },
+    {
+      "seed": 11338,
+      "separate": false,
+      "secondKey": true,
+      "first": 245,
+      "last": 248,
+      "outcome": "block",
+      "xg": 0.17303210659801443,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.4999999999986358
+    },
+    {
+      "seed": 11339,
+      "separate": false,
+      "secondKey": true,
+      "first": 353,
+      "last": 356,
+      "outcome": "goal",
+      "xg": 0.1831071782761773,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.000000000003638
+    },
+    {
+      "seed": 11343,
+      "separate": false,
+      "secondKey": false,
+      "first": 44,
+      "last": 47,
+      "outcome": "block",
+      "xg": 0.15403876844127637,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.700000000000614
+    },
+    {
+      "seed": 11348,
+      "separate": false,
+      "secondKey": true,
+      "first": 354,
+      "last": 357,
+      "outcome": "miss",
+      "xg": 0.17127119280473324,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.2000000000043656
+    },
+    {
+      "seed": 11351,
+      "separate": false,
+      "secondKey": true,
+      "first": 87,
+      "last": 90,
+      "outcome": "goal",
+      "xg": 0.07616081147721127,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 2.199999999997999
+    },
+    {
+      "seed": 11369,
+      "separate": false,
+      "secondKey": true,
+      "first": 236,
+      "last": 239,
+      "outcome": "block",
+      "xg": 0.08442232463827831,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 2.4999999999977263
+    },
+    {
+      "seed": 11374,
+      "separate": false,
+      "secondKey": true,
+      "first": 229,
+      "last": 232,
+      "outcome": "block",
+      "xg": 0.05624959526154483,
+      "one": false,
+      "kind": "freekick",
+      "key": false,
+      "seconds": 1.799999999998363
+    },
+    {
+      "seed": 11394,
+      "separate": false,
+      "secondKey": true,
+      "first": 211,
+      "last": 214,
+      "outcome": "block",
+      "xg": 0.06687531151979814,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 1.999999999998181
+    },
+    {
+      "seed": 11402,
+      "separate": true,
+      "secondKey": true,
+      "first": 8,
+      "last": 11,
+      "outcome": "miss",
+      "xg": 0.15469897540511224,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.199999999999875
+    },
+    {
+      "seed": 11410,
+      "separate": false,
+      "secondKey": true,
+      "first": 307,
+      "last": 310,
+      "outcome": "goal",
+      "xg": 0.10844568354098788,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.4000000000050932
+    },
+    {
+      "seed": 11416,
+      "separate": false,
+      "secondKey": false,
+      "first": 92,
+      "last": 95,
+      "outcome": "block",
+      "xg": 0.061931097674327425,
+      "one": false,
+      "kind": "freekick",
+      "key": false,
+      "seconds": 2.7999999999974534
+    },
+    {
+      "seed": 11448,
+      "separate": false,
+      "secondKey": true,
+      "first": 103,
+      "last": 106,
+      "outcome": "block",
+      "xg": 0.0857022947455167,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.999999999998181
+    },
+    {
+      "seed": 11455,
+      "separate": false,
+      "secondKey": false,
+      "first": 252,
+      "last": 255,
+      "outcome": "miss",
+      "xg": 0.029701422987317413,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 2.5999999999976353
+    },
+    {
+      "seed": 11465,
+      "separate": false,
+      "secondKey": true,
+      "first": 217,
+      "last": 220,
+      "outcome": "miss",
+      "xg": 0.06362028473564639,
+      "one": false,
+      "kind": "freekick",
+      "key": false,
+      "seconds": 2.199999999997999
+    },
+    {
+      "seed": 11485,
+      "separate": false,
+      "secondKey": true,
+      "first": 122,
+      "last": 125,
+      "outcome": "goal",
+      "xg": 0.12567282631367147,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 2.09999999999809
+    },
+    {
+      "seed": 11508,
+      "separate": false,
+      "secondKey": true,
+      "first": 268,
+      "last": 271,
+      "outcome": "block",
+      "xg": 0.043704703716740644,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 1.8000000000065484
+    },
+    {
+      "seed": 11511,
+      "separate": false,
+      "secondKey": true,
+      "first": 300,
+      "last": 303,
+      "outcome": "miss",
+      "xg": 0.16151978702947375,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 1.4000000000050932
+    },
+    {
+      "seed": 11532,
+      "separate": false,
+      "secondKey": true,
+      "first": 305,
+      "last": 308,
+      "outcome": "miss",
+      "xg": 0.08067875899560766,
+      "one": false,
+      "kind": "header",
+      "key": false,
+      "seconds": 1.7000000000061846
+    },
+    {
+      "seed": 11532,
+      "separate": false,
+      "secondKey": true,
+      "first": 326,
+      "last": 329,
+      "outcome": "goal",
+      "xg": 0.02549629295486122,
+      "one": false,
+      "kind": "open",
+      "key": false,
+      "seconds": 2.7000000000098225
+    },
+    {
+      "seed": 11546,
+      "separate": false,
+      "secondKey": false,
+      "first": 342,
+      "last": 345,
+      "outcome": "block",
+      "xg": 0.15148247836429987,
+      "one": false,
+      "kind": "open",
+      "key": true,
+      "seconds": 3.000000000010914
+    }
+  ],
+  "injuries": [
+    {
+      "seed": 11526,
+      "time": 22.100000000000044,
+      "player": 3,
+      "half": 1
+    },
+    {
+      "seed": 11263,
+      "time": 27.100000000000115,
+      "player": 3,
+      "half": 1
+    },
+    {
+      "seed": 11528,
+      "time": 429.40000000002914,
+      "player": 8,
+      "half": 1
+    },
+    {
+      "seed": 11378,
+      "time": 440.7000000000317,
+      "player": 9,
+      "half": 1
+    },
+    {
+      "seed": 11242,
+      "time": 735.9000000000988,
+      "player": 7,
+      "half": 1
+    },
+    {
+      "seed": 11357,
+      "time": 968.1000000001516,
+      "player": 8,
+      "half": 1
+    },
+    {
+      "seed": 11275,
+      "time": 1183.9000000000187,
+      "player": 4,
+      "half": 1
+    },
+    {
+      "seed": 11346,
+      "time": 1522.6999999997106,
+      "player": 10,
+      "half": 1
+    },
+    {
+      "seed": 11287,
+      "time": 1886.8999999993794,
+      "player": 9,
+      "half": 1
+    },
+    {
+      "seed": 11359,
+      "time": 2371.8999999989383,
+      "player": 10,
+      "half": 1
+    },
+    {
+      "seed": 11402,
+      "time": 2434.999999998881,
+      "player": 5,
+      "half": 1
+    },
+    {
+      "seed": 11443,
+      "time": 2492.3999999988287,
+      "player": 9,
+      "half": 1
+    },
+    {
+      "seed": 11503,
+      "time": 2569.099999998759,
+      "player": 10,
+      "half": 1
+    },
+    {
+      "seed": 11484,
+      "time": 2715.8999999986254,
+      "player": 6,
+      "half": 1
+    },
+    {
+      "seed": 11191,
+      "time": 2953.3999999984094,
+      "player": 7,
+      "half": 2
+    },
+    {
+      "seed": 11482,
+      "time": 3051.0999999983205,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11505,
+      "time": 3370.39999999803,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11411,
+      "time": 3375.1999999980258,
+      "player": 1,
+      "half": 2
+    },
+    {
+      "seed": 11228,
+      "time": 3428.1999999979776,
+      "player": 5,
+      "half": 2
+    },
+    {
+      "seed": 11244,
+      "time": 3475.199999997935,
+      "player": 6,
+      "half": 2
+    },
+    {
+      "seed": 11337,
+      "time": 3510.9999999979023,
+      "player": 1,
+      "half": 2
+    },
+    {
+      "seed": 11537,
+      "time": 3594.0999999978267,
+      "player": 4,
+      "half": 2
+    },
+    {
+      "seed": 11341,
+      "time": 3682.3999999977464,
+      "player": 10,
+      "half": 2
+    },
+    {
+      "seed": 11183,
+      "time": 3950.3999999975026,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11444,
+      "time": 4226.899999997846,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11514,
+      "time": 4436.89999999861,
+      "player": 6,
+      "half": 2
+    },
+    {
+      "seed": 11359,
+      "time": 4551.899999999028,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11194,
+      "time": 4586.499999999154,
+      "player": 8,
+      "half": 2
+    },
+    {
+      "seed": 11144,
+      "time": 5003.800000000672,
+      "player": 5,
+      "half": 2
+    },
+    {
+      "seed": 11294,
+      "time": 5111.100000001063,
+      "player": 2,
+      "half": 2
+    },
+    {
+      "seed": 11344,
+      "time": 5720.50000000328,
+      "player": 9,
+      "half": 2
+    },
+    {
+      "seed": 11246,
+      "time": 5792.00000000354,
+      "player": 8,
+      "half": 2
+    }
+  ]
+}

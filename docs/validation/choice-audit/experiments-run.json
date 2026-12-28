@@ -1,0 +1,83 @@
+{
+  "stage": "experiments",
+  "tag": "choice-audit",
+  "state": "passed",
+  "revision": {
+    "engine": "d8985a52a6cc2916a7a951ba1702511f07b01198b0812f945156503286f1be06",
+    "roster": "2525ae83301a45d57a5ea66d5a0d393fdafeb3317bc962845c49932b4e67747f",
+    "project": "49ea799558c2a3d5999d59341a2fd498864340201b09a4fe188b2a0ee1c3646a"
+  },
+  "node": "v24.14.0",
+  "workers": 4,
+  "results": [
+    {
+      "command": "tactics-experiment",
+      "args": [
+        "120",
+        "demo",
+        "826120",
+        "docs\\validation\\choice-audit\\tactics-demo.json",
+        "moderate"
+      ],
+      "ok": true,
+      "seconds": 1063.38
+    },
+    {
+      "command": "formation-matrix",
+      "args": [
+        "128",
+        "620913",
+        "docs\\validation\\choice-audit\\shapes-demo.json",
+        "demo"
+      ],
+      "ok": true,
+      "seconds": 474.17
+    },
+    {
+      "command": "tactics-experiment",
+      "args": [
+        "120",
+        "real",
+        "826120",
+        "docs\\validation\\choice-audit\\tactics-real.json",
+        "moderate"
+      ],
+      "ok": true,
+      "seconds": 770.71
+    },
+    {
+      "command": "formation-matrix",
+      "args": [
+        "128",
+        "620913",
+        "docs\\validation\\choice-audit\\shapes-real.json",
+        "real"
+      ],
+      "ok": true,
+      "seconds": 528.47
+    },
+    {
+      "command": "mirror-check",
+      "args": [
+        "96",
+        "docs\\validation\\choice-audit\\mirror.json",
+        "462001",
+        "off",
+        "292711"
+      ],
+      "ok": true,
+      "seconds": 737.35
+    },
+    {
+      "command": "strength-check",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\choice-audit\\strength.json"
+      ],
+      "ok": true,
+      "seconds": 551.05
+    }
+  ]
+}

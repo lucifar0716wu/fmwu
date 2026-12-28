@@ -9,6 +9,7 @@
  */
 
 import { FORMATIONS, type Slot } from '../engine/formations';
+import { assignSquad, lineupStrength, positionCost, slotFit } from '../engine/roleFit';
 import { defaultRoleFields, defaultRoleFieldsForLine } from '../engine/roles';
 import { deriveTraits } from '../engine/traits';
 import type { Attributes, PlayerDef, Role, Team } from '../engine/types';
@@ -104,12 +105,12 @@ export function scaleLinear(v: number, lo: number, hi: number): number {
   return Math.max(1, Math.min(20, Math.round(1 + 19 * Math.min(1, Math.max(0, x)))));
 }
 
-/** top_speed：外场球员实测 p10≈33.1 / 中位 34.9 / p90≈36.0 km/h，映射到 1..20 */
+/** 外场极速原始量表。使用实测值前另外处理样本可靠性。 */
 export function scaleTopSpeed(kmh: number): number {
   return scaleLinear(kmh, 31.5, 37);
 }
 
-/** 对抗成功率：外场实测 p10≈34.8 / 中位 49.3 / p90≈61.3 %，映射到 1..20 */
+/** 对抗成功率原始量表。位置与样本量影响其作为力量代理的可靠性。 */
 export function scaleDuelPct(pct: number): number {
   return scaleLinear(pct, 30, 68);
 }
@@ -144,11 +145,23 @@ export function toAttributes(p: RadarProfile, extra?: ExtraAttr): Attributes {
   const estStrength = gk ? baseStrength + (aerial - 50) * 0.4 : baseStrength + (defending - 50) * 0.35;
   const estStamina = baseStamina + (tactical - 50) * 0.3;
 
-  const pace = !gk && extra?.topSpeed != null ? scaleTopSpeed(extra.topSpeed) : scaleAttr(estPace);
-  const strength = !gk && extra?.duelWonPct != null ? scaleDuelPct(extra.duelWonPct) : scaleAttr(estStrength);
+  // 出场场次是可靠性代理，未提供实际跑动分钟与对抗次数。极速是极值观测，
+  // 少量出场下的低记录比高记录更不可靠。对抗还受位置、对手和技术影响。
+  const apps = Number.isFinite(p.apps) ? Math.max(0,p.apps!) : 0;
+  const speed = extra?.topSpeed;
+  const duel = extra?.duelWonPct;
+  const sprint = extra?.sprintsPer90;
+  const pacePrior = scaleAttr(estPace), strengthPrior = scaleAttr(estStrength);
+  const blend = (prior:number, observed:number, weight:number) =>
+    Math.round(prior + weight*(observed-prior));
+  const pace = !gk && speed!=null && Number.isFinite(speed) && speed>0 && speed<=45
+    ? blend(pacePrior,scaleTopSpeed(speed), apps/(apps+(scaleTopSpeed(speed)<pacePrior ? 4 : 1.8)))
+    : pacePrior;
+  const strength = !gk && duel!=null && Number.isFinite(duel) && duel>=0 && duel<=100
+    ? blend(strengthPrior,scaleDuelPct(duel),apps/(apps+5)) : strengthPrior;
   const stamina = scaleAttr(estStamina);
-  // 冲刺次数只有部分外场球员有；没有时按中位值处理，不参与区分。
-  const sprintRaw = extra?.sprintsPer90 != null ? 50 + (extra.sprintsPer90 - 11) * 4 : 50;
+  const sprintRaw = !gk && sprint!=null && Number.isFinite(sprint) && sprint>=0
+    ? Math.max(0,Math.min(100,50+(sprint-11)*4*apps/(apps+4))) : 50;
 
   if (gk) {
     return {
@@ -170,6 +183,14 @@ export function toAttributes(p: RadarProfile, extra?: ExtraAttr): Attributes {
       anticipation: scaleAttr(anticipation * 0.55 + tactical * 0.3 + saves * 0.15),
     };
   }
+  // 外场雷达一般没有预判轴。按实际信息来源的位置选取判断落点的线索，
+  // 避免调整职责或手动换位时同一名球员的基础能力随之改变。
+  const reading = p.pos === 'F'
+    ? attacking*.46 + tactical*.32 + technical*.12 + creativity*.10
+    : p.pos === 'M'
+      ? tactical*.45 + creativity*.25 + attacking*.15 + defending*.15
+      : tactical*.4 + defending*.5 + technical*.1;
+  const observed = axisValue(p,'anticipation',reading);
   return {
     pace,
     passing: scaleAttr(creativity * 0.7 + technical * 0.3),
@@ -186,7 +207,7 @@ export function toAttributes(p: RadarProfile, extra?: ExtraAttr): Attributes {
     composure: scaleAttr(attacking * 0.5 + technical * 0.3 + tactical * 0.2),
     vision: scaleAttr(creativity * 0.65 + tactical * 0.35),
     workRate: scaleAttr(tactical * 0.5 + estStamina * 0.35 + sprintRaw * 0.15),
-    anticipation: scaleAttr(anticipation * 0.3 + defending * 0.35 + tactical * 0.35),
+    anticipation: scaleAttr(reading*.4 + observed*.6),
   };
 }
 
@@ -225,9 +246,6 @@ export interface SquadResult {
   warnings: string[];
 }
 
-function overall(a: Attributes): number {
-  return (a.pace + a.passing + a.finishing + a.dribbling + a.defending + a.stamina + a.strength) / 7;
-}
 
 /** 缺人时占位球员的属性 */
 function padAttributes(role: Role): Attributes {
@@ -254,85 +272,65 @@ function padAttributes(role: Role): Attributes {
 /**
  * 从一批 RadarProfile 里挑出首发 11 人 + 7 个替补，组成引擎能直接用的 Team。
  *
- * 数据源里各家俱乐部人数不齐（有的只有 19 人、只有 1 个门将），
- * 所以这里按「阵型槽位需要的位置 → 该位置里综合最高的球员」来选，
- * 某位置没人时退而求其次用剩下最好的球员，并把该球员的引擎位置改成槽位位置。
+ * 先匹配所有首发槽位，再分配替补。资料中的位置与阵型槽位分别保留。
  */
 export function buildSquad(profiles: RadarProfile[], o: SquadOpts): SquadResult {
   const warnings: string[] = [];
   const formation = FORMATIONS[o.formation ?? '4-3-3'] ? (o.formation ?? '4-3-3') : '4-3-3';
   const slots: Slot[] = FORMATIONS[formation];
 
-  const pool = profiles.map((p) => ({ p, role: posToRole(p.pos), attr: toAttributes(p, o.extras?.[p.id]) }));
-  pool.sort((a, b) => overall(b.attr) - overall(a.attr));
-
-  const used = new Set<string>();
-  const take = (role: Role): (typeof pool)[number] | null => {
-    const hit = pool.find((x) => x.role === role && !used.has(x.p.id));
-    if (hit) {
-      used.add(hit.p.id);
-      return hit;
-    }
-    return null;
-  };
-
-  const players: PlayerDef[] = slots.map((sl, i) => {
-    let pick = take(sl.role);
-    if (!pick) {
-      pick = pool.find((x) => !used.has(x.p.id)) ?? null;
-      if (pick) {
-        used.add(pick.p.id);
-        warnings.push(`${o.name}：${sl.role} 位置无人，由 ${pick.p.name}（${pick.p.pos}）顶替`);
-      }
-    }
-    if (!pick) {
-      // 连人都凑不够：造一个中庸的占位球员，保证引擎能开球
-      warnings.push(`${o.name}：${sl.role} 位置缺人，用占位球员`);
-      pick = {
-        p: { id: `pad-${o.short}-${i}`, name: `${o.short} 替补${i + 1}`, pos: 'M', team: o.name, axes: [], source: 'pad' },
-        role: sl.role,
-        attr: padAttributes(sl.role),
-      };
-    }
+  const pool = [...new Map(profiles.map(p => [p.id,p])).values()].map(p => ({
+    p, role: posToRole(p.selectionPos ?? p.pos), attr: toAttributes(p, o.extras?.[p.id]),
+  }));
+  // Roster-only additions have no individual performance data. Keep them
+  // available for a manual pick without displacing a measured player.
+  const automatic = pool.filter(q=>q.p.source!=='league-estimate');
+  const starters = assignSquad(automatic, slots, (candidate, slot) => slotFit(candidate,slot));
+  const used = new Set(starters);
+  const players: PlayerDef[] = slots.map((sl,i) => {
+    const pick = starters[i];
+    if (!pick) warnings.push(`${o.name}：${sl.role} 位置缺人，用占位球员`);
+    else if (positionCost(pick.role,sl.role,sl.group) >= 3)
+      warnings.push(`${o.name}：${sl.role} 由 ${pick.p.name}（${pick.role}）客串`);
+    const role = pick?.role ?? sl.role;
+    const attr = pick?.attr ?? padAttributes(role);
     return {
-      name: pick.p.name,
-      number: i + 1,
-      role: sl.role,
-      attr: pick.attr,
-      slotU: sl.u,
-      slotW: sl.w,
-      ...defaultRoleFields(sl.group),
-      traits: deriveTraits(pick.attr, sl.role),
-      meta: { radarId: pick.p.id, source: pick.p.source },
+      name: pick?.p.name ?? `${o.short} 补位${i + 1}`, number: i + 1,
+      role, slotRole: sl.role, attr, slotU: sl.u, slotW: sl.w,
+      ...defaultRoleFields(sl.group), traits: deriveTraits(attr,role),
+      meta: pick ? { radarId: pick.p.id, source: pick.p.source } : {source:'pad'},
     };
   });
 
-  const benchRoles: Role[] = ['GK', 'DEF', 'DEF', 'MID', 'MID', 'FWD', 'FWD'];
+  const reserveSlots = [
+    {role:'GK',group:'GK'}, {role:'DEF',group:'CB'}, {role:'DEF',group:'FB'},
+    {role:'MID',group:'DM'}, {role:'MID',group:'CM'}, {role:'FWD',group:'WIDE'}, {role:'FWD',group:'ST'},
+  ] as const;
+  const reserves = assignSquad(automatic.filter(p => !used.has(p)), reserveSlots, (p,sl) => slotFit(p,sl));
   const benchCol: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
-  const subs: PlayerDef[] = benchRoles.map((role, i) => {
-    const pick = take(role) ?? pool.find((x) => !used.has(x.p.id)) ?? null;
-    if (pick) used.add(pick.p.id);
-    const attr: Attributes = pick ? pick.attr : padAttributes(role);
+  const subs: PlayerDef[] = reserveSlots.map((sl,i) => {
+    const pick = reserves[i];
+    const role = pick?.role ?? sl.role;
+    const attr = pick?.attr ?? padAttributes(role);
     if (!pick) warnings.push(`${o.name}：替补席 ${role} 缺人，用占位球员`);
-    const [bu, bw] = zoneCenter(benchCol[role], 2);
+    const [slotU,slotW] = zoneCenter(benchCol[role],2);
     return {
-      name: pick ? pick.p.name : `${o.short} 替补${i + 1}`,
-      number: 12 + i,
-      role,
-      attr,
-      slotU: bu,
-      slotW: bw,
-      ...defaultRoleFieldsForLine(role),
-      traits: deriveTraits(attr, role),
-      meta: pick ? { radarId: pick.p.id, source: pick.p.source } : undefined,
+      name: pick?.p.name ?? `${o.short} 替补${i+1}`, number: 12+i, role, attr, slotU, slotW,
+      ...(role === sl.role ? defaultRoleFields(sl.group) : defaultRoleFieldsForLine(role)),
+      traits: deriveTraits(attr,role),
+      meta: pick ? { radarId: pick.p.id, source: pick.p.source } : {source:'pad'},
     };
   });
-
-  const avg = players.reduce((s, pl) => s + overall(pl.attr), 0) / players.length;
-  const strength = Math.max(0.1, Math.min(0.95, (avg - 8) / 8));
+  const selected = new Set([...starters,...reserves]);
+  const outside:PlayerDef[]=pool.filter(q=>!selected.has(q)).map(({p,role,attr},i)=>{
+    const [slotU,slotW]=zoneCenter(benchCol[role],2);
+    return {name:p.name,number:players.length+subs.length+i+1,role,attr,slotU,slotW,
+      ...defaultRoleFieldsForLine(role),traits:deriveTraits(attr,role),meta:{radarId:p.id,source:p.source}};
+  });
+  const strength = lineupStrength(players);
 
   return {
-    team: { name: o.name, short: o.short, color: o.color, color2: o.color2, formation, strength, players, subs },
+    team: { name: o.name, short: o.short, color: o.color, color2: o.color2, formation, strength, players, subs, reserves:outside },
     warnings,
   };
 }

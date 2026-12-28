@@ -1,0 +1,214 @@
+{
+  "mode": "demo",
+  "seed": 314159,
+  "pairs": 64,
+  "matches": 128,
+  "selectedRoles": [
+    "AP"
+  ],
+  "lineup": "fixed mirrored demo squad (海港竞技)",
+  "ai": false,
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "sampleUnit": "one sample per simulation tick while the tested team has possession",
+  "methods": "Matched pair seed, team identity, player selection, formation, role duty, kickoff, and side are held fixed. Only the tactical role changes. Intervals are paired per-seed 95% normal intervals.",
+  "roles": {
+    "AP": {
+      "formation": "4-2-3-1",
+      "group": "AM",
+      "control": "AM",
+      "role": "AP",
+      "metrics": {
+        "samples": {
+          "control": 1750.2969,
+          "role": 1766.4531,
+          "delta": 16.1563,
+          "ci95": [
+            -62.924,
+            95.2365
+          ]
+        },
+        "meanU": {
+          "control": 68.9974,
+          "role": 67.7278,
+          "delta": -1.2696,
+          "ci95": [
+            -1.5504,
+            -0.9889
+          ]
+        },
+        "meanAbsW": {
+          "control": 5.0708,
+          "role": 5.0396,
+          "delta": -0.0312,
+          "ci95": [
+            -0.1051,
+            0.0427
+          ]
+        },
+        "centralShare": {
+          "control": 0.9932,
+          "role": 0.9935,
+          "delta": 0.0003,
+          "ci95": [
+            -0.0009,
+            0.0015
+          ]
+        },
+        "progressivePasses": {
+          "control": 2.5313,
+          "role": 4.7344,
+          "delta": 2.2031,
+          "ci95": [
+            1.4896,
+            2.9167
+          ]
+        },
+        "progressiveShare": {
+          "control": 0.0246,
+          "role": 0.0455,
+          "delta": 0.0209,
+          "ci95": [
+            0.0143,
+            0.0274
+          ]
+        },
+        "passLength": {
+          "control": 17.065,
+          "role": 18.0929,
+          "delta": 1.0279,
+          "ci95": [
+            0.7108,
+            1.345
+          ]
+        },
+        "passAccuracy": {
+          "control": 0.8058,
+          "role": 0.7798,
+          "delta": -0.026,
+          "ci95": [
+            -0.0406,
+            -0.0114
+          ]
+        },
+        "passes": {
+          "control": 99.7969,
+          "role": 103.6094,
+          "delta": 3.8125,
+          "ci95": [
+            -1.3138,
+            8.9388
+          ]
+        },
+        "touches": {
+          "control": 105,
+          "role": 108.2656,
+          "delta": 3.2656,
+          "ci95": [
+            -2.1858,
+            8.717
+          ]
+        },
+        "shots": {
+          "control": 2.5938,
+          "role": 2.8281,
+          "delta": 0.2344,
+          "ci95": [
+            -0.3242,
+            0.793
+          ]
+        },
+        "xg": {
+          "control": 0.1985,
+          "role": 0.2725,
+          "delta": 0.074,
+          "ci95": [
+            -0.0079,
+            0.156
+          ]
+        },
+        "goals": {
+          "control": 0.2656,
+          "role": 0.3281,
+          "delta": 0.0625,
+          "ci95": [
+            -0.1463,
+            0.2713
+          ]
+        },
+        "dribbles": {
+          "control": 3.5313,
+          "role": 3.8125,
+          "delta": 0.2813,
+          "ci95": [
+            -0.4313,
+            0.9938
+          ]
+        },
+        "run": {
+          "control": 136.0938,
+          "role": 133.875,
+          "delta": -2.2188,
+          "ci95": [
+            -9.7268,
+            5.2893
+          ]
+        },
+        "third": {
+          "control": 10.5469,
+          "role": 11.3281,
+          "delta": 0.7813,
+          "ci95": [
+            -0.3329,
+            1.8954
+          ]
+        },
+        "far": {
+          "control": 3.7813,
+          "role": 4.0156,
+          "delta": 0.2344,
+          "ci95": [
+            -0.5035,
+            0.9723
+          ]
+        },
+        "drop": {
+          "control": 0,
+          "role": 2.9688,
+          "delta": 2.9688,
+          "ci95": [
+            2.5131,
+            3.4244
+          ]
+        },
+        "teamShots": {
+          "control": 11.2813,
+          "role": 11.7969,
+          "delta": 0.5156,
+          "ci95": [
+            -0.7443,
+            1.7755
+          ]
+        },
+        "teamXg": {
+          "control": 0.9754,
+          "role": 1.0795,
+          "delta": 0.1041,
+          "ci95": [
+            -0.0226,
+            0.2307
+          ]
+        },
+        "teamGoals": {
+          "control": 0.9219,
+          "role": 1.2344,
+          "delta": 0.3125,
+          "ci95": [
+            -0.055,
+            0.68
+          ]
+        }
+      }
+    }
+  }
+}

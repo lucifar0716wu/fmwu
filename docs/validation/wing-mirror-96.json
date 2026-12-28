@@ -1,0 +1,221 @@
+{
+  "pairs": 96,
+  "matches": 768,
+  "seed": 462001,
+  "squadBase": 292711,
+  "ai": "off",
+  "homeAdv": 0,
+  "homeShotK": 0,
+  "firstKickerByHalf": {
+    "halfGoals": [
+      {
+        "delta": -0.0052,
+        "ci95": [
+          -0.0852,
+          0.0748
+        ]
+      },
+      {
+        "delta": -0.0143,
+        "ci95": [
+          -0.0908,
+          0.0621
+        ]
+      }
+    ],
+    "halfXg": [
+      {
+        "delta": 0.0163,
+        "ci95": [
+          -0.0175,
+          0.05
+        ]
+      },
+      {
+        "delta": -0.0243,
+        "ci95": [
+          -0.0616,
+          0.0131
+        ]
+      }
+    ],
+    "openingGoals": [
+      {
+        "delta": 0.0195,
+        "ci95": [
+          -0.006,
+          0.045
+        ]
+      },
+      {
+        "delta": -0.0195,
+        "ci95": [
+          -0.0442,
+          0.0052
+        ]
+      }
+    ],
+    "openingXg": [
+      {
+        "delta": -0.0017,
+        "ci95": [
+          -0.0128,
+          0.0095
+        ]
+      },
+      {
+        "delta": -0.0066,
+        "ci95": [
+          -0.0171,
+          0.0039
+        ]
+      }
+    ]
+  },
+  "openingWindowMinutes": 5,
+  "contrasts": {
+    "side": "0 minus 1",
+    "sourceSide": "source minus clone",
+    "firstKick": "first kick minus second kick",
+    "reversed": "starts attacking +X minus -X"
+  },
+  "independentSeeds": 768,
+  "cluster": "squad",
+  "means": {
+    "sourceGoals": 1.3099,
+    "mirrorGoals": 1.2956,
+    "sourceShots": 12.7774,
+    "mirrorShots": 13.0469,
+    "side0Goals": 1.3255,
+    "side1Goals": 1.2799
+  },
+  "effects": {
+    "side": {
+      "goals": {
+        "delta": 0.0456,
+        "ci95": [
+          -0.078,
+          0.1691
+        ]
+      },
+      "shots": {
+        "delta": 0.2201,
+        "ci95": [
+          -0.1543,
+          0.5944
+        ]
+      },
+      "xg": {
+        "delta": 0.0344,
+        "ci95": [
+          -0.0124,
+          0.0813
+        ]
+      },
+      "possession": {
+        "delta": -0.0011,
+        "ci95": [
+          -0.0039,
+          0.0016
+        ]
+      }
+    },
+    "sourceSide": {
+      "goals": {
+        "delta": 0.0143,
+        "ci95": [
+          -0.0996,
+          0.1282
+        ]
+      },
+      "shots": {
+        "delta": -0.2695,
+        "ci95": [
+          -0.6509,
+          0.1118
+        ]
+      },
+      "xg": {
+        "delta": -0.0176,
+        "ci95": [
+          -0.0695,
+          0.0342
+        ]
+      },
+      "possession": {
+        "delta": 0.0019,
+        "ci95": [
+          -0.0009,
+          0.0046
+        ]
+      }
+    },
+    "firstKick": {
+      "goals": {
+        "delta": -0.0195,
+        "ci95": [
+          -0.1272,
+          0.0882
+        ]
+      },
+      "shots": {
+        "delta": -0.0117,
+        "ci95": [
+          -0.4165,
+          0.3931
+        ]
+      },
+      "xg": {
+        "delta": -0.008,
+        "ci95": [
+          -0.0574,
+          0.0415
+        ]
+      },
+      "possession": {
+        "delta": 0.0007,
+        "ci95": [
+          -0.0019,
+          0.0033
+        ]
+      }
+    },
+    "reversed": {
+      "goals": {
+        "delta": 0.0534,
+        "ci95": [
+          -0.0502,
+          0.157
+        ]
+      },
+      "shots": {
+        "delta": -0.3164,
+        "ci95": [
+          -0.7027,
+          0.0698
+        ]
+      },
+      "xg": {
+        "delta": -0.0296,
+        "ci95": [
+          -0.0795,
+          0.0202
+        ]
+      },
+      "possession": {
+        "delta": 0.0025,
+        "ci95": [
+          0,
+          0.0051
+        ]
+      }
+    }
+  },
+  "sourceMinusMirrorGoals": {
+    "delta": 0.0143,
+    "ci95": [
+      -0.0996,
+      0.1282
+    ]
+  }
+}

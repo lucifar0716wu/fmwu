@@ -1,6 +1,7 @@
+import { startTransition, observeTransition } from './transitions';
 import { CENTER_X, CENTER_Y, PEN_SPOT, PITCH_L, PITCH_W, SIX_DEPTH, SIX_HALF_W, TICK } from './consts';
 import { emit, nm } from './events';
-import { attackX, clamp, dist, opp, outOfPlay, ownX, toLocal, toWorld } from './geom';
+import { attackX, clamp, dist, inBox, opp, outOfPlay, ownX, toLocal, toWorld } from './geom';
 import { onArrive } from './resolve';
 import { DBG } from './debug';
 import { tacMods } from './tactics';
@@ -20,6 +21,8 @@ export function clearIntents(s: MatchState): void {
   for (const p of s.players) {
     p.intentKind = '';
     p.intentUntil = 0;
+    p.link = undefined;
+    p.overlapUntil = undefined;
   }
 }
 
@@ -39,9 +42,12 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
   b.lastTouchSide = pl.side;
   b.lastTouchPlayer = pid;
   pl.st.touches++;
+  pl.link = undefined;
+  pl.overlapUntil = undefined;
   if (pl.side !== s.possSide) {
     const lost = s.possSide;
     s.possSide = pl.side;
+    startTransition(s,pl);
     s.chains[pl.side]++;
     s.chainPasses = 0;
     s.lastPassFrom = -1;
@@ -59,9 +65,10 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
     if (wu < 60 && ctm.counterOn > 0) {
       s.counterUntil[pl.side] = s.t + p.counterDur * ctm.counterDurK;
       DBG.counterStarts++;
-      s.stats[pl.side].counters++;
+      s.stats[pl.side].counterWindows++;
     }
   }
+  observeTransition(s,pl);
   const tmHere = tacMods(s, pl.side);
   let th = think ? s.rng.range(p.thinkMin, p.thinkMax) * tmHere.thinkK : 0.3;
   if (pl.role === 'GK') th += 0.8;
@@ -153,16 +160,19 @@ export function makeLoose(s: MatchState, vx: number, vy: number, vz = 0, z = 0):
   b.z = z;
 }
 
-/** 防守人断下传球 */
-export function intercept(s: MatchState, o: Player, f: Flight | null): void {
-  o.st.interceptions++;
-  s.stats[o.side].interceptions++;
-  emit(s, 'interception', o.side, o.id, `${nm(s, o.id)} 断球`);
+const PASS_WINS = {
+  interception: ['interceptions', '截断传球线路'],
+  receptionDuel: ['receptionDuelsWon', '赢下落点争抢'],
+  recovery: ['recoveries', '收下无人接应的传球'],
+} as const;
+
+/** 只统计防守方直接控制的传球。三类互斥，未控稳弹出的球仍走无主球逻辑。 */
+export function intercept(s: MatchState, o: Player, f: Flight, kind: keyof typeof PASS_WINS): void {
+  const [field, detail] = PASS_WINS[kind];
+  o.st[field]++;
+  s.stats[o.side][field]++;
+  emit(s, kind, o.side, o.id, nm(s, o.id) + ' ' + detail, s.ball.x, s.ball.y, 0, f.from);
   takeBall(s, o.id);
-  if (f && f.passKind !== 'clear') {
-    const from = s.players[f.from];
-    from.st.passes = Math.max(0, from.st.passes);
-  }
 }
 
 /** 解围：大脚把球踢向对方半场 */
@@ -434,6 +444,7 @@ export function setRestart(
   b.z = 0;
   s.offsidePending = null;
   s.possSide = side;
+  s.transition = undefined;
   s.counterUntil = [0, 0];
   s.lostAt = [-100, -100];
   s.lastPassFrom = s.lastPassTo = -1;
@@ -534,7 +545,8 @@ export function setRestart(
     freekick: '任意球',
     penalty: '点球',
   };
-  emit(s, type, side, taker.id, label[type]);
+  const restartEvent = emit(s, type, side, taker.id, label[type]);
+  restartEvent.attackDir = s.dir[side];
   if (type === 'penalty') {
     const keeper = gkOf(s, opp(side));
     if (keeper) {
@@ -570,11 +582,56 @@ export function ballOut(s: MatchState): void {
   else setRestart(s, 'goalkick', outSide, x, y, s.p.goalkickPause);
 }
 
+/**
+ * 清道夫门将在禁区外以脚触球。提前站稳可以先伸脚，身前有人时直接解围。
+ * 只在球实际进入可触范围时判定一次，错失后交给正常的接球流程。
+ */
+export function contestSweep(s: MatchState, f: Flight): boolean {
+  const chase=f.sweep;
+  if (!chase || chase.result || f.shot || f.action!=='control' || f.flagged) return false;
+  const g=s.players[chase.keeper], b=s.ball;
+  if (!g?.onPitch || g.tacticRole!=='GKS' || g.side===s.players[f.from].side ||
+      g.stun>s.t || g.noBallUntil>s.t || b.z>1.08 || inBox(b.x,b.y,ownX(s,g.side))) return false;
+  const reach=dist(g.x,g.y,b.x,b.y);
+  if (reach>1.13 || dist(g.x,g.y,f.x1,f.y1)>2.45) return false;
+  let opponent:Player|undefined, distance=Infinity;
+  for (const q of s.players) {
+    if (q.side===g.side || !q.onPitch || q.stun>s.t || q.noBallUntil>s.t) continue;
+    const gap=dist(q.x,q.y,b.x,b.y);
+    if (gap<distance) {distance=gap;opponent=q;}
+  }
+  const pressure=distance<3.5;
+  const setTime=clamp(s.t-(chase.arrived??s.t),0,1);
+  const edge=clamp(distance-reach,-1.1,1.6);
+  const reading=.012*(g.attr.anticipation-(opponent?.attr.offBall??10));
+  const control=.008*(g.attr.firstTouch-10);
+  const chance=clamp(.48+.14*setTime+.22*edge+reading+control-.05*b.z,.12,.98);
+  if (!s.rng.chance(chance)) {
+    chase.result='miss';
+    return false;
+  }
+  if (pressure || b.z>.5) {
+    chase.result='clear';
+    g.st.clearances++;
+    s.stats[g.side].clearances++;
+    emit(s,'clearance',g.side,g.id,nm(s,g.id)+' 出击用脚解围',b.x,b.y,0,f.from);
+    clearBall(s,g);
+  } else {
+    chase.result='won';
+    intercept(s,g,f,'interception');
+  }
+  return true;
+}
+
 function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
   const b = s.ball;
   const side = s.players[f.from].side;
   for (const o of s.players) {
     if (o.side === side || !o.onPitch || s.t < o.stun || s.t < o.noBallUntil) continue;
+    if (o.id===f.sweep?.keeper && !f.flagged) {
+      if (contestSweep(s,f)) return;
+      continue;
+    }
     const d = dist(o.x, o.y, b.x, b.y);
     if (f.kind === 'ground') {
       if (d < 0.95 && prog > 0.12 && prog < 0.96) {
@@ -597,7 +654,7 @@ function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
           )
         ) {
           DBG.laneCuts++;
-          intercept(s, o, f);
+          intercept(s, o, f, 'interception');
           return;
         }
       }

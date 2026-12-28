@@ -1,0 +1,116 @@
+{
+  "seed": 20261224,
+  "pairs": 16,
+  "matches": 64,
+  "teams": "fixed mirrored demo squad",
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "ai": false,
+  "sampleUnit": "one sample per second when the subject team has possession",
+  "scenarios": {
+    "IWB": {
+      "midfieldPocket": {
+        "base": 0.0215,
+        "role": 0.6992,
+        "delta": 0.6777,
+        "ci95": [
+          0.6684,
+          0.687
+        ],
+        "signal": true
+      },
+      "central": {
+        "base": 0.1448,
+        "role": 0.9461,
+        "delta": 0.8013,
+        "ci95": [
+          0.7928,
+          0.8097
+        ],
+        "signal": true
+      },
+      "wide": {
+        "base": 0.9572,
+        "role": 0.1019,
+        "delta": -0.8554,
+        "ci95": [
+          -0.8606,
+          -0.8501
+        ],
+        "signal": true
+      },
+      "meanU": {
+        "base": 39.4392,
+        "role": 41.1916,
+        "delta": 1.7524,
+        "ci95": [
+          1.0604,
+          2.4444
+        ],
+        "signal": true
+      },
+      "meanAbsW": {
+        "base": 24.3845,
+        "role": 11.6374,
+        "delta": -12.7471,
+        "ci95": [
+          -12.9611,
+          -12.5332
+        ],
+        "signal": true
+      }
+    },
+    "WCB": {
+      "midfieldPocket": {
+        "base": 0.3625,
+        "role": 0.5374,
+        "delta": 0.1749,
+        "ci95": [
+          0.1644,
+          0.1854
+        ],
+        "signal": true
+      },
+      "central": {
+        "base": 0.9995,
+        "role": 0.9981,
+        "delta": -0.0014,
+        "ci95": [
+          -0.0023,
+          -0.0006
+        ],
+        "signal": true
+      },
+      "wide": {
+        "base": 0.0023,
+        "role": 0.8098,
+        "delta": 0.8075,
+        "ci95": [
+          0.802,
+          0.8129
+        ],
+        "signal": true
+      },
+      "meanU": {
+        "base": 38.4118,
+        "role": 39.4536,
+        "delta": 1.0418,
+        "ci95": [
+          0.6861,
+          1.3974
+        ],
+        "signal": true
+      },
+      "meanAbsW": {
+        "base": 5.7335,
+        "role": 15.2092,
+        "delta": 9.4757,
+        "ci95": [
+          9.3805,
+          9.5709
+        ],
+        "signal": true
+      }
+    }
+  }
+}

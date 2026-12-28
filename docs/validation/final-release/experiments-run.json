@@ -1,0 +1,83 @@
+{
+  "stage": "experiments",
+  "tag": "final-release",
+  "state": "passed",
+  "revision": {
+    "engine": "8d19b4e28e3d7f70de3046175f112a41568e344bd8b7b4fb0ecd03e44c185cf8",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "e62f4ac6d29cd2d2fd9e480a2af5bdb1a3396094caff41264c7fe65291a191b0"
+  },
+  "node": "v24.14.0",
+  "workers": 4,
+  "results": [
+    {
+      "command": "tactics-experiment",
+      "args": [
+        "120",
+        "demo",
+        "826120",
+        "docs\\validation\\final-release\\tactics-demo.json",
+        "moderate"
+      ],
+      "ok": true,
+      "seconds": 596.51
+    },
+    {
+      "command": "formation-matrix",
+      "args": [
+        "128",
+        "620913",
+        "docs\\validation\\final-release\\shapes-demo.json",
+        "demo"
+      ],
+      "ok": true,
+      "seconds": 451.98
+    },
+    {
+      "command": "tactics-experiment",
+      "args": [
+        "120",
+        "real",
+        "826120",
+        "docs\\validation\\final-release\\tactics-real.json",
+        "moderate"
+      ],
+      "ok": true,
+      "seconds": 734.66
+    },
+    {
+      "command": "formation-matrix",
+      "args": [
+        "128",
+        "620913",
+        "docs\\validation\\final-release\\shapes-real.json",
+        "real"
+      ],
+      "ok": true,
+      "seconds": 470.53
+    },
+    {
+      "command": "mirror-check",
+      "args": [
+        "96",
+        "docs\\validation\\final-release\\mirror.json",
+        "462001",
+        "off",
+        "292711"
+      ],
+      "ok": true,
+      "seconds": 699.23
+    },
+    {
+      "command": "strength-check",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\final-release\\strength.json"
+      ],
+      "ok": true,
+      "seconds": 290.88
+    }
+  ]
+}

@@ -1,0 +1,862 @@
+[
+  {
+    "seed": 11122,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      2,
+      2
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 355,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11122,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      2,
+      2
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 355,
+    "maxCelebration": 2.1,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11122,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      2,
+      2
+    ],
+    "count": 22,
+    "goalReplays": 4,
+    "paused": 22,
+    "maxFrames": 141,
+    "events": 355,
+    "maxCelebration": 2,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 11122,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      2,
+      2
+    ],
+    "count": 58,
+    "goalReplays": 4,
+    "paused": 58,
+    "maxFrames": 141,
+    "events": 355,
+    "maxCelebration": 2,
+    "liveRestarts": 18
+  },
+  {
+    "seed": 11122,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      2,
+      2
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 355,
+    "maxCelebration": 20.1,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 11129,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      2,
+      2
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 340,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11129,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      2,
+      2
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 340,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11129,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      2,
+      2
+    ],
+    "count": 19,
+    "goalReplays": 4,
+    "paused": 19,
+    "maxFrames": 141,
+    "events": 340,
+    "maxCelebration": 2,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 11129,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      2,
+      2
+    ],
+    "count": 44,
+    "goalReplays": 4,
+    "paused": 44,
+    "maxFrames": 141,
+    "events": 340,
+    "maxCelebration": 2.1,
+    "liveRestarts": 14
+  },
+  {
+    "seed": 11129,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      2,
+      2
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 340,
+    "maxCelebration": 20.1,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 11162,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      5,
+      5
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 376,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11162,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      5,
+      5
+    ],
+    "count": 10,
+    "goalReplays": 10,
+    "paused": 10,
+    "maxFrames": 141,
+    "events": 376,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11162,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      5,
+      5
+    ],
+    "count": 24,
+    "goalReplays": 10,
+    "paused": 24,
+    "maxFrames": 141,
+    "events": 376,
+    "maxCelebration": 2,
+    "liveRestarts": 4
+  },
+  {
+    "seed": 11162,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      5,
+      5
+    ],
+    "count": 60,
+    "goalReplays": 10,
+    "paused": 60,
+    "maxFrames": 141,
+    "events": 376,
+    "maxCelebration": 2.1,
+    "liveRestarts": 19
+  },
+  {
+    "seed": 11162,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      5,
+      5
+    ],
+    "count": 10,
+    "goalReplays": 10,
+    "paused": 10,
+    "maxFrames": 141,
+    "events": 376,
+    "maxCelebration": 20.1,
+    "liveRestarts": 4
+  },
+  {
+    "seed": 11123,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      1,
+      1
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 364,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11123,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      1,
+      1
+    ],
+    "count": 2,
+    "goalReplays": 2,
+    "paused": 2,
+    "maxFrames": 141,
+    "events": 364,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 11123,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      1,
+      1
+    ],
+    "count": 22,
+    "goalReplays": 2,
+    "paused": 22,
+    "maxFrames": 141,
+    "events": 364,
+    "maxCelebration": 2,
+    "liveRestarts": 4
+  },
+  {
+    "seed": 11123,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      1,
+      1
+    ],
+    "count": 62,
+    "goalReplays": 2,
+    "paused": 62,
+    "maxFrames": 141,
+    "events": 364,
+    "maxCelebration": 2,
+    "liveRestarts": 17
+  },
+  {
+    "seed": 11123,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      1,
+      1
+    ],
+    "count": 2,
+    "goalReplays": 2,
+    "paused": 2,
+    "maxFrames": 141,
+    "events": 364,
+    "maxCelebration": 20.1,
+    "liveRestarts": 4
+  },
+  {
+    "seed": 20261222,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      6,
+      4
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 360,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261222,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      6,
+      4
+    ],
+    "count": 10,
+    "goalReplays": 10,
+    "paused": 10,
+    "maxFrames": 141,
+    "events": 360,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261222,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      6,
+      4
+    ],
+    "count": 18,
+    "goalReplays": 10,
+    "paused": 18,
+    "maxFrames": 141,
+    "events": 360,
+    "maxCelebration": 2,
+    "liveRestarts": 2
+  },
+  {
+    "seed": 20261222,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      6,
+      4
+    ],
+    "count": 52,
+    "goalReplays": 10,
+    "paused": 52,
+    "maxFrames": 141,
+    "events": 360,
+    "maxCelebration": 2,
+    "liveRestarts": 13
+  },
+  {
+    "seed": 20261222,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      6,
+      4
+    ],
+    "count": 10,
+    "goalReplays": 10,
+    "paused": 10,
+    "maxFrames": 141,
+    "events": 360,
+    "maxCelebration": 20.1,
+    "liveRestarts": 2
+  },
+  {
+    "seed": 20261223,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      1,
+      0
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 339,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261223,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      1,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 141,
+    "events": 339,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261223,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      1,
+      0
+    ],
+    "count": 16,
+    "goalReplays": 1,
+    "paused": 16,
+    "maxFrames": 141,
+    "events": 339,
+    "maxCelebration": 2,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 20261223,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      1,
+      0
+    ],
+    "count": 54,
+    "goalReplays": 1,
+    "paused": 54,
+    "maxFrames": 141,
+    "events": 339,
+    "maxCelebration": 2,
+    "liveRestarts": 12
+  },
+  {
+    "seed": 20261223,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      1,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 141,
+    "events": 339,
+    "maxCelebration": 20.1,
+    "liveRestarts": 3
+  },
+  {
+    "seed": 20261224,
+    "operations": [],
+    "mode": "instant",
+    "score": [
+      3,
+      1
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 375,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261224,
+    "operations": [],
+    "mode": "goals",
+    "score": [
+      3,
+      1
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 375,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261224,
+    "operations": [],
+    "mode": "key",
+    "score": [
+      3,
+      1
+    ],
+    "count": 25,
+    "goalReplays": 4,
+    "paused": 25,
+    "maxFrames": 141,
+    "events": 375,
+    "maxCelebration": 2,
+    "liveRestarts": 5
+  },
+  {
+    "seed": 20261224,
+    "operations": [],
+    "mode": "extended",
+    "score": [
+      3,
+      1
+    ],
+    "count": 55,
+    "goalReplays": 4,
+    "paused": 55,
+    "maxFrames": 141,
+    "events": 375,
+    "maxCelebration": 2.1,
+    "liveRestarts": 19
+  },
+  {
+    "seed": 20261224,
+    "operations": [],
+    "mode": "full",
+    "score": [
+      3,
+      1
+    ],
+    "count": 4,
+    "goalReplays": 4,
+    "paused": 4,
+    "maxFrames": 141,
+    "events": 375,
+    "maxCelebration": 20.1,
+    "liveRestarts": 5
+  },
+  {
+    "seed": 20261222,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "instant",
+    "score": [
+      1,
+      0
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 379,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261222,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "goals",
+    "score": [
+      1,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 141,
+    "events": 379,
+    "maxCelebration": 2.1,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261222,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "key",
+    "score": [
+      1,
+      0
+    ],
+    "count": 19,
+    "goalReplays": 1,
+    "paused": 19,
+    "maxFrames": 141,
+    "events": 379,
+    "maxCelebration": 2,
+    "liveRestarts": 6
+  },
+  {
+    "seed": 20261222,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "extended",
+    "score": [
+      1,
+      0
+    ],
+    "count": 48,
+    "goalReplays": 1,
+    "paused": 48,
+    "maxFrames": 141,
+    "events": 379,
+    "maxCelebration": 2,
+    "liveRestarts": 15
+  },
+  {
+    "seed": 20261222,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "full",
+    "score": [
+      1,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 141,
+    "events": 379,
+    "maxCelebration": 20.1,
+    "liveRestarts": 6
+  },
+  {
+    "seed": 20261223,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "instant",
+    "score": [
+      4,
+      0
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 365,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261223,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "goals",
+    "score": [
+      4,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 140,
+    "events": 365,
+    "maxCelebration": 1.9,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261223,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "key",
+    "score": [
+      4,
+      0
+    ],
+    "count": 15,
+    "goalReplays": 1,
+    "paused": 15,
+    "maxFrames": 141,
+    "events": 365,
+    "maxCelebration": 1.9,
+    "liveRestarts": 5
+  },
+  {
+    "seed": 20261223,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "extended",
+    "score": [
+      4,
+      0
+    ],
+    "count": 49,
+    "goalReplays": 1,
+    "paused": 49,
+    "maxFrames": 141,
+    "events": 365,
+    "maxCelebration": 2,
+    "liveRestarts": 12
+  },
+  {
+    "seed": 20261223,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "full",
+    "score": [
+      4,
+      0
+    ],
+    "count": 1,
+    "goalReplays": 1,
+    "paused": 1,
+    "maxFrames": 140,
+    "events": 365,
+    "maxCelebration": 20,
+    "liveRestarts": 5
+  },
+  {
+    "seed": 20261224,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "instant",
+    "score": [
+      2,
+      1
+    ],
+    "count": 0,
+    "goalReplays": 0,
+    "paused": 0,
+    "maxFrames": 0,
+    "events": 369,
+    "maxCelebration": 0,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261224,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "goals",
+    "score": [
+      2,
+      1
+    ],
+    "count": 2,
+    "goalReplays": 2,
+    "paused": 2,
+    "maxFrames": 141,
+    "events": 369,
+    "maxCelebration": 2,
+    "liveRestarts": 0
+  },
+  {
+    "seed": 20261224,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "key",
+    "score": [
+      2,
+      1
+    ],
+    "count": 12,
+    "goalReplays": 2,
+    "paused": 12,
+    "maxFrames": 141,
+    "events": 369,
+    "maxCelebration": 2,
+    "liveRestarts": 5
+  },
+  {
+    "seed": 20261224,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "extended",
+    "score": [
+      2,
+      1
+    ],
+    "count": 42,
+    "goalReplays": 2,
+    "paused": 42,
+    "maxFrames": 141,
+    "events": 369,
+    "maxCelebration": 2.1,
+    "liveRestarts": 14
+  },
+  {
+    "seed": 20261224,
+    "operations": [
+      "02:00 tactics tempo=0.67 channel=0.35",
+      "10:00 substitution",
+      "15:00 formation=4-2-3-1"
+    ],
+    "mode": "full",
+    "score": [
+      2,
+      1
+    ],
+    "count": 2,
+    "goalReplays": 2,
+    "paused": 2,
+    "maxFrames": 141,
+    "events": 369,
+    "maxCelebration": 20.1,
+    "liveRestarts": 5
+  }
+]

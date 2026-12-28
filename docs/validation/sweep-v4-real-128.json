@@ -1,0 +1,158 @@
+{
+  "mode": "real",
+  "seed": 20261225,
+  "pairs": 128,
+  "matches": 256,
+  "lineup": "fixed mirrored real squad (1. FC Köln)",
+  "ai": false,
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "sampleSeconds": 0.1,
+  "methods": "Matched seed, goalkeeper, opponent, formations, side, and kickoff. Only the tested goalkeeper role changes. Sweep target share counts the goalkeeper being directed at a central opponent-controlled pass ending within 34 metres of the goal line.",
+  "metrics": {
+    "defensiveTicks": {
+      "control": 16681.4453,
+      "sweeper": 16668.8828,
+      "delta": -12.5625,
+      "ci95": [
+        -258.617,
+        233.492
+      ]
+    },
+    "meanKeeperU": {
+      "control": 8.5441,
+      "sweeper": 9.0256,
+      "delta": 0.4815,
+      "ci95": [
+        0.4478,
+        0.5153
+      ]
+    },
+    "advancedShare": {
+      "control": 0.3879,
+      "sweeper": 0.4694,
+      "delta": 0.0814,
+      "ci95": [
+        0.0752,
+        0.0877
+      ]
+    },
+    "eligiblePassTicks": {
+      "control": 1908.8984,
+      "sweeper": 1902.1328,
+      "delta": -6.7656,
+      "ci95": [
+        -68.9548,
+        55.4236
+      ]
+    },
+    "sweepTargetShare": {
+      "control": 0.376,
+      "sweeper": 0.3957,
+      "delta": 0.0197,
+      "ci95": [
+        0.0068,
+        0.0326
+      ]
+    },
+    "claims": {
+      "control": 4.4453,
+      "sweeper": 5.2109,
+      "delta": 0.7656,
+      "ci95": [
+        0.2696,
+        1.2616
+      ]
+    },
+    "outsideTargets": {
+      "control": 0,
+      "sweeper": 0.1016,
+      "delta": 0.1016,
+      "ci95": [
+        0.049,
+        0.1541
+      ]
+    },
+    "outsideWins": {
+      "control": 0,
+      "sweeper": 0,
+      "delta": 0,
+      "ci95": [
+        0,
+        0
+      ]
+    },
+    "outsideLost": {
+      "control": 0,
+      "sweeper": 0.0313,
+      "delta": 0.0313,
+      "ci95": [
+        0.001,
+        0.0615
+      ]
+    },
+    "outsideClearances": {
+      "control": 0,
+      "sweeper": 0.0391,
+      "delta": 0.0391,
+      "ci95": [
+        0.0054,
+        0.0728
+      ]
+    },
+    "outsideMisses": {
+      "control": 0,
+      "sweeper": 0.0625,
+      "delta": 0.0625,
+      "ci95": [
+        0.0204,
+        0.1046
+      ]
+    },
+    "interceptions": {
+      "control": 0.5547,
+      "sweeper": 0.75,
+      "delta": 0.1953,
+      "ci95": [
+        -0.0121,
+        0.4028
+      ]
+    },
+    "saves": {
+      "control": 2.1641,
+      "sweeper": 2.1172,
+      "delta": -0.0469,
+      "ci95": [
+        -0.4106,
+        0.3168
+      ]
+    },
+    "opponentShots": {
+      "control": 9.1328,
+      "sweeper": 9.0859,
+      "delta": -0.0469,
+      "ci95": [
+        -0.8397,
+        0.7459
+      ]
+    },
+    "opponentXg": {
+      "control": 1.0157,
+      "sweeper": 0.9695,
+      "delta": -0.0462,
+      "ci95": [
+        -0.1518,
+        0.0593
+      ]
+    },
+    "opponentGoals": {
+      "control": 1.0313,
+      "sweeper": 0.9688,
+      "delta": -0.0625,
+      "ci95": [
+        -0.3004,
+        0.1754
+      ]
+    }
+  }
+}

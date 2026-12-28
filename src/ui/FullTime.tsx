@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { HALF_SEC } from '../engine/consts';
 import { possession } from '../engine/engine';
 import type { MatchState } from '../engine/types';
 import { useGame } from '../game/store';
-import { fmtClock, fmtMatchMinute } from './format';
+import { fmtPeriodClock, fmtMatchMinute } from './format';
 import { textOn } from './kit';
 import { ranked } from '../engine/ratings';
 import { MatchAnalysis } from './MatchAnalysis';
@@ -55,6 +54,7 @@ export function FullTime() {
 
   const rows: [string, string, string][] = [
     ['射门（射正）', `${hs.shots}（${hs.onTarget}）`, `${as.shots}（${as.onTarget}）`],
+    ['射门被封堵', String(hs.blocked), String(as.blocked)],
     ['预期进球 xG', hs.xg.toFixed(2), as.xg.toFixed(2)],
     ['控球率', `${Math.round(hp * 100)}%`, `${Math.round(ap * 100)}%`],
     ['传球', String(hs.passes), String(as.passes)],
@@ -64,11 +64,14 @@ export function FullTime() {
       as.passes > 0 ? `${Math.round((as.passesOk / as.passes) * 100)}%` : '—',
     ],
     ['角球', String(hs.corners), String(as.corners)],
+    ['点球', String(hs.penalties), String(as.penalties)],
     ['犯规', String(hs.fouls), String(as.fouls)],
     ['黄牌 / 红牌', `${hs.yellows} / ${hs.reds}`, `${as.yellows} / ${as.reds}`],
     ['扑救', String(hs.saves), String(as.saves)],
     ['抢断', String(hs.tackles), String(as.tackles)],
-    ['拦截', String(hs.interceptions), String(as.interceptions)],
+    ['线路拦截', String(hs.interceptions), String(as.interceptions)],
+    ['落点争抢成功', String(hs.receptionDuelsWon), String(as.receptionDuelsWon)],
+    ['回收误传', String(hs.recoveries), String(as.recoveries)],
     ['解围', String(hs.clearances), String(as.clearances)],
     ['越位', String(hs.offsides), String(as.offsides)],
   ];
@@ -76,9 +79,8 @@ export function FullTime() {
   return (
     <div className="modal">
       <div className="sheet ft" role="dialog" aria-modal="true" aria-label="全场结束">
-        <p className="ft-title">
-          全场结束 · {fmtClock(Math.min(s.clock, 2 * HALF_SEC))}
-          {s.added[1] > 0 ? ` +${s.added[1]}′` : ''}
+        <p className="ft-title" data-section="概览">
+          全场结束 · {fmtPeriodClock(s.clock, s.half)}
         </p>
         <div className="ft-score">
           <div className={`ft-team ${winner === 0 ? 'win' : ''}`}>
@@ -102,6 +104,13 @@ export function FullTime() {
         <p className="ft-verdict">
           {winner === -1 ? '双方握手言和' : `${s.teams[winner].name} 获胜`}
         </p>
+        <nav className="ft-links" aria-label="赛后报告导航">
+          {['概览','走势','事件','射门','战术','评分'].map(section =>
+            <button type="button" key={section} onClick={e=>{
+              const sheet=e.currentTarget.closest('.ft');
+              sheet?.querySelector('[data-section="'+section+'"]')?.scrollIntoView({block:'start'});
+            }}>{section}</button>)}
+        </nav>
         {best && <div className="ft-potm">
           <span>全场最佳</span>
           <b>{s.teams[best.player.side].name} · {best.player.name}</b>

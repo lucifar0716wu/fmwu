@@ -24,8 +24,15 @@ export const DEFAULT_TACTICS: Tactics = {
   overlap: 0.5,
 };
 
-/** 战术面板能改的三个旋钮 */
 export const MENTALITY_LABELS = ['死守', '防守', '均衡', '进攻', '压上'] as const;
+
+/** 教练可以微调心态。保留小数，否则谨慎和主动都会显示成均衡。 */
+export function mentalityLabel(value: number): string {
+  if (Number.isInteger(value)) return MENTALITY_LABELS[value + 2] ?? '均衡';
+  const label = Math.abs(value) < .75 ? (value < 0 ? '略偏防守' : '略偏进攻')
+    : MENTALITY_LABELS[Math.round(value) + 2];
+  return label + ' ' + (value > 0 ? '+' : '') + Number(value.toFixed(2));
+}
 
 /** 五段式标签（0/0.25/0.5/0.75/1） */
 export const TRANSITION_LABELS = ['保持阵型', '偏稳', '标准', '偏快', '快速反击'] as const;
@@ -109,7 +116,7 @@ export interface TacMods {
  */
 export function gameStateShift(s: MatchState, side: Side): number {
   const k = s.p.gameStateK;
-  if (!k) return 0;
+  if (!k || !s.aiSides[side]) return 0;
   const diff = clamp(s.stats[side].goals - s.stats[opp(side)].goals, -3, 3);
   if (!diff) return 0;
   const progress = clamp(s.clock / (2 * HALF_SEC), 0, 1);
@@ -157,7 +164,8 @@ export function tacMods(s: MatchState, side: Side): TacMods {
     lineCompactK: s.p.lineCompactK * knob(t.defLineBehavior, 0.8),
     spaceWeight: knob(t.passStyle, 0.7),
     channelBias: (t.progChannel - 0.5) * 2,
-    patienceK: knob(t.patience, 0.55),
+    // 右端为耐心渗透，降低向前冒险传球的权重。
+    patienceK: knob(1 - t.patience, 0.55),
     overlapK: knob(t.overlap, 0.7),
   };
 }
@@ -202,7 +210,7 @@ export function setTactics(s: MatchState, side: Side, patch: Partial<Tactics>, r
   s.tactics[side] = next;
   if (next.attackTransition < 0.25) s.counterUntil[side] = 0;
   const changes = changed.map(k => {
-    const describe = (v: number) => k === 'mentality' ? MENTALITY_LABELS[Math.round(v)+2] : Math.round(v*100) + '%';
+    const describe = (v: number) => k === 'mentality' ? mentalityLabel(v) : Math.round(v*100) + '%';
     return TACTIC_NAMES[k] + ' ' + describe(prev[k]) + '→' + describe(next[k]);
   });
   const e = emit(s, 'tactic', side, -1, s.teams[side].short + ' · ' + (reason || changes.join('、')));

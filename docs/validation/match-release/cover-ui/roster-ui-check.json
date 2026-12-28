@@ -1,0 +1,166 @@
+{
+  "origin": "http://127.0.0.1:5187",
+  "layouts": [
+    {
+      "width": 390,
+      "height": 844,
+      "visible": 581,
+      "full": 2099,
+      "overflows": false,
+      "count": 33
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "visible": 354,
+      "full": 2099,
+      "overflows": false,
+      "count": 33
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "visible": 346,
+      "full": 2099,
+      "overflows": false,
+      "count": 33
+    }
+  ],
+  "errors": [],
+  "source": "球员资料\n15 场样本\n\n26/27 五维资料与评分 · 外部评分 7.39。\n\n有记录的身体指标按出场样本加权，其余指标根据位置和技术特点估算。\n\n预判主要参考进攻和战术表现估算，换位后沿用原值。\n\n2026-12-24 联赛名单已核对该球员。",
+  "squadSources": {
+    "text": "能力资料 2026-12-17 · 名单核对情况\n\n阿森纳 · 2026-12-24\n联赛列出 33 人，已核对 24 人，补录 9 人。\n\n切尔西 · 2026-12-24\n联赛列出 30 人，已核对 28 人，补录 2 人。\n\n补录球员按同位置样本估算能力，可在全队名单搜索“补录”后手动选入。球员详情可查看资料来源。",
+    "count": 2,
+    "over": false
+  },
+  "options": 10,
+  "name": "Kai Havertz",
+  "out": "Piero Hincapié",
+  "after": [
+    "David Raya",
+    "Gabriel Magalhães",
+    "Kai Havertz",
+    "Ezri Konsa",
+    "William Saliba",
+    "Declan Rice",
+    "Martin Ødegaard",
+    "Bruno Guimarães",
+    "Noni Madueke",
+    "Bukayo Saka",
+    "Christos Tzolis"
+  ],
+  "ready": true,
+  "labels": {
+    "待核": [
+      [
+        "Diego Lacosta",
+        "名单待核 · 能力估算",
+        false
+      ]
+    ],
+    "估算": [
+      [
+        "Diego Lacosta",
+        "名单待核 · 能力估算",
+        false
+      ],
+      [
+        "Sergio Mestre",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Javi Navarro",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Illia Voloshyn",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Mario Rivas",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Oscar Naasei",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Jorge Cestero Sancho",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Sergio Martínez",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Alexis Ciria",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Ángel Carvajal",
+        "联赛补录 · 能力估算",
+        false
+      ]
+    ],
+    "补录": [
+      [
+        "Sergio Mestre",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Javi Navarro",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Illia Voloshyn",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Mario Rivas",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Oscar Naasei",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Jorge Cestero Sancho",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Sergio Martínez",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Alexis Ciria",
+        "联赛补录 · 能力估算",
+        false
+      ],
+      [
+        "Ángel Carvajal",
+        "联赛补录 · 能力估算",
+        false
+      ]
+    ]
+  },
+  "supplement": {
+    "text": "球员资料\n联赛补录 · 位置估算\n\n2026-12-25 联赛名单列为门将。暂无个人能力和出场数据。\n\n能力参考五大联赛同位置出场 1 至 5 场的球员中位数。身体属性也按位置估算。\n\n可手动选入首发或替补。自动排阵优先使用原有能力资料。",
+    "fit": true
+  },
+  "newStarter": "Mario Rivas"
+}

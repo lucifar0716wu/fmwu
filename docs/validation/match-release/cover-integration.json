@@ -1,0 +1,102 @@
+[
+  {
+    "path": "src/data/radar.ts",
+    "from": "e0a6e4f4741f06330cafe3f72a84cd0c271c4196f302f53692a0e95c6463dffa",
+    "to": "16640ca83f01997fe8ea8e94c1acf422a8017d07090cb4f93b36db55defa0dc3"
+  },
+  {
+    "path": "src/data/sofascore.ts",
+    "from": "2312348de18e3d90cbeee7a97968a53751d840be1353ca04203332ff23ceaf73",
+    "to": "15788426b15029d56be0ad3458d9212c049ee2fa349e0016e7a9c2a290269456"
+  },
+  {
+    "path": "src/engine/marking.ts",
+    "from": "e35ae9ae5a09f19dac2cea69280ffb3232ad2d40e3007bc790c930452a56efc5",
+    "to": "577c27c572b9f3fa87e3a4f8530f7099d434c22d59091ae71ab07ef5f26efb6a"
+  },
+  {
+    "path": "src/engine/movement.ts",
+    "from": "6310bb1dfdcb5df763b1ee9b47414862c8a8fa3c100ed6ab522a27f34b446a97",
+    "to": "e88c278b81599ef5bbe00d79591b73e2e35b2e49b1b7802dee4486f5f7f0045b"
+  },
+  {
+    "path": "src/ui/MatchSquad.tsx",
+    "from": "4b8689d592aa02a8a56911c34dac015b19995d86c7004a833f5ae486f6f3b7de",
+    "to": "51d0c3bc63be4504a7cbc347e3623618d066b305c79c920bab6a5a8a8bd54baf"
+  },
+  {
+    "path": "src/ui/PlayerEvidence.tsx",
+    "from": "70545353c6a3ff62735aad9b6a6d7d6ce1a90c573834a5e2fd976ba9d63eee36",
+    "to": "a75b058795e3b2a095790b71aed5f1c7b2b76b0c16f195fa51af0ca538daaf0b"
+  },
+  {
+    "path": "src/ui/RoleFit.tsx",
+    "from": "0496f70e9bad0328303b7a1c6b42691c2b83c6b5d2794699d60ba8c0f47ed222",
+    "to": "c6fb4ed50b1da7bf197a0c71b3fa962ff1460245a840d8b0688191df1edc1900"
+  },
+  {
+    "path": "src/ui/SetupPage.tsx",
+    "from": "2b88f19c3704ab593deed920eb80834240f52e0d799f17c5c762b7fcd4a99432",
+    "to": "11fbbdba774db4d98359ccdb16e2d8a92d67a305dac79e7e8180269a5b150d27"
+  },
+  {
+    "path": "scripts/fixture-check.ts",
+    "from": "7501735b59b35676d05f6d86f50ffcb089b9db5a7a1ca18d645e27117092900a",
+    "to": "93aa12c411814bdba712c6b71d9f48fb725ca61efd1f5fd08e385133541d7b8b"
+  },
+  {
+    "path": "scripts/league-supplement.ts",
+    "from": null,
+    "to": "c335593ca92df43cfe6c5b4c998974768dc1ef1a4cc7c678b8702f03443f39d0"
+  },
+  {
+    "path": "scripts/midfield-cover-check.ts",
+    "from": null,
+    "to": "8aaa9e83df6d6b8ea8a018525982fd043febdd85804fe33c9c0a2d7fce631847"
+  },
+  {
+    "path": "scripts/role-ui-check.mjs",
+    "from": "1441ddaa22b8bc2c8dab86477ff5e386f60dc9a0620f1ade9df9254846522c71",
+    "to": "d024d151efc87a99480d42c5857be9af1712c59ee9d2c48440f81861c07131ba"
+  },
+  {
+    "path": "scripts/roster-pool-check.ts",
+    "from": "24402e008e0421c38fdd4aae60c6c724e4aab18a023809c904bfebe113385a4b",
+    "to": "3ef58160cdc4d5707be92ab74adf419248e7a035f799130d65dfba401954c052"
+  },
+  {
+    "path": "scripts/roster-ui-check.mjs",
+    "from": "8e276de8bcbecb65630911215c5d36c60cac83420769d29c9fb065adf6f14baf",
+    "to": "45946988dcf32b95bc8f7eab646b98bb1476a6578b87d05f43638230ee1dde48"
+  },
+  {
+    "path": "scripts/tactics-experiment.ts",
+    "from": "c2eb33bb0ec26194f34a6a27d44e18df0ff777c5aaa1ad43dfa27f9e065f3c23",
+    "to": "24a49ea1880ec090fb143ef1ec1dfbe080509304b71a120b93fa07405ea172e0"
+  },
+  {
+    "path": "scripts/verify-match.ts",
+    "from": "1b333755e7b65608a3571abd4cf96c9326002138228d723bb2aa3bf69771e8c9",
+    "to": "7826155ebedd61388006b7b28535dd5b0b2c6997741fe1b294ca119e7773f2c3"
+  },
+  {
+    "path": "scripts/wing-recovery-check.ts",
+    "from": null,
+    "to": "0f13b5cb4a8aa3101c4d51a468dda8f7f1d2aa81d65ec2dc53f1f4fc9ccae6f6"
+  },
+  {
+    "path": "scripts/lib/fixtures.ts",
+    "from": "b5f8d74b1ce40355fb2bf1c739840021e15f047bd026e371ea7a29ed5339cfe5",
+    "to": "cbbbebf2478e950a8383e321974c56a85cfa571abfdab0d4be5c3aa09e6ac10c"
+  },
+  {
+    "path": "package.json",
+    "from": "65396ed6fca49df86d68bd07ddc7203ac4efc7f4439ac75eef929a218d817c4f",
+    "to": "2e562a280e2e2e4d098d3cf7677a197ad072df4918bdad73158a2dbf3663a7a1"
+  },
+  {
+    "path": "public/data/radar.json",
+    "from": "df3916bcebf1b7777101f953cbe92af13911c25121e55157a1bbab98e906bed6",
+    "to": "563c21699dc4e94d8493eb5c556723efb5298c6bc7eb763a2cdda4a8758c11dc"
+  }
+]

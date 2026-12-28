@@ -1,0 +1,112 @@
+{
+  "mode": "demo",
+  "seed": 314159,
+  "pairs": 64,
+  "matches": 128,
+  "lineup": "fixed mirrored demo squad (海港竞技)",
+  "ai": false,
+  "sideBalanced": true,
+  "kickoffBalanced": true,
+  "methods": "Matched seed, goalkeeper, opponent, formations, side, and kickoff. Only the tested goalkeeper role changes. Sweep target share counts the goalkeeper being directed at a central opponent-controlled pass ending within 34 metres of the goal line.",
+  "metrics": {
+    "defensiveTicks": {
+      "control": 1731.75,
+      "sweeper": 1724.3281,
+      "delta": -7.4219,
+      "ci95": [
+        -37.8203,
+        22.9766
+      ]
+    },
+    "meanKeeperU": {
+      "control": 8.8169,
+      "sweeper": 9.8934,
+      "delta": 1.0766,
+      "ci95": [
+        1.0278,
+        1.1253
+      ]
+    },
+    "advancedShare": {
+      "control": 0.4285,
+      "sweeper": 0.5814,
+      "delta": 0.1529,
+      "ci95": [
+        0.1443,
+        0.1614
+      ]
+    },
+    "eligiblePassTicks": {
+      "control": 253.875,
+      "sweeper": 247.9063,
+      "delta": -5.9688,
+      "ci95": [
+        -15.5336,
+        3.5961
+      ]
+    },
+    "sweepTargetShare": {
+      "control": 0.097,
+      "sweeper": 0.2597,
+      "delta": 0.1626,
+      "ci95": [
+        0.1538,
+        0.1715
+      ]
+    },
+    "claims": {
+      "control": 5.1563,
+      "sweeper": 6.2031,
+      "delta": 1.0469,
+      "ci95": [
+        0.1966,
+        1.8972
+      ]
+    },
+    "interceptions": {
+      "control": 2.5156,
+      "sweeper": 2.9688,
+      "delta": 0.4531,
+      "ci95": [
+        -0.1626,
+        1.0688
+      ]
+    },
+    "saves": {
+      "control": 3.0938,
+      "sweeper": 3.7656,
+      "delta": 0.6719,
+      "ci95": [
+        -0.0059,
+        1.3496
+      ]
+    },
+    "opponentShots": {
+      "control": 14.375,
+      "sweeper": 14.8125,
+      "delta": 0.4375,
+      "ci95": [
+        -0.7619,
+        1.6369
+      ]
+    },
+    "opponentXg": {
+      "control": 1.4965,
+      "sweeper": 1.5218,
+      "delta": 0.0253,
+      "ci95": [
+        -0.1311,
+        0.1818
+      ]
+    },
+    "opponentGoals": {
+      "control": 1.6563,
+      "sweeper": 1.7344,
+      "delta": 0.0781,
+      "ci95": [
+        -0.3413,
+        0.4975
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "pos": "G",
+    "players": 318,
+    "recorded": 318,
+    "oldMean": 9.525,
+    "mean": 9.525,
+    "p10": 6,
+    "p90": 13,
+    "unchanged": 318
+  },
+  {
+    "pos": "D",
+    "players": 853,
+    "recorded": 0,
+    "oldMean": 10.994,
+    "mean": 11.542,
+    "p10": 9,
+    "p90": 14,
+    "unchanged": 384
+  },
+  {
+    "pos": "M",
+    "players": 1028,
+    "recorded": 0,
+    "oldMean": 8.65,
+    "mean": 9.482,
+    "p10": 8,
+    "p90": 11,
+    "unchanged": 367
+  },
+  {
+    "pos": "F",
+    "players": 542,
+    "recorded": 0,
+    "oldMean": 7.557,
+    "mean": 10.756,
+    "p10": 9,
+    "p90": 13,
+    "unchanged": 3
+  }
+]

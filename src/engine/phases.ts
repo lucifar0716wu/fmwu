@@ -7,9 +7,9 @@
  * 把对应快照镜像回球员实例。未配置无球阵型时本模块完全不介入，行为零变化。
  */
 import { emit } from './events';
-import { FORMATIONS, ROLE_IDX, type Slot } from './formations';
-import { dist, toWorld } from './geom';
-import { defaultRoleFields, effectiveRoleMods } from './roles';
+import { FORMATIONS, type Slot } from './formations';
+import { assignSquad, formationFit } from './roleFit';
+import { defaultRoleFields, effectiveRoleMods, validRoleChoice } from './roles';
 import type { MatchState, Player, Side, SlotSnapshot } from './types';
 
 export function snapshotPlayer(p: Player): SlotSnapshot {
@@ -65,13 +65,16 @@ function desiredPhase(s: MatchState, side: Side): number {
 }
 
 /**
- * 按指定阵型给场上 11 人重新贪心分配槽位，返回 player id → 快照。
+ * 按指定阵型给场上 11 人统一分配槽位，返回 player id → 快照。
  * 不改动球员实例当前字段（与 setFormation 的分配口径一致）。
  */
 function buildSnapshots(s: MatchState, side: Side, name: string): Record<number, SlotSnapshot> | null {
   const slots = FORMATIONS[name];
   if (!slots) return null;
-  const lineup = s.players.filter((p) => p.side === side && p.onPitch);
+  const lineup = s.players.filter((p) => p.side === side && p.onPitch).map(p => {
+    const base = s.slotPhase[side] === 1 ? s.onSlots[side][p.id] : undefined;
+    return base ? { ...p, ...base, slotRole: base.slotRole ?? p.slotRole } : p;
+  });
   const gk = lineup.find((p) => p.role === 'GK');
   if (!gk) return null;
   const rest = lineup.filter((p) => p !== gk);
@@ -79,28 +82,11 @@ function buildSnapshots(s: MatchState, side: Side, name: string): Record<number,
   if (rest.length !== outSlots.length) return null;
 
   const result: Record<number, SlotSnapshot> = {};
-  const used = new Set<number>();
-  const order = [...outSlots].sort((a, b) => ROLE_IDX[a.role] - ROLE_IDX[b.role] || a.u - b.u);
-  const assigned = new Map<number, Slot>();
-  for (const sl of order) {
-    const [wx, wy] = toWorld(s, side, sl.u, sl.w);
-    let best = -1;
-    let bv = -1e9;
-    for (const p of rest) {
-      if (used.has(p.id)) continue;
-      const v =
-        -3 * Math.abs(ROLE_IDX[p.role] - ROLE_IDX[sl.role]) -
-        0.04 * dist(p.x, p.y, wx, wy) +
-        (p.slotRole === sl.role ? 0.5 : 0);
-      if (v > bv) { bv = v; best = p.id; }
-    }
-    if (best < 0) return null;
-    used.add(best);
-    assigned.set(best, sl);
-  }
-  for (const p of rest) {
-    const sl = assigned.get(p.id)!;
-    result[p.id] = slotSnapshotFor(p, sl);
+  const picks = assignSquad(rest, outSlots, formationFit);
+  for (let i = 0; i < outSlots.length; i++) {
+    const p = picks[i];
+    if (!p) return null;
+    result[p.id] = slotSnapshotFor(p,outSlots[i]);
   }
   const gkSlot = slots.find((sl) => sl.role === 'GK')!;
   result[gk.id] = slotSnapshotFor(gk, gkSlot);
@@ -110,10 +96,11 @@ function buildSnapshots(s: MatchState, side: Side, name: string): Record<number,
 /** 用槽位配置生成一名球员的快照（保留其角色/职责，若与槽位角色组不符则回退默认） */
 function slotSnapshotFor(p: Player, sl: Slot): SlotSnapshot {
   const g = sl.group;
-  const sameGroup = p.roleGroup === g && !!p.tacticRole && !!p.duty;
-  const roleGroup = sameGroup ? p.roleGroup! : g;
-  const tacticRole = sameGroup ? p.tacticRole! : defaultRoleFields(g).tacticRole;
-  const duty = sameGroup ? p.duty! : defaultRoleFields(g).duty;
+  const compatible = !!p.tacticRole && !!p.duty && validRoleChoice(g, p.tacticRole, p.duty);
+  const roleGroup = g;
+  const defaults = defaultRoleFields(g);
+  const tacticRole = compatible ? p.tacticRole! : defaults.tacticRole;
+  const duty = compatible ? p.duty! : defaults.duty;
   return {
     slotU: sl.u,
     slotW: sl.w,
@@ -145,9 +132,10 @@ function applyPhase(s: MatchState, side: Side, phase: number): number {
 
 /** 快照是否覆盖了当前所有在场球员 */
 function snapshotsComplete(s: MatchState, side: Side): boolean {
-  let onPitch = 0;
-  for (const p of s.players) if (p.side === side && p.onPitch) onPitch++;
-  return Object.keys(s.onSlots[side]).length >= onPitch && Object.keys(s.offSlots[side]).length >= onPitch;
+  for (const p of s.players) {
+    if (p.side === side && p.onPitch && (!s.onSlots[side][p.id] || !s.offSlots[side][p.id])) return false;
+  }
+  return true;
 }
 
 export function setDualFormation(s: MatchState, side: Side, offName: string): boolean {
@@ -162,6 +150,7 @@ export function setDualFormation(s: MatchState, side: Side, offName: string): bo
     emit(s, 'tactic', side, -1, `${s.teams[side].name} 取消双阵型`);
     return true;
   }
+  // 重选无球阵型以持球槽位为基准。失败时保持场上镜像和旧快照完整。
   const off = buildSnapshots(s, side, offName);
   if (!off) return false;
   // 持球快照 = 当前场上配置；若当前正处于无球相位，先把持球镜像还原再取快照

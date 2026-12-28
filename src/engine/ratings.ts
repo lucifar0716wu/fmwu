@@ -7,18 +7,27 @@ export function eligible(p: Player): boolean {
   return p.played && (a.seconds >= 900 - 1e-6 || a.goals + a.assists + a.reds > 0 || a.shotsFacedXg >= 0.65);
 }
 
+/** 本场发生的进球、红牌、扑救等直接按贡献计入。常规活动分按实际出场时间平滑。 */
 export function rating(p: Player): number {
-  if (p.st.touches < 2) return 6.5;
-  const a=p.st, share=Math.min(1,a.seconds/5400), role=p.slotRole;
-  const defence=.055*a.tackles+.036*a.interceptions+.018*a.clearances;
-  const attack=1.08*a.goals+.66*a.assists+.14*a.keyPasses+(role==='FWD'?.095:.045)*a.onTarget+.07*a.saves;
-  const completion=a.passes?a.passesOk/a.passes:.8;
-  const misc=.46*(completion-.8)-.13*a.miscontrols-.044*a.fouls-.19*a.yellows-1.4*a.reds;
-  const gd=a.goalsFor-a.conceded, allowed=.24*gd-.10*(a.shots-a.onTarget)-.10*a.xg;
-  const value=role==='GK'?.21*a.saves+.2*(a.shotsFacedXg-a.conceded)+.11*gd:
-    role==='DEF'?.57*defence+allowed:role==='MID'?.64*defence+.22*attack+allowed:
-    .7*attack+.17*defence+.65*allowed;
-  return Math.round(clamp(6.34+(misc+value)*Math.max(.42,share),3,10)*10)/10;
+  const a = p.st, role = p.slotRole;
+  const exposure = clamp(a.seconds / 5400, 0, 1);
+  const defence = .055 * a.tackles + .036 * a.interceptions + .018 * a.clearances +
+    .024 * a.receptionDuelsWon + .006 * a.recoveries;
+  const finishing = .91 * a.goals + .61 * a.assists + .06 * a.keyPasses +
+    .05 * a.onTarget - .12 * a.xg - .04 * (a.shots - a.onTarget);
+  // 少量传球按常规成功率平滑，短时间替补的单次失误不应左右整场评分。
+  const distribution = .55 * (a.passesOk - .8 * a.passes) / (a.passes + 12);
+  const discipline = -.04 * a.fouls - .16 * a.yellows - 1.35 * a.reds;
+  const technical = distribution - .09 * a.miscontrols;
+  const gd = a.goalsFor - a.conceded;
+  const team = .1 * gd * Math.sqrt(exposure);
+  const roleValue = role === 'GK'
+    ? .105 * a.saves + .37 * (a.shotsFacedXg - a.conceded) + .3 * team
+    : role === 'DEF' ? .8 * defence + team
+    : role === 'MID' ? .58 * defence + .025 * a.keyPasses + .75 * team
+    : .22 * defence + .5 * team;
+  const value = 6.4 + technical + discipline + finishing + roleValue;
+  return Math.round(clamp(value,3,10) * 10) / 10;
 }
 
 export function finalizeRatings(s: MatchState): void {
@@ -26,7 +35,7 @@ export function finalizeRatings(s: MatchState): void {
     const t = s.stats[side];
     t.ratedPlayers = t.ratingSum = 0;
     for (const p of s.players) {
-      if (p.side !== side || !p.played) continue;
+      if (p.side !== side) continue;
       p.st.rating = eligible(p) ? rating(p) : 0;
       if (!p.st.rating) continue;
       t.ratedPlayers++;

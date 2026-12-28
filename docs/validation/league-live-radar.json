@@ -1,0 +1,852 @@
+{
+  "valid": true,
+  "path": "public/data/radar.json",
+  "source": "sofascore+fc27",
+  "built": "2026-12-17T06:38:51Z",
+  "players": 2741,
+  "teams": 96,
+  "uniqueIds": 2741,
+  "positions": {
+    "F": 542,
+    "M": 1028,
+    "D": 853,
+    "G": 318
+  },
+  "selectionPositions": {
+    "F": 643,
+    "M": 883,
+    "D": 897,
+    "G": 318
+  },
+  "selectionPositionOverrides": 307,
+  "sources": {
+    "attr+rating": 1626,
+    "attr": 516,
+    "estimated": 164,
+    "fc27": 435
+  },
+  "apps": {
+    "positive": 2268,
+    "zero": 0,
+    "missing": 473
+  },
+  "ratings": {
+    "present": 1883,
+    "missing": 858
+  },
+  "extras": 1838,
+  "teamPositionGaps": [],
+  "warnings": [
+    "473 人缺少 apps 样本字段",
+    "858 人缺少外部评分字段",
+    "164 人的能力来源标记为 estimated"
+  ],
+  "axisSummary": {
+    "attacking": {
+      "count": 2423,
+      "min": 27,
+      "p10": 37,
+      "median": 53,
+      "mean": 53.16,
+      "p90": 69,
+      "max": 99
+    },
+    "creativity": {
+      "count": 2423,
+      "min": 23,
+      "p10": 40,
+      "median": 53,
+      "mean": 53.38,
+      "p90": 68,
+      "max": 99
+    },
+    "defending": {
+      "count": 2423,
+      "min": 10,
+      "p10": 27,
+      "median": 47,
+      "mean": 48.74,
+      "p90": 73,
+      "max": 97
+    },
+    "tactical": {
+      "count": 2741,
+      "min": 11,
+      "p10": 36,
+      "median": 49,
+      "mean": 50.4,
+      "p90": 66,
+      "max": 90
+    },
+    "technical": {
+      "count": 2423,
+      "min": 31,
+      "p10": 43,
+      "median": 51,
+      "mean": 52.28,
+      "p90": 64,
+      "max": 99
+    },
+    "saves": {
+      "count": 318,
+      "min": 41,
+      "p10": 53,
+      "median": 65,
+      "mean": 65.17,
+      "p90": 78,
+      "max": 91
+    },
+    "aerial": {
+      "count": 318,
+      "min": 39,
+      "p10": 52,
+      "median": 61,
+      "mean": 61.57,
+      "p90": 74,
+      "max": 85
+    },
+    "anticipation": {
+      "count": 318,
+      "min": 11,
+      "p10": 29,
+      "median": 47,
+      "mean": 46.74,
+      "p90": 64,
+      "max": 93
+    },
+    "ball_distribution": {
+      "count": 318,
+      "min": 45,
+      "p10": 55,
+      "median": 70,
+      "mean": 69.49,
+      "p90": 84,
+      "max": 99
+    }
+  },
+  "mappedAttributesByPosition": {
+    "D.aerial": {
+      "count": 853,
+      "min": 11,
+      "p10": 12,
+      "median": 13,
+      "mean": 12.98,
+      "p90": 14,
+      "max": 15
+    },
+    "D.anticipation": {
+      "count": 853,
+      "min": 7,
+      "p10": 9,
+      "median": 11,
+      "mean": 10.99,
+      "p90": 13,
+      "max": 15
+    },
+    "D.composure": {
+      "count": 853,
+      "min": 6,
+      "p10": 7,
+      "median": 8,
+      "mean": 8.4,
+      "p90": 9,
+      "max": 13
+    },
+    "D.crossing": {
+      "count": 853,
+      "min": 5,
+      "p10": 7,
+      "median": 8,
+      "mean": 8.27,
+      "p90": 10,
+      "max": 15
+    },
+    "D.defending": {
+      "count": 853,
+      "min": 7,
+      "p10": 10,
+      "median": 12,
+      "mean": 12.4,
+      "p90": 15,
+      "max": 19
+    },
+    "D.dribbling": {
+      "count": 853,
+      "min": 6,
+      "p10": 7,
+      "median": 8,
+      "mean": 8.24,
+      "p90": 10,
+      "max": 14
+    },
+    "D.finishing": {
+      "count": 853,
+      "min": 5,
+      "p10": 7,
+      "median": 8,
+      "mean": 7.7,
+      "p90": 9,
+      "max": 13
+    },
+    "D.firstTouch": {
+      "count": 853,
+      "min": 5,
+      "p10": 7,
+      "median": 8,
+      "mean": 8.61,
+      "p90": 10,
+      "max": 15
+    },
+    "D.keeping": {
+      "count": 853,
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "max": 1
+    },
+    "D.offBall": {
+      "count": 853,
+      "min": 6,
+      "p10": 8,
+      "median": 9,
+      "mean": 8.97,
+      "p90": 10,
+      "max": 14
+    },
+    "D.pace": {
+      "count": 853,
+      "min": 2,
+      "p10": 5,
+      "median": 8,
+      "mean": 9.48,
+      "p90": 15,
+      "max": 17
+    },
+    "D.passing": {
+      "count": 853,
+      "min": 5,
+      "p10": 7,
+      "median": 8,
+      "mean": 8.55,
+      "p90": 10,
+      "max": 17
+    },
+    "D.stamina": {
+      "count": 853,
+      "min": 9,
+      "p10": 10,
+      "median": 11,
+      "mean": 10.73,
+      "p90": 12,
+      "max": 13
+    },
+    "D.strength": {
+      "count": 853,
+      "min": 4,
+      "p10": 11,
+      "median": 13,
+      "mean": 13.49,
+      "p90": 17,
+      "max": 19
+    },
+    "D.vision": {
+      "count": 853,
+      "min": 6,
+      "p10": 8,
+      "median": 9,
+      "mean": 9.23,
+      "p90": 11,
+      "max": 15
+    },
+    "D.workRate": {
+      "count": 853,
+      "min": 7,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.4,
+      "p90": 12,
+      "max": 14
+    },
+    "F.aerial": {
+      "count": 542,
+      "min": 7,
+      "p10": 7,
+      "median": 8,
+      "mean": 7.82,
+      "p90": 8,
+      "max": 10
+    },
+    "F.anticipation": {
+      "count": 542,
+      "min": 5,
+      "p10": 7,
+      "median": 7,
+      "mean": 7.56,
+      "p90": 9,
+      "max": 11
+    },
+    "F.composure": {
+      "count": 542,
+      "min": 7,
+      "p10": 9,
+      "median": 11,
+      "mean": 11.05,
+      "p90": 13,
+      "max": 18
+    },
+    "F.crossing": {
+      "count": 542,
+      "min": 7,
+      "p10": 9,
+      "median": 11,
+      "mean": 10.71,
+      "p90": 13,
+      "max": 17
+    },
+    "F.defending": {
+      "count": 542,
+      "min": 3,
+      "p10": 5,
+      "median": 6,
+      "mean": 5.89,
+      "p90": 7,
+      "max": 11
+    },
+    "F.dribbling": {
+      "count": 542,
+      "min": 7,
+      "p10": 9,
+      "median": 11,
+      "mean": 10.85,
+      "p90": 13,
+      "max": 18
+    },
+    "F.finishing": {
+      "count": 542,
+      "min": 7,
+      "p10": 10,
+      "median": 12,
+      "mean": 12.01,
+      "p90": 14,
+      "max": 19
+    },
+    "F.firstTouch": {
+      "count": 542,
+      "min": 6,
+      "p10": 8,
+      "median": 10,
+      "mean": 10.02,
+      "p90": 12,
+      "max": 18
+    },
+    "F.keeping": {
+      "count": 542,
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "max": 1
+    },
+    "F.offBall": {
+      "count": 542,
+      "min": 7,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.35,
+      "p90": 12,
+      "max": 17
+    },
+    "F.pace": {
+      "count": 542,
+      "min": 3,
+      "p10": 6,
+      "median": 12,
+      "mean": 11.23,
+      "p90": 15,
+      "max": 18
+    },
+    "F.passing": {
+      "count": 542,
+      "min": 7,
+      "p10": 8,
+      "median": 10,
+      "mean": 10.01,
+      "p90": 12,
+      "max": 17
+    },
+    "F.stamina": {
+      "count": 542,
+      "min": 9,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.05,
+      "p90": 11,
+      "max": 12
+    },
+    "F.strength": {
+      "count": 542,
+      "min": 3,
+      "p10": 5,
+      "median": 8,
+      "mean": 7.74,
+      "p90": 10,
+      "max": 16
+    },
+    "F.vision": {
+      "count": 542,
+      "min": 6,
+      "p10": 8,
+      "median": 9,
+      "mean": 9.48,
+      "p90": 11,
+      "max": 16
+    },
+    "F.workRate": {
+      "count": 542,
+      "min": 7,
+      "p10": 8,
+      "median": 9,
+      "mean": 9.32,
+      "p90": 11,
+      "max": 13
+    },
+    "G.aerial": {
+      "count": 318,
+      "min": 7,
+      "p10": 10,
+      "median": 11,
+      "mean": 11.58,
+      "p90": 14,
+      "max": 17
+    },
+    "G.anticipation": {
+      "count": 318,
+      "min": 3,
+      "p10": 6,
+      "median": 10,
+      "mean": 9.53,
+      "p90": 13,
+      "max": 17
+    },
+    "G.composure": {
+      "count": 318,
+      "min": 4,
+      "p10": 7,
+      "median": 10,
+      "mean": 10.05,
+      "p90": 13,
+      "max": 17
+    },
+    "G.crossing": {
+      "count": 318,
+      "min": 8,
+      "p10": 8,
+      "median": 10,
+      "mean": 9.66,
+      "p90": 11,
+      "max": 12
+    },
+    "G.defending": {
+      "count": 318,
+      "min": 2,
+      "p10": 3,
+      "median": 4,
+      "mean": 4.4,
+      "p90": 6,
+      "max": 9
+    },
+    "G.dribbling": {
+      "count": 318,
+      "min": 4,
+      "p10": 4,
+      "median": 4,
+      "mean": 4,
+      "p90": 4,
+      "max": 4
+    },
+    "G.finishing": {
+      "count": 318,
+      "min": 3,
+      "p10": 3,
+      "median": 3,
+      "mean": 3,
+      "p90": 3,
+      "max": 3
+    },
+    "G.firstTouch": {
+      "count": 318,
+      "min": 8,
+      "p10": 8,
+      "median": 9,
+      "mean": 9.01,
+      "p90": 10,
+      "max": 11
+    },
+    "G.keeping": {
+      "count": 318,
+      "min": 5,
+      "p10": 8,
+      "median": 11,
+      "mean": 10.85,
+      "p90": 14,
+      "max": 16
+    },
+    "G.offBall": {
+      "count": 318,
+      "min": 3,
+      "p10": 6,
+      "median": 9,
+      "mean": 8.7,
+      "p90": 11,
+      "max": 15
+    },
+    "G.pace": {
+      "count": 318,
+      "min": 6,
+      "p10": 6,
+      "median": 6,
+      "mean": 6,
+      "p90": 6,
+      "max": 6
+    },
+    "G.passing": {
+      "count": 318,
+      "min": 8,
+      "p10": 10,
+      "median": 13,
+      "mean": 13.28,
+      "p90": 16,
+      "max": 20
+    },
+    "G.stamina": {
+      "count": 318,
+      "min": 6,
+      "p10": 7,
+      "median": 9,
+      "mean": 8.42,
+      "p90": 10,
+      "max": 11
+    },
+    "G.strength": {
+      "count": 318,
+      "min": 9,
+      "p10": 10,
+      "median": 11,
+      "mean": 11.2,
+      "p90": 12,
+      "max": 13
+    },
+    "G.vision": {
+      "count": 318,
+      "min": 6,
+      "p10": 8,
+      "median": 10,
+      "mean": 9.89,
+      "p90": 12,
+      "max": 14
+    },
+    "G.workRate": {
+      "count": 318,
+      "min": 3,
+      "p10": 6,
+      "median": 10,
+      "mean": 9.19,
+      "p90": 12,
+      "max": 16
+    },
+    "M.aerial": {
+      "count": 1028,
+      "min": 7,
+      "p10": 8,
+      "median": 9,
+      "mean": 9.25,
+      "p90": 10,
+      "max": 12
+    },
+    "M.anticipation": {
+      "count": 1028,
+      "min": 5,
+      "p10": 7,
+      "median": 9,
+      "mean": 8.65,
+      "p90": 10,
+      "max": 14
+    },
+    "M.composure": {
+      "count": 1028,
+      "min": 6,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.2,
+      "p90": 12,
+      "max": 19
+    },
+    "M.crossing": {
+      "count": 1028,
+      "min": 6,
+      "p10": 9,
+      "median": 11,
+      "mean": 10.79,
+      "p90": 13,
+      "max": 20
+    },
+    "M.defending": {
+      "count": 1028,
+      "min": 3,
+      "p10": 6,
+      "median": 8,
+      "mean": 8.24,
+      "p90": 11,
+      "max": 16
+    },
+    "M.dribbling": {
+      "count": 1028,
+      "min": 6,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.55,
+      "p90": 13,
+      "max": 20
+    },
+    "M.finishing": {
+      "count": 1028,
+      "min": 6,
+      "p10": 9,
+      "median": 10,
+      "mean": 10.59,
+      "p90": 13,
+      "max": 20
+    },
+    "M.firstTouch": {
+      "count": 1028,
+      "min": 6,
+      "p10": 9,
+      "median": 11,
+      "mean": 10.72,
+      "p90": 13,
+      "max": 20
+    },
+    "M.keeping": {
+      "count": 1028,
+      "min": 1,
+      "p10": 1,
+      "median": 1,
+      "mean": 1,
+      "p90": 1,
+      "max": 1
+    },
+    "M.offBall": {
+      "count": 1028,
+      "min": 6,
+      "p10": 8,
+      "median": 10,
+      "mean": 9.81,
+      "p90": 11,
+      "max": 17
+    },
+    "M.pace": {
+      "count": 1028,
+      "min": 3,
+      "p10": 4,
+      "median": 10,
+      "mean": 9.81,
+      "p90": 15,
+      "max": 17
+    },
+    "M.passing": {
+      "count": 1028,
+      "min": 7,
+      "p10": 9,
+      "median": 11,
+      "mean": 11,
+      "p90": 13,
+      "max": 20
+    },
+    "M.stamina": {
+      "count": 1028,
+      "min": 10,
+      "p10": 11,
+      "median": 11,
+      "mean": 11.49,
+      "p90": 12,
+      "max": 14
+    },
+    "M.strength": {
+      "count": 1028,
+      "min": 3,
+      "p10": 7,
+      "median": 9,
+      "mean": 9.81,
+      "p90": 13,
+      "max": 18
+    },
+    "M.vision": {
+      "count": 1028,
+      "min": 7,
+      "p10": 8,
+      "median": 10,
+      "mean": 10.3,
+      "p90": 12,
+      "max": 18
+    },
+    "M.workRate": {
+      "count": 1028,
+      "min": 7,
+      "p10": 8,
+      "median": 10,
+      "mean": 9.74,
+      "p90": 11,
+      "max": 14
+    }
+  },
+  "mappedOverallByPositionAndSource": {
+    "D.attr": {
+      "count": 153,
+      "min": 8.166666666666666,
+      "p10": 9.333333333333334,
+      "median": 11.083333333333334,
+      "mean": 10.99,
+      "p90": 12.583333333333334,
+      "max": 13.916666666666666
+    },
+    "D.attr+rating": {
+      "count": 547,
+      "min": 8.375,
+      "p10": 10.208333333333334,
+      "median": 12.125,
+      "mean": 12.08,
+      "p90": 13.875,
+      "max": 15.583333333333334
+    },
+    "D.estimated": {
+      "count": 44,
+      "min": 9.333333333333334,
+      "p10": 11.416666666666666,
+      "median": 11.5,
+      "mean": 11.53,
+      "p90": 11.833333333333334,
+      "max": 12.583333333333334
+    },
+    "D.fc27": {
+      "count": 109,
+      "min": 8.75,
+      "p10": 10.041666666666666,
+      "median": 11.333333333333334,
+      "mean": 11.16,
+      "p90": 12.041666666666666,
+      "max": 13.083333333333334
+    },
+    "F.attr": {
+      "count": 102,
+      "min": 7.625,
+      "p10": 8.958333333333334,
+      "median": 10.458333333333334,
+      "mean": 10.31,
+      "p90": 11.125,
+      "max": 13.583333333333334
+    },
+    "F.attr+rating": {
+      "count": 308,
+      "min": 7.875,
+      "p10": 9.375,
+      "median": 11,
+      "mean": 11.03,
+      "p90": 12.666666666666666,
+      "max": 17.125
+    },
+    "F.estimated": {
+      "count": 40,
+      "min": 9.208333333333334,
+      "p10": 9.333333333333334,
+      "median": 10.833333333333334,
+      "mean": 10.71,
+      "p90": 11.083333333333334,
+      "max": 11.416666666666666
+    },
+    "F.fc27": {
+      "count": 92,
+      "min": 8.208333333333334,
+      "p10": 8.958333333333334,
+      "median": 9.875,
+      "mean": 9.95,
+      "p90": 10.916666666666666,
+      "max": 12.208333333333334
+    },
+    "G.attr": {
+      "count": 47,
+      "min": 5.333333333333333,
+      "p10": 6.541666666666667,
+      "median": 9.666666666666666,
+      "mean": 9.7,
+      "p90": 12.625,
+      "max": 14.041666666666666
+    },
+    "G.attr+rating": {
+      "count": 112,
+      "min": 8.208333333333334,
+      "p10": 10.5,
+      "median": 12.625,
+      "mean": 12.51,
+      "p90": 14.166666666666666,
+      "max": 16.25
+    },
+    "G.estimated": {
+      "count": 34,
+      "min": 10.75,
+      "p10": 10.833333333333334,
+      "median": 11.041666666666666,
+      "mean": 11.35,
+      "p90": 12.125,
+      "max": 12.125
+    },
+    "G.fc27": {
+      "count": 125,
+      "min": 6.291666666666667,
+      "p10": 7.708333333333333,
+      "median": 9.166666666666666,
+      "mean": 9.3,
+      "p90": 10.958333333333334,
+      "max": 12.75
+    },
+    "M.attr": {
+      "count": 214,
+      "min": 6.833333333333333,
+      "p10": 8.25,
+      "median": 9.583333333333334,
+      "mean": 9.6,
+      "p90": 10.958333333333334,
+      "max": 12.916666666666666
+    },
+    "M.attr+rating": {
+      "count": 659,
+      "min": 7.458333333333333,
+      "p10": 9.25,
+      "median": 10.458333333333334,
+      "mean": 10.58,
+      "p90": 12.041666666666666,
+      "max": 17.708333333333332
+    },
+    "M.estimated": {
+      "count": 46,
+      "min": 8.416666666666666,
+      "p10": 10,
+      "median": 10.25,
+      "mean": 10.19,
+      "p90": 10.458333333333334,
+      "max": 10.5
+    },
+    "M.fc27": {
+      "count": 109,
+      "min": 8.416666666666666,
+      "p10": 8.916666666666666,
+      "median": 9.625,
+      "mean": 9.66,
+      "p90": 10.416666666666666,
+      "max": 11.375
+    }
+  },
+  "errors": []
+}

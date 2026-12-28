@@ -49,7 +49,7 @@ function realTeams(): Team[] | null {
 const teams = teamMode === 'demo' ? null : realTeams();
 
 /** 能解释「这一段控球为什么结束」的事件 */
-const LOSS = new Set(['interception', 'clearance', 'block', 'save', 'miss', 'foul', 'offside']);
+const LOSS = new Set(['interception', 'receptionDuel', 'recovery', 'clearance', 'block', 'save', 'miss', 'foul', 'offside']);
 const DEAD = new Set(['corner', 'goalkick', 'throwin', 'freekick', 'penalty', 'goal']);
 
 const ends = new Map<string, number>();

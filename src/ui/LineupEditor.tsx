@@ -1,3 +1,5 @@
+import { MatchSquad } from './MatchSquad';
+import { replacementFit } from '../engine/roleFit';
 import { useEffect, useState } from 'react';
 import { zoneCode, zoneLabel } from '../engine/zones';
 import type { PlayerDef, Side } from '../engine/types';
@@ -8,18 +10,21 @@ import { PrePlayerDetail } from './PrePlayerDetail';
 import { RoleRow } from './RoleRow';
 
 function DefRow({
+  target,
   p,
   color,
   selected,
   onTap,
   onInfo,
 }: {
+  target?: PlayerDef;
   p: PlayerDef;
   color: string;
   selected: boolean;
   onTap: () => void;
   onInfo: () => void;
 }) {
+  const fit=target ? replacementFit(p,target) : NaN;
   return (
     <div className={`prow ${selected ? 'on' : ''}`}>
       <button className="prow-main" onClick={onTap} title={p.name}>
@@ -27,7 +32,9 @@ function DefRow({
           {p.number}
         </span>
         <span className="pname">{p.name}</span>
-        <span className="prole">{ROLE_LABEL[p.slotRole ?? p.role]}</span>
+        <span className="prole">{ROLE_LABEL[p.slotRole ?? p.role]}
+          {Number.isFinite(fit)&&<small className="fit-option">选人 {Math.max(0,fit).toFixed(1)}</small>}
+        </span>
       </button>
       <button className="pinfo" onClick={onInfo} title="查看球员属性">
         属性
@@ -164,6 +171,7 @@ export function LineupBoard({ side }: { side: Side }) {
           ? '负责区域模式：先点一名场上球员，再点 5×5 格子。5 列按进攻方向从后场到前场，5 路从上到下为左路到右路；门将不能调整。'
           : '点两名场上球员可互换位置；点一名场上球员再点替补即可换人。赛前调整不占比赛中的 5 个换人名额。位置角色属于阵型槽位，换位时角色随位置一起交换。'}
       </p>
+      <MatchSquad side={side} team={team} onChange={text=>{setInfo(null);setSel(-1);setMsg(text);}} />
       <div className="zone-bar">
         <div className="seg" role="group" aria-label="阵型调整模式">
           <button className={`seg-btn ${!zoneMode ? 'on' : ''}`} onClick={() => setMode(false)}>
@@ -227,9 +235,11 @@ export function LineupBoard({ side }: { side: Side }) {
       </div>
 
       <h3 className="sec">替补席（{team.subs.length}）</h3>
+      {!zoneMode && sel>=0 && <p className="note">接替 {team.players[sel]?.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
       <div className="plist">
         {team.subs.map((p, j) => (
           <DefRow
+            target={!zoneMode && sel>=0 ? team.players[sel] : undefined}
             key={`b-${p.name}-${p.number}-${j}`}
             p={p}
             color={team.color}

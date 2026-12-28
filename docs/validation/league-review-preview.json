@@ -1,0 +1,3047 @@
+{
+  "built": "2026-12-17T06:38:51Z",
+  "season": "2026/27",
+  "summary": {
+    "EPL": {
+      "teams": 20,
+      "local": 574,
+      "official": 618,
+      "matched": 567,
+      "overlays": 71
+    },
+    "BUNDESLIGA": {
+      "teams": 18,
+      "local": 508,
+      "official": 567,
+      "matched": 507,
+      "overlays": 50
+    },
+    "SERIEA": {
+      "teams": 20,
+      "local": 597,
+      "official": 630,
+      "matched": 578,
+      "overlays": 52
+    },
+    "LALIGA": {
+      "teams": 20,
+      "local": 552,
+      "official": 649,
+      "matched": 545,
+      "overlays": 75
+    },
+    "LIGUE1": {
+      "teams": 18,
+      "local": 510,
+      "official": 559,
+      "matched": 499,
+      "overlays": 67
+    }
+  },
+  "totals": {
+    "official": 3023,
+    "local": 2741,
+    "matched": 2696,
+    "overlays": 315
+  },
+  "unresolved": [
+    {
+      "team": "Bournemouth",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/127/Bournemouth/squad"
+      },
+      "missing": [
+        {
+          "id": "658013",
+          "name": "Charlie Stevens",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Arsenal",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/1/Arsenal/squad"
+      },
+      "missing": [
+        {
+          "id": "616059",
+          "name": "Jack Porter",
+          "position": "G"
+        },
+        {
+          "id": "591387",
+          "name": "Marcell Washington",
+          "position": "D"
+        },
+        {
+          "id": "616065",
+          "name": "Marli Salmon",
+          "position": "D"
+        },
+        {
+          "id": "616063",
+          "name": "Josh Ogunnaike",
+          "position": "D"
+        },
+        {
+          "id": "616068",
+          "name": "Ife Ibrahim",
+          "position": "M"
+        },
+        {
+          "id": "616071",
+          "name": "Theo Julienne",
+          "position": "M"
+        },
+        {
+          "id": "646242",
+          "name": "Maalik Hashi",
+          "position": "M"
+        },
+        {
+          "id": "646243",
+          "name": "Andre Harriman-Annous",
+          "position": "F"
+        },
+        {
+          "id": "645551",
+          "name": "Ceadach O’Neill",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Aston Villa",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/2/Aston-Villa/squad"
+      },
+      "missing": [],
+      "unconfirmed": []
+    },
+    {
+      "team": "Brentford",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/130/Brentford/squad"
+      },
+      "missing": [],
+      "unconfirmed": []
+    },
+    {
+      "team": "Brighton & Hove Albion",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/131/Brighton-and-Hove-Albion/squad"
+      },
+      "missing": [
+        {
+          "id": "661016",
+          "name": "Younes Ibrahim",
+          "position": "M"
+        },
+        {
+          "id": "564905",
+          "name": "Steven Hall",
+          "position": "G"
+        },
+        {
+          "id": "661012",
+          "name": "Tate Ferdinand",
+          "position": "D"
+        },
+        {
+          "id": "556637",
+          "name": "Nehemiah Oriola",
+          "position": "M"
+        },
+        {
+          "id": "596049",
+          "name": "Shane Nti",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Chelsea",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/4/Chelsea/squad"
+      },
+      "missing": [
+        {
+          "id": "616109",
+          "name": "Olutayo Subuloye",
+          "position": "D"
+        },
+        {
+          "id": "666276",
+          "name": "Reggie Watson",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Coventry City",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/9/coventry-city/squad"
+      },
+      "missing": [],
+      "unconfirmed": [
+        {
+          "id": "2578092",
+          "name": "Harri Laidler",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Crystal Palace",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/6/Crystal-Palace/squad"
+      },
+      "missing": [
+        {
+          "id": "590012",
+          "name": "Caleb Kporha",
+          "position": "D"
+        },
+        {
+          "id": "643426",
+          "name": "Dean Benamar",
+          "position": "D"
+        },
+        {
+          "id": "591384",
+          "name": "George King",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2330170",
+          "name": "David Angibeaud",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Everton",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/7/Everton/squad"
+      },
+      "missing": [
+        {
+          "id": "630668",
+          "name": "Malik Olayiwola",
+          "position": "M"
+        },
+        {
+          "id": "614436",
+          "name": "Harvey Foster",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1651828",
+          "name": "George Pickford",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Fulham",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/clubs/34/Fulham/squad"
+      },
+      "missing": [
+        {
+          "id": "552006",
+          "name": "Chibby Nwoko",
+          "position": "M"
+        },
+        {
+          "id": "628799",
+          "name": "Dan Casey",
+          "position": "M"
+        },
+        {
+          "id": "616069",
+          "name": "Macaulay Zepa",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Hull City",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/88/hull-city/squad"
+      },
+      "missing": [
+        {
+          "id": "608469",
+          "name": "Archie Howard",
+          "position": "G"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Ipswich Town",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/40/ipswich-town/squad"
+      },
+      "missing": [
+        {
+          "id": "678557",
+          "name": "Charlie Compton",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Leeds United",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/2/leeds-united/squad"
+      },
+      "missing": [
+        {
+          "id": "576430",
+          "name": "Rory Mahady",
+          "position": "G"
+        },
+        {
+          "id": "519326",
+          "name": "Darryl Ombang",
+          "position": "G"
+        },
+        {
+          "id": "643970",
+          "name": "Jayden Lienou",
+          "position": "D"
+        },
+        {
+          "id": "577978",
+          "name": "Rhys Chadwick",
+          "position": "M"
+        },
+        {
+          "id": "592740",
+          "name": "Alfie Cresswell",
+          "position": "M"
+        },
+        {
+          "id": "632460",
+          "name": "Callum Mills",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1170693",
+          "name": "Mateo Joseph",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Liverpool FC",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/14/liverpool/squad"
+      },
+      "missing": [
+        {
+          "id": "519440",
+          "name": "Wellity Lucky",
+          "position": "D"
+        },
+        {
+          "id": "514515",
+          "name": "Michael Laffey",
+          "position": "M"
+        },
+        {
+          "id": "631534",
+          "name": "Joshua Sonni-Lambie",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Manchester City",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/43/manchester-city/squad"
+      },
+      "missing": [
+        {
+          "id": "713410",
+          "name": "Max-Edgar Chabot",
+          "position": "G"
+        },
+        {
+          "id": "554054",
+          "name": "Kaden Braithwaite",
+          "position": "D"
+        },
+        {
+          "id": "595480",
+          "name": "Floyd Samba",
+          "position": "M"
+        },
+        {
+          "id": "679860",
+          "name": "Dexter Oliver",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1017915",
+          "name": "Josh Wilson-Esbrand",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Manchester United",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/1/manchester-united/squad"
+      },
+      "missing": [
+        {
+          "id": "547037",
+          "name": "Jack Fletcher",
+          "position": "M"
+        },
+        {
+          "id": "564509",
+          "name": "Jaydan Kamason",
+          "position": "D"
+        },
+        {
+          "id": "576634",
+          "name": "Jim Thwaites",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Newcastle United",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/4/newcastle-united/squad"
+      },
+      "missing": [
+        {
+          "id": "578512",
+          "name": "Miodrag Pivas",
+          "position": "D"
+        },
+        {
+          "id": "665243",
+          "name": "Mason Miley",
+          "position": "M"
+        },
+        {
+          "id": "671875",
+          "name": "Kyran Thompson",
+          "position": "F"
+        },
+        {
+          "id": "601767",
+          "name": "Vakhtang Salia",
+          "position": "F"
+        },
+        {
+          "id": "655585",
+          "name": "Michael Mills",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Nottingham Forest",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/17/nottingham-forest/squad"
+      },
+      "missing": [],
+      "unconfirmed": []
+    },
+    {
+      "team": "Sunderland",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/56/sunderland/squad"
+      },
+      "missing": [
+        {
+          "id": "604174",
+          "name": "Archie Lightfoot",
+          "position": "D"
+        },
+        {
+          "id": "610820",
+          "name": "Felix Scott",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1000139",
+          "name": "Abdoullah Ba",
+          "position": "M"
+        },
+        {
+          "id": "934228",
+          "name": "Aji Alese",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Tottenham Hotspur",
+      "source": {
+        "date": "2026-12-24T07:24:43.037Z",
+        "url": "https://www.premierleague.com/en/clubs/6/tottenham-hotspur/squad"
+      },
+      "missing": [
+        {
+          "id": "499726",
+          "name": "Callum Olusesi",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "FC Bayern München",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/erblin-osmani",
+          "name": "Erblin Osmani",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/david-santos-daiber",
+          "name": "David Santos Daiber",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/bastian-assomo",
+          "name": "Bastian Assomo",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Borussia Dortmund",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/silas-ostrzinski",
+          "name": "Silas Ostrzinski",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/jan-luca-riedl",
+          "name": "Jan-Luca Riedl",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/takato-yamamoto",
+          "name": "Takato Yamamoto",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "1. FC Union Berlin",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/fritz-gagzow",
+          "name": "Fritz Gagzow",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/duje-sliskovic",
+          "name": "Duje Slišković",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Borussia M'gladbach",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/maximilian-neutgens",
+          "name": "Maximilian Neutgens",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/lion-schweers",
+          "name": "Lion Schweers",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/josiah-uwakhonye",
+          "name": "Josiah Uwakhonye",
+          "position": "F"
+        },
+        {
+          "id": "/en/player/iaia-manco-danfa",
+          "name": "Iaia Manco Danfa",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Hamburger SV",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/fernando-dickes",
+          "name": "Fernando Dickes",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/joel-agyekum",
+          "name": "Joel Agyekum",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/jason-bissi-mouelle",
+          "name": "Jason Bissi-Mouelle",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/kelvin-ojo",
+          "name": "Kelvin Ojo",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/otto-stange",
+          "name": "Otto Stange",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "1. FC Köln",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/jonathan-friemel",
+          "name": "Jonathan Friemel",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/assad-kotya-fofana",
+          "name": "Assad Kotya Fofana",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/gil-neves",
+          "name": "Gil Neves",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/fayssal-harchaoui",
+          "name": "Fayssal Harchaoui",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "SV Werder Bremen",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/luca-hocker",
+          "name": "Luca Höcker",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/mats-heitmann",
+          "name": "Mats Heitmann",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/ramiz-hamouda",
+          "name": "Ramiz Hamouda",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/arian-romers",
+          "name": "Arian Römers",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/kenny-quetant",
+          "name": "Kenny Quetant",
+          "position": "F"
+        },
+        {
+          "id": "/en/player/karlo-simic",
+          "name": "Karlo Šimić",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "FC Schalke 04",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/johannes-siebeking",
+          "name": "Johannes Siebeking",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/tomas-kalas",
+          "name": "Tomáš Kalas",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/anton-donkor",
+          "name": "Anton Donkor",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/max-gruger",
+          "name": "Max Grüger",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/edion-gashi",
+          "name": "Edion Gashi",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/jean-paul-ndiaye",
+          "name": "Jean Paul Ndiaye",
+          "position": "F"
+        },
+        {
+          "id": "/en/player/zaid-tchibara",
+          "name": "Zaid Tchibara",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "SV 07 Elversberg",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [],
+      "unconfirmed": []
+    },
+    {
+      "team": "SC Paderborn 07",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/florian-pruhs",
+          "name": "Florian Pruhs",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/nyamekye-awortwie-grant",
+          "name": "Nyamekye Awortwie-Grant",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/niklas-mohr",
+          "name": "Niklas Mohr",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/marcel-hoffmeier",
+          "name": "Marcel Hoffmeier",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/tristan-zobel",
+          "name": "Tristan Zobel",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/luka-duric",
+          "name": "Luka Durić",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/sebastian-klaas",
+          "name": "Sebastian Klaas",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/vigo-wernet",
+          "name": "Vigo Wernet",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/albert-millgramm",
+          "name": "Albert Millgramm",
+          "position": "F"
+        },
+        {
+          "id": "/en/player/lasse-eickel",
+          "name": "Lasse Eickel",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "RB Leipzig",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/toni-langsteiner",
+          "name": "Toni Langsteiner",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "VfB Stuttgart",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/maximilian-herwerth",
+          "name": "Maximilian Herwerth",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/alexander-grois",
+          "name": "Alexander Groiß",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/dominik-nothnagel",
+          "name": "Dominik Nothnagel",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "TSG Hoffenheim",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/yasin-zor",
+          "name": "Yasin Zor",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/jykese-fields",
+          "name": "Jykese Fields",
+          "position": "F"
+        },
+        {
+          "id": "/en/player/lion-wagenbach",
+          "name": "Lion Wagenbach",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Bayer 04 Leverkusen",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/ben-hawighorst",
+          "name": "Ben Hawighorst",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/kenan-doganay",
+          "name": "Kenan Doganay",
+          "position": "M"
+        },
+        {
+          "id": "/en/player/dustin-buck",
+          "name": "Dustin Buck",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2111739",
+          "name": "Ndjicoura Bomba",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "SC Freiburg",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/mateo-zelic",
+          "name": "Mateo Zelic",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Eintracht Frankfurt",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/amil-siljevic",
+          "name": "Amil Siljevic",
+          "position": "G"
+        },
+        {
+          "id": "/en/player/julian-etse",
+          "name": "Julian Etse",
+          "position": "D"
+        },
+        {
+          "id": "/en/player/jessic-ngankam",
+          "name": "Jessic Ngankam",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "FC Augsburg",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/mahmut-kucuksahin",
+          "name": "Mahmut Küçükşahin",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "1. FSV Mainz 05",
+      "source": {
+        "id": "de",
+        "url": "https://www.bundesliga.com/en/bundesliga/player",
+        "date": "2026-12-25T00:27:19.455Z",
+        "cached": true
+      },
+      "missing": [
+        {
+          "id": "/en/player/alynho-haidara",
+          "name": "Alynho Haidara",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Atalanta",
+      "source": {
+        "id": "it-atalanta",
+        "url": "https://www.legaseriea.it/team/atalanta/squad",
+        "date": "2026-12-25T00:32:37.483Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "jacopo-mirra/",
+          "name": "Jacopo Mirra",
+          "position": "D"
+        },
+        {
+          "id": "matteo-giuseppe-plaia/",
+          "name": "Matteo Giuseppe Plaia",
+          "position": "D"
+        },
+        {
+          "id": "alberto-manzoni/",
+          "name": "Alberto Manzoni",
+          "position": "M"
+        },
+        {
+          "id": "federico-steffanoni/",
+          "name": "Federico Steffanoni",
+          "position": "M"
+        },
+        {
+          "id": "sergej-levak/",
+          "name": "Sergej Levak",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "946888",
+          "name": "Éderson",
+          "position": "M"
+        },
+        {
+          "id": "1194373",
+          "name": "Piotr Pardel",
+          "position": "G"
+        },
+        {
+          "id": "2048118",
+          "name": "Mattia Sonzogni",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Bologna",
+      "source": {
+        "id": "it-bologna",
+        "url": "https://www.legaseriea.it/team/bologna/squad",
+        "date": "2026-12-25T00:32:40.227Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "giacomo-giacomone/",
+          "name": "Giacomo Giacomone",
+          "position": "G"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "44906",
+          "name": "Łukasz Skorupski",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Cagliari",
+      "source": {
+        "id": "it-cagliari",
+        "url": "https://www.legaseriea.it/team/cagliari/squad",
+        "date": "2026-12-25T00:32:42.963Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "alessandro-sugamele/",
+          "name": "Alessandro Sugamele",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Como",
+      "source": {
+        "id": "it-como",
+        "url": "https://www.legaseriea.it/team/como/squad",
+        "date": "2026-12-25T00:32:45.018Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "cristiano-de-paoli-x9093/",
+          "name": "Cristiano De Paoli",
+          "position": "D"
+        },
+        {
+          "id": "riccardo-cassano/",
+          "name": "Riccardo Cassano",
+          "position": "M"
+        },
+        {
+          "id": "jesus-rodriguez-caraballo/",
+          "name": "Jesus Rodriguez Caraballo",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2270396",
+          "name": "Lorenzo Ginelli",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Fiorentina",
+      "source": {
+        "id": "it-fiorentina",
+        "url": "https://www.legaseriea.it/team/fiorentina/squad",
+        "date": "2026-12-25T00:32:47.558Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "antonio-pirro/",
+          "name": "Antonio Pirro'",
+          "position": "M"
+        },
+        {
+          "id": "sulayman-jallow/",
+          "name": "Sulayman Jallow",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "893640",
+          "name": "Riccardo Sottil",
+          "position": "F"
+        },
+        {
+          "id": "2524720",
+          "name": "Robert Corduneanu",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Frosinone",
+      "source": {
+        "id": "it-frosinone",
+        "url": "https://www.legaseriea.it/team/frosinone/squad",
+        "date": "2026-12-25T00:32:49.978Z",
+        "cached": false
+      },
+      "missing": [],
+      "unconfirmed": [
+        {
+          "id": "1155425",
+          "name": "Eldin Lolic",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Genoa",
+      "source": {
+        "id": "it-genoa",
+        "url": "https://www.legaseriea.it/team/genoa/squad",
+        "date": "2026-12-25T00:32:52.502Z",
+        "cached": false
+      },
+      "missing": [],
+      "unconfirmed": [
+        {
+          "id": "1974150",
+          "name": "Rendijs Mihelsons",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Inter",
+      "source": {
+        "id": "it-inter",
+        "url": "https://www.legaseriea.it/team/inter/squad",
+        "date": "2026-12-25T00:32:55.022Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "alain-taho/",
+          "name": "Alain Taho",
+          "position": "G"
+        },
+        {
+          "id": "iwo-krzysztof-kaczmarski/",
+          "name": "Iwo Krzysztof Kaczmarski",
+          "position": "M"
+        },
+        {
+          "id": "leonardo-bovo/",
+          "name": "Leonardo Bovo",
+          "position": "M"
+        },
+        {
+          "id": "jamal-iddrissou/",
+          "name": "Jamal Iddrissou",
+          "position": "F"
+        },
+        {
+          "id": "matteo-lavelli/",
+          "name": "Matteo Lavelli",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Juventus",
+      "source": {
+        "id": "it-juventus",
+        "url": "https://www.legaseriea.it/team/juventus/squad",
+        "date": "2026-12-25T00:32:57.659Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "raffaele-huli/",
+          "name": "Raffaele Huli",
+          "position": "G"
+        },
+        {
+          "id": "filippo-pagnucco/",
+          "name": "Filippo Pagnucco",
+          "position": "D"
+        },
+        {
+          "id": "francesco-verde/",
+          "name": "Francesco Verde",
+          "position": "D"
+        },
+        {
+          "id": "niccolo-rizzo/",
+          "name": "Niccolò Rizzo",
+          "position": "D"
+        },
+        {
+          "id": "augusto-sedorf-owusu/",
+          "name": "Augusto Sedorf Owusu",
+          "position": "M"
+        },
+        {
+          "id": "grady-makiobo-makiobo/",
+          "name": "Grady Makiobo Makiobo",
+          "position": "M"
+        },
+        {
+          "id": "arman-durmii/",
+          "name": "Arman Durmiši",
+          "position": "F"
+        },
+        {
+          "id": "destiny-elimoghale/",
+          "name": "Destiny Elimoghale",
+          "position": "F"
+        },
+        {
+          "id": "ismael-konate/",
+          "name": "Ismael Konate",
+          "position": "F"
+        },
+        {
+          "id": "justin-oke-oboavwodou/",
+          "name": "Justin Oke Oboavwoduo",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "84844",
+          "name": "Neto",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Lazio",
+      "source": {
+        "id": "it-lazio",
+        "url": "https://www.legaseriea.it/team/lazio/squad",
+        "date": "2026-12-25T00:33:00.193Z",
+        "cached": false
+      },
+      "missing": [],
+      "unconfirmed": [
+        {
+          "id": "1525556",
+          "name": "Leonardo Di Tommaso",
+          "position": "M"
+        },
+        {
+          "id": "556960",
+          "name": "Mohamed Fares",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Lecce",
+      "source": {
+        "id": "it-lecce",
+        "url": "https://www.legaseriea.it/team/lecce/squad",
+        "date": "2026-12-25T00:33:02.735Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "christian-lupo/",
+          "name": "Christian Lupo",
+          "position": "G"
+        },
+        {
+          "id": "mohamed-drame/",
+          "name": "Mohamed Dramé",
+          "position": "M"
+        },
+        {
+          "id": "divine-chidiebube-onyemachi/",
+          "name": "Divine Chidiebube Onyemachi",
+          "position": "F"
+        },
+        {
+          "id": "hjalte-morel-laerke/",
+          "name": "Hjalte Morel Lærke",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1127590",
+          "name": "Mohamed Kaba",
+          "position": "M"
+        },
+        {
+          "id": "1393594",
+          "name": "Sebastian Esposito",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "AC Milan",
+      "source": {
+        "id": "it-milan",
+        "url": "https://www.legaseriea.it/team/milan/squad",
+        "date": "2026-12-25T00:33:05.317Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "leo-paul-andre-jean-bouyer-thiel/",
+          "name": "Léo-Paul Andre Jean Bouyer Thiel",
+          "position": "G"
+        },
+        {
+          "id": "matteo-pittarella-x7891/",
+          "name": "Matteo Pittarella",
+          "position": "G"
+        },
+        {
+          "id": "emanuele-borsani/",
+          "name": "Emanuele Borsani",
+          "position": "D"
+        },
+        {
+          "id": "nirash-raffaello-perera/",
+          "name": "Nirash Raffaello Perera",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1000366",
+          "name": "Warren Bondo",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Monza",
+      "source": {
+        "id": "it-monza",
+        "url": "https://www.legaseriea.it/team/monza/squad",
+        "date": "2026-12-25T00:33:07.308Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "aleksandr-ballabio/",
+          "name": "Aleksandr Ballabio",
+          "position": "G"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1912462",
+          "name": "Solomon Loubao",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "SSC Napoli",
+      "source": {
+        "id": "it-napoli",
+        "url": "https://www.legaseriea.it/team/napoli/squad",
+        "date": "2026-12-25T00:33:09.773Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "francisco-martin-barido/",
+          "name": "Francisco Martin Baridó",
+          "position": "F"
+        },
+        {
+          "id": "milton-agustin-pereyra-alvarez/",
+          "name": "Milton Agustín Pereyra Álvarez",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2558778",
+          "name": "Claudio Lieto",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Parma",
+      "source": {
+        "id": "it-parma",
+        "url": "https://www.legaseriea.it/team/parma/squad",
+        "date": "2026-12-25T00:33:12.375Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "alessandro-mazzocchi/",
+          "name": "Alessandro Mazzocchi",
+          "position": "G"
+        },
+        {
+          "id": "gabriele-casentini/",
+          "name": "Manuel Zambelli",
+          "position": "G"
+        },
+        {
+          "id": "djibril-diallo/",
+          "name": "Djibril Diallo",
+          "position": "D"
+        },
+        {
+          "id": "karlo-pajsar/",
+          "name": "Karlo Pajsar",
+          "position": "D"
+        },
+        {
+          "id": "ludovico-varali/",
+          "name": "Ludovico Varali",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "AS Roma",
+      "source": {
+        "id": "it-roma",
+        "url": "https://www.legaseriea.it/team/roma/squad",
+        "date": "2026-12-25T00:33:14.888Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "alessio-marcaccini/",
+          "name": "Alessio Marcaccini",
+          "position": "G"
+        },
+        {
+          "id": "lorenzo-paratici/",
+          "name": "Lorenzo Paratici",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Sassuolo",
+      "source": {
+        "id": "it-sassuolo",
+        "url": "https://www.legaseriea.it/team/sassuolo/squad",
+        "date": "2026-12-25T00:33:17.478Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "lorenzo-nyarko/",
+          "name": "Lorenzo Nyarko",
+          "position": "G"
+        },
+        {
+          "id": "giorgio-vezzosi/",
+          "name": "Giorgio Vezzosi",
+          "position": "D"
+        },
+        {
+          "id": "christian-frangella/",
+          "name": "Christian Frangella",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "918862",
+          "name": "Alessandro Russo",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Torino",
+      "source": {
+        "id": "it-torino",
+        "url": "https://www.legaseriea.it/team/torino/squad",
+        "date": "2026-12-25T00:33:19.453Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "francesco-cereser/",
+          "name": "Alessio Vaggelli",
+          "position": "G"
+        },
+        {
+          "id": "manuel-carrascosa-moreno/",
+          "name": "Manuel Carrascosa Moreno",
+          "position": "D"
+        },
+        {
+          "id": "andrea-ballanti/",
+          "name": "Andrea Ballanti",
+          "position": "M"
+        },
+        {
+          "id": "zalan-kugyela/",
+          "name": "Zalan Kugyela",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Udinese",
+      "source": {
+        "id": "it-udinese",
+        "url": "https://www.legaseriea.it/team/udinese/squad",
+        "date": "2026-12-25T00:33:21.962Z",
+        "cached": false
+      },
+      "missing": [],
+      "unconfirmed": []
+    },
+    {
+      "team": "Venezia",
+      "source": {
+        "id": "it-venezia",
+        "url": "https://www.legaseriea.it/team/venezia/squad",
+        "date": "2026-12-25T00:33:24.042Z",
+        "cached": false
+      },
+      "missing": [],
+      "unconfirmed": [
+        {
+          "id": "977078",
+          "name": "Filippo Neri",
+          "position": "G"
+        }
+      ]
+    },
+    {
+      "team": "Athletic Club",
+      "source": {
+        "id": "es-athletic-club",
+        "url": "https://www.laliga.com/en-GB/clubs/athletic-club/squad",
+        "date": "2026-12-25T00:50:34.939Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/iker-monreal",
+          "name": "Iker Monreal",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/benat-larrea-1",
+          "name": "Beñat Larrea",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/selton-sanchez",
+          "name": "Selton Sánchez",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/christian-imga",
+          "name": "Christian Imga",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/txus-vizcay",
+          "name": "Jesús Vizcay Hurtado",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/aritz-conde-1",
+          "name": "Aritz Conde",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1391374",
+          "name": "Unai Eguíluz",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Atlético Madrid",
+      "source": {
+        "id": "es-atletico-de-madrid",
+        "url": "https://www.laliga.com/en-GB/clubs/atletico-de-madrid/squad",
+        "date": "2026-12-25T00:50:40.396Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/jorge-dominguez-1",
+          "name": "Jorge Domínguez",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/javier-gil",
+          "name": "Javier Gil",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/cubo",
+          "name": "Miguel Llorente Cubo",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/marc-domenech",
+          "name": "Marc Domènech",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Osasuna",
+      "source": {
+        "id": "es-c-a-osasuna",
+        "url": "https://www.laliga.com/en-GB/clubs/c-a-osasuna/squad",
+        "date": "2026-12-25T00:50:45.988Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/mikel-bermejo",
+          "name": "Mikel Bermejo",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/asier-bonel-1",
+          "name": "Asier Bonel",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Deportivo Alavés",
+      "source": {
+        "id": "es-d-alaves",
+        "url": "https://www.laliga.com/en-GB/clubs/d-alaves/squad",
+        "date": "2026-12-25T00:50:53.103Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/gregoire-swiderski",
+          "name": "Grégoire Swiderski",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/ruben-montero",
+          "name": "Rúben Montero",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/ibon-martinez",
+          "name": "Ibón Martinez",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/izei-hernandez",
+          "name": "Izei Hernández",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Elche",
+      "source": {
+        "id": "es-elche-c-f",
+        "url": "https://www.laliga.com/en-GB/clubs/elche-c-f/squad",
+        "date": "2026-12-25T00:50:59.458Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/adam-1",
+          "name": "Adam Boayar",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/alvaro-padilla",
+          "name": "Álvaro Padilla",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/alejandro-minguez",
+          "name": "Alejandro Mínguez",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/juan-piera-1",
+          "name": "Juan Piera",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "FC Barcelona",
+      "source": {
+        "id": "es-fc-barcelona",
+        "url": "https://www.laliga.com/en-GB/clubs/fc-barcelona/squad",
+        "date": "2026-12-25T00:53:02.250Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/eder-aller",
+          "name": "Eder Aller",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/iker-rodriguez",
+          "name": "Iker Rodríguez",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/alvaro-cortes-1",
+          "name": "Álvaro Cortés",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/ebrima-tunkara",
+          "name": "Ebrima Tunkara",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1539491",
+          "name": "Òscar Gistau",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Getafe",
+      "source": {
+        "id": "es-getafe-cf",
+        "url": "https://www.laliga.com/en-GB/clubs/getafe-cf/squad",
+        "date": "2026-12-25T00:51:11.119Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/diego-ferrer",
+          "name": "Diego Ferrer",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/bafode-gassama",
+          "name": "Bafode Gassama",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/curro-burgos",
+          "name": "Francisco Burgos Barrionuevo",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/mohamed-hamdoune",
+          "name": "Mohamed Hamdoune",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/jesus-martinez",
+          "name": "Jesús Martínez",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/ebrahima-drammeh",
+          "name": "Ebrahima Drammeh",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/joselu-7",
+          "name": "José Luis Pérez del Amo",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/moha-achraf",
+          "name": "Moha Achraf",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2687048",
+          "name": "Marcos Pachón",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Levante UD",
+      "source": {
+        "id": "es-levante-ud",
+        "url": "https://www.laliga.com/en-GB/clubs/levante-ud/squad",
+        "date": "2026-12-25T00:51:17.589Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/ihor-galdin",
+          "name": "Ihor Haldin",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/huseini-nakoha",
+          "name": "Huseini Nakoha",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/alejandro-moya",
+          "name": "Alejandro Moya",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/pablo-roson",
+          "name": "Pablo Rosón",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/manel-usedo",
+          "name": "Manel Usedo",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/aldiyar-nurgali",
+          "name": "Aldiyar Nurgali",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/alberto-calatrava",
+          "name": "Alberto Calatrava",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/luismi-perez-1",
+          "name": "Luismi Pérez",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Málaga CF",
+      "source": {
+        "id": "es-malaga-cf",
+        "url": "https://www.laliga.com/en-GB/clubs/malaga-cf/squad",
+        "date": "2026-12-25T00:51:24.225Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/joseph-otunenche",
+          "name": "Joseph Otu",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/adrian-lopez-molina",
+          "name": "Adrián López Molina",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1006232",
+          "name": "Julen Lobete",
+          "position": "F"
+        },
+        {
+          "id": "1566178",
+          "name": "Aarón Ochoa",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Real Racing Club",
+      "source": {
+        "id": "es-r-racing-club",
+        "url": "https://www.laliga.com/en-GB/clubs/r-racing-club/squad",
+        "date": "2026-12-25T00:51:30.110Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/laro-gomez",
+          "name": "Laro Gómez",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/alvaro-fernandez-fernandez",
+          "name": "Álvaro Fernández Fernández",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/hector-mejia",
+          "name": "Héctor Mejía",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/gabriel-jimenez-carpintero",
+          "name": "Gabriel Jiménez",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/mario-solorzano",
+          "name": "Mario Solórzano",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/junior-bita",
+          "name": "Junior Bita",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/alejandro-laso-molino",
+          "name": "Alejandro Laso",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Rayo Vallecano",
+      "source": {
+        "id": "es-rayo-vallecano",
+        "url": "https://www.laliga.com/en-GB/clubs/rayo-vallecano/squad",
+        "date": "2026-12-25T00:51:36.976Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/marco-de-las-sias",
+          "name": "Marco de Las Sias",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/sergio-lozano",
+          "name": "Sergio Lozano",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/samu-becerra",
+          "name": "Samu Becerra",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/marco-roman",
+          "name": "Marco Román",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/ivan-alonso-1",
+          "name": "Iván Alonso",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Celta Vigo",
+      "source": {
+        "id": "es-rc-celta",
+        "url": "https://www.laliga.com/en-GB/clubs/rc-celta/squad",
+        "date": "2026-12-25T00:51:44.109Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/quique-ribes-1",
+          "name": "Enrique Ribes",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/germain-miller",
+          "name": "Germain Miller",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/andres-antanon-1",
+          "name": "Antañon",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/angel-arcos",
+          "name": "Angel Arcos",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/aldrine-kibet",
+          "name": "Aldrine Kibet",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Deportivo de A Coruña",
+      "source": {
+        "id": "es-rc-deportivo",
+        "url": "https://www.laliga.com/en-GB/clubs/rc-deportivo/squad",
+        "date": "2026-12-25T00:51:50.457Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/xabi-campos",
+          "name": "Xabi Campos",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/ruben-6",
+          "name": "Rubén López",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/yayo",
+          "name": "Pelayo González Rey",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/martin-ochoa",
+          "name": "Martín Ochoa",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/kevin-sanchez-1",
+          "name": "Kevin Sánchez",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Espanyol",
+      "source": {
+        "id": "es-rcd-espanyol",
+        "url": "https://www.laliga.com/en-GB/clubs/rcd-espanyol/squad",
+        "date": "2026-12-25T00:51:56.511Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/llorenc-serred",
+          "name": "Llorenç Serred Martínez",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/adama-timera",
+          "name": "Adama Timera",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/jose-angel-lopez",
+          "name": "José Ángel López Gálvez",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/jan-peries",
+          "name": "Jan Peries",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/alejandro-santiago",
+          "name": "Alejandro Santiago Vargas",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/victor-mullerat",
+          "name": "Victor Mullerat",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/makar-kotovshchikov",
+          "name": "Makar Kotovshchikov",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Real Betis",
+      "source": {
+        "id": "es-real-betis",
+        "url": "https://www.laliga.com/en-GB/clubs/real-betis/squad",
+        "date": "2026-12-25T00:52:02.966Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/yan-zhuravskyi",
+          "name": "Yan Zhuravskyi",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/manu-gonzalez",
+          "name": "Manu González",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/alvaro-de-pablo",
+          "name": "Álvaro de Pablo",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/alejandro-postigo",
+          "name": "Alejandro Postigo",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/ricardo-funez",
+          "name": "Ricardo Fúnez",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/ivan-corralejo",
+          "name": "Iván Corralejo",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/rodrigo-marina-1",
+          "name": "Rodrigo Marina",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/borja-alonso-1",
+          "name": "Borja Alonso",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Real Madrid",
+      "source": {
+        "id": "es-real-madrid",
+        "url": "https://www.laliga.com/en-GB/clubs/real-madrid/squad",
+        "date": "2026-12-25T00:52:08.000Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/sergio-mestre",
+          "name": "Sergio Mestre",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/javier-navarro-1",
+          "name": "Javi Navarro",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/illia-voloshyn",
+          "name": "Illia Voloshyn",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/mario-rivas-1",
+          "name": "Mario Rivas",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/oscar-naasei-oppong",
+          "name": "Oscar Naasei",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/jorge-cestero-1",
+          "name": "Jorge Cestero Sancho",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/sergio-martinez-2",
+          "name": "Sergio Martínez",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/alexis-ciria",
+          "name": "Alexis Ciria",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/angel-carvajal",
+          "name": "Ángel Carvajal",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2049131",
+          "name": "Diego Lacosta",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Real Sociedad",
+      "source": {
+        "id": "es-real-sociedad",
+        "url": "https://www.laliga.com/en-GB/clubs/real-sociedad/squad",
+        "date": "2026-12-25T00:52:14.330Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/aitor-fraga",
+          "name": "Fraga",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/kazunari-kita",
+          "name": "Kita",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/ibai-aguirre",
+          "name": "Aguirre",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Sevilla",
+      "source": {
+        "id": "es-sevilla-fc",
+        "url": "https://www.laliga.com/en-GB/clubs/sevilla-fc/squad",
+        "date": "2026-12-25T00:52:20.719Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/rafa-romero",
+          "name": "Rafael Romero",
+          "position": "G"
+        },
+        {
+          "id": "/en-GB/player/manuel-angel-castillo",
+          "name": "Manuel Ángel Castillo",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/nico-guillen-1",
+          "name": "Nico Guillén",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/edu-altozano",
+          "name": "Edu Altozano",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/jesus-cruz-2",
+          "name": "Jesús Cruz",
+          "position": "F"
+        },
+        {
+          "id": "/en-GB/player/ibrahima-sow",
+          "name": "Ibrahima Sow",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Valencia",
+      "source": {
+        "id": "es-valencia-cf",
+        "url": "https://www.laliga.com/en-GB/clubs/valencia-cf/squad",
+        "date": "2026-12-25T00:52:27.630Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/alex-panach",
+          "name": "Alejandro Panach Olmo",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/rodrigo-gamon",
+          "name": "Rodrigo Gamón",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/marcos-navarro",
+          "name": "Marcos Navarro",
+          "position": "D"
+        },
+        {
+          "id": "/en-GB/player/jaume-dura",
+          "name": "Jaume Durá",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "998950",
+          "name": "Diego López",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Villarreal",
+      "source": {
+        "id": "es-villarreal-cf",
+        "url": "https://www.laliga.com/en-GB/clubs/villarreal-cf/squad",
+        "date": "2026-12-25T00:53:07.742Z",
+        "cached": false
+      },
+      "missing": [
+        {
+          "id": "/en-GB/player/cesar-bonafe",
+          "name": "César Bonafé",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/mauro-roca",
+          "name": "Mauro Roca",
+          "position": "M"
+        },
+        {
+          "id": "/en-GB/player/albert-garcia",
+          "name": "Albert García",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Olympique de Marseille",
+      "source": {
+        "id": "fr-squad-1",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_1/squad",
+        "date": "2026-12-25T00:51:54.344Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_1_508699/profile",
+          "name": "Mohamed Lamine Baradji",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_1_504315/profile",
+          "name": "Rayan Ouro Bang Na",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_1_505974/profile",
+          "name": "Anis Doubal",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_1_89782/profile",
+          "name": "Hilan Hamzaoui Slimani",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_1_504316/profile",
+          "name": "Mathis Clement",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Paris Saint-Germain",
+      "source": {
+        "id": "fr-squad-13",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_13/squad",
+        "date": "2026-12-25T00:51:48.604Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_13_510096/profile",
+          "name": "Adam Mouak",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_13_508617/profile",
+          "name": "Axel Koukaba",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_13_508624/profile",
+          "name": "Younes Idder",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_13_90314/profile",
+          "name": "Quentin Ndjantou",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Stade Rennais",
+      "source": {
+        "id": "fr-squad-14",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_14/squad",
+        "date": "2026-12-25T00:52:16.192Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_14_508396/profile",
+          "name": "Thâo Mouapa",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_14_511197/profile",
+          "name": "Melvin Jambry",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1891021",
+          "name": "Nordan Mukiele",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "RC Strasbourg",
+      "source": {
+        "id": "fr-squad-15",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_15/squad",
+        "date": "2026-12-25T00:53:12.945Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_15_500447/profile",
+          "name": "Gabriel Kerckaert",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_15_506455/profile",
+          "name": "Yoann Becker",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1944828",
+          "name": "Idrissa Sabaly",
+          "position": "M"
+        },
+        {
+          "id": "1937849",
+          "name": "Hermann Diandaga",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "LOSC Lille",
+      "source": {
+        "id": "fr-squad-158",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_158/squad",
+        "date": "2026-12-25T00:52:21.183Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_158_504846/profile",
+          "name": "Zadig Lanssade",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_158_104996/profile",
+          "name": "Dorinel Angel Yondjo Matah",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1067284",
+          "name": "Tiago Morais",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Olympique Lyonnais",
+      "source": {
+        "id": "fr-squad-159",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_159/squad",
+        "date": "2026-12-25T00:52:05.237Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_159_98444/profile",
+          "name": "Yvann Konan",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_159_98562/profile",
+          "name": "Matthias Da Silva",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_159_510120/profile",
+          "name": "Angel Daniel Garcia",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_159_510168/profile",
+          "name": "Cluver Sambi Mbungu",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "839309",
+          "name": "Paul Akouokou",
+          "position": "M"
+        }
+      ]
+    },
+    {
+      "team": "Toulouse",
+      "source": {
+        "id": "fr-squad-16",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_16/squad",
+        "date": "2026-12-25T00:52:52.311Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_509992/profile",
+          "name": "Théo Collin",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_85901/profile",
+          "name": "Naime Said Mchindra",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_83977/profile",
+          "name": "Frédéric Efuele",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_511171/profile",
+          "name": "Michael Akinjogunla",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_86605/profile",
+          "name": "Thibaud Garondo",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_86308/profile",
+          "name": "Gaëtan Bakhouche",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_98449/profile",
+          "name": "Darris Zema",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_507595/profile",
+          "name": "Adam El Ouali",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_16_510686/profile",
+          "name": "Wassim Dardake",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1444623",
+          "name": "Ylies Aradj",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "AJ Auxerre",
+      "source": {
+        "id": "fr-squad-2",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_2/squad",
+        "date": "2026-12-25T00:53:21.302Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_2_511188/profile",
+          "name": "Rayann Amedivlo",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_2_508850/profile",
+          "name": "Salimou Danfakha",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_2_510087/profile",
+          "name": "Youssef Khoudda",
+          "position": "F"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_2_508234/profile",
+          "name": "Xiangxin Wei",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Le Mans",
+      "source": {
+        "id": "fr-squad-26",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_26/squad",
+        "date": "2026-12-25T00:53:00.914Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_26_511190/profile",
+          "name": "Enzo Kost",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_26_511191/profile",
+          "name": "Mohamed Ediman",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_26_511189/profile",
+          "name": "Mathis Gaudin",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_26_510138/profile",
+          "name": "Lenny Videira",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_26_510251/profile",
+          "name": "Adnane Kharroubi",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1588318",
+          "name": "João Almeida",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "OGC Nice",
+      "source": {
+        "id": "fr-squad-30",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_30/squad",
+        "date": "2026-12-25T00:52:46.268Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_30_511170/profile",
+          "name": "Abdelhak Ben Idder",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_30_509860/profile",
+          "name": "Djelan Morana",
+          "position": "D"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2168291",
+          "name": "Brad-Hamilton Mantsounga",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "Troyes",
+      "source": {
+        "id": "fr-squad-33",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_33/squad",
+        "date": "2026-12-25T00:53:07.212Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_33_511194/profile",
+          "name": "Naël-Badice Betka",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_33_510592/profile",
+          "name": "Yanis Kharbouch",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "2188484",
+          "name": "Amadou Diakité",
+          "position": "F"
+        }
+      ]
+    },
+    {
+      "team": "Angers",
+      "source": {
+        "id": "fr-squad-37",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_37/squad",
+        "date": "2026-12-25T00:53:27.116Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_37_510275/profile",
+          "name": "Ianis Sacko",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_37_511175/profile",
+          "name": "Alix Hugon",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_37_511176/profile",
+          "name": "Abdine Toholin",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_37_508726/profile",
+          "name": "Jules Bouffandeau",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_37_105417/profile",
+          "name": "Mamadou Diallo",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Stade Brestois",
+      "source": {
+        "id": "fr-squad-44",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_44/squad",
+        "date": "2026-12-25T00:52:31.395Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_44_511192/profile",
+          "name": "Samba Hane Diop",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Le Havre",
+      "source": {
+        "id": "fr-squad-5",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_5/squad",
+        "date": "2026-12-25T00:53:33.083Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_90630/profile",
+          "name": "Alex Teixeira",
+          "position": "G"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_510269/profile",
+          "name": "Bocar Wade",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_505650/profile",
+          "name": "Thomas Rousseau",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_509993/profile",
+          "name": "Hakim Dongopandji",
+          "position": "F"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_98926/profile",
+          "name": "Louis Moussier",
+          "position": "F"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_5_510591/profile",
+          "name": "Ebroni Gnoan",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": [
+        {
+          "id": "1494855",
+          "name": "Elysée Logbo",
+          "position": "F"
+        },
+        {
+          "id": "2201824",
+          "name": "Mouhamed N'Diaye",
+          "position": "D"
+        }
+      ]
+    },
+    {
+      "team": "RC Lens",
+      "source": {
+        "id": "fr-squad-6",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_6/squad",
+        "date": "2026-12-25T00:52:38.618Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_6_510287/profile",
+          "name": "Leopold Joursky",
+          "position": "M"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_6_104860/profile",
+          "name": "Moussa Diarra",
+          "position": "F"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Lorient",
+      "source": {
+        "id": "fr-squad-7",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_7/squad",
+        "date": "2026-12-25T00:52:26.289Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_7_105347/profile",
+          "name": "Lucas Leaudais",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_7_505666/profile",
+          "name": "Daniel Semedo",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "AS Monaco",
+      "source": {
+        "id": "fr-squad-9",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_9/squad",
+        "date": "2026-12-25T00:52:10.592Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_9_88939/profile",
+          "name": "Ilane Toure",
+          "position": "D"
+        },
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_9_508667/profile",
+          "name": "Aymen Assab",
+          "position": "M"
+        }
+      ],
+      "unconfirmed": []
+    },
+    {
+      "team": "Paris FC",
+      "source": {
+        "id": "fr-squad-90",
+        "url": "https://ligue1.com/fr/club-sheet/l1_championship_club_2026_90/squad",
+        "date": "2026-12-25T00:51:59.559Z"
+      },
+      "missing": [
+        {
+          "id": "/fr/player-sheet/l1_championship_player_2026_90_510137/profile",
+          "name": "Ibrahim Meite",
+          "position": "G"
+        }
+      ],
+      "unconfirmed": []
+    }
+  ],
+  "changes": [
+    {
+      "id": "1177723",
+      "name": "Jayden Addai",
+      "team": "Como",
+      "from": "M",
+      "to": "F",
+      "source": "SERIEA 2026/27 official squad"
+    },
+    {
+      "id": "2456506",
+      "name": "Xavier Mandza",
+      "team": "OGC Nice",
+      "from": "D",
+      "to": "M",
+      "source": "LIGUE1 2026/27 official squad"
+    }
+  ]
+}

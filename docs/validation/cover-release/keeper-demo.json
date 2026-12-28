@@ -1,0 +1,115 @@
+{
+  "mode": "demo",
+  "seed": 550033,
+  "count": 64,
+  "groups": {
+    "all": {
+      "shots": 1829,
+      "saves": 460,
+      "goals": 182,
+      "xg": 3.0152,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.038,
+      "p95": 0.316,
+      "max": 0.572
+    },
+    "open": {
+      "shots": 1268,
+      "saves": 293,
+      "goals": 136,
+      "xg": 2.2412,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.058,
+      "p95": 0.316,
+      "max": 0.572
+    },
+    "header": {
+      "shots": 443,
+      "saves": 144,
+      "goals": 25,
+      "xg": 0.4736,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.014,
+      "p95": 0.383,
+      "max": 0.535
+    },
+    "beaten": {
+      "shots": 34,
+      "saves": 5,
+      "goals": 9,
+      "xg": 0.1014,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.171,
+      "p95": 0.523,
+      "max": 0.523
+    },
+    "wrongFoot": {
+      "shots": 1,
+      "saves": 0,
+      "goals": 0,
+      "xg": 0.005,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "out": {
+      "shots": 122,
+      "saves": 34,
+      "goals": 8,
+      "xg": 0.1487,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.041,
+      "p95": 0.201,
+      "max": 0.436
+    },
+    "near": {
+      "shots": 1612,
+      "saves": 406,
+      "goals": 169,
+      "xg": 2.702,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0.045,
+      "p95": 0.318,
+      "max": 0.572
+    },
+    "far": {
+      "shots": 2,
+      "saves": 0,
+      "goals": 1,
+      "xg": 0.0094,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    },
+    "penalty": {
+      "shots": 17,
+      "saves": 1,
+      "goals": 16,
+      "xg": 0.2072,
+      "reversed": 0,
+      "far": 0,
+      "distant": 0,
+      "median": 0,
+      "p95": 0,
+      "max": 0
+    }
+  }
+}

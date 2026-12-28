@@ -1,0 +1,84 @@
+{
+  "seed": 479105,
+  "pairs": 64,
+  "matches": 128,
+  "engineHash": "1b4b5f1387c6db7ef78f6ea0eec6c087cdedbdd2102afd8540f23f7baa9cfeca",
+  "ai": false,
+  "homeAdv": 0,
+  "homeShotK": 0,
+  "method": "4-4-2 defending 4-3-3. Paired seeds, same mirrored players, balanced side, direction and first kick. All other engine code held constant. Every 0.5 s of held wide opposition possession within 32m, >=12m from center after 4s out of possession. Coverage is at least one CM 16.5-25m from goal and within 9m of centre. Equal weights per match.",
+  "metrics": {
+    "samples": {
+      "base": 313.7969,
+      "trial": 310.7344,
+      "delta": -3.0625,
+      "ci95": [
+        -22.0245,
+        15.8995
+      ]
+    },
+    "coverage": {
+      "base": 0.2403,
+      "trial": 0.3982,
+      "delta": 0.1579,
+      "ci95": [
+        0.1363,
+        0.1796
+      ]
+    },
+    "both": {
+      "base": 0.0123,
+      "trial": 0.03,
+      "delta": 0.0178,
+      "ci95": [
+        0.0125,
+        0.023
+      ]
+    },
+    "distance": {
+      "base": 8.9249,
+      "trial": 7.6924,
+      "delta": -1.2325,
+      "ci95": [
+        -1.4229,
+        -1.0422
+      ]
+    },
+    "central": {
+      "base": 1.4455,
+      "trial": 1.5441,
+      "delta": 0.0986,
+      "ci95": [
+        0.0764,
+        0.1208
+      ]
+    },
+    "attackDepth": {
+      "base": 63.9311,
+      "trial": 63.8026,
+      "delta": -0.1285,
+      "ci95": [
+        -0.275,
+        0.018
+      ]
+    },
+    "xg": {
+      "base": 1.2136,
+      "trial": 1.2247,
+      "delta": 0.0112,
+      "ci95": [
+        -0.1292,
+        0.1515
+      ]
+    },
+    "xga": {
+      "base": 1.5644,
+      "trial": 1.5871,
+      "delta": 0.0227,
+      "ci95": [
+        -0.1285,
+        0.174
+      ]
+    }
+  }
+}

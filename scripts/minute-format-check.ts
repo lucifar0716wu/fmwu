@@ -1,5 +1,10 @@
 import { HALF_SEC } from '../src/engine/consts';
-import { fmtMatchMinute } from '../src/ui/format';
+import { fmtMatchMinute, fmtPeriodClock } from '../src/ui/format';
+import assert from 'node:assert/strict';
+assert.equal(fmtPeriodClock(2734.7,1),'45:00 +00:34');
+assert.equal(fmtPeriodClock(2734.7,2),'45:34');
+assert.equal(fmtPeriodClock(5612,2),'90:00 +03:32');
+assert.equal(fmtMatchMinute(5399.99999998,2),'90+1′');
 
 const cases: Array<{ label: string; clock: number; half: 1 | 2; expected: string }> = [
   { label: '上半场开球显示 1 分钟', clock: 0, half: 1, expected: '1′' },

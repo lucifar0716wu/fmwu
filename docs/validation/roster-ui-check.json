@@ -1,0 +1,53 @@
+{
+  "origin": "http://127.0.0.1:8901",
+  "layouts": [
+    {
+      "width": 390,
+      "height": 844,
+      "visible": 581,
+      "full": 1409,
+      "overflows": false,
+      "count": 24
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "visible": 354,
+      "full": 1409,
+      "overflows": false,
+      "count": 24
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "visible": 346,
+      "full": 1409,
+      "overflows": false,
+      "count": 24
+    }
+  ],
+  "errors": [],
+  "source": "球员资料\n15 场样本\n\n26/27 五维资料与评分 · 外部评分 7.39。\n\n有记录的身体指标按出场样本加权，其余指标根据位置和技术特点估算。\n\n2026-12-24 联赛名单已核对该球员。",
+  "squadSources": {
+    "text": "能力资料 2026-12-17 · 名单核对情况\n\n阿森纳 · 2026-12-24\n联赛列出 33 人，已核对 24 人。\n\n切尔西 · 2026-12-24\n联赛列出 30 人，已核对 28 人。\n\n名单以有能力资料的球员为准。联赛公布的位置用于排阵，能力值沿用原始位置换算。球员详情可查看样本和估算说明。",
+    "count": 2,
+    "over": false
+  },
+  "options": 10,
+  "name": "Kai Havertz",
+  "out": "Declan Rice",
+  "after": [
+    "David Raya",
+    "Gabriel Magalhães",
+    "Piero Hincapié",
+    "Ezri Konsa",
+    "William Saliba",
+    "Martín Zubimendi",
+    "Martin Ødegaard",
+    "Kai Havertz",
+    "Noni Madueke",
+    "Bukayo Saka",
+    "Christos Tzolis"
+  ],
+  "ready": true
+}

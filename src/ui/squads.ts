@@ -1,8 +1,9 @@
 import type { RadarSource } from '../data/radar';
 import { buildSquad, extraFromSource, type ExtraAttr } from '../data/sofascore';
 import { demoTeams, RNG } from '../engine/engine';
+import { assignSquad, formationFit, lineupStrength } from '../engine/roleFit';
 import { FORMATIONS } from '../engine/formations';
-import { defaultRoleFields, ROLE_GROUP_INFO } from '../engine/roles';
+import { defaultRoleFields, ROLE_GROUP_INFO, validRoleChoice } from '../engine/roles';
 import type { Duty, PlayerDef, Role, RoleGroupId, RoleSelection, Team, TacticRoleId } from '../engine/types';
 import { zoneCenter } from '../engine/zones';
 import { DEMO_KEY, REAL_TEAMS, type TeamInfo } from './teamCatalog';
@@ -84,7 +85,7 @@ export function applyPreRoles(team: Team, overrides: Record<string, RoleSelectio
     if (!g.roles.includes(ov.role) || !g.duties.includes(ov.duty)) return p;
     return { ...p, tacticRole: ov.role, duty: ov.duty };
   });
-  return { ...team, players };
+  return { ...team, players, strength: lineupStrength(players) };
 }
 
 /**
@@ -121,7 +122,7 @@ export function swapStarterSlots(team: Team, aIdx: number, bIdx: number): Team |
     tacticRole: a.tacticRole,
     duty: a.duty,
   };
-  return { ...team, players };
+  return { ...team, players, strength: lineupStrength(players) };
 }
 
 /** 赛前换阵型：保留当前 18 人，按新阵型重排首发/替补；换阵型不重建 18 人名单。 */
@@ -132,80 +133,19 @@ export function changeTeamFormation(team: Team, name: string): Team | null {
 
   const all = [...team.players, ...team.subs];
   const starterSet = new Set(team.players);
-  const lineRole = new Map<PlayerDef, Role>(all.map((p) => [p, starterSet.has(p) ? (p.slotRole ?? p.role) : p.role]));
-  const overall = (p: PlayerDef): number =>
-    (p.attr.pace + p.attr.passing + p.attr.finishing + p.attr.dribbling + p.attr.defending + p.attr.stamina + p.attr.strength) / 7;
-
-  const slotsByRole = new Map<Role, number>();
-  for (const sl of slots) slotsByRole.set(sl.role, (slotsByRole.get(sl.role) ?? 0) + 1);
-
-  const used = new Set<PlayerDef>();
-  const pickedByRole = new Map<Role, PlayerDef[]>();
-  for (const role of ['GK', 'DEF', 'MID', 'FWD'] as Role[]) pickedByRole.set(role, []);
-
-  const curGk =
-    team.players.find((p) => lineRole.get(p) === 'GK') ??
-    team.subs.find((p) => p.role === 'GK') ??
-    all.find((p) => p.role === 'GK');
-  if (!curGk) return null;
-  pickedByRole.get('GK')!.push(curGk);
-  used.add(curGk);
-
-  for (const role of ['DEF', 'MID', 'FWD'] as Role[]) {
-    const need = slotsByRole.get(role) ?? 0;
-    const current = team.players
-      .filter((p) => !used.has(p) && lineRole.get(p) === role)
-      .sort((a, b) => overall(b) - overall(a));
-    const bench = team.subs
-      .filter((p) => !used.has(p) && p.role === role)
-      .sort((a, b) => overall(b) - overall(a));
-    const pick = [...current, ...bench].slice(0, need);
-    for (const p of pick) {
-      pickedByRole.get(role)!.push(p);
-      used.add(p);
-    }
-  }
-
-  // 极端情况下（少数球队某些位置人数不足）用剩余外场球员补齐
-  for (const role of ['DEF', 'MID', 'FWD'] as Role[]) {
-    const need = slotsByRole.get(role) ?? 0;
-    while (pickedByRole.get(role)!.length < need) {
-      const cand = all
-        .filter((p) => !used.has(p) && p.role !== 'GK')
-        .sort((a, b) => overall(b) - overall(a))[0];
-      if (!cand) return null;
-      pickedByRole.get(role)!.push(cand);
-      used.add(cand);
-    }
-  }
-
-  const assigned = new Set<PlayerDef>();
-  const players: PlayerDef[] = [];
-  for (const sl of slots) {
-    const candidates = (pickedByRole.get(sl.role) ?? []).filter((p) => !assigned.has(p));
-    if (!candidates.length) return null;
-    let best = candidates[0];
-    let bestScore = -Infinity;
-    for (const p of candidates) {
-      const sameGroup = p.roleGroup === sl.group ? 9 : 0;
-      const d = Math.hypot((p.slotU ?? sl.u) - sl.u, (p.slotW ?? sl.w) - sl.w);
-      const score = sameGroup - d * 0.045 + ((p.slotRole ?? p.role) === sl.role ? 0.2 : 0);
-      if (score > bestScore) {
-        bestScore = score;
-        best = p;
-      }
-    }
-    assigned.add(best);
-    players.push(roleFieldsFor(best, sl.group, sl.role, sl.u, sl.w));
-  }
-
+  // 保留玩家的首发选择并优先延续兼容的自定义角色，能力决定其余槽位。
+  const picks = assignSquad(all, slots, (p,sl) =>
+    formationFit(p,sl) + (starterSet.has(p) ? 24 : 0));
+  if (picks.some(p => !p)) return null;
+  const assigned = new Set(picks);
+  const players = slots.map((sl,i) => roleFieldsFor(picks[i]!,sl.group,sl.role,sl.u,sl.w));
   const remaining = all.filter((p) => !assigned.has(p));
   if (remaining.length !== 7) return null;
   const roleOrder: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
   // 换阵型后替补席不强行凑位置配额：保留当前 18 人的真实位置分布，避免前锋被标成中场
   const subs: PlayerDef[] = remaining
     .map((p) => {
-      const role = lineRole.get(p) as Role;
+      const role = p.role;
       return {
         ...p,
         role,
@@ -219,24 +159,17 @@ export function changeTeamFormation(team: Team, name: string): Team | null {
     })
     .sort((a, b) => roleOrder[a.role] - roleOrder[b.role]);
 
-  const avg = players.reduce((s, p) => s + overall(p), 0) / players.length;
   return {
     ...team,
     formation: name,
     players,
     subs,
-    strength: Math.max(0.1, Math.min(0.95, (avg - 8) / 8)),
+    strength: lineupStrength(players),
   };
 }
 
 function roleFieldsFor(p: PlayerDef, group: RoleGroupId, slotRole: Role, slotU: number, slotW: number): PlayerDef {
-  const g = ROLE_GROUP_INFO[group];
-  const keep =
-    p.roleGroup === group &&
-    !!p.tacticRole &&
-    !!p.duty &&
-    g.roles.includes(p.tacticRole) &&
-    g.duties.includes(p.duty);
+  const keep = !!p.tacticRole && !!p.duty && validRoleChoice(group, p.tacticRole, p.duty);
   const role: Pick<PlayerDef, 'roleGroup' | 'tacticRole' | 'duty'> = keep
     ? { roleGroup: group, tacticRole: p.tacticRole as TacticRoleId, duty: p.duty as Duty }
     : defaultRoleFields(group);
@@ -268,5 +201,27 @@ export function preSubstitute(team: Team, starterIdx: number, benchIdx: number):
     duty: a.duty,
   };
   subs[benchIdx] = { ...a, slotRole: undefined, roleGroup: undefined, tacticRole: undefined, duty: undefined };
-  return { ...team, players, subs };
+  return { ...team, players, subs, strength: lineupStrength(players) };
+}
+
+/** 赛前以同类球员替换首发或替补。名单编号属于球员，阵型职责属于位置。 */
+export function selectReserve(team: Team, outsideId:string, outgoingId:string): Team|null {
+  const reserves=team.reserves?.slice();
+  if(!reserves || !outsideId || !outgoingId || outsideId===outgoingId)return null;
+  const idx=reserves.findIndex(q=>q.meta?.radarId===outsideId);
+  const starter=team.players.findIndex(q=>q.meta?.radarId===outgoingId);
+  const bench=team.subs.findIndex(q=>q.meta?.radarId===outgoingId);
+  const incoming=reserves[idx], outgoing=team.players[starter]??team.subs[bench];
+  if(!incoming||!outgoing||(incoming.role==='GK')!==(outgoing.role==='GK'))return null;
+  const subs=team.subs.slice();
+  if(bench>=0) {
+    subs[bench]=incoming;
+    reserves[idx]=outgoing;
+    return {...team,subs,reserves};
+  }
+  const count=subs.length;
+  const result=preSubstitute({...team,subs:[...subs,incoming]},starter,count);
+  if(!result)return null;
+  reserves[idx]=result.subs[count];
+  return {...result,subs,reserves};
 }

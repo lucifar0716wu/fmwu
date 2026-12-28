@@ -1,5 +1,6 @@
 import { clamp, opp } from './geom';
 import { setDualFormation } from './phases';
+import { currentAbility, replacementFit } from './roleFit';
 import { rating } from './ratings';
 import { substitute } from './substitute';
 import { setFormation, lineupOf, benchOf } from './squad';
@@ -7,11 +8,9 @@ import { setTactics } from './tactics';
 import type { MatchState, Player, Side } from './types';
 
 export function playerValue(q: Player, position = q.slotRole): number {
-  const a = q.attr;
-  const skill = position === 'FWD' ? a.finishing + a.offBall + a.composure :
-    position === 'MID' ? a.vision + a.passing + a.firstTouch :
-    position === 'GK' ? 3 * a.keeping : a.defending + a.anticipation + a.strength;
-  return skill + 0.45 * (a.pace + a.stamina + a.workRate);
+  // 保留旧批量报告的量纲，按实际角色比较球员。
+  return 4.35 * (position === q.slotRole ? currentAbility(q)
+    : currentAbility({attr:q.attr,role:position}));
 }
 
 function changes(s: MatchState, side: Side, team: Player[], diff: number): void {
@@ -29,9 +28,9 @@ function changes(s: MatchState, side: Side, team: Player[], diff: number): void 
     const need = (diff < 0 && off.slotRole === 'FWD') || (diff > 0 && off.slotRole === 'DEF') ? 0.32 : 0;
     const why = off.injury ? '保护伤员' : risk > tired && risk > poor ? '避免再吃牌' : poor > tired ? '状态不佳' : '补充体能';
     for (const on of subs) {
-      const fit = on.roleGroup === off.roleGroup ? 0.2 : on.role === off.slotRole ? 0 : -0.86;
-      const quality = clamp((playerValue(on,off.slotRole) - playerValue(off)) / 28, -0.62, 0.45);
-      const score = tired + poor + risk + need + fit + quality + (off.injury ? 2 : 0);
+      const fit = replacementFit(on,off);
+      const quality = clamp((fit - currentAbility(off)) * 0.16, -0.85, 0.45);
+      const score = tired + poor + risk + need + quality + (off.injury ? 2 : 0);
       const threshold=s.clock<62*60?1.8:s.clock<80*60?1.65:1.45;
       if (score >= threshold && (!pick || score > pick.score)) pick = {off,on,score,why};
     }
@@ -88,13 +87,21 @@ export function updateAI(s: MatchState): void {
       pressing: (chasing ? 0.74 : protecting || shortage ? 0.39 : base.pressing) - (tired ? 0.13 : 0),
       directness: bypass ? 0.77 : chasing ? 0.64 : protecting ? 0.32 : base.directness,
       width: wide ? 0.65 : shortage ? 0.36 : base.width,
-      // 对窄路进攻只轻微赶边。强赶中在配对实验中提高了对手 xG，且令控球占比异常上升。
-      // 对宽路进攻由防守宽度响应。赶中陷阱的收益不稳定，因此保留球队基础值。
+      // 对窄路进攻只轻微赶边，宽路进攻优先匹配防守宽度。
       pressingTrap: central ? 0.45 : base.pressingTrap,
       line: shortage ? 0.32 : chasing ? 0.65 : outplayed || protecting ? 0.39 : base.line,
       attackTransition: bypass || chasing ? 0.82 : protecting ? 0.33 : base.attackTransition,
       defTransition: shortage || tired ? 0.24 : chasing ? 0.74 : base.defTransition,
     };
+    const intensity = chasing ? s.p.aiChaseK : protecting ? s.p.aiLeadK : 1;
+    if (intensity !== 1) {
+      for (const key of ['mentality','tempo','pressing','directness','line','attackTransition','defTransition'] as const) {
+        if (shortage && (key === 'line' || key === 'defTransition')) continue;
+        if (tired && key === 'defTransition') continue;
+        if (bypass && (key === 'directness' || key === 'attackTransition')) continue;
+        patch[key] = base[key] + (patch[key] - base[key]) * intensity;
+      }
+    }
     if (patch.mentality !== s.tactics[side].mentality) s.aiMentalityShifted[side] = true;
     setTactics(s,side,patch,reason);
     if (team.length === 11 && chasing && urgent && !s.aiFormationShifted[side]) {

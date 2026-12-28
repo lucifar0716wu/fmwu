@@ -1,0 +1,153 @@
+{
+  "pairs": 100,
+  "matches": 800,
+  "seed": 71000,
+  "ai": "off",
+  "homeAdv": 0,
+  "homeShotK": 0,
+  "contrasts": {
+    "side": "0 minus 1",
+    "sourceSide": "source minus clone",
+    "firstKick": "first kick minus second kick",
+    "reversed": "starts attacking +X minus -X"
+  },
+  "independentSeeds": 800,
+  "cluster": "squad",
+  "means": {
+    "sourceGoals": 1.4413,
+    "mirrorGoals": 1.325,
+    "sourceShots": 13.2163,
+    "mirrorShots": 13.3213,
+    "side0Goals": 1.325,
+    "side1Goals": 1.4413
+  },
+  "effects": {
+    "side": {
+      "goals": {
+        "delta": -0.1163,
+        "ci95": [
+          -0.2304,
+          -0.0021
+        ]
+      },
+      "shots": {
+        "delta": 0.0975,
+        "ci95": [
+          -0.3039,
+          0.4989
+        ]
+      },
+      "xg": {
+        "delta": 0.0285,
+        "ci95": [
+          -0.0259,
+          0.0829
+        ]
+      },
+      "possession": {
+        "delta": -0.0043,
+        "ci95": [
+          -0.0068,
+          -0.0018
+        ]
+      }
+    },
+    "sourceSide": {
+      "goals": {
+        "delta": 0.1163,
+        "ci95": [
+          0.0095,
+          0.223
+        ]
+      },
+      "shots": {
+        "delta": -0.105,
+        "ci95": [
+          -0.491,
+          0.281
+        ]
+      },
+      "xg": {
+        "delta": 0.0204,
+        "ci95": [
+          -0.0325,
+          0.0734
+        ]
+      },
+      "possession": {
+        "delta": -0.0021,
+        "ci95": [
+          -0.0047,
+          0.0005
+        ]
+      }
+    },
+    "firstKick": {
+      "goals": {
+        "delta": -0.0213,
+        "ci95": [
+          -0.1369,
+          0.0944
+        ]
+      },
+      "shots": {
+        "delta": -0.1025,
+        "ci95": [
+          -0.5129,
+          0.3079
+        ]
+      },
+      "xg": {
+        "delta": 0.0037,
+        "ci95": [
+          -0.0537,
+          0.0612
+        ]
+      },
+      "possession": {
+        "delta": -0.0025,
+        "ci95": [
+          -0.0048,
+          -0.0002
+        ]
+      }
+    },
+    "reversed": {
+      "goals": {
+        "delta": -0.0413,
+        "ci95": [
+          -0.1569,
+          0.0744
+        ]
+      },
+      "shots": {
+        "delta": 0,
+        "ci95": [
+          -0.3889,
+          0.3889
+        ]
+      },
+      "xg": {
+        "delta": -0.0122,
+        "ci95": [
+          -0.0615,
+          0.0372
+        ]
+      },
+      "possession": {
+        "delta": 0.0004,
+        "ci95": [
+          -0.0017,
+          0.0026
+        ]
+      }
+    }
+  },
+  "sourceMinusMirrorGoals": {
+    "delta": 0.1163,
+    "ci95": [
+      0.0095,
+      0.223
+    ]
+  }
+}

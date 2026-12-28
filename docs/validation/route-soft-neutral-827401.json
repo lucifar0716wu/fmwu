@@ -1,0 +1,29 @@
+{
+  "seed": 827401,
+  "channelDefault": 0.5,
+  "channelBiasDefault": 0,
+  "ai": true,
+  "results": [
+    {
+      "mode": "demo",
+      "matches": 24,
+      "matchesCompared": 48,
+      "mismatches": 0,
+      "samples": []
+    },
+    {
+      "mode": "real",
+      "matches": 24,
+      "matchesCompared": 48,
+      "mismatches": 0,
+      "samples": []
+    },
+    {
+      "mode": "ui",
+      "matches": 24,
+      "matchesCompared": 48,
+      "mismatches": 0,
+      "samples": []
+    }
+  ]
+}

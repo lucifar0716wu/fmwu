@@ -1,0 +1,305 @@
+{
+  "passed": false,
+  "ranges": {
+    "goals": [
+      2.4,
+      3.2
+    ],
+    "shots": [
+      22,
+      30
+    ],
+    "onTarget": [
+      7,
+      11
+    ],
+    "corners": [
+      8,
+      13
+    ],
+    "fouls": [
+      18,
+      30
+    ],
+    "offsides": [
+      2,
+      6
+    ],
+    "xg": [
+      2.2,
+      3.2
+    ],
+    "conversion": [
+      0.08,
+      0.14
+    ]
+  },
+  "scenarios": [
+    {
+      "file": "docs/validation/revision-demo-2026-500.json",
+      "mode": "demo",
+      "seed": 2026,
+      "matches": 500,
+      "misses": [],
+      "values": {
+        "goals": 3.19,
+        "shots": 27.77,
+        "onTarget": 9.652,
+        "corners": 10.564,
+        "fouls": 20.864,
+        "offsides": 2.93,
+        "xg": 3.08439,
+        "conversion": 0.11487,
+        "draws": 0.284,
+        "homeAwayScoreCorrelation": 0.01405,
+        "homeGoals": 1.59,
+        "awayGoals": 1.6,
+        "passes": 1200.15,
+        "accuracy": 0.79163,
+        "interceptions": 72.89,
+        "receptionDuelsWon": 117.416,
+        "recoveries": 0.01,
+        "passWins": 190.316,
+        "switches": 279.106,
+        "tens": 0.044,
+        "liveMin": 64.69182,
+        "reds": 0.06,
+        "yellows": 3.008
+      }
+    },
+    {
+      "file": "docs/validation/revision-real-2026-500.json",
+      "mode": "real",
+      "seed": 2026,
+      "matches": 500,
+      "misses": [],
+      "values": {
+        "goals": 2.68,
+        "shots": 24.206,
+        "onTarget": 8.254,
+        "corners": 9.836,
+        "fouls": 21.314,
+        "offsides": 3.226,
+        "xg": 2.58781,
+        "conversion": 0.11072,
+        "draws": 0.334,
+        "homeAwayScoreCorrelation": 0.12294,
+        "homeGoals": 1.382,
+        "awayGoals": 1.298,
+        "passes": 1178.664,
+        "accuracy": 0.80798,
+        "interceptions": 53.13,
+        "receptionDuelsWon": 106.962,
+        "recoveries": 0.07,
+        "passWins": 160.162,
+        "switches": 247.956,
+        "tens": 0.012,
+        "liveMin": 63.89794,
+        "reds": 0.066,
+        "yellows": 3.134
+      }
+    },
+    {
+      "file": "docs/validation/revision-demo-8675309-500.json",
+      "mode": "demo",
+      "seed": 8675309,
+      "matches": 500,
+      "misses": [
+        "goals"
+      ],
+      "values": {
+        "goals": 3.268,
+        "shots": 27.496,
+        "onTarget": 9.652,
+        "corners": 10.51,
+        "fouls": 20.97,
+        "offsides": 2.866,
+        "xg": 3.05075,
+        "conversion": 0.11885,
+        "draws": 0.276,
+        "homeAwayScoreCorrelation": 0.13438,
+        "homeGoals": 1.674,
+        "awayGoals": 1.594,
+        "passes": 1194.65,
+        "accuracy": 0.79105,
+        "interceptions": 72.1,
+        "receptionDuelsWon": 116.5,
+        "recoveries": 0.022,
+        "passWins": 188.622,
+        "switches": 278.312,
+        "tens": 0.026,
+        "liveMin": 64.49332,
+        "reds": 0.078,
+        "yellows": 3.004
+      }
+    },
+    {
+      "file": "docs/validation/revision-real-8675309-500.json",
+      "mode": "real",
+      "seed": 8675309,
+      "matches": 500,
+      "misses": [],
+      "values": {
+        "goals": 2.764,
+        "shots": 25.246,
+        "onTarget": 8.528,
+        "corners": 10.622,
+        "fouls": 20.83,
+        "offsides": 3.012,
+        "xg": 2.7448,
+        "conversion": 0.10948,
+        "draws": 0.306,
+        "homeAwayScoreCorrelation": 0.1341,
+        "homeGoals": 1.474,
+        "awayGoals": 1.29,
+        "passes": 1175.748,
+        "accuracy": 0.80948,
+        "interceptions": 52.248,
+        "receptionDuelsWon": 105.556,
+        "recoveries": 0.05,
+        "passWins": 157.854,
+        "switches": 245.592,
+        "tens": 0.028,
+        "liveMin": 63.75371,
+        "reds": 0.084,
+        "yellows": 3.07
+      }
+    },
+    {
+      "file": "docs/validation/revision-demo-314159-500.json",
+      "mode": "demo",
+      "seed": 314159,
+      "matches": 500,
+      "misses": [
+        "goals"
+      ],
+      "values": {
+        "goals": 3.332,
+        "shots": 27.476,
+        "onTarget": 9.552,
+        "corners": 10.522,
+        "fouls": 20.976,
+        "offsides": 2.776,
+        "xg": 3.05754,
+        "conversion": 0.12127,
+        "draws": 0.28,
+        "homeAwayScoreCorrelation": 0.07443,
+        "homeGoals": 1.694,
+        "awayGoals": 1.638,
+        "passes": 1189.85,
+        "accuracy": 0.79081,
+        "interceptions": 71.624,
+        "receptionDuelsWon": 116.326,
+        "recoveries": 0.024,
+        "passWins": 187.974,
+        "switches": 277.06,
+        "tens": 0.038,
+        "liveMin": 64.33908,
+        "reds": 0.086,
+        "yellows": 2.994
+      }
+    },
+    {
+      "file": "docs/validation/revision-real-314159-500.json",
+      "mode": "real",
+      "seed": 314159,
+      "matches": 500,
+      "misses": [],
+      "values": {
+        "goals": 2.896,
+        "shots": 24.704,
+        "onTarget": 8.744,
+        "corners": 10.05,
+        "fouls": 20.648,
+        "offsides": 3.12,
+        "xg": 2.68673,
+        "conversion": 0.11723,
+        "draws": 0.318,
+        "homeAwayScoreCorrelation": 0.11972,
+        "homeGoals": 1.456,
+        "awayGoals": 1.44,
+        "passes": 1165.84,
+        "accuracy": 0.8063,
+        "interceptions": 51.592,
+        "receptionDuelsWon": 105.896,
+        "recoveries": 0.03,
+        "passWins": 157.518,
+        "switches": 244.936,
+        "tens": 0.04,
+        "liveMin": 63.36223,
+        "reds": 0.084,
+        "yellows": 2.926
+      }
+    }
+  ],
+  "groups": [
+    {
+      "mode": "demo",
+      "seeds": [
+        2026,
+        8675309,
+        314159
+      ],
+      "matches": 1500,
+      "values": {
+        "goals": 3.2633,
+        "shots": 27.5807,
+        "onTarget": 9.6187,
+        "corners": 10.532,
+        "fouls": 20.9367,
+        "offsides": 2.8573,
+        "xg": 3.0642,
+        "conversion": 0.1183,
+        "draws": 0.28,
+        "homeAwayScoreCorrelation": 0.0743,
+        "homeGoals": 1.6527,
+        "awayGoals": 1.6107,
+        "passes": 1194.8833,
+        "accuracy": 0.7912,
+        "interceptions": 72.2047,
+        "receptionDuelsWon": 116.7473,
+        "recoveries": 0.0187,
+        "passWins": 188.9707,
+        "switches": 278.1593,
+        "tens": 0.036,
+        "liveMin": 64.5081,
+        "reds": 0.0747,
+        "yellows": 3.002
+      }
+    },
+    {
+      "mode": "real",
+      "seeds": [
+        2026,
+        8675309,
+        314159
+      ],
+      "matches": 1500,
+      "values": {
+        "goals": 2.78,
+        "shots": 24.7187,
+        "onTarget": 8.5087,
+        "corners": 10.1693,
+        "fouls": 20.9307,
+        "offsides": 3.1193,
+        "xg": 2.6731,
+        "conversion": 0.1125,
+        "draws": 0.3193,
+        "homeAwayScoreCorrelation": 0.1256,
+        "homeGoals": 1.4373,
+        "awayGoals": 1.3427,
+        "passes": 1173.4173,
+        "accuracy": 0.8079,
+        "interceptions": 52.3233,
+        "receptionDuelsWon": 106.138,
+        "recoveries": 0.05,
+        "passWins": 158.5113,
+        "switches": 246.1613,
+        "tens": 0.0267,
+        "liveMin": 63.6713,
+        "reds": 0.078,
+        "yellows": 3.0433
+      }
+    }
+  ]
+}

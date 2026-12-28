@@ -6,7 +6,7 @@ import { FORMATIONS } from '../src/engine/formations';
 import { demoTeams, RNG } from '../src/engine/engine';
 import { effectiveRoleMods, ROLE_GROUP_INFO } from '../src/engine/roles';
 import type { Duty, RoleGroupId, RoleSelection, TacticRoleId, Team } from '../src/engine/types';
-import { applyPreRoles, preSubstitute, roleSlotKey, swapStarterSlots } from '../src/ui/squads';
+import { applyPreRoles, changeTeamFormation, preSubstitute, roleSlotKey, swapStarterSlots } from '../src/ui/squads';
 
 const ZERO_FIELDS = [
   'width',
@@ -19,6 +19,7 @@ const ZERO_FIELDS = [
   'runFar',
   'dropRun',
   'press',
+  'defend',
   'sweep',
   'crossBias',
   'progBias',
@@ -52,6 +53,41 @@ for (const [name, slots] of Object.entries(FORMATIONS)) {
     } else if (!g.roles.includes(g.defaultRole) || !g.duties.includes(g.defaultDuty)) {
       console.log(`formation ${name}: invalid defaults for ${sl.group}`);
       bad++;
+    }
+  }
+}
+
+// 赛前阵型编辑走独立的 squad transformation，兼容角色也必须跨组保留。
+{
+  const [base] = demoTeams(new RNG(4242));
+  const wingbackShape = changeTeamFormation(structuredClone(base) as Team, '3-5-2');
+  if (!wingbackShape) {
+    console.log('pre-match wingback formation failed');
+    bad++;
+  } else {
+    const wingbacks = wingbackShape.players.filter((p) => p.roleGroup === 'WB');
+    if (wingbacks.length < 2) {
+      console.log('pre-match 3-5-2 has no WB role group');
+      bad++;
+    } else {
+      for (const wingback of wingbacks) {
+        wingback.tacticRole = 'IF';
+        wingback.duty = 'attack';
+      }
+      const wideShape = changeTeamFormation(wingbackShape, '4-2-3-1');
+      if (!wideShape) {
+        console.log('pre-match 4-2-3-1 formation failed');
+        bad++;
+      } else {
+        const mappedWingbacks = wideShape.players.filter((p) => wingbacks.some((wb) => wb.name === p.name) && p.roleGroup === 'WIDE');
+        if (!mappedWingbacks.length) {
+          console.log('pre-match formation did not map a WB to a WIDE slot', wingbacks.map((p) => p.name));
+          bad++;
+        } else if (mappedWingbacks.some((p) => p.tacticRole !== 'IF' || p.duty !== 'attack')) {
+          console.log('pre-match compatible IF choice was reset on WB-to-WIDE mapping', mappedWingbacks.map((p) => [p.name, p.tacticRole, p.duty]));
+          bad++;
+        }
+      }
     }
   }
 }
@@ -115,5 +151,5 @@ for (const group of Object.keys(ROLE_GROUP_INFO) as RoleGroupId[]) {
   }
 }
 
-console.log(`role groups: ${Object.keys(ROLE_GROUP_INFO).length}, formations: ${Object.keys(FORMATIONS).length}, bad: ${bad}`);
+console.log(`role groups: ${Object.keys(ROLE_GROUP_INFO).length}, formations: ${Object.keys(FORMATIONS).length}, role-preservation transition checks: 1, bad: ${bad}`);
 if (bad > 0) process.exitCode = 1;

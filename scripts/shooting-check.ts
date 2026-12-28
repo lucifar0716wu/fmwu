@@ -23,7 +23,8 @@ const teams: Team[] = names.map((name, i) => {
 let fail = 0;
 const ok = (c: boolean, m: string, d = '') => { console.log(`${c ? 'PASS' : 'FAIL'} ${m}${d ? ' — ' + d : ''}`); if (!c) fail++; };
 
-const N = 100;
+const N = Number(process.argv[2] ?? 100);
+if (!Number.isInteger(N) || N < 1) throw Error('请输入正整数场数');
 const params = { ...DEFAULT_PARAMS } as Params;
 const bins = [0,0,0,0,0];
 let goals=0, shots=0, saves=0;

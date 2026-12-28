@@ -1,0 +1,261 @@
+{
+  "mode": "demo",
+  "teams": [
+    "海港竞技",
+    "北岸联"
+  ],
+  "teamSeed": 5512026,
+  "matchSeed": 314159,
+  "pairs": 200,
+  "profile": "moderate",
+  "balancedSideAndKick": true,
+  "ai": false,
+  "scenarios": [
+    {
+      "name": "短传 vs 直接进攻",
+      "changed": "directness",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 200,
+      "metrics": {
+        "passLength": {
+          "a": 17.168,
+          "b": 20.438,
+          "delta": 3.27,
+          "ci95": [
+            3.189,
+            3.352
+          ],
+          "signal": true
+        },
+        "passes": {
+          "a": 650.765,
+          "b": 587.51,
+          "delta": -63.255,
+          "ci95": [
+            -70.013,
+            -56.497
+          ],
+          "signal": true
+        },
+        "accuracy": {
+          "a": 0.815,
+          "b": 0.776,
+          "delta": -0.039,
+          "ci95": [
+            -0.042,
+            -0.036
+          ],
+          "signal": true
+        },
+        "possession": {
+          "a": 0.51,
+          "b": 0.487,
+          "delta": -0.024,
+          "ci95": [
+            -0.027,
+            -0.02
+          ],
+          "signal": true
+        },
+        "xg": {
+          "a": 1.975,
+          "b": 1.951,
+          "delta": -0.024,
+          "ci95": [
+            -0.155,
+            0.108
+          ],
+          "signal": false
+        },
+        "shots": {
+          "a": 17.105,
+          "b": 16.5,
+          "delta": -0.605,
+          "ci95": [
+            -1.505,
+            0.295
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "低压迫 vs 高位逼抢",
+      "changed": "pressing",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 200,
+      "metrics": {
+        "pressTicks": {
+          "a": 17342.21,
+          "b": 18484.24,
+          "delta": 1142.03,
+          "ci95": [
+            939.103,
+            1344.957
+          ],
+          "signal": true
+        },
+        "highPressTicks": {
+          "a": 1240.775,
+          "b": 2737.615,
+          "delta": 1496.84,
+          "ci95": [
+            1455.123,
+            1538.557
+          ],
+          "signal": true
+        },
+        "tackles": {
+          "a": 27.41,
+          "b": 33.23,
+          "delta": 5.82,
+          "ci95": [
+            4.687,
+            6.953
+          ],
+          "signal": true
+        },
+        "fouls": {
+          "a": 10.35,
+          "b": 13.405,
+          "delta": 3.055,
+          "ci95": [
+            2.439,
+            3.671
+          ],
+          "signal": true
+        },
+        "endFitness": {
+          "a": 0.502,
+          "b": 0.419,
+          "delta": -0.083,
+          "ci95": [
+            -0.09,
+            -0.077
+          ],
+          "signal": true
+        }
+      }
+    },
+    {
+      "name": "中路 vs 边路推进",
+      "changed": "progChannel",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 200,
+      "metrics": {
+        "widePasses": {
+          "a": 120.7,
+          "b": 147.695,
+          "delta": 26.995,
+          "ci95": [
+            24.892,
+            29.098
+          ],
+          "signal": true
+        },
+        "cutbacks": {
+          "a": 17.765,
+          "b": 18.715,
+          "delta": 0.95,
+          "ci95": [
+            -0.258,
+            2.158
+          ],
+          "signal": false
+        },
+        "xg": {
+          "a": 2.105,
+          "b": 1.989,
+          "delta": -0.116,
+          "ci95": [
+            -0.224,
+            -0.008
+          ],
+          "signal": true
+        },
+        "shots": {
+          "a": 18.315,
+          "b": 16.985,
+          "delta": -1.33,
+          "ci95": [
+            -2.14,
+            -0.52
+          ],
+          "signal": true
+        },
+        "corners": {
+          "a": 6.365,
+          "b": 6.175,
+          "delta": -0.19,
+          "ci95": [
+            -0.738,
+            0.358
+          ],
+          "signal": false
+        }
+      }
+    },
+    {
+      "name": "低防线 vs 高防线",
+      "changed": "line",
+      "a": 0.35,
+      "b": 0.65,
+      "pairs": 200,
+      "metrics": {
+        "lineDepth": {
+          "a": 27.218,
+          "b": 29.069,
+          "delta": 1.851,
+          "ci95": [
+            1.704,
+            1.998
+          ],
+          "signal": true
+        },
+        "opponentXg": {
+          "a": 0.864,
+          "b": 0.682,
+          "delta": -0.182,
+          "ci95": [
+            -0.254,
+            -0.11
+          ],
+          "signal": true
+        },
+        "opponentGoals": {
+          "a": 0.865,
+          "b": 0.74,
+          "delta": -0.125,
+          "ci95": [
+            -0.3,
+            0.05
+          ],
+          "signal": false
+        },
+        "opponentOffsides": {
+          "a": 1.73,
+          "b": 2.58,
+          "delta": 0.85,
+          "ci95": [
+            0.564,
+            1.136
+          ],
+          "signal": true
+        },
+        "offsides": {
+          "a": 1.095,
+          "b": 1.19,
+          "delta": 0.095,
+          "ci95": [
+            -0.13,
+            0.32
+          ],
+          "signal": false
+        }
+      }
+    }
+  ]
+}

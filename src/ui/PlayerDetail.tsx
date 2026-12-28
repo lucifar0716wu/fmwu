@@ -1,3 +1,6 @@
+import { PlayerActivity } from './PlayerActivity';
+import { PlayerEvidence } from './PlayerEvidence';
+import { RoleFit } from './RoleFit';
 import { useEffect } from 'react';
 import { rating } from '../engine/engine';
 import { DUTY_LABEL, ROLE_LABEL as TACTIC_ROLE_LABEL } from '../engine/roles';
@@ -22,9 +25,14 @@ function statLines(p: Player): StatLine[] {
     ['预期进球 xG', st.xg.toFixed(2)],
     ['关键传球', String(st.keyPasses)],
     ['传球', st.passes > 0 ? `${st.passesOk}/${st.passes}（${Math.round((st.passesOk / st.passes) * 100)}%）` : '0'],
+    ['平均传球距离', st.passes > 0 ? `${(st.passMetres / st.passes).toFixed(1)} 米` : '—'],
+    ['推进传球（前进20米+）', String(st.progressivePasses)],
     ['过人', String(st.dribbles)],
     ['抢断', String(st.tackles)],
-    ['拦截', String(st.interceptions)],
+    ['线路拦截', String(st.interceptions)],
+    ['落点争抢成功', String(st.receptionDuelsWon)],
+    ['回收误传', String(st.recoveries)],
+    ['在场进失球', `${st.goalsFor} / ${st.conceded}`],
     ['解围', String(st.clearances)],
     ['扑救', String(st.saves)],
     ['犯规', String(st.fouls)],
@@ -109,13 +117,19 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
         </div>
         <div className="kpi">
           <span className="kpi-l">出场时间</span>
-          <b>{Math.max(0, Math.min(s.clock, s.halfEndClock) / 60).toFixed(0)}′</b>
+          <b>{Math.round(p.st.seconds / 60)}′</b>
         </div>
       </div>
       <div className="stam-bar">
         <i style={{ width: `${Math.max(2, p.stamina * 100)}%`, background: staminaColor(p.stamina) }} />
       </div>
 
+      {p.played&&<details key={p.id} className="player-activity-detail">
+        <summary>活动区域与平均站位</summary>
+        <PlayerActivity player={p} s={s}/>
+      </details>}
+      <RoleFit player={p} active={p.onPitch} />
+      <PlayerEvidence player={p} />
       <h3 className="sec">
         综合评分
         <small>基于 {ATTR_KEYS.length} 项能力 · 按位置加权</small>
