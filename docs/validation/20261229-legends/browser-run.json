@@ -1,0 +1,32 @@
+{
+  "stage": "browser",
+  "tag": "20261229-legends",
+  "state": "passed",
+  "revision": {
+    "engine": "b6bd23893f026d465665ea9c39b47d560dd90934515cf70f5cbaa51c6425620a",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "d480402cd9d20e42ed684e9f683c037900ecbcdccee15c40b1985dc8e968d7fd"
+  },
+  "node": "v24.14.0",
+  "workers": 18,
+  "results": [
+    {
+      "command": "browser-check",
+      "args": [],
+      "ok": true,
+      "seconds": 30.29
+    },
+    {
+      "command": "role-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 3.61
+    },
+    {
+      "command": "roster-ui-check",
+      "args": [],
+      "ok": true,
+      "seconds": 7.73
+    }
+  ]
+}

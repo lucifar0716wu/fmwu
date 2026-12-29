@@ -6,8 +6,16 @@ import type {PlayerDef} from '../engine/types';
 export function PlayerEvidence({player}:{player:PlayerDef}) {
   const source=useGame(g=>g.source);
   const id=player.meta?.radarId;
-  const p=id&&source?.byId(id);
+  const p=(id&&source?.byId(id))||(id&&source?.legends?.byId(id));
   if(!p)return null;
+  if(p.source==='fc27-icon'||p.source==='fc27-hero'){
+    const card=p.stats?.ovr!=null?' · 基础卡总评 '+p.stats.ovr:'';
+    return <details className="player-evidence">
+      <summary>球员资料 <span>{p.source==='fc27-icon'?'FC27 传奇卡':'FC27 英雄卡'}</span></summary>
+      <p>{radarSourceLabel(p.source)}{card}。五维由 FC27 卡面六维换算，身体属性按位置和技术特点估算。</p>
+      <p>该球员属于独立的传奇/英雄联队，不占用五大联赛现役俱乐部名单。</p>
+    </details>;
+  }
   const review=source?.rosterReview?.teams[p.team];
   if(p.source==='league-estimate')return <details className="player-evidence">
     <summary>球员资料 <span>联赛补录 · 位置估算</span></summary>

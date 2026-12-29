@@ -1,6 +1,6 @@
 /** 2026/27 五大联赛 96 支球队：中文名、简称、配色和默认阵型。key 对应 radar.json 里的 team 字段。 */
 export type LeagueId = 'EPL' | 'LALIGA' | 'SERIEA' | 'BUNDESLIGA' | 'LIGUE1';
-export type TeamLeague = LeagueId | 'OTHER' | 'DEMO';
+export type TeamLeague = LeagueId | 'OTHER' | 'ICON' | 'DEMO';
 
 export interface TeamInfo {
   key: string;
@@ -26,6 +26,7 @@ export const LEAGUE_LABEL: Record<TeamLeague, string> = {
   BUNDESLIGA: '德甲',
   LIGUE1: '法甲',
   OTHER: '其他',
+  ICON: '传奇/英雄',
   DEMO: '演示',
 };
 

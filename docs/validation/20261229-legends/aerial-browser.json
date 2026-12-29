@@ -1,0 +1,116 @@
+{
+  "sample": {
+    "seed": 17231,
+    "goal": 344.4000000000098,
+    "scorer": "Maxence Lacroix",
+    "beforeEnd": 1.1000000000002501,
+    "runner": 21,
+    "marker": 4,
+    "keeper": 0,
+    "x": 7.67426789412275,
+    "y": 30.182605788111687,
+    "seconds": 0.6490169742898502,
+    "t": 343.30000000000956,
+    "z": 7.612589869172442
+  },
+  "portrait": {
+    "counts": [
+      23,
+      33,
+      33
+    ],
+    "caption": "05:44 · Lacroix · 切尔西",
+    "remaining": 1.1000000000002532,
+    "clock": "06:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "contact": {
+    "counts": [
+      0,
+      0,
+      0
+    ],
+    "caption": "05:44 · Lacroix · 切尔西",
+    "remaining": 0.05000000000024318,
+    "clock": "06:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "again": {
+    "counts": [
+      23,
+      33,
+      33
+    ],
+    "caption": "05:44 · Lacroix · 切尔西",
+    "remaining": 1.1000000000002532,
+    "clock": "06:04",
+    "fits": true,
+    "size": [
+      328,
+      214.78125
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "landscape": {
+    "counts": [
+      31,
+      32,
+      26
+    ],
+    "caption": "05:44 · Lacroix · 切尔西",
+    "remaining": 1.1000000000002532,
+    "clock": "06:04",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "overview": {
+    "counts": [
+      20,
+      29,
+      30
+    ],
+    "caption": "05:44 · Lacroix · 切尔西",
+    "remaining": 1.1000000000002532,
+    "clock": "06:04",
+    "fits": true,
+    "size": [
+      582,
+      287
+    ],
+    "viewport": [
+      844,
+      390
+    ]
+  },
+  "files": [
+    "docs\\validation\\20261229-legends\\aerial-portrait.png",
+    "docs\\validation\\20261229-legends\\aerial-landscape.png",
+    "docs\\validation\\20261229-legends\\aerial-overview.png"
+  ]
+}

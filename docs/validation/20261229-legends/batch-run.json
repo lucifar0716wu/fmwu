@@ -1,0 +1,163 @@
+{
+  "stage": "batch",
+  "tag": "20261229-legends",
+  "state": "passed",
+  "revision": {
+    "engine": "b6bd23893f026d465665ea9c39b47d560dd90934515cf70f5cbaa51c6425620a",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "d480402cd9d20e42ed684e9f683c037900ecbcdccee15c40b1985dc8e968d7fd"
+  },
+  "node": "v24.14.0",
+  "workers": 18,
+  "results": [
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "2026",
+        "docs\\validation\\20261229-legends\\demo-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 101.29
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\20261229-legends\\real-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 149.95
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "2026",
+        "docs\\validation\\20261229-legends\\ui-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 152.97
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "8675309",
+        "docs\\validation\\20261229-legends\\demo-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 103.98
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "8675309",
+        "docs\\validation\\20261229-legends\\real-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 150.43
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "8675309",
+        "docs\\validation\\20261229-legends\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 157.33
+    },
+    {
+      "command": "distribution-check",
+      "args": [
+        "docs\\validation\\20261229-legends\\distribution.json",
+        "docs\\validation\\20261229-legends\\demo-2026-500.json",
+        "docs\\validation\\20261229-legends\\real-2026-500.json",
+        "docs\\validation\\20261229-legends\\ui-2026-500.json",
+        "docs\\validation\\20261229-legends\\demo-8675309-500.json",
+        "docs\\validation\\20261229-legends\\real-8675309-500.json",
+        "docs\\validation\\20261229-legends\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 0.24
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\20261229-legends\\keeper-demo.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 27.11
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\20261229-legends\\coverage-demo.json"
+      ],
+      "ok": true,
+      "seconds": 25.56
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\20261229-legends\\keeper-real.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 33.53
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\20261229-legends\\coverage-real.json"
+      ],
+      "ok": true,
+      "seconds": 33.02
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\20261229-legends\\keeper-ui.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 35.9
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\20261229-legends\\coverage-ui.json"
+      ],
+      "ok": true,
+      "seconds": 35.68
+    }
+  ]
+}

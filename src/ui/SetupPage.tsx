@@ -42,6 +42,7 @@ function TeamPicker({ side }: { side: 0 | 1 }) {
   const tabs = useMemo<TeamLeague[]>(() => {
     const out: TeamLeague[] = [...LEAGUE_ORDER];
     if (infos.some((t) => t.league === 'OTHER')) out.push('OTHER');
+    if (infos.some((t) => t.league === 'ICON')) out.push('ICON');
     out.push('DEMO');
     return out;
   }, [infos]);

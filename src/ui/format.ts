@@ -33,6 +33,8 @@ export function radarSourceLabel(source: string): string {
     'attr+rating': '26/27 五维资料与评分',
     attr: '26/27 五维资料',
     fc27: 'FC27卡面',
+    'fc27-icon': 'FC27 传奇卡',
+    'fc27-hero': 'FC27 英雄卡',
     estimated: '位置估算',
     official: '官方',
     data_driven: '数据推导',

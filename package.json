@@ -107,7 +107,8 @@
     "wide-channel-study": "tsx scripts/wide-channel-study.ts",
     "six-yard-check": "tsx scripts/six-yard-check.ts",
     "match-extras-check": "tsx scripts/match-extras-check.ts",
-    "matchup-check": "tsx scripts/matchup-check.ts"
+    "matchup-check": "tsx scripts/matchup-check.ts",
+    "legends-check": "tsx scripts/legends-check.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

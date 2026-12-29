@@ -78,10 +78,14 @@ export interface RosterReview {
 
 export interface RadarBundle {
   source?: string;
+  season?: string;
+  built?: string;
+  label?: Record<string, string>;
   players: RadarProfile[];
   extras?: Record<string, Record<string,number>>;
   rosterReview?: RosterReview;
   leagueSupplement?: {season:string;built:string;players:RadarProfile[]};
+  legends?: {season:string;built:string;players:RadarProfile[]};
 }
 
 export interface RadarSource {
@@ -93,15 +97,23 @@ export interface RadarSource {
   teams(): string[];
   /** 数据源附带的额外数值（五维之外的，例如冲刺速度），原样透传 */
   extrasOf(id: string): Record<string, number> | undefined;
+  /** 独立的 FC27 传奇/英雄名单；与现役球员池隔离 */
+  readonly legends?: RadarSource;
 }
 
 export class MemoryRadarSource implements RadarSource {
   readonly name: string;
   private readonly list: RadarProfile[];
   private readonly index = new Map<string, RadarProfile>();
-  private readonly extras: Record<string, Record<string, number>>;
+  readonly extras: Record<string, Record<string, number>>;
 
-  constructor(list: RadarProfile[], name = 'memory', extras: Record<string, Record<string, number>> = {}, readonly rosterReview?: RosterReview) {
+  constructor(
+    list: RadarProfile[],
+    name = 'memory',
+    extras: Record<string, Record<string, number>> = {},
+    readonly rosterReview?: RosterReview,
+    readonly legends?: RadarSource,
+  ) {
     this.name = name;
     this.list = list;
     this.extras = extras;
@@ -152,13 +164,38 @@ export function sourceFromBundle(data:RadarBundle):MemoryRadarSource {
   return new MemoryRadarSource(list,data.source??'json',data.extras??{},data.rosterReview);
 }
 
-export async function loadRadarJson(url: string): Promise<RadarSource | null> {
+/** 载入独立的 FC27 传奇/英雄名单；与现役名单完全隔离，载入失败返回 null。 */
+export async function loadLegendsJson(url: string): Promise<RadarSource | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as RadarBundle;
+    if (!data || !Array.isArray(data.players) || !data.players.length) return null;
+    const players = data.players.filter((p) =>
+      p && p.id?.startsWith('fc27-legend:') && ['fc27-icon','fc27-hero'].includes(p.source) &&
+      p.name?.trim() && ['G','D','M','F'].includes(p.pos) &&
+      Array.isArray(p.axes) && p.axes.length === 5 &&
+      p.axes.every((a) => a && Number.isFinite(a.value) && a.value >= 0 && a.value <= 100),
+    );
+    if (!players.length) return null;
+    return new MemoryRadarSource(players, data.source ?? 'fc27-legends', data.extras ?? {});
+  } catch {
+    return null;
+  }
+}
+
+export async function loadRadarJson(url: string, legendsUrl?: string): Promise<RadarSource | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
     const data = (await res.json()) as RadarBundle;
     if (!data || !Array.isArray(data.players)) return null;
-    return sourceFromBundle(data);
+    const source = sourceFromBundle(data);
+    if (legendsUrl) {
+      const legends = await loadLegendsJson(legendsUrl);
+      return legends ? new MemoryRadarSource(source.all(), source.name, source.extras, source.rosterReview, legends) : source;
+    }
+    return source;
   } catch {
     return null;
   }

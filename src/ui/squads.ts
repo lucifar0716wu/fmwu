@@ -6,6 +6,7 @@ import { FORMATIONS } from '../engine/formations';
 import { defaultRoleFields, ROLE_GROUP_INFO, validRoleChoice } from '../engine/roles';
 import type { Duty, PlayerDef, Role, RoleGroupId, RoleSelection, Team, TacticRoleId } from '../engine/types';
 import { zoneCenter } from '../engine/zones';
+import { LEGEND_INFO, LEGEND_KEY } from '../data/legends';
 import { DEMO_KEY, REAL_TEAMS, type TeamInfo } from './teamCatalog';
 
 const FALLBACK_COLORS = ['#d6453d', '#2f6fd6', '#3fb950', '#d29922', '#8b5cf6', '#0ea5e9', '#f97316', '#14b8a6', '#e11d48'];
@@ -15,6 +16,7 @@ export function teamInfos(source: RadarSource | null): TeamInfo[] {
   if (!source) return [];
   const present = new Set(source.teams());
   const out = REAL_TEAMS.filter((t) => present.has(t.key));
+  if (source.legends?.all().length) out.push({ ...LEGEND_INFO });
   const known = new Set(REAL_TEAMS.map((t) => t.key));
   let i = 0;
   for (const name of source.teams()) {
@@ -47,7 +49,9 @@ export function buildTeams(source: RadarSource | null, homeKey: string, awayKey:
   const demo = demoTeams(new RNG((seed ^ 0x5bd1e995) >>> 0));
   const warnings: string[] = [];
   const mk = (key: string, fallback: Team): Team => {
-    const profiles = source && key !== DEMO_KEY ? source.byTeam(key) : [];
+    const profiles = source
+      ? (key === LEGEND_KEY ? (source.legends?.all() ?? []) : (key !== DEMO_KEY ? source.byTeam(key) : []))
+      : [];
     if (!source || !profiles.length) return fallback;
     const info = teamInfos(source).find((t) => t.key === key);
     if (!info) return fallback;

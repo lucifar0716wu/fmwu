@@ -434,7 +434,7 @@ export const useGame = create<GameState>()((set, get) => ({
   load: async () => {
     if (get().dataStatus !== 'idle') return;
     set({ dataStatus: 'loading' });
-    const source = await loadRadarJson('./data/radar.json');
+    const source = await loadRadarJson('./data/radar.json', './data/fc27-legends.json');
     const infos = teamInfos(source);
     const keys = infos.map((t) => t.key);
     const fallback = keys.length ? keys : [DEMO_KEY];
