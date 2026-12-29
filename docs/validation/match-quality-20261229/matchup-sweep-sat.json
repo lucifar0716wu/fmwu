@@ -1,0 +1,117 @@
+{
+  "n": 500,
+  "gains": [
+    1,
+    2,
+    2.5,
+    3
+  ],
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "gain1_seed2026": {
+    "strongerWin": 0.46,
+    "draw": 0.32,
+    "q4Win": 0.616,
+    "corr": 0.323,
+    "goals": 2.756,
+    "shots": 24.176,
+    "onTarget": 8.656,
+    "xg": 2.617,
+    "corners": 11.712,
+    "fouls": 18.8,
+    "offsides": 2.752
+  },
+  "gain1_seed8675309": {
+    "strongerWin": 0.458,
+    "draw": 0.322,
+    "q4Win": 0.672,
+    "corr": 0.374,
+    "goals": 2.878,
+    "shots": 24.946,
+    "onTarget": 9.012,
+    "xg": 2.732,
+    "corners": 11.948,
+    "fouls": 18.606,
+    "offsides": 2.93
+  },
+  "gain2_seed2026": {
+    "strongerWin": 0.522,
+    "draw": 0.286,
+    "q4Win": 0.736,
+    "corr": 0.348,
+    "goals": 2.618,
+    "shots": 23.948,
+    "onTarget": 8.466,
+    "xg": 2.542,
+    "corners": 11.79,
+    "fouls": 18.374,
+    "offsides": 2.55
+  },
+  "gain2_seed8675309": {
+    "strongerWin": 0.504,
+    "draw": 0.286,
+    "q4Win": 0.72,
+    "corr": 0.359,
+    "goals": 2.864,
+    "shots": 24.812,
+    "onTarget": 8.936,
+    "xg": 2.651,
+    "corners": 11.762,
+    "fouls": 18.782,
+    "offsides": 2.72
+  },
+  "gain2.5_seed2026": {
+    "strongerWin": 0.458,
+    "draw": 0.336,
+    "q4Win": 0.648,
+    "corr": 0.395,
+    "goals": 2.706,
+    "shots": 23.904,
+    "onTarget": 8.53,
+    "xg": 2.531,
+    "corners": 11.508,
+    "fouls": 18.364,
+    "offsides": 2.658
+  },
+  "gain2.5_seed8675309": {
+    "strongerWin": 0.51,
+    "draw": 0.278,
+    "q4Win": 0.728,
+    "corr": 0.431,
+    "goals": 2.978,
+    "shots": 25.282,
+    "onTarget": 9.066,
+    "xg": 2.726,
+    "corners": 12.034,
+    "fouls": 18.498,
+    "offsides": 2.702
+  },
+  "gain3_seed2026": {
+    "strongerWin": 0.492,
+    "draw": 0.282,
+    "q4Win": 0.688,
+    "corr": 0.404,
+    "goals": 2.79,
+    "shots": 24.276,
+    "onTarget": 8.738,
+    "xg": 2.608,
+    "corners": 11.4,
+    "fouls": 18.49,
+    "offsides": 2.64
+  },
+  "gain3_seed8675309": {
+    "strongerWin": 0.55,
+    "draw": 0.258,
+    "q4Win": 0.752,
+    "corr": 0.401,
+    "goals": 2.912,
+    "shots": 24.93,
+    "onTarget": 8.954,
+    "xg": 2.672,
+    "corners": 11.906,
+    "fouls": 18.604,
+    "offsides": 2.814
+  }
+}

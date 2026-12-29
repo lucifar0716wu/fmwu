@@ -48,6 +48,7 @@ export const DEFAULT_PARAMS: Params = {
   skillGain: 2.2,
   wideLoopK: 1,
   lineSliderGain: 1,
+  matchupGain: 2,
   cutInsideRate: 0.35,
   injuryRate: 0.012,
   injurySevereRate: 0.45,
@@ -100,7 +101,7 @@ export const DEFAULT_PARAMS: Params = {
   // 射门
   shootRange: 30,
   // 在机会选择中使用连续曲线，门槛表示中性情况下的起脚偏好。
-  shootThresh: 0.16,
+  shootThresh: 0.1665,
   shootPressBonus: 0.2,
   longShotRange: 30,
   longShotRate: 0.006,
@@ -143,7 +144,7 @@ export const DEFAULT_PARAMS: Params = {
   tackleClean: 0.75,
   tackleTry: 0.0082,
   tackleBox: 0.06,
-  foulRate: 0.211,
+  foulRate: 0.218,
   foulBehindBonus: 0.8,
   yellowRate: 0.133,
   secondYellowK: 0.1,

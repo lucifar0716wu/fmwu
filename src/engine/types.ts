@@ -576,6 +576,8 @@ export interface MatchState {
   p: Params;
   teams: [Team, Team];
   players: Player[];
+  /** 赛前首发 XI 平均能力（职责：强弱机会质量差，只算一次且不涉及比分） */
+  xiStrength: [number, number];
   /** 已进行的引擎秒数（含补时与中场休息） */
   t: number;
   /** 比赛时钟（秒）：上半场 0..2700+，下半场 2700..5400+ */
@@ -733,6 +735,8 @@ export interface Params {
   wideLoopK: number;
   /** 防线滑块对 push/drop 的放大系数 */
   lineSliderGain: number;
+  /** 对位能力差对称放大器（1=关闭；>1 放大强弱队机会质量差而保持均值） */
+  matchupGain: number;
   /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
   cutInsideRate: number;
   /** 每次犯规导致伤病的概率 */

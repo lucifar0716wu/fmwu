@@ -1,0 +1,233 @@
+{
+  "n": 400,
+  "cases": [
+    [
+      2,
+      0.17
+    ],
+    [
+      2,
+      0.18
+    ],
+    [
+      2,
+      0.19
+    ],
+    [
+      2.5,
+      0.18
+    ]
+  ],
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "g2_t0.17_demo_2026": {
+    "strongerWin": 0.545,
+    "draw": 0.268,
+    "q4Win": 0.6,
+    "corr": 0.172,
+    "goals": 3.055,
+    "shots": 26.453,
+    "onTarget": 9.595,
+    "xg": 2.842,
+    "corners": 11.127,
+    "fouls": 18.215,
+    "offsides": 2.223
+  },
+  "g2_t0.17_demo_8675309": {
+    "strongerWin": 0.465,
+    "draw": 0.31,
+    "q4Win": 0.56,
+    "corr": 0.167,
+    "goals": 3.107,
+    "shots": 26.707,
+    "onTarget": 9.623,
+    "xg": 2.848,
+    "corners": 11.03,
+    "fouls": 18.137,
+    "offsides": 2.357
+  },
+  "g2_t0.17_real_2026": {
+    "strongerWin": 0.495,
+    "draw": 0.29,
+    "q4Win": 0.7,
+    "corr": 0.392,
+    "goals": 2.605,
+    "shots": 22.538,
+    "onTarget": 7.987,
+    "xg": 2.425,
+    "corners": 11.012,
+    "fouls": 18.367,
+    "offsides": 2.715
+  },
+  "g2_t0.17_real_8675309": {
+    "strongerWin": 0.487,
+    "draw": 0.292,
+    "q4Win": 0.7,
+    "corr": 0.422,
+    "goals": 2.692,
+    "shots": 23.145,
+    "onTarget": 8.235,
+    "xg": 2.523,
+    "corners": 11.098,
+    "fouls": 18.438,
+    "offsides": 2.808
+  },
+  "g2_t0.18_demo_2026": {
+    "strongerWin": 0.525,
+    "draw": 0.27,
+    "q4Win": 0.61,
+    "corr": 0.17,
+    "goals": 2.893,
+    "shots": 25.395,
+    "onTarget": 9.238,
+    "xg": 2.728,
+    "corners": 11.037,
+    "fouls": 18.185,
+    "offsides": 2.333
+  },
+  "g2_t0.18_demo_8675309": {
+    "strongerWin": 0.43,
+    "draw": 0.338,
+    "q4Win": 0.51,
+    "corr": 0.125,
+    "goals": 3.123,
+    "shots": 25.867,
+    "onTarget": 9.64,
+    "xg": 2.771,
+    "corners": 10.94,
+    "fouls": 18.125,
+    "offsides": 2.33
+  },
+  "g2_t0.18_real_2026": {
+    "strongerWin": 0.48,
+    "draw": 0.343,
+    "q4Win": 0.7,
+    "corr": 0.439,
+    "goals": 2.425,
+    "shots": 21.525,
+    "onTarget": 7.525,
+    "xg": 2.291,
+    "corners": 10.973,
+    "fouls": 18.41,
+    "offsides": 2.683
+  },
+  "g2_t0.18_real_8675309": {
+    "strongerWin": 0.517,
+    "draw": 0.275,
+    "q4Win": 0.79,
+    "corr": 0.471,
+    "goals": 2.485,
+    "shots": 22.515,
+    "onTarget": 7.835,
+    "xg": 2.426,
+    "corners": 10.902,
+    "fouls": 18.782,
+    "offsides": 2.64
+  },
+  "g2_t0.19_demo_2026": {
+    "strongerWin": 0.502,
+    "draw": 0.333,
+    "q4Win": 0.56,
+    "corr": 0.157,
+    "goals": 2.95,
+    "shots": 24.188,
+    "onTarget": 8.877,
+    "xg": 2.615,
+    "corners": 10.658,
+    "fouls": 18.358,
+    "offsides": 2.243
+  },
+  "g2_t0.19_demo_8675309": {
+    "strongerWin": 0.445,
+    "draw": 0.35,
+    "q4Win": 0.58,
+    "corr": 0.188,
+    "goals": 2.857,
+    "shots": 24.285,
+    "onTarget": 8.945,
+    "xg": 2.623,
+    "corners": 10.338,
+    "fouls": 18.285,
+    "offsides": 2.34
+  },
+  "g2_t0.19_real_2026": {
+    "strongerWin": 0.463,
+    "draw": 0.328,
+    "q4Win": 0.71,
+    "corr": 0.419,
+    "goals": 2.455,
+    "shots": 20.825,
+    "onTarget": 7.332,
+    "xg": 2.259,
+    "corners": 10.563,
+    "fouls": 18.575,
+    "offsides": 2.683
+  },
+  "g2_t0.19_real_8675309": {
+    "strongerWin": 0.482,
+    "draw": 0.287,
+    "q4Win": 0.76,
+    "corr": 0.463,
+    "goals": 2.465,
+    "shots": 21.442,
+    "onTarget": 7.52,
+    "xg": 2.332,
+    "corners": 10.77,
+    "fouls": 18.992,
+    "offsides": 2.74
+  },
+  "g2.5_t0.18_demo_2026": {
+    "strongerWin": 0.505,
+    "draw": 0.313,
+    "q4Win": 0.62,
+    "corr": 0.129,
+    "goals": 3.033,
+    "shots": 24.843,
+    "onTarget": 9.148,
+    "xg": 2.662,
+    "corners": 10.703,
+    "fouls": 17.89,
+    "offsides": 2.107
+  },
+  "g2.5_t0.18_demo_8675309": {
+    "strongerWin": 0.515,
+    "draw": 0.315,
+    "q4Win": 0.64,
+    "corr": 0.202,
+    "goals": 2.92,
+    "shots": 24.81,
+    "onTarget": 9.123,
+    "xg": 2.662,
+    "corners": 10.675,
+    "fouls": 17.95,
+    "offsides": 2.132
+  },
+  "g2.5_t0.18_real_2026": {
+    "strongerWin": 0.477,
+    "draw": 0.315,
+    "q4Win": 0.71,
+    "corr": 0.472,
+    "goals": 2.545,
+    "shots": 21.878,
+    "onTarget": 7.692,
+    "xg": 2.379,
+    "corners": 10.928,
+    "fouls": 18.335,
+    "offsides": 2.553
+  },
+  "g2.5_t0.18_real_8675309": {
+    "strongerWin": 0.525,
+    "draw": 0.307,
+    "q4Win": 0.77,
+    "corr": 0.358,
+    "goals": 2.553,
+    "shots": 22.198,
+    "onTarget": 7.918,
+    "xg": 2.406,
+    "corners": 11.15,
+    "fouls": 18.6,
+    "offsides": 2.55
+  }
+}

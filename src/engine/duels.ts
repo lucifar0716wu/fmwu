@@ -1,4 +1,4 @@
-import { clamp, dist, inBox, ownX } from './geom';
+import { clamp, dist, inBox, matchupEdge, ownX } from './geom';
 import { makeLoose, takeBall } from './ball';
 import { DBG } from './debug';
 import { foul } from './resolve';
@@ -52,6 +52,7 @@ export function updateDuels(s: MatchState): void {
       0.12 * o.roleMods.defend +
       0.05 * o.roleMods.press +
       (p.tackleSkill * p.skillGain * (o.attr.defending - c.attr.dribbling)) / 20 +
+      matchupEdge(s, o.side, (o.attr.defending - c.attr.dribbling) / 2) * 0.03 +
       talkDuel + (hard ? 0.04 : 0) +
       0.012 * (o.attr.anticipation - 10) +
       (goalSide ? p.tackleFront : behind ? -p.tackleBehind : 0) +

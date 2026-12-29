@@ -1,0 +1,36 @@
+{
+  "n": 500,
+  "gains": [
+    1.8
+  ],
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "gain1.8_seed2026": {
+    "strongerWin": 0.496,
+    "draw": 0.316,
+    "q4Win": 0.688,
+    "corr": 0.329,
+    "goals": 2.652,
+    "shots": 24.43,
+    "onTarget": 8.706,
+    "xg": 2.62,
+    "corners": 11.722,
+    "fouls": 18.7,
+    "offsides": 2.682
+  },
+  "gain1.8_seed8675309": {
+    "strongerWin": 0.54,
+    "draw": 0.278,
+    "q4Win": 0.648,
+    "corr": 0.317,
+    "goals": 2.774,
+    "shots": 24.784,
+    "onTarget": 8.732,
+    "xg": 2.649,
+    "corners": 11.856,
+    "fouls": 18.568,
+    "offsides": 2.58
+  }
+}

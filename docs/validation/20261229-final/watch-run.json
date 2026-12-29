@@ -1,0 +1,28 @@
+{
+  "stage": "watch",
+  "tag": "20261229-final",
+  "state": "passed",
+  "revision": {
+    "engine": "4862e8feac04a01af441cd11a80705d4f5a86648012229be06557f75c1c10846",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "3e3c869c19b206dc775f9a2073b3c896fd8a8c8e1b86f80490b11e63fc987b6d"
+  },
+  "node": "v24.14.0",
+  "workers": 18,
+  "results": [
+    {
+      "command": "watch-store-check",
+      "args": [
+        "docs\\validation\\20261229-final\\playback.json"
+      ],
+      "ok": true,
+      "seconds": 63.33
+    },
+    {
+      "command": "watch-injury-check",
+      "args": [],
+      "ok": true,
+      "seconds": 1.07
+    }
+  ]
+}

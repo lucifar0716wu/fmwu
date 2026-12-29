@@ -1,7 +1,7 @@
 import { startTransition, observeTransition } from './transitions';
 import { CENTER_X, CENTER_Y, PEN_SPOT, PITCH_L, PITCH_W, SIX_DEPTH, SIX_HALF_W, TICK } from './consts';
 import { emit, nm } from './events';
-import { attackX, clamp, dist, inBox, opp, outOfPlay, ownX, toLocal, toWorld } from './geom';
+import { attackX, clamp, dist, inBox, matchupEdge, opp, outOfPlay, ownX, toLocal, toWorld } from './geom';
 import { onArrive } from './resolve';
 import { DBG } from './debug';
 import { tacMods } from './tactics';
@@ -90,7 +90,8 @@ export function takeBall(s: MatchState, pid: number, think = true): void {
     }
   }
   const pressure = clamp(1 - closest / 5, 0, 1);
-  const control = clamp(1.06 - (pl.attr.firstTouch - 10) * 0.024 * p.skillGain, 0.75, 1.28);
+  const control = clamp(1.06 - (pl.attr.firstTouch - 10) * 0.024 * p.skillGain
+    - matchupEdge(s, pl.side, pl.attr.firstTouch - 10) * 0.03, 0.75, 1.28);
   if (think && pl.role !== 'GK') s.decideAt = s.t + th * (1 - 0.45 * pressure) * control;
   const carry = pl.role === 'GK' ? 0 : 3.75 * (1 - pressure) + (s.counterUntil[pl.side] > s.t ? 1.8 : 0);
   pl.tx = clamp(pl.x + s.dir[pl.side] * carry, 0.6, PITCH_L - 0.6);
@@ -667,7 +668,8 @@ function midFlightIntercept(s: MatchState, f: Flight, prog: number): void {
         DBG.laneCutRolls++;
         if (
           s.rng.chance(
-            s.p.laneCutBase + 0.02 * s.p.skillGain * (o.attr.defending - 10) + 0.012 * s.p.skillGain * (o.attr.anticipation - 10),
+            s.p.laneCutBase + 0.02 * s.p.skillGain * (o.attr.defending - 10) + 0.012 * s.p.skillGain * (o.attr.anticipation - 10)
+              + matchupEdge(s, o.side, (o.attr.defending + o.attr.anticipation) / 2 - 10) * 0.018,
           )
         ) {
           DBG.laneCuts++;

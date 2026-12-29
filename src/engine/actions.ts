@@ -1,6 +1,6 @@
 import { CENTER_Y, HALF_SEC, PITCH_L, PITCH_W } from './consts';
 import { emit, nm } from './events';
-import { attackX, clamp, dist, nearestOpp, segDist, toLocal, toWorld } from './geom';
+import { attackX, clamp, dist, matchupEdge, nearestOpp, opp, segDist, toLocal, toWorld } from './geom';
 import { clearBall, kickBall, setIntent } from './ball';
 import { isLinkedRunner, isOverlap } from './combination';
 import { DBG } from './debug';
@@ -33,6 +33,7 @@ export function passProb(s: MatchState, c: Player, m: Player, d: number, nd: num
   let pp = p.passBase - p.passDistSlope * d;
   pp += (p.passSkill * (c.attr.passing - 10)) / 10 + (p.recvSkill * (m.attr.passing - 10)) / 10;
   pp += ((p.skillGain ?? 1) - 1) * (0.014 * (c.attr.passing - 10) + 0.008 * (m.attr.firstTouch - 10));
+  pp += matchupEdge(s, c.side, (c.attr.passing + m.attr.firstTouch) / 2 - 10) * 0.02;
   if (nd < 2.5) pp -= p.passPressClose;
   else if (nd < 6) pp -= p.passPressNear;
   let tight = 0;

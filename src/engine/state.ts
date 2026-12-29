@@ -1,3 +1,4 @@
+import { currentAbility } from './roleFit';
 import { CENTER_X, CENTER_Y, HALF_SEC } from './consts';
 import { ROLE_IDX } from './formations';
 import { DEFAULT_PARAMS } from './params';
@@ -181,6 +182,11 @@ export function createMatch(
       lastTouchPlayer: -1,
     },
     restart: null,
+    // 赛前 XI 平均能力：只用于对称对位机会质量差放大，不读比分、不随换人改变。
+    xiStrength: ([0, 1] as Side[]).map(side => {
+      const xi = players.filter(p => p.side === side && p.onPitch);
+      return xi.reduce((sum, p) => sum + currentAbility(p), 0) / Math.max(1, xi.length);
+    }) as [number, number],
     stats: [newTeamStats(), newTeamStats()],
     possTicks: [0, 0],
     chains: [0, 0],

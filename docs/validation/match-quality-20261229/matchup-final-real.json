@@ -1,0 +1,63 @@
+{
+  "n": 500,
+  "gains": [
+    1,
+    2
+  ],
+  "seeds": [
+    2026,
+    8675309
+  ],
+  "gain1_seed2026": {
+    "strongerWin": 0.458,
+    "draw": 0.304,
+    "q4Win": 0.632,
+    "corr": 0.328,
+    "goals": 2.668,
+    "shots": 23.226,
+    "onTarget": 8.316,
+    "xg": 2.544,
+    "corners": 11.264,
+    "fouls": 18.666,
+    "offsides": 2.696
+  },
+  "gain1_seed8675309": {
+    "strongerWin": 0.498,
+    "draw": 0.3,
+    "q4Win": 0.688,
+    "corr": 0.347,
+    "goals": 2.722,
+    "shots": 23.692,
+    "onTarget": 8.602,
+    "xg": 2.588,
+    "corners": 11.712,
+    "fouls": 18.642,
+    "offsides": 2.944
+  },
+  "gain2_seed2026": {
+    "strongerWin": 0.478,
+    "draw": 0.284,
+    "q4Win": 0.68,
+    "corr": 0.403,
+    "goals": 2.556,
+    "shots": 22.87,
+    "onTarget": 8.096,
+    "xg": 2.441,
+    "corners": 11.252,
+    "fouls": 18.65,
+    "offsides": 2.768
+  },
+  "gain2_seed8675309": {
+    "strongerWin": 0.496,
+    "draw": 0.316,
+    "q4Win": 0.744,
+    "corr": 0.391,
+    "goals": 2.714,
+    "shots": 23.732,
+    "onTarget": 8.53,
+    "xg": 2.56,
+    "corners": 11.32,
+    "fouls": 18.824,
+    "offsides": 2.726
+  }
+}

@@ -1,7 +1,7 @@
 import { observeTransition } from './transitions';
 import { CENTER_Y, GOAL_HALF, PITCH_L, PITCH_W } from './consts';
 import { emit, nm } from './events';
-import { attackX, clamp, dist, inBox, nearestOpp, opp, outOfPlay, segDist } from './geom';
+import { attackX, clamp, dist, inBox, matchupEdge, nearestOpp, opp, outOfPlay, segDist } from './geom';
 import { ballOut, clearBall, contestSweep, intercept, kickBall, makeLoose, setIntent, setRestart, takeBall } from './ball';
 import { coordinateLayoff } from './combination';
 import { DBG } from './debug';
@@ -427,7 +427,8 @@ export function shoot(s: MatchState, sh: Player, kind: ShotKind): void {
   const quality = (sh.attr.finishing - 10) * p.xgFinishing * sg / 10 +
     (sh.attr.composure - 10) * (0.004 + 0.005 * pressure) * sg +
     (kind === 'freekick' && sh.traits?.includes('setPiece') ? 0.08 : 0);
-  const ability = 1 + quality - (gk ? (gk.attr.keeping - 10) * 0.009 * sg : 0);
+  const matchQuality = matchupEdge(s, side, (sh.attr.finishing + sh.attr.composure) / 2 - 10) * 0.012;
+  const ability = 1 + quality + matchQuality - (gk ? (gk.attr.keeping - 10) * 0.009 * sg : 0);
   const pOn = kind === 'penalty' ? .95 : clamp(neutralOn + quality*.18, .12, .9);
   const conversion = kind === 'penalty' ? 1 : p.conversionK * (side === 0 ? 1 + p.homeAdv : 1);
   const beatKeeper = window ? clamp(openXg * ability * conversion / pOn, 0.01, 0.97) : 1;

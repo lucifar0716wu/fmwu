@@ -69,6 +69,7 @@ try{
     await run('pass-counter-audit');
     await run('six-yard-check');
     await run('match-extras-check');
+    await run('matchup-check');
     for(const [name,n] of [['ratings-check',40],['shooting-check',100],['tactics-check',20]] as const)await run(name,[n]);
   }
   if(include('batch')){

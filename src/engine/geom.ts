@@ -7,6 +7,16 @@ export const pdist = (a: { x: number; y: number }, b: { x: number; y: number }):
   Math.hypot(a.x - b.x, a.y - b.y);
 export const opp = (side: Side): Side => (side === 0 ? 1 : 0);
 
+/** 对称对位能力差：本方赛前 XI 能力 − 对手 XI 能力，按 matchupGain 放大。
+ *  两队差值互为相反数，因此全局均值不变而强弱队机会质量分化；不读取比分。 */
+export function matchupEdge(s: { xiStrength: [number, number]; p: { matchupGain?: number } }, side: Side, attrDelta = 0): number {
+  const gain = (s.p.matchupGain ?? 1) - 1;
+  if (gain <= 0) return 0;
+  // 对称饱和：强队增益与弱队损失严格反对称，均值保持不动；
+  // 避免极大实力差下强队无限放大，同时让低水平队不过度崩盘抬高对手进球均值。
+  return Math.tanh(((s.xiStrength[side] - s.xiStrength[opp(side)] + attrDelta) * gain) / 6) * 6;
+}
+
 /** 点 (px,py) 到线段 (ax,ay)-(bx,by) 的距离，以及投影参数 t∈[0,1] */
 export function segDist(
   px: number,
