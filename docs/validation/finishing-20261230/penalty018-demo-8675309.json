@@ -1,0 +1,96 @@
+{
+  "variant": "penalty018",
+  "mode": "demo",
+  "seed": 8675309,
+  "pairs": 100,
+  "diffs": {
+    "goals": {
+      "delta": 0.2,
+      "ci": [
+        -0.2414,
+        0.6414
+      ],
+      "signal": false
+    },
+    "shots": {
+      "delta": 0.65,
+      "ci": [
+        -0.9639,
+        2.2639
+      ],
+      "signal": false
+    },
+    "onTarget": {
+      "delta": 0.55,
+      "ci": [
+        -0.3223,
+        1.4223
+      ],
+      "signal": false
+    },
+    "xg": {
+      "delta": 0.0912,
+      "ci": [
+        -0.1125,
+        0.295
+      ],
+      "signal": false
+    },
+    "corners": {
+      "delta": 0.39,
+      "ci": [
+        -0.5238,
+        1.3038
+      ],
+      "signal": false
+    },
+    "fouls": {
+      "delta": 1.03,
+      "ci": [
+        -0.2129,
+        2.2729
+      ],
+      "signal": false
+    },
+    "offsides": {
+      "delta": -0.18,
+      "ci": [
+        -0.5898,
+        0.2298
+      ],
+      "signal": false
+    },
+    "cutbacks": {
+      "delta": 0.52,
+      "ci": [
+        -1.8748,
+        2.9148
+      ],
+      "signal": false
+    },
+    "closeShots": {
+      "delta": 0.52,
+      "ci": [
+        -0.5497,
+        1.5897
+      ],
+      "signal": false
+    },
+    "closeXg": {
+      "delta": 0.0392,
+      "ci": [
+        -0.1169,
+        0.1954
+      ],
+      "signal": false
+    },
+    "closeGoals": {
+      "delta": 0.11,
+      "ci": [
+        -0.2299,
+        0.4499
+      ],
+      "signal": false
+    }
+  }
+}

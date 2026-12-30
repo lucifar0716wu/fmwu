@@ -85,6 +85,11 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
   let best: PassChoice | null = null;
   const dGoalCarrier = dist(c.x, c.y, gx, CENTER_Y);
   const effMinD = dGoalCarrier < 12 ? Math.min(minD, p.closePassMinDist) : minD;
+  // 持球人自身有清晰射门窗口时，实验开关可惩罚横向/回传（默认关闭）
+  const carrierClearShot =
+    p.openShotLateralPenalty > 0 && c.role !== 'GK' &&
+    dGoalCarrier < 16 && crowdInSight(s, c, gx) === 0 &&
+    shotXg(s, side, c.x, c.y, 0.15) >= 0.14;
   for (const m of s.players) {
     if (m.side !== side || !m.onPitch || m.id === c.id) continue;
     const d = dist(c.x, c.y, m.x, m.y);
@@ -160,6 +165,7 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
     }
     if (m.intentKind==='far' && cross && !off) val+=.08*visionK;
     if (off) val *= 0.96;
+    if (carrierClearShot && mu <= cu + 2) val -= p.openShotLateralPenalty;
     if (m.role === 'GK') val -= 0.18;
     if (m.id === s.lastPassFrom && s.t - s.lastPassT < 4) val -= 0.09;
     const score = prob * val + rng.range(-0.055, 0.055);

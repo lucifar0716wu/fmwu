@@ -51,6 +51,7 @@ export const DEFAULT_PARAMS: Params = {
   matchupGain: 2,
   closeSquareK: 0.68,
   cutbackBoost: 0.39,
+  openShotLateralPenalty: 0,
   cutInsideRate: 0.35,
   injuryRate: 0.012,
   injurySevereRate: 0.45,

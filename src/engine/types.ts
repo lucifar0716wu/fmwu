@@ -741,6 +741,8 @@ export interface Params {
   closeSquareK: number;
   /** 2026-12-30 实验开关：bestPass 倒三角加分（0.39=基线，实验已撤回，勿改默认） */
   cutbackBoost: number;
+  /** 2026-12-30 实验开关：持球人处于清晰射门窗口时对横向/回传的惩罚（0=关闭） */
+  openShotLateralPenalty: number;
   /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
   cutInsideRate: number;
   /** 每次犯规导致伤病的概率 */
