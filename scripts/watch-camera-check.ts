@@ -19,6 +19,6 @@ assert.equal(watchQualifies('goals', ev('goal', 6, 0.4)), true);
 // 回放筛选：拒绝普通传球/横传，允许近门射门与关键事件
 const store = readFileSync('src/game/store.ts', 'utf8');
 assert.ok(store.includes('function replayWorthy'), 'store must filter replay-worthy events');
-assert.ok(store.includes('if (!replayWorthy(s, e)) return null;'), 'captureEventReplay must call replayWorthy');
+assert.ok(store.includes('if (!force && !replayWorthy(s, e)) return null;'), 'captureEventReplay must call replayWorthy (unless a selected shot outcome is being closed)');
 assert.ok(!store.includes('watchQualifies(highlightMode,e)'), 'low-value event replay path removed');
 console.log('watch-camera-check: 近门射门优先、低价值横传/远射慢镜过滤通过');

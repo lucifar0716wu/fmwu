@@ -7,6 +7,7 @@ const outDir = 'public/data/portrait-atlas';
 mkdirSync(outDir, { recursive: true });
 const leg = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { items: Array<{ id: string; file: string }> };
 const act = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { items: Array<{ id: string; file: string }> };
+const sofa = JSON.parse(readFileSync('public/data/portraits/sofascore/manifest.json', 'utf8')) as { items: Array<{ id: string; file: string }> };
 const market = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
   entries: Array<{ id: string; portrait?: string }>;
 };
@@ -23,6 +24,8 @@ const items = [
     const radarIds = [...tmIdByRadarId.entries()].filter(([, tmId]) => `tm:${tmId}` === i.id).map(([rid]) => rid);
     return { id: i.id, path, alias: radarIds };
   }),
+  // 缺 Transfermarkt 头像的现役球员用 Sofascore 官方头像补齐；id 直接按雷达 ID 索引。
+  ...sofa.items.map((i) => ({ id: i.id, path: join('public/data/portraits/sofascore', i.file) })),
 ];
 const CELL = 160, COLS = 12, ROWS = 12, PER_SHEET = COLS * ROWS;
 const map: Record<string, [number, number]> = {};

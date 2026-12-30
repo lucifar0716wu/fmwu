@@ -39,7 +39,7 @@ try {
   await waitFor('!!document.querySelector(".setup-foot .primary:not(:disabled)")', 'setup');
   await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('8队联赛')).click()`);
   await waitFor('document.body.innerText.includes("8 队联赛 · 本地数据库")', 'league8 page');
-  await waitFor('document.querySelectorAll(".league8-team").length===8', '8 teams');
+  await waitFor('document.querySelectorAll(".league8-login select option").length>1', 'accounts loaded');
   const click = async (expr) => evaluate(`(()=>{const b=${expr}; if(!b)return false; b.click(); return true;})()`);
   await evaluate(`(()=>{const s=document.querySelector('.league8-login select'); const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set; setter.call(s,'A1'); s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await waitFor(`document.querySelector('.league8-login select')?.value==='A1'`, 'account selected');
@@ -49,13 +49,22 @@ try {
   await waitFor('document.body.innerText.includes("当前：") || document.body.innerText.includes("账号或口令错误")', 'logged in');
   const loginMsg = await evaluate(`document.querySelector('.note.warn-note,.note')?.textContent.trim()`);
   if (loginMsg && loginMsg.includes('错误')) throw Error('login msg: ' + loginMsg);
-  // 左侧已选球员名可点开属性详情
+  // 顶部按钮打开 8 队名单子画面
+  await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='8 支球队')`);
+  await waitFor('document.querySelectorAll(".league8-team").length===8', 'teams modal');
+  await evaluate(`[...document.querySelectorAll('.league8-teams-card button')].find(b=>b.textContent.trim()==='关闭')?.click()`);
+  await waitFor('!document.querySelector(".league8-teams-card")', 'teams modal closed');
+  // 我的阵容子画面：已选球员名可点开属性详情
+  await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='我的阵容')`);
+  await waitFor('!!document.querySelector(".league8-roster-card")', 'roster modal');
   await evaluate(`document.querySelector('.league8-picked-btn')?.click()`);
   await waitFor('!!document.querySelector(".modal .sheet")', 'player detail');
   const detailText = await evaluate(`document.querySelector('.modal .sheet')?.innerText || ''`);
   if (!detailText.includes('最佳位置')) throw Error('player detail missing best position');
   await evaluate(`document.querySelector('.sheet-x')?.click()`);
   await waitFor('!document.querySelector(".modal .sheet")', 'detail closed');
+  await evaluate(`[...document.querySelectorAll('.league8-roster-card button')].find(b=>b.textContent.trim()==='关闭')?.click()`);
+  await waitFor('!document.querySelector(".league8-roster-card")', 'roster modal closed');
   // 改队名
   await evaluate(`(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; const i=document.querySelector('.league8-card input[type=text], .league8-card input:not([type])'); setter.call(i,'测试星辰'); i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='保存队名')`);
@@ -155,7 +164,10 @@ try {
   await cdp('Page.navigate', { url: origin });
   await waitFor('!!document.querySelector(".setup-foot .primary:not(:disabled)")', 'reload setup');
   await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('8队联赛')).click()`);
-  await waitFor('document.querySelectorAll(".league8-team").length===8', 'reload');
+  await waitFor('document.body.innerText.includes("当前：")', 'login restored after reload');
+  if (await evaluate(`!!document.querySelector('.league8-login')`)) throw Error('should not show login form after reload');
+  await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='8 支球队')`);
+  await waitFor('document.querySelectorAll(".league8-team").length===8', 'reload teams');
   const persisted = await evaluate(`document.body.innerText.includes('测试星辰')`);
   if (!persisted) throw Error('rename not persisted');
   console.log('league8-ui-check: 登录/改队名/选人', first, '刷新持久化通过，控制台错误', errors.length);

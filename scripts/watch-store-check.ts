@@ -124,6 +124,13 @@ function play(seed:number,mode:WatchMode,manage=false) {
       if(mode==='goals'||mode==='full')assert.equal(event.type,'goal');
       if(event.type==='goal')goalReplays++;
       const poses=clip.frames;
+      if(event.type==='goal'){
+        const shot=s.events.slice(0,clip.id).reverse().find(q=>q.type==='shot'&&q.side===event.side&&q.player===event.player);
+        if(shot){
+          assert.ok(poses[0].t<=shot.t-0.2,'进球回放缺少起脚前情 '+seed+' '+mode+' '+clip.id);
+          assert.ok(poses.at(-1)!.t>=shot.t-1e-6,'进球回放缺少射门 '+seed+' '+mode+' '+clip.id);
+        }
+      }
       for(const frame of poses){
         const cue=frame.aerial;
         if(!cue)continue;

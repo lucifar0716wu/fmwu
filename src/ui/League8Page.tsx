@@ -49,6 +49,26 @@ type DbState = {
   }>;
 };
 
+const LEAGUE8_SESSION_KEY = 'fm-league8-session';
+type SavedLeague8Session = { token: string; accountId: string };
+function readLeague8Session(): SavedLeague8Session | null {
+  try {
+    const raw = sessionStorage.getItem(LEAGUE8_SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Partial<SavedLeague8Session>;
+    if (!s.token || !s.accountId) return null;
+    return { token: s.token, accountId: s.accountId };
+  } catch {
+    return null;
+  }
+}
+function saveLeague8Session(token: string, accountId: string): void {
+  try { sessionStorage.setItem(LEAGUE8_SESSION_KEY, JSON.stringify({ token, accountId })); } catch { /* 隐私模式等 */ }
+}
+function clearLeague8Session(): void {
+  try { sessionStorage.removeItem(LEAGUE8_SESSION_KEY); } catch { /* 隐私模式等 */ }
+}
+
 type RoomState = {
   code: string;
   status: 'waiting' | 'playing';
@@ -147,9 +167,12 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const startTestMatch = useGame((g) => g.startTestMatch);
   const startRoomMatch = useGame((g) => g.startRoomMatch);
   const [state, setState] = useState<DbState | null>(null);
-  const [token, setToken] = useState('');
+  const [savedSession] = useState(readLeague8Session);
+  const [token, setToken] = useState(savedSession?.token ?? '');
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem('fm-league8-admin') || '');
-  const [accountId, setAccountId] = useState('');
+  const [adminOpen, setAdminOpen] = useState(() => !localStorage.getItem('fm-league8-admin'));
+  const [accountId, setAccountId] = useState(savedSession?.accountId ?? '');
+  const [modal, setModal] = useState<'roster' | 'teams' | 'settings' | null>(null);
   const [pass, setPass] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
@@ -170,6 +193,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [roomMsg, setRoomMsg] = useState('');
   const [roomErr, setRoomErr] = useState('');
   const startedRoomRef = useRef('');
+  const lastTeamRef = useRef<string | null>(null);
 
   const headers = (): Record<string, string> => ({
     'Content-Type': 'application/json',
@@ -190,6 +214,28 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   };
   useEffect(() => { void refresh(); }, []);
   useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const ses = await api('/api/session');
+        if (cancelled) return;
+        if (ses.accountId) setAccountId(String(ses.accountId));
+      } catch (e) {
+        if (cancelled) return;
+        const m = (e as Error).message;
+        // 网络断开时保留已保存的登录；明确 401/会话过期才回登录页。
+        if (/未登录|过期|管理员令牌|HTTP 401/.test(m)) {
+          setToken('');
+          setAccountId('');
+          clearLeague8Session();
+          setMsg('登录已过期，请重新登录');
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
     fetch('./data/draft-groups.json')
       .then((r) => (r.ok ? r.json() : null))
       .then((g) => { if (g) setGroups(g as DraftGroupsData); })
@@ -197,6 +243,12 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   }, []);
 
   const myTeam = useMemo(() => state?.teams.find((t) => t.ownerAccountId === accountId) ?? null, [state, accountId]);
+  useEffect(() => {
+    if (!myTeam || lastTeamRef.current === myTeam.id) return;
+    lastTeamRef.current = myTeam.id;
+    setNewName(myTeam.name);
+    setNewShort(myTeam.short);
+  }, [myTeam]);
   const players = useMemo(() => {
     if (!source) return [];
     return [...source.all(), ...(source.legends?.all() ?? [])];
@@ -265,12 +317,23 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     setErr(''); setMsg('');
     try {
       const r = await api('/api/login', { accountId, passcode: pass }, true);
-      setToken(String(r.token || ''));
+      const nextToken = String(r.token || '');
+      const nextAccount = String(r.accountId || accountId);
+      setToken(nextToken);
+      setAccountId(nextAccount);
+      saveLeague8Session(nextToken, nextAccount);
       setPass('');
       const t = (r.state as DbState).teams.find((x) => x.ownerAccountId === r.accountId);
       setNewName(t?.name ?? ''); setNewShort(t?.short ?? '');
       setMsg(r.mustChange ? '登录成功，请先修改自己的口令' : '登录成功');
     } catch (e) { setErr((e as Error).message); }
+  };
+  const doLogout = async () => {
+    try { await api('/api/logout', {}); } catch { /* 会话已过期时忽略 */ }
+    setToken('');
+    setAccountId('');
+    clearLeague8Session();
+    setMsg('已退出');
   };
   const act = async (fn: () => Promise<unknown>, okMsg: string) => {
     setErr(''); setMsg('');
@@ -406,26 +469,34 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="app setup">
-      <header className="setup-head">
-        <div className="setup-head-row">
-          <h1>8 队联赛 · 本地数据库</h1>
-          <button className="btn ghost" onClick={onBack}>返回比赛日</button>
+    <div className="app setup league8-app">
+      <header className="league8-topbar">
+        <div className="league8-brand">
+          <span className="league8-mark">8</span>
+          <div>
+            <h1>8 队联赛 · 本地数据库</h1>
+            <p className={online ? 'league8-online' : 'league8-offline'}>{online ? 'SQLite 在线' : '离线缓存'}</p>
+          </div>
         </div>
-        <p>
-          {online ? '已连接本地 SQLite 服务，8 人各自登录后可改口令、改队名、在各自球员池内选人、设置阵型与战术。' : '本地服务未启动，请运行 npx tsx scripts/league8-server.ts；当前只能查看缓存。'}
-        </p>
-        <div className="league8-actions">
-          <label className="league8-inline">管理员令牌
-            <input type="password" value={adminToken} onChange={(e) => { setAdminToken(e.target.value); localStorage.setItem('fm-league8-admin', e.target.value); }} placeholder="公网访问时必填" />
-          </label>
+        <div className="league8-top-actions">
+          {token && myTeam && <span className="league8-user">当前：<b>{accountId}</b> · {myTeam.name}</span>}
+          {token && myTeam && <button className="btn ghost" onClick={() => setModal('roster')}>我的阵容</button>}
+          {token && myTeam && <button className="btn ghost" onClick={() => setModal('teams')}>8 支球队</button>}
+          {token && <button className="btn ghost" onClick={() => setModal('settings')}>设置</button>}
           <button className="btn ghost" onClick={() => void refresh()}>刷新</button>
+          <button className="btn ghost" onClick={onBack}>返回</button>
         </div>
       </header>
 
-      <div className="league8-grid">
-        <section className="league8-card">
-          <h2>账号登录</h2>
+      <div className={`league8-grid ${token ? (modal ? 'with-modal' : 'signed-in') : 'login-only'}`}>
+        {(!token || modal === 'roster') && (
+          <>
+            {token && <div className="league8-modal-backdrop" onClick={() => setModal(null)} />}
+            <section className={`league8-card ${token ? 'league8-modal-card league8-roster-card' : 'league8-login-card'}`}>
+              <div className="league8-modal-head">
+                <h2>{token ? '我的阵容' : '账号登录'}</h2>
+                {token && <button className="btn ghost" onClick={() => setModal(null)}>关闭</button>}
+              </div>
           {token ? (
             <div>
               <p>当前：<b>{accountId}</b> · <b>{myTeam?.name}</b>（{myTeam?.short}）</p>
@@ -442,7 +513,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 </div>
               ) : <p className="note">尚未选人</p>}
               <div className="league8-actions">
-                <button className="btn ghost" onClick={() => { setToken(''); setAccountId(''); setMsg('已退出'); }}>退出登录</button>
+                <button className="btn ghost" onClick={() => void doLogout()}>退出登录</button>
               </div>
             </div>
           ) : (
@@ -455,13 +526,22 @@ export function League8Page({ onBack }: { onBack: () => void }) {
               </label>
               <label>口令<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
               <button className="btn primary" onClick={() => void doLogin()}>登录</button>
+              <button className="btn ghost league8-admin-toggle" onClick={() => setAdminOpen((v) => !v)}>{adminOpen ? '收起管理员令牌' : '管理员令牌'}</button>
+              {adminOpen && (
+                <label className="league8-inline league8-admin-field">管理员令牌
+                  <input type="password" value={adminToken} onChange={(e) => { setAdminToken(e.target.value); localStorage.setItem('fm-league8-admin', e.target.value); }} placeholder="公网访问时必填" />
+                </label>
+              )}
             </div>
           )}
           {(msg || err) && <p className={`note ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
-        </section>
+            </section>
+          </>
+        )}
 
         {token && myTeam && (
-          <section className="league8-card">
+          <section className="league8-card league8-main-card">
+            {(msg || err) && <p className={`note league8-toast ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
             <div className="league8-tabs">
               {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
@@ -639,8 +719,14 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           </section>
         )}
 
-        <section className="league8-card">
-          <h2>8 支球队</h2>
+        {modal === 'teams' && (
+          <>
+            <div className="league8-modal-backdrop" onClick={() => setModal(null)} />
+            <section className="league8-card league8-modal-card league8-teams-card">
+              <div className="league8-modal-head">
+                <h2>8 支球队</h2>
+                <button className="btn ghost" onClick={() => setModal(null)}>关闭</button>
+              </div>
           {(state?.teams ?? []).map((t) => (
             <div key={t.id} className="league8-team">
               <span className="chip" style={{ background: t.color, color: textOn(t.color) }}>{t.short}</span>
@@ -649,7 +735,30 @@ export function League8Page({ onBack }: { onBack: () => void }) {
               <span>{t.picks.length} 人 · 阵容身价 {marketValue(t.picks.reduce((s, p) => s + p.priceEur, 0))}</span>
             </div>
           ))}
-        </section>
+            </section>
+          </>
+        )}
+
+        {modal === 'settings' && (
+          <>
+            <div className="league8-modal-backdrop" onClick={() => setModal(null)} />
+            <section className="league8-card league8-modal-card league8-settings-card">
+              <div className="league8-modal-head">
+                <h2>设置</h2>
+                <button className="btn ghost" onClick={() => setModal(null)}>关闭</button>
+              </div>
+              <p className="note">当前：<b>{accountId}</b> · <b>{myTeam?.name}</b> · 登录状态：已登录</p>
+              <label className="league8-inline league8-admin-field">管理员令牌
+                <input type="password" value={adminToken} onChange={(e) => { setAdminToken(e.target.value); localStorage.setItem('fm-league8-admin', e.target.value); }} placeholder="公网访问时必填" />
+              </label>
+              <div className="league8-actions">
+                <button className="btn ghost" onClick={() => void refresh()}>刷新数据</button>
+                <button className="btn ghost" onClick={() => void doLogout()}>退出登录</button>
+              </div>
+              {(msg || err) && <p className={`note ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
+            </section>
+          </>
+        )}
       </div>
       {detailDef && detailTeam && (
         <PrePlayerDetail team={detailTeam} player={detailDef} onClose={() => setDetailPlayerId(null)} />

@@ -192,6 +192,10 @@ const server = createServer(async (req, res) => {
       if (!adminOk(req)) return send(res, 401, { error: '需要管理员令牌' });
       const s = auth(req);
       if (!s) return send(res, 401, { error: '未登录或会话已过期' });
+      if (path === '/api/session' && req.method === 'GET') {
+        const acc = db.prepare('SELECT must_change FROM accounts WHERE id=?').get(s.accountId) as { must_change: number } | undefined;
+        return send(res, 200, { accountId: s.accountId, teamId: s.teamId, mustChange: !!acc?.must_change });
+      }
       if (path === '/api/logout' && req.method === 'POST') { sessions.delete(s.token); return send(res, 200, { ok: true }); }
       if (path === '/api/password' && req.method === 'POST') {
         const b = await body(req);

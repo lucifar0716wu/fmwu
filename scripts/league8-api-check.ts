@@ -43,6 +43,12 @@ try {
   assert.equal(login.status, 200);
   const token = String(login.data.token);
   assert.ok(token);
+  const sesRes = await fetch(base + '/api/session', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(sesRes.status, 200);
+  const ses = await sesRes.json() as { accountId: string; teamId: string };
+  assert.equal(ses.accountId, 'A1');
+  assert.equal(ses.teamId, 'T1');
+  assert.equal((await fetch(base + '/api/session')).status, 401);
   // 未登录禁止写操作
   assert.equal((await post('/api/team', { name: 'X', short: 'X' })).status, 401);
   // 改队名

@@ -125,11 +125,15 @@ const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => 
 const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
 assert.equal(legWebp.length, legends.all().length);
 assert.ok(actWebp.length >= 2200);
+const sofa = JSON.parse(readFileSync('public/data/portraits/sofascore/manifest.json', 'utf8')) as { items: Array<{ id: string }> };
 const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index-v3.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
-assert.equal(atlas.sheets, 17);
-assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits');
+const atlasItems = legs.items.length + acts.items.length + sofa.items.length;
+assert.equal(atlas.sheets, Math.ceil(atlasItems / 144), 'atlas sheet count must match portrait manifests');
+assert.ok(Object.keys(atlas.map).length >= atlasItems, 'atlas must index all portraits');
 assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
 assert.ok(atlas.map['866469'], 'Bruno Guimarães must be indexed');
+assert.ok(sofa.items.length >= 500, 'Sofascore fallback portraits expected');
+assert.ok(atlas.map['151545'] && atlas.map['288205'] && atlas.map['70996'], 'Sofascore fallback portraits must be indexed');
 assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 2400, 'almost all players should have portraits');
 // 图集背景必须使用百分比定位（整格缩放），避免 54px 框只裁到左上角一角
 const marketSrc = readFileSync('src/data/market.ts', 'utf8');
@@ -137,4 +141,4 @@ assert.ok(marketSrc.includes('atlas!.cols - 1') && marketSrc.includes('atlas!.co
 for (let i = 0; i < atlas.sheets; i++) {
   assert.ok(statSync(`public/data/portrait-atlas/sheet-v3-${i}.webp`).size > 5000);
 }
-console.log(`league8-check: 8 账号/8 队、56 场双循环、${mv.count} 人身价、${legs.count + acts.count} 张头像全部通过`);
+console.log(`league8-check: 8 账号/8 队、56 场双循环、${mv.count} 人身价、${atlasItems} 张头像全部通过`);

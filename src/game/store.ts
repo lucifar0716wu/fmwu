@@ -405,8 +405,8 @@ function replayWorthy(s: MatchState, e: MatchEvent): boolean {
     e.type === 'card' || e.type === 'injury' || e.type === 'var' || e.type === 'offside';
 }
 
-function captureEventReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
-  if (!replayWorthy(s, e)) return null;
+function captureEventReplay(s: MatchState, e: MatchEvent, force = false): GoalReplay | null {
+  if (!force && !replayWorthy(s, e)) return null;
   // 一次出界通常同时产生射门结果和定位球。相同帧只保留一次。
   if (s.t <= lastClipEnd + 1e-6) return null;
   const from = Math.max(s.t - REPLAY_MAX_SECONDS, lastClipEnd);
@@ -448,6 +448,17 @@ export function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
   return e.type === 'save' || e.type === 'post' || e.type === 'block' || e.type === 'corner' ||
     e.type === 'penalty' || e.type === 'freekick' || e.type === 'offside' || e.type === 'sub' ||
     e.type === 'injury' || e.type === 'advantage' || e.type === 'half' || e.type === 'full' || e.type === 'card';
+}
+
+/**
+ * 自动回放只在关键/扩展镜头模式生成；仅进球/完整比赛只回放进球。
+ * 关键镜头沿用 watchQualifies 的筛选，避免黄牌、越位、伤病等也强行中断。
+ */
+function eventReplayWanted(mode: WatchMode, s: MatchState, e: MatchEvent): boolean {
+  if (mode !== 'key' && mode !== 'extended') return false;
+  if (!replayWorthy(s, e)) return false;
+  if (mode === 'extended') return true;
+  return watchQualifies('key', e) || e.type === 'var';
 }
 
 function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
@@ -973,7 +984,13 @@ export const useGame = create<GameState>()((set, get) => ({
       return;
     }
     const paused = st.speed === 0;
-    set({ watchMode:mode, speed:paused ? 0 : 1, skipping:!paused && !reacting && mode!=='full', replayPaused:false });
+    // 仅进球/完整比赛不再插播关键镜头：如果当前正开着关键镜头，切过去就立即关掉。
+    const keepEventReplay = mode === 'key' || mode === 'extended';
+    const clearReplay = !keepEventReplay && st.replay?.kind === 'event';
+    set({
+      watchMode: mode, speed: paused ? 0 : 1, skipping: !paused && !reacting && mode !== 'full',
+      replayPaused: false, ...(clearReplay ? { replay: null } : {}),
+    });
   },
 
   skipToKey: () => {
@@ -1005,8 +1022,8 @@ export const useGame = create<GameState>()((set, get) => ({
         recordPose(s);
         drain(s, true);
         for (const e of s.events.slice(lastEventPos)) {
+          // 快进时只收进球集锦；起脚事件不能单独成片，否则会把进球回放的前情截掉。
           if (e.type === 'goal') captureGoalReplay(s, e);
-          else if (e.type === 'shot' && e.xg >= 0.14) captureEventReplay(s, e);
         }
         lastEventPos = s.events.length;
         if (s.t <= from + 1e-6) break;
@@ -1481,8 +1498,10 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
         : gs.watchMode !== 'full' ? watchQualifies(gs.watchMode,e) : false;
     const followUp = rebound && e.side === rebound.side && e.half === rebound.event.half &&
       s.chains[e.side] === rebound.chain && e.t <= rebound.until + 1e-6;
-    // 同次进攻的补射即使低于单独入选门槛，也要等球飞完。
-    if (e.type === 'shot' && (targetEvent || followUp)) {
+    const replayWanted = eventReplayWanted(gs.watchMode, s, e);
+    // 同次进攻的补射即使低于单独入选门槛，也要等球飞完；
+    // 任何候选回放的射门都要等到 save/miss/post/block/goal 结算后再截，不能停在起脚瞬间。
+    if (e.type === 'shot' && (targetEvent || followUp || replayWanted)) {
       pendingShot = e;
       continue;
     }
@@ -1503,12 +1522,14 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
     if (outcome && (shot || targetEvent)) rebound = null;
     if (targetEvent || shot) hit = e;
     if (e.type === 'goal') {
-      const replay = captureGoalReplay(s, e);
-      if (replay) pendingReplay = replay;
-    } else {
-      const replayEvent = shot || replayWorthy(s, e);
+      if (gs.watchMode !== 'instant') {
+        const replay = captureGoalReplay(s, e);
+        if (replay) pendingReplay = replay;
+      }
+    } else if (gs.watchMode === 'key' || gs.watchMode === 'extended') {
+      const replayEvent = shot || (replayWanted ? e : null);
       if (replayEvent && !pendingReplay) {
-        const replay = captureEventReplay(s, e);
+        const replay = captureEventReplay(s, e, !!shot);
         if (replay) pendingReplay = replay;
       }
     }

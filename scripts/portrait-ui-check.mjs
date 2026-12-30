@@ -40,10 +40,10 @@ try {
   // 直接核对有头像的球员：属性页 + 图集映射 + 图集图片可加载
   const info = await evaluate(`(async()=>{
     const market=await (await fetch('data/market-values.json')).json();
-    const atlas=await (await fetch('data/portrait-atlas/index.json')).json();
+    const atlas=await (await fetch('data/portrait-atlas/index-v3.json')).json();
     const target=market.entries.find(e=>e.name==='Bukayo Saka');
     const pos=atlas.map[target.id];
-    const sheet=await fetch('data/portrait-atlas/sheet-'+pos[0]+'.webp');
+    const sheet=await fetch('data/portrait-atlas/sheet-v3-'+pos[0]+'.webp');
     return {target:target.name, atlas:pos, sheetStatus:sheet.status, withPortrait:market.entries.filter(e=>e.portrait).length, atlasKeys:Object.keys(atlas.map).length};
   })()`);
   console.log('portrait info', JSON.stringify(info));
