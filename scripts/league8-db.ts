@@ -1,0 +1,155 @@
+/**
+ * 8 队联赛本地 SQLite 数据库层（Node 内置 node:sqlite，零额外依赖）。
+ *
+ * 用法：导入本模块，或 npx tsx scripts/league8-db.ts [dbPath] 初始化并打印状态。
+ * 数据库文件默认 data/league8.db，加入 .gitignore，不进版本库。
+ */
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { createHash, randomBytes } from 'node:crypto';
+import { LEAGUE8_CLUBS, LEAGUE8_IDS } from '../src/data/league8';
+
+export const DEFAULT_DB = process.env.LEAGUE8_DB || 'data/league8.db';
+export const DEFAULT_BUDGET_EUR = 500_000_000;
+export const SALT = process.env.LEAGUE8_SALT || 'fm-league8-v1';
+
+export function hashPass(passcode: string): string {
+  return createHash('sha256').update(`${SALT}:${passcode}`).digest('hex');
+}
+
+export interface DbAccount {
+  id: string; name: string; team_id: string; passcode_hash: string; must_change: number;
+}
+export interface DbTeam {
+  id: string; name: string; short: string; color: string; color2: string;
+  owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
+  roles_json: string; tactics_json: string; updated_at: string;
+}
+export interface DbPick {
+  team_id: string; player_id: string; price_eur: number; picked_at: string;
+}
+export interface DbFixture {
+  id: number; matchday: number; home_id: string; away_id: string; seed: number;
+  played: number; home_goals: number | null; away_goals: number | null;
+}
+
+export function openDb(path = DEFAULT_DB): DatabaseSync {
+  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+  const db = new DatabaseSync(path);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS accounts (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, team_id TEXT NOT NULL UNIQUE,
+      passcode_hash TEXT NOT NULL, must_change INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE TABLE IF NOT EXISTS teams (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, short TEXT NOT NULL,
+      color TEXT NOT NULL, color2 TEXT NOT NULL, owner_account_id TEXT NOT NULL UNIQUE,
+      budget_eur INTEGER NOT NULL CHECK (budget_eur >= 0),
+      formation TEXT NOT NULL DEFAULT '4-3-3', formation_off TEXT NOT NULL DEFAULT '',
+      roles_json TEXT NOT NULL DEFAULT '{}', tactics_json TEXT NOT NULL DEFAULT '{}',
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS picks (
+      team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      player_id TEXT NOT NULL UNIQUE,
+      price_eur INTEGER NOT NULL CHECK (price_eur >= 0),
+      picked_at TEXT NOT NULL,
+      PRIMARY KEY (team_id, player_id)
+    );
+    CREATE TABLE IF NOT EXISTS fixtures (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      matchday INTEGER NOT NULL, home_id TEXT NOT NULL, away_id TEXT NOT NULL,
+      seed INTEGER NOT NULL, played INTEGER NOT NULL DEFAULT 0,
+      home_goals INTEGER, away_goals INTEGER,
+      UNIQUE (matchday, home_id, away_id)
+    );
+    CREATE TABLE IF NOT EXISTS transfers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL,
+      player_id TEXT NOT NULL, from_team_id TEXT NOT NULL, to_team_id TEXT NOT NULL,
+      fee_eur INTEGER NOT NULL CHECK (fee_eur >= 0)
+    );
+  `);
+  return db;
+}
+
+export function initDb(db: DatabaseSync, passcodes: Record<string, string>): void {
+  const now = new Date().toISOString();
+  const insAcc = db.prepare('INSERT OR IGNORE INTO accounts (id,name,team_id,passcode_hash,must_change) VALUES (?,?,?,?,1)');
+  const insTeam = db.prepare(`INSERT OR IGNORE INTO teams
+    (id,name,short,color,color2,owner_account_id,budget_eur,formation,formation_off,roles_json,tactics_json,updated_at)
+    VALUES (?,?,?,?,?,?,?,'4-3-3','','{}','{}',?)`);
+  for (let i = 0; i < 8; i++) {
+    const acc = LEAGUE8_IDS[i], club = LEAGUE8_CLUBS[i];
+    insAcc.run(acc, `账号 ${acc}`, club.id, hashPass(passcodes[acc] ?? ''));
+    insTeam.run(club.id, club.name, club.short, club.color, club.color2, acc, DEFAULT_BUDGET_EUR, now);
+  }
+  const count = (db.prepare('SELECT COUNT(*) AS n FROM fixtures').get() as { n: number }).n;
+  if (count === 0) {
+    const arr = LEAGUE8_CLUBS.map((c) => c.id);
+    const insFix = db.prepare('INSERT INTO fixtures (matchday,home_id,away_id,seed,played) VALUES (?,?,?,?,0)');
+    for (let round = 0; round < 14; round++) {
+      const half = round % 7;
+      const order = [arr[0], ...arr.slice(1).map((_, i) => arr[1 + ((i + half) % 7)])];
+      for (let i = 0; i < 4; i++) {
+        const a = order[i], b = order[7 - i];
+        const swap = (round + i + 2026) % 2 === 0;
+        insFix.run(round + 1, swap ? a : b, swap ? b : a, 2026 + round * 17 + i);
+      }
+    }
+  }
+}
+
+export function standings(db: DatabaseSync) {
+  const rows = db.prepare('SELECT * FROM teams ORDER BY id').all() as unknown as DbTeam[];
+  const finished = db.prepare('SELECT home_id,away_id,home_goals,away_goals FROM fixtures WHERE played=1').all() as Array<{
+    home_id: string; away_id: string; home_goals: number; away_goals: number;
+  }>;
+  const table = new Map(rows.map((t) => [t.id, { teamId: t.id, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 }]));
+  for (const f of finished) {
+    const h = table.get(f.home_id)!, a = table.get(f.away_id)!;
+    h.played++; a.played++;
+    h.goalsFor += f.home_goals; h.goalsAgainst += f.away_goals;
+    a.goalsFor += f.away_goals; a.goalsAgainst += f.home_goals;
+    if (f.home_goals > f.away_goals) { h.won++; a.lost++; h.points += 3; }
+    else if (f.home_goals < f.away_goals) { a.won++; h.lost++; a.points += 3; }
+    else { h.drawn++; a.drawn++; h.points++; a.points++; }
+  }
+  return [...table.values()].sort((x, y) => y.points - x.points || (y.goalsFor - y.goalsAgainst) - (x.goalsFor - x.goalsAgainst) || x.teamId.localeCompare(y.teamId));
+}
+
+export function snapshot(db: DatabaseSync) {
+  return {
+    schemaVersion: 1 as const,
+    season: '2026/27',
+    poolVersion: 'radar-2026-12-17+fc27-legends',
+    updatedAt: new Date().toISOString(),
+    accounts: (db.prepare('SELECT id,name,team_id FROM accounts ORDER BY id').all() as Array<{ id: string; name: string; team_id: string }>)
+      .map((a) => ({ id: a.id, name: a.name, teamId: a.team_id })),
+    teams: (db.prepare('SELECT * FROM teams ORDER BY id').all() as unknown as DbTeam[]).map((t) => ({
+      id: t.id, name: t.name, short: t.short, color: t.color, color2: t.color2,
+      ownerAccountId: t.owner_account_id, budgetEur: t.budget_eur,
+      formation: t.formation, formationOff: t.formation_off,
+      roles: JSON.parse(t.roles_json) as Record<string, string>,
+      tactics: JSON.parse(t.tactics_json) as Record<string, number>,
+      picks: (db.prepare('SELECT player_id,price_eur FROM picks WHERE team_id=? ORDER BY picked_at').all(t.id) as Array<{ player_id: string; price_eur: number }>)
+        .map((p) => ({ playerId: p.player_id, priceEur: p.price_eur })),
+    })),
+    fixtures: (db.prepare('SELECT * FROM fixtures ORDER BY matchday,id').all() as unknown as DbFixture[]),
+    transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),
+    standings: standings(db),
+  };
+}
+
+if (process.argv[1]?.endsWith('league8-db.ts')) {
+  const path = process.argv[2] ?? DEFAULT_DB;
+  const passcards = JSON.parse((await import('node:fs')).readFileSync('docs/validation/league8-passcards.local.json', 'utf8')) as { accounts: Record<string, string> };
+  const db = openDb(path);
+  initDb(db, passcards.accounts);
+  const s = snapshot(db);
+  console.log('db', path, 'exists', existsSync(path), 'accounts', s.accounts.length, 'teams', s.teams.length, 'fixtures', s.fixtures.length);
+  db.close();
+}

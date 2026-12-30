@@ -3,6 +3,9 @@ node_modules/
 
 # 构建产物（可用 npm run build 重新生成）
 dist/
+data/*.db
+data/*.db-wal
+data/*.db-shm
 
 # 开发截图/调试产物
 .shots/

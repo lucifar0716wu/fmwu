@@ -1,0 +1,171 @@
+/**
+ * 8 队联赛本地服务：SQLite 持久化 + 静态托管 dist。
+ *
+ * 用法：npx tsx scripts/league8-server.ts [port]
+ * 环境变量：LEAGUE8_DB（默认 data/league8.db）、LEAGUE8_HOST（默认 127.0.0.1）、
+ *           LEAGUE8_TOKEN（公网隧道访问时必填，作为 Authorization: Bearer <token> 管理员令牌）。
+ * 安全说明：口令只以 SHA-256 哈希入库；公网部署时必须设置 LEAGUE8_TOKEN，
+ *           所有写操作需要有效令牌，避免匿名篡改他人球队。
+ */
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
+import { FORMATION_NAMES } from '../src/engine/engine';
+
+const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
+const host = process.env.LEAGUE8_HOST || '127.0.0.1';
+const adminToken = process.env.LEAGUE8_TOKEN || '';
+const db = openDb();
+const passcardsPath = 'docs/validation/league8-passcards.local.json';
+if (existsSync(passcardsPath)) {
+  const cards = JSON.parse(readFileSync(passcardsPath, 'utf8')) as { accounts: Record<string, string> };
+  initDb(db, cards.accounts);
+}
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
+};
+const market = new Map<string, number>();
+const marketPath = process.env.LEAGUE8_MARKET || 'public/data/market-values.json';
+if (existsSync(marketPath)) {
+  const mv = JSON.parse(readFileSync(marketPath, 'utf8')) as { entries: Array<{ id: string; marketValueEur: number }> };
+  for (const e of mv.entries) market.set(e.id, e.marketValueEur);
+}
+
+type Session = { token: string; accountId: string; teamId: string; exp: number };
+const sessions = new Map<string, Session>();
+function newSession(a: DbAccount): string {
+  const token = randomBytes(24).toString('hex');
+  sessions.set(token, { token, accountId: a.id, teamId: a.team_id, exp: Date.now() + 7 * 86400_000 });
+  return token;
+}
+function auth(req: import('node:http').IncomingMessage): Session | null {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+  const s = sessions.get(token);
+  if (!s || s.exp < Date.now()) return null;
+  return s;
+}
+function adminOk(req: import('node:http').IncomingMessage): boolean {
+  if (!adminToken) return true;
+  return req.headers['x-admin-token'] === adminToken || req.headers.authorization === `Bearer ${adminToken}`;
+}
+
+function send(res: import('node:http').ServerResponse, code: number, body: unknown, type = 'application/json; charset=utf-8') {
+  res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+  res.end(typeof body === 'string' ? body : JSON.stringify(body));
+}
+
+async function body(req: import('node:http').IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  const text = Buffer.concat(chunks).toString('utf8');
+  return text ? JSON.parse(text) as Record<string, unknown> : {};
+}
+
+function teamOf(db: DatabaseSync, session: Session) {
+  return db.prepare('SELECT * FROM teams WHERE id=?').get(session.teamId) as unknown as {
+    id: string; name: string; short: string; color: string; color2: string;
+    owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
+    roles_json: string; tactics_json: string; updated_at: string;
+  } | undefined;
+}
+function spend(db: DatabaseSync, teamId: string): number {
+  const r = db.prepare('SELECT COALESCE(SUM(price_eur),0) AS s FROM picks WHERE team_id=?').get(teamId) as { s: number };
+  return r.s;
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', `http://${host}:${port}`);
+    const path = url.pathname;
+    if (path === '/api/config' && req.method === 'GET') {
+      return send(res, 200, { adminRequired: !!adminToken, db: 'sqlite', budgetEur: 500_000_000 });
+    }
+    if (path.startsWith('/api/')) {
+      if (path === '/api/state' && req.method === 'GET') return send(res, 200, snapshot(db));
+      if (path === '/api/login' && req.method === 'POST') {
+        const b = await body(req);
+        const acc = db.prepare('SELECT * FROM accounts WHERE id=?').get(String(b.accountId || '')) as unknown as DbAccount | undefined;
+        if (!acc || acc.passcode_hash !== hashPass(String(b.passcode || ''))) return send(res, 401, { error: '账号或口令错误' });
+        return send(res, 200, { token: newSession(acc), accountId: acc.id, teamId: acc.team_id, mustChange: !!acc.must_change, state: snapshot(db), adminRequired: !!adminToken });
+      }
+      if (!adminOk(req)) return send(res, 401, { error: '需要管理员令牌' });
+      const s = auth(req);
+      if (!s) return send(res, 401, { error: '未登录或会话已过期' });
+      if (path === '/api/logout' && req.method === 'POST') { sessions.delete(s.token); return send(res, 200, { ok: true }); }
+      if (path === '/api/password' && req.method === 'POST') {
+        const b = await body(req);
+        const oldHash = hashPass(String(b.oldPasscode || ''));
+        const next = String(b.newPasscode || '');
+        if (next.length < 6) return send(res, 400, { error: '新口令至少 6 位' });
+        const acc = db.prepare('SELECT * FROM accounts WHERE id=?').get(s.accountId) as unknown as DbAccount;
+        if (acc.passcode_hash !== oldHash) return send(res, 400, { error: '原口令错误' });
+        db.prepare('UPDATE accounts SET passcode_hash=?, must_change=0 WHERE id=?').run(hashPass(next), s.accountId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/team' && req.method === 'POST') {
+        const b = await body(req);
+        const name = String(b.name || '').trim();
+        const short = String(b.short || '').trim().toUpperCase();
+        if (!name || name.length > 24) return send(res, 400, { error: '队名须为 1–24 字' });
+        if (!short || short.length > 5) return send(res, 400, { error: '简称须为 1–5 字符' });
+        const color = /^#[0-9a-f]{6}$/i.test(String(b.color || '')) ? String(b.color) : undefined;
+        const t = teamOf(db, s)!;
+        db.prepare('UPDATE teams SET name=?, short=?, color=?, updated_at=? WHERE id=?')
+          .run(name, short, color || t.color, new Date().toISOString(), s.teamId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/pick' && req.method === 'POST') {
+        const b = await body(req);
+        const playerId = String(b.playerId || '');
+        const price = market.get(playerId);
+        if (price == null) return send(res, 400, { error: '球员不在身价表中' });
+        const t = teamOf(db, s)!;
+        const now = new Date().toISOString();
+        if (b.remove) {
+          const del = db.prepare('DELETE FROM picks WHERE team_id=? AND player_id=?').run(s.teamId, playerId);
+          if (!del.changes) return send(res, 400, { error: '该球员不属于本队' });
+        } else {
+          const exists = db.prepare('SELECT team_id FROM picks WHERE player_id=?').get(playerId) as { team_id: string } | undefined;
+          if (exists) return send(res, 409, { error: exists.team_id === s.teamId ? '已在本队名单中' : '该球员已被其他球队签下' });
+          if (spend(db, s.teamId) + price > t.budget_eur) return send(res, 400, { error: '超出转会预算' });
+          db.prepare('INSERT INTO picks (team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)').run(s.teamId, playerId, price, now);
+        }
+        db.prepare('UPDATE teams SET updated_at=? WHERE id=?').run(now, s.teamId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/tactics' && req.method === 'POST') {
+        const b = await body(req);
+        const formation = String(b.formation || '4-3-3');
+        const formationOff = String(b.formationOff || '');
+        const roles = b.roles && typeof b.roles === 'object' ? b.roles : {};
+        const tactics = b.tactics && typeof b.tactics === 'object' ? b.tactics : {};
+        if (!FORMATION_NAMES.includes(formation) || (formationOff && !FORMATION_NAMES.includes(formationOff))) {
+          return send(res, 400, { error: '阵型无效' });
+        }
+        db.prepare('UPDATE teams SET formation=?, formation_off=?, roles_json=?, tactics_json=?, updated_at=? WHERE id=?')
+          .run(formation, formationOff, JSON.stringify(roles), JSON.stringify(tactics), new Date().toISOString(), s.teamId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      return send(res, 404, { error: 'no api route' });
+    }
+    const rel = normalize(path).replace(/^([/\\])+/, '').replace(/^(\.\.[/\\])+/, '') || 'index.html';
+    const root = join(process.cwd(), 'dist');
+    const full = join(root, rel);
+    if (!full.startsWith(root + '\\') && full !== root) return send(res, 403, 'Forbidden', 'text/plain');
+    if (!existsSync(full) || !statSync(full).isFile()) {
+      console.log('STATIC MISS', path, 'rel', rel, 'full', full);
+      return send(res, 404, 'Not found', 'text/plain');
+    }
+    send(res, 200, readFileSync(full).toString('utf8'), MIME[extname(full)] || 'application/octet-stream');
+  } catch (e) {
+    send(res, 500, { error: (e as Error).message });
+  }
+});
+server.listen(port, host, () => console.log(`league8-server listening http://${host}:${port} (db=${process.env.LEAGUE8_DB || 'data/league8.db'}, adminToken=${!!adminToken})`));
