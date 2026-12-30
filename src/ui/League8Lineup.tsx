@@ -47,6 +47,9 @@ interface Props {
     };
   }) => Promise<void>;
   onTestMatch?: () => void;
+  opponents?: Array<{ key: string; name: string }>;
+  opponentKey?: string;
+  onOpponentChange?: (key: string) => void;
 }
 
 function TacSlider({
@@ -81,7 +84,7 @@ function five(v: number, names: readonly string[]): string {
 }
 
 /** 8 队梦幻选秀：首发/替补分配 + 全部球队战术参数保存。 */
-export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Props) {
+export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
   const [formation, setFormation] = useState(team.formation || '4-3-3');
   const [formationOff, setFormationOff] = useState(team.formationOff || '');
   const [starters, setStarters] = useState<string[]>([]);
@@ -442,8 +445,16 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
         <button className="btn ghost" onClick={() => { setStarters(assignSlots(formation, pickedPlayers)); setSlotRoles(defaultRoles(formation)); setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>自动排首发</button>
         <button className="btn ghost" onClick={() => { setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>重置站位</button>
         <button className="btn primary" disabled={saving} onClick={() => void save()}>{saving ? '保存中…' : '保存首发与战术'}</button>
+        {onTestMatch && opponents && (
+          <label className="league8-inline">AI 对手
+            <select value={opponentKey ?? ''} onChange={(e) => onOpponentChange?.(e.target.value)}>
+              <option value="">随机</option>
+              {opponents.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
+            </select>
+          </label>
+        )}
         {onTestMatch && (
-          <button className="btn ghost" onClick={onTestMatch} title="使用已保存的首发、站位和战术，与随机 AI 球队踢一场，不写入联赛成绩">与AI试阵（不记联赛成绩）</button>
+          <button className="btn ghost" onClick={onTestMatch} title="使用已保存的首发、站位和战术，与指定或随机 AI 球队踢一场，不写入联赛成绩">与AI试阵（不记联赛成绩）</button>
         )}
         {saved && <span className="note">{saved}</span>}
         {error && <span className="note warn-note">{error}</span>}
@@ -462,6 +473,37 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
           ? '点击阵型图上的位置选中，再点另一名首发交换；选中位置后点替补可以换上。拖动球员到 5×5 格子可改站位；也可以在下方下拉里精确改位置、角色和职责。'
           : `已选中：${ROLE_GROUP_INFO[slots[selectedSlot]?.group ?? 'CM'].label}；点另一名首发交换，或点替补换上。`}
       </p>
+
+      <h3 className="sec">首发 11 人</h3>
+      <div className="league8-lineup-list">
+        {slots.map((slot, i) => {
+          const group = roleGroupForZone(slot.role, slot.group, zones[i]);
+          const info = ROLE_GROUP_INFO[group];
+          const raw = slotRoles[i];
+          const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
+            ? raw : { role: info.defaultRole, duty: info.defaultDuty };
+          return <div className="league8-lineup-row" key={i}>
+            <span className="league8-lineup-slot">{info.label}</span>
+            <select value={starters[i] ?? ''} onChange={(e) => setStarterAt(i, e.target.value)}>
+              <option value="">未选</option>
+              {pickedPlayers.map((p) => <option key={p.id} value={p.id}>{p.name}（{p.pos} · {abilityOf(p)}）</option>)}
+            </select>
+            <select value={cur.role} onChange={(e) => setRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
+              {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+            </select>
+            <select value={cur.duty} onChange={(e) => setRoleAt(i, cur.role, e.target.value as Duty)}>
+              {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
+            </select>
+          </div>;
+        })}
+      </div>
+
+      <h3 className="sec">替补（{bench.length} 人）</h3>
+      <div className="league8-bench">
+        {bench.length
+          ? bench.map((p) => <button type="button" className="league8-bench-btn" key={p.id} onClick={() => bringOn(p)}>{p.name}（{p.pos} · {abilityOf(p)}）</button>)
+          : <span>暂无替补</span>}
+      </div>
 
       {formationOff && (
         <>
@@ -508,37 +550,6 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
           </div>
         </>
       )}
-
-      <h3 className="sec">首发 11 人</h3>
-      <div className="league8-lineup-list">
-        {slots.map((slot, i) => {
-          const group = roleGroupForZone(slot.role, slot.group, zones[i]);
-          const info = ROLE_GROUP_INFO[group];
-          const raw = slotRoles[i];
-          const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
-            ? raw : { role: info.defaultRole, duty: info.defaultDuty };
-          return <div className="league8-lineup-row" key={i}>
-            <span className="league8-lineup-slot">{info.label}</span>
-            <select value={starters[i] ?? ''} onChange={(e) => setStarterAt(i, e.target.value)}>
-              <option value="">未选</option>
-              {pickedPlayers.map((p) => <option key={p.id} value={p.id}>{p.name}（{p.pos} · {abilityOf(p)}）</option>)}
-            </select>
-            <select value={cur.role} onChange={(e) => setRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
-              {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-            </select>
-            <select value={cur.duty} onChange={(e) => setRoleAt(i, cur.role, e.target.value as Duty)}>
-              {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
-            </select>
-          </div>;
-        })}
-      </div>
-
-      <h3 className="sec">替补（{bench.length} 人）</h3>
-      <div className="league8-bench">
-        {bench.length
-          ? bench.map((p) => <button type="button" className="league8-bench-btn" key={p.id} onClick={() => bringOn(p)}>{p.name}（{p.pos} · {abilityOf(p)}）</button>)
-          : <span>暂无替补</span>}
-      </div>
 
       <h3 className="sec">球队战术（全部 18 项）</h3>
       <TacSlider label="心态" value={tactics.mentality} min={-2} max={2} step={1} text={mentalityLabel(tactics.mentality)} onChange={(v) => setTac('mentality', v)} />

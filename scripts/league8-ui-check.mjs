@@ -83,6 +83,8 @@ try {
   if (pitchPlayers !== 11) throw Error('formation pitch should show 11 players, got ' + pitchPlayers);
   const sliderCount = await evaluate(`document.querySelectorAll('.league8-lineup .slider').length`);
   if (sliderCount !== 18) throw Error('expected 18 tactic sliders, got ' + sliderCount);
+  const opponentCount = await evaluate(`(()=>{const s=[...document.querySelectorAll('.league8-actions select')].find(x=>[...x.options].some(o=>o.value==='Arsenal')); return s?s.options.length:0;})()`);
+  if (opponentCount < 20) throw Error('AI opponent selector missing');
   const benchCount = await evaluate(`document.querySelectorAll('.league8-bench button, .league8-bench span').length`);
   if (benchCount < 1) throw Error('bench should list picked players not in starters');
   // 拖拽球员到 5×5 空格子，验证能改站位而不只是换人

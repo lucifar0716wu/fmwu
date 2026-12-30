@@ -166,6 +166,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [online, setOnline] = useState(true);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [roomCodeInput, setRoomCodeInput] = useState('');
+  const [testOpponentKey, setTestOpponentKey] = useState('');
   const [roomMsg, setRoomMsg] = useState('');
   const [roomErr, setRoomErr] = useState('');
   const startedRoomRef = useRef('');
@@ -206,6 +207,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     .map((pk) => byId.get(pk.playerId))
     .filter((p): p is RadarProfile => !!p)
     .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId]);
+  const opponentOptions = useMemo(() => (source
+    ? teamInfos(source)
+      .filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11)
+      .map((t) => ({ key: t.key, name: t.name }))
+    : []), [source]);
   const posMap = useMemo(() => {
     const m = new Map<string, string>();
     if (groups) for (const entries of Object.values(groups.groups)) for (const e of entries) m.set(e.id, e.pos);
@@ -280,7 +286,8 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     if (!home) { setErr('至少选满 11 人并保存首发后才能试阵'); return; }
     const infos = teamInfos(source).filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11);
     if (!infos.length) { setErr('没有可用的 AI 球队'); return; }
-    const info = infos[Math.floor(Math.random() * infos.length)];
+    const info = (testOpponentKey ? infos.find((t) => t.key === testOpponentKey) : undefined) ??
+      infos[Math.floor(Math.random() * infos.length)];
     const away = buildSquad(source.byTeam(info.key), {
       name: info.name, short: info.short, color: info.color, color2: info.color2, formation: info.formation,
     }).team;
@@ -541,6 +548,9 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 abilityOf={abilityOf}
                 onSave={async (payload) => { await api('/api/tactics', payload); }}
                 onTestMatch={startTest}
+                opponents={opponentOptions}
+                opponentKey={testOpponentKey}
+                onOpponentChange={setTestOpponentKey}
               />
             )}
 
