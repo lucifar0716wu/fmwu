@@ -50,9 +50,12 @@ assert.equal(new Set(mv.entries.map((e) => e.id)).size, all.length);
 assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e4));
 const legs = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 const acts = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
-assert.equal(legs.count, 235);
 const rawCounts = JSON.parse(readFileSync('docs/validation/fc27-legends-raw.json', 'utf8')) as { counts: { baseIcon: number; baseHero: number } };
-assert.equal(legs.count, rawCounts.counts.baseIcon + rawCounts.counts.baseHero - 1);
+const rawWomen = JSON.parse(readFileSync('docs/validation/fc27-legends-raw.json', 'utf8')) as { cards: Array<{ eaId: number; gender: number }> };
+const womenEa = new Set(rawWomen.cards.filter((c) => c.gender === 2).map((c) => c.eaId));
+assert.equal(legends.all().length, rawCounts.counts.baseIcon + rawCounts.counts.baseHero - 1 - 29);
+assert.equal(legends.all().filter((p) => womenEa.has(Number(p.id.split(':')[1]))).length, 0, 'women legends removed');
+assert.equal(legs.count, legends.all().length);
 assert.ok(acts.count >= 2200, 'active portrait manifest expanded');
 for (const item of legs.items) {
   const path = 'public/data/portraits/legends/' + item.file;
@@ -69,10 +72,10 @@ assert.ok(legends.all().every((p) => mv.entries.find((e) => e.id === p.id)?.port
 assert.ok(mv.entries.filter((e) => e.valueSource === 'tm').length >= 2200);
 const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => f.endsWith('.webp'));
 const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
-assert.equal(legWebp.length, 235);
+assert.equal(legWebp.length, legends.all().length);
 assert.ok(actWebp.length >= 2200);
 const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index-v3.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
-assert.equal(atlas.sheets, 18);
+assert.equal(atlas.sheets, 17);
 assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits');
 assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
 assert.ok(atlas.map['866469'], 'Bruno Guimarães must be indexed');

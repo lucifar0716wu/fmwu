@@ -1,0 +1,7 @@
+tunnel: 2d30df93-c0e6-4cac-999f-55943ecd6914
+credentials-file: C:\ProgramData\cloudflared\2d30df93-c0e6-4cac-999f-55943ecd6914.json
+ingress:
+  - hostname: fm.nguyenphuong.vn
+    service: http://127.0.0.1:4173
+  - service: http_status:404
+

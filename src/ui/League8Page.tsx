@@ -30,6 +30,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'league'>('team');
+  const [draftOpen, setDraftOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
   const [newName, setNewName] = useState('');
@@ -43,8 +44,9 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(adminToken ? { 'X-Admin-Token': adminToken } : {}),
   });
-  const api = async (path: string, body?: unknown) => {
-    const res = await fetch(path, { method: body ? 'POST' : 'GET', headers: headers(), body: body ? JSON.stringify(body) : undefined });
+  const api = async (path: string, body?: unknown, allowAdmin = false) => {
+    const hdrs = allowAdmin ? { 'Content-Type': 'application/json', ...(adminToken ? { 'X-Admin-Token': adminToken } : {}) } : headers();
+    const res = await fetch(path, { method: body ? 'POST' : 'GET', headers: hdrs, body: body ? JSON.stringify(body) : undefined });
     const data = await res.json().catch(() => ({})) as Record<string, unknown>;
     if (!res.ok) throw new Error(String(data.error || `HTTP ${res.status}`));
     if (data.state) setState(data.state as DbState);
@@ -78,7 +80,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const doLogin = async () => {
     setErr(''); setMsg('');
     try {
-      const r = await api('/api/login', { accountId, passcode: pass });
+      const r = await api('/api/login', { accountId, passcode: pass }, true);
       setToken(String(r.token || ''));
       setPass('');
       const t = (r.state as DbState).teams.find((x) => x.ownerAccountId === r.accountId);
@@ -138,7 +140,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         {token && myTeam && (
           <section className="league8-card">
             <div className="league8-tabs">
-              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['league', '联赛']] as const).map(([k, label]) => (
+              {([['team', '队名与口令'], ...(draftOpen ? [['draft', '选球员'] as const] : []), ['tactics', '阵型战术'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
               ))}
             </div>
