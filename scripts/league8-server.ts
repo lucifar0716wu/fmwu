@@ -15,6 +15,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
 import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
+import { roleGroupForZone } from '../src/engine/lineupGroups';
 import type { Duty, TacticRoleId, Tactics } from '../src/engine/types';
 
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
@@ -205,13 +206,14 @@ const server = createServer(async (req, res) => {
         let lineup = JSON.parse(t.lineup_json || '{}') as unknown;
         if (b.lineup && typeof b.lineup === 'object') {
           const raw = b.lineup as {
-            starters?: unknown; roles?: unknown; zones?: unknown; offStarters?: unknown; offZones?: unknown;
+            starters?: unknown; roles?: unknown; zones?: unknown; offStarters?: unknown; offZones?: unknown; offRoles?: unknown;
           };
           const starters = Array.isArray(raw.starters) ? raw.starters.map(String) : [];
           const roleRows = Array.isArray(raw.roles) ? raw.roles : [];
           const zoneRows = Array.isArray(raw.zones) ? raw.zones : [];
           const offRows = Array.isArray(raw.offStarters) ? raw.offStarters.map(String) : [];
           const offZoneRows = Array.isArray(raw.offZones) ? raw.offZones : [];
+          const offRoleRows = Array.isArray(raw.offRoles) ? raw.offRoles : [];
           const picked = db.prepare('SELECT player_id FROM picks WHERE team_id=?').all(s.teamId) as Array<{ player_id: string }>;
           const pickedIds = new Set(picked.map((p) => p.player_id));
           const slots = FORMATIONS[formation];
@@ -221,22 +223,23 @@ const server = createServer(async (req, res) => {
           if (pickedIds.size >= slots.length && starters.length !== slots.length) {
             return send(res, 400, { error: `需要选出 ${slots.length} 名首发` });
           }
-          const roles = starters.map((_, i) => {
-            const slot = slots[i];
-            const info = ROLE_GROUP_INFO[slot.group];
-            const r = roleRows[i] as { role?: string; duty?: string } | undefined;
-            const role = r?.role && info.roles.includes(r.role as TacticRoleId) ? r.role as TacticRoleId : info.defaultRole;
-            const duty = r?.duty && info.duties.includes(r.duty as Duty) ? r.duty as Duty : info.defaultDuty;
-            return { role, duty };
-          });
           const zones = starters.map((_, i) => {
             const z = zoneRows[i] as { col?: unknown; row?: unknown } | null | undefined;
             const col = Number(z?.col), row = Number(z?.row);
             return z && Number.isInteger(col) && Number.isInteger(row) && col >= 0 && col < 5 && row >= 0 && row < 5
               ? { col, row } : null;
           });
+          const roles = starters.map((_, i) => {
+            const slot = slots[i];
+            const info = ROLE_GROUP_INFO[roleGroupForZone(slot.role, slot.group, zones[i])];
+            const r = roleRows[i] as { role?: string; duty?: string } | undefined;
+            const role = r?.role && info.roles.includes(r.role as TacticRoleId) ? r.role as TacticRoleId : info.defaultRole;
+            const duty = r?.duty && info.duties.includes(r.duty as Duty) ? r.duty as Duty : info.defaultDuty;
+            return { role, duty };
+          });
           let offStarters: string[] = [];
           let offZones: Array<{ col: number; row: number } | null> = [];
+          let offRoles: Array<{ role: TacticRoleId; duty: Duty }> = [];
           if (formationOff && starters.length === slots.length) {
             const offSlots = FORMATIONS[formationOff];
             if (offRows.length !== offSlots.length) return send(res, 400, { error: `无球首发需要 ${offSlots.length} 人` });
@@ -252,8 +255,16 @@ const server = createServer(async (req, res) => {
               return z && Number.isInteger(col) && Number.isInteger(row) && col >= 0 && col < 5 && row >= 0 && row < 5
                 ? { col, row } : null;
             });
+            offRoles = offRows.map((_, i) => {
+              const slot = offSlots[i];
+              const info = ROLE_GROUP_INFO[roleGroupForZone(slot.role, slot.group, offZones[i])];
+              const r = offRoleRows[i] as { role?: string; duty?: string } | undefined;
+              const role = r?.role && info.roles.includes(r.role as TacticRoleId) ? r.role as TacticRoleId : info.defaultRole;
+              const duty = r?.duty && info.duties.includes(r.duty as Duty) ? r.duty as Duty : info.defaultDuty;
+              return { role, duty };
+            });
           }
-          lineup = { starters, roles, zones, offStarters, offZones };
+          lineup = { starters, roles, zones, offStarters, offZones, offRoles };
         }
         db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, updated_at=? WHERE id=?')
           .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), new Date().toISOString(), s.teamId);

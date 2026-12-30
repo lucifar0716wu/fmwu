@@ -8,6 +8,7 @@ import {
 import { mentalityLabel } from '../engine/tactics';
 import { DUTY_LABEL, ROLE_GROUP_INFO, ROLE_LABEL } from '../engine/roles';
 import { zoneCenter } from '../engine/zones';
+import { roleGroupForZone } from '../engine/lineupGroups';
 import type { Duty, TacticRoleId, Tactics } from '../engine/types';
 import { FormationPitch, type FormationPlayer } from './FormationPitch';
 
@@ -23,6 +24,7 @@ export interface League8LineupTeam {
     zones?: Array<{ col: number; row: number } | null>;
     offStarters?: string[];
     offZones?: Array<{ col: number; row: number } | null>;
+    offRoles?: Array<{ role: string; duty: string }>;
   };
   picks: Array<{ playerId: string }>;
 }
@@ -41,6 +43,7 @@ interface Props {
       zones: Array<{ col: number; row: number } | null>;
       offStarters: string[];
       offZones: Array<{ col: number; row: number } | null>;
+      offRoles: Array<{ role: TacticRoleId; duty: Duty }>;
     };
   }) => Promise<void>;
   onTestMatch?: () => void;
@@ -86,6 +89,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
   const [zones, setZones] = useState<Array<{ col: number; row: number } | null>>([]);
   const [offStarters, setOffStarters] = useState<string[]>([]);
   const [offZones, setOffZones] = useState<Array<{ col: number; row: number } | null>>([]);
+  const [offSlotRoles, setOffSlotRoles] = useState<Array<{ role: TacticRoleId; duty: Duty }>>([]);
   const [selectedOffSlot, setSelectedOffSlot] = useState<number | null>(null);
   const [tactics, setTactics] = useState<Tactics>(() => ({ ...DEFAULT_TACTICS, ...(team.tactics as Partial<Tactics>) }));
   const [saving, setSaving] = useState(false);
@@ -150,9 +154,17 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
           ? { col: z.col, row: z.row }
           : null;
       }));
+      setOffSlotRoles(offSlots.map((slot, i) => {
+        const r = team.lineup?.offRoles?.[i];
+        const info = ROLE_GROUP_INFO[slot.group];
+        const role = r?.role && info.roles.includes(r.role as TacticRoleId) ? r.role as TacticRoleId : info.defaultRole;
+        const duty = r?.duty && info.duties.includes(r.duty as Duty) ? r.duty as Duty : info.defaultDuty;
+        return { role, duty };
+      }));
     } else {
       setOffStarters([]);
       setOffZones([]);
+      setOffSlotRoles([]);
     }
     const roles = roleSlots.map((slot, i) => {
       const r = team.lineup?.roles?.[i];
@@ -186,6 +198,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
       .filter((p): p is RadarProfile => !!p);
     setOffStarters(assignSlots(formationOff, pool));
     setOffZones(offSlots.map(() => null));
+    setOffSlotRoles(defaultRoles(formationOff));
     setSelectedOffSlot(null);
     // 依赖只在首发或双阵型变化时触发；用户拖动无球站位不会重置。
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,6 +222,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
     if (!f) {
       setOffStarters([]);
       setOffZones([]);
+      setOffSlotRoles([]);
       return;
     }
     const offSlots = FORMATIONS[f] ?? [];
@@ -218,6 +232,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
       .filter((p): p is RadarProfile => !!p);
     setOffStarters(assignSlots(f, pool));
     setOffZones(offSlots.map(() => null));
+    setOffSlotRoles(defaultRoles(f));
   };
 
   const setStarterAt = (i: number, id: string) => {
@@ -319,6 +334,28 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
     setSaved('');
   };
 
+  const setOffStarterAt = (i: number, id: string) => {
+    setOffStarters((prev) => {
+      const next = prev.slice();
+      while (next.length < offSlots.length) next.push('');
+      const old = next[i] ?? '';
+      const j = next.indexOf(id);
+      if (id && j >= 0 && j !== i) next[j] = old;
+      next[i] = id;
+      return next;
+    });
+    setSaved('');
+  };
+
+  const setOffRoleAt = (i: number, role: TacticRoleId, duty: Duty) => {
+    setOffSlotRoles((prev) => {
+      const next = prev.slice();
+      next[i] = { role, duty };
+      return next;
+    });
+    setSaved('');
+  };
+
   const onOffPitchPick = (key: string | number) => {
     const idx = Number(key);
     if (selectedOffSlot === null) { setSelectedOffSlot(idx); return; }
@@ -352,15 +389,28 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
     setSaving(true);
     setSaved('');
     setError('');
+    const normalizedRoles = slots.map((slot, i) => {
+      const info = ROLE_GROUP_INFO[roleGroupForZone(slot.role, slot.group, zones[i])];
+      const r = slotRoles[i];
+      return r && info.roles.includes(r.role) && info.duties.includes(r.duty)
+        ? r : { role: info.defaultRole, duty: info.defaultDuty };
+    });
+    const normalizedOffRoles = offSlots.map((slot, i) => {
+      const info = ROLE_GROUP_INFO[roleGroupForZone(slot.role, slot.group, offZones[i])];
+      const r = offSlotRoles[i];
+      return r && info.roles.includes(r.role) && info.duties.includes(r.duty)
+        ? r : { role: info.defaultRole, duty: info.defaultDuty };
+    });
     try {
       await onSave({
         formation,
         formationOff,
         tactics,
         lineup: complete ? {
-          starters, roles: slotRoles, zones,
+          starters, roles: normalizedRoles, zones,
           offStarters: formationOff ? offStarters : [],
           offZones: formationOff ? offZones : [],
+          offRoles: formationOff ? normalizedOffRoles : [],
         } : undefined,
       });
       setSaved(complete ? '首发与战术已保存' : '战术已保存；选满 11 人后可保存首发');
@@ -430,14 +480,43 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch }: Pr
               ? '无球阵型采用同一批 11 名首发。点击位置选中，再点另一名球员交换；拖动球员到 5×5 格子可指定无球时的站位。'
               : `已选中：${ROLE_GROUP_INFO[offSlots[selectedOffSlot]?.group ?? 'CM'].label}；点另一名球员交换，或拖到格子指定无球站位。`}
           </p>
+          <h3 className="sec">无球职责</h3>
+          <div className="league8-lineup-list">
+            {offSlots.map((slot, i) => {
+              const group = roleGroupForZone(slot.role, slot.group, offZones[i]);
+              const info = ROLE_GROUP_INFO[group];
+              const raw = offSlotRoles[i];
+              const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
+                ? raw : { role: info.defaultRole, duty: info.defaultDuty };
+              return <div className="league8-lineup-row" key={i}>
+                <span className="league8-lineup-slot">{info.label}</span>
+                <select value={offStarters[i] ?? ''} onChange={(e) => setOffStarterAt(i, e.target.value)}>
+                  <option value="">未选</option>
+                  {starters.filter(Boolean).map((id) => {
+                    const p = byId.get(id);
+                    return p ? <option key={id} value={id}>{p.name}（{p.pos} · {abilityOf(p)}）</option> : null;
+                  })}
+                </select>
+                <select value={cur.role} onChange={(e) => setOffRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
+                  {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                </select>
+                <select value={cur.duty} onChange={(e) => setOffRoleAt(i, cur.role, e.target.value as Duty)}>
+                  {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
+                </select>
+              </div>;
+            })}
+          </div>
         </>
       )}
 
       <h3 className="sec">首发 11 人</h3>
       <div className="league8-lineup-list">
         {slots.map((slot, i) => {
-          const info = ROLE_GROUP_INFO[slot.group];
-          const cur = slotRoles[i] ?? { role: info.defaultRole, duty: info.defaultDuty };
+          const group = roleGroupForZone(slot.role, slot.group, zones[i]);
+          const info = ROLE_GROUP_INFO[group];
+          const raw = slotRoles[i];
+          const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
+            ? raw : { role: info.defaultRole, duty: info.defaultDuty };
           return <div className="league8-lineup-row" key={i}>
             <span className="league8-lineup-slot">{info.label}</span>
             <select value={starters[i] ?? ''} onChange={(e) => setStarterAt(i, e.target.value)}>

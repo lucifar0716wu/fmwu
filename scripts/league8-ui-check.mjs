@@ -52,6 +52,8 @@ try {
   // 左侧已选球员名可点开属性详情
   await evaluate(`document.querySelector('.league8-picked-btn')?.click()`);
   await waitFor('!!document.querySelector(".modal .sheet")', 'player detail');
+  const detailText = await evaluate(`document.querySelector('.modal .sheet')?.innerText || ''`);
+  if (!detailText.includes('最佳位置')) throw Error('player detail missing best position');
   await evaluate(`document.querySelector('.sheet-x')?.click()`);
   await waitFor('!document.querySelector(".modal .sheet")', 'detail closed');
   // 改队名
@@ -69,6 +71,8 @@ try {
   for (const v of ['ability', 'value', 'rating', 'apps', 'pos', 'name']) {
     if (!sortOptions.includes(v)) throw Error('missing sort option ' + v);
   }
+  const firstRowText = await evaluate(`document.querySelector('.league8-roster .league8-player')?.innerText || ''`);
+  if (!firstRowText.includes('最佳')) throw Error('draft row missing best position');
   const first = await evaluate(`(()=>{const b=[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择'); return b?.textContent.trim();})()`);
   await evaluate(`[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择').click()`);
   await waitFor('document.body.innerText.includes("已选中") || document.body.innerText.includes("该位置") || document.body.innerText.includes("最多选")', 'pick player');
@@ -105,6 +109,8 @@ try {
   await waitFor('document.querySelectorAll(".league8-pitch").length===2', 'dual formation pitches');
   const offPitchPlayers = await evaluate(`document.querySelectorAll('.league8-pitch')[1].querySelectorAll('.fv-p').length`);
   if (offPitchPlayers !== 11) throw Error('off-ball pitch should show 11 players, got ' + offPitchPlayers);
+  const offRoleRows = await evaluate(`document.querySelectorAll('.league8-lineup-row').length`);
+  if (offRoleRows !== 22) throw Error('off-ball role rows should total 22 with on-ball rows, got ' + offRoleRows);
   await evaluate(`document.querySelectorAll('.league8-pitch')[1]?.scrollIntoView({block:'center'})`);
   await new Promise(r => setTimeout(r, 300));
   const offDrag = await evaluate(`(()=>{
@@ -133,6 +139,7 @@ try {
   if (!savedTeam?.lineup?.zones?.some(Boolean)) throw Error('dragged zone was not persisted');
   if (savedTeam?.lineup?.offStarters?.length !== 11) throw Error('off-ball starters not saved');
   if (!savedTeam?.lineup?.offZones?.some(Boolean)) throw Error('drag on off-ball pitch was not persisted');
+  if (savedTeam?.lineup?.offRoles?.length !== 11) throw Error('off-ball roles not saved');
   await evaluate(`document.querySelector('.league8-pitch')?.scrollIntoView({block:'center'})`);
   await new Promise(r => setTimeout(r, 300));
   const shot = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

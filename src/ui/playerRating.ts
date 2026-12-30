@@ -2,7 +2,9 @@
  * 基于引擎 16 项能力（1–20）的位置加权综合评分，满分五星。
  * 只用于展示，不参与任何比赛计算。
  */
-import type { Attributes, Role } from '../engine/types';
+import type { Attributes, Duty, Role, TacticRoleId } from '../engine/types';
+import { ROLE_LABEL } from '../engine/roles';
+import { roleAbility } from '../engine/roleFit';
 import { ATTR_KEYS } from './labels';
 
 type W = Partial<Record<keyof Attributes, number>>;
@@ -65,4 +67,40 @@ export function starString(stars: number): string {
   const full = Math.floor(stars);
   const half = stars - full >= 0.5;
   return '★'.repeat(full) + (half ? '半' : '') + '☆'.repeat(Math.max(0, 5 - full - (half ? 1 : 0)));
+}
+
+const BEST_ROLE_CHOICES: Array<{ role: TacticRoleId; duty: Duty }> = [
+  { role: 'GK', duty: 'defend' },
+  { role: 'CB', duty: 'defend' },
+  { role: 'FB', duty: 'support' },
+  { role: 'DM', duty: 'defend' },
+  { role: 'CM', duty: 'support' },
+  { role: 'AM', duty: 'attack' },
+  { role: 'W', duty: 'attack' },
+  { role: 'ST', duty: 'attack' },
+];
+
+const BEST_POSITION_LABEL: Partial<Record<TacticRoleId, string>> = {
+  GK: '门将', CB: '中卫', FB: '边后卫', DM: '后腰',
+  CM: '中场', AM: '前腰', W: '边锋', ST: '中锋',
+};
+
+export interface BestPosition {
+  role: TacticRoleId;
+  label: string;
+  score: number;
+}
+
+/** 仅根据 16 项引擎能力，计算最适合的位置（用于展示，不参与比赛计算）。 */
+export function bestPosition(attr: Attributes): BestPosition {
+  let best = { role: 'CM' as TacticRoleId, duty: 'support' as Duty, score: -Infinity };
+  for (const choice of BEST_ROLE_CHOICES) {
+    const score = roleAbility(attr, choice.role, choice.duty);
+    if (score > best.score) best = { ...choice, score };
+  }
+  return {
+    role: best.role,
+    label: BEST_POSITION_LABEL[best.role] ?? ROLE_LABEL[best.role],
+    score: best.score,
+  };
 }

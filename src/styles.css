@@ -1707,6 +1707,91 @@ code {
   min-width: 0;
 }
 
+.league8-card input:not([type='range']),
+.league8-card select {
+  background: #131b28;
+  color: #eef2f8;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  min-height: 32px;
+  color-scheme: dark;
+}
+
+.league8-card input:not([type='range'])::placeholder {
+  color: #7f8ea3;
+}
+
+.league8-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.league8-inline input {
+  background: #131b28;
+  color: #eef2f8;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color-scheme: dark;
+  width: 220px;
+  max-width: 60vw;
+}
+
+.league8-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.league8-tabs .btn {
+  flex: 1 1 90px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.league8-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.league8-roster .league8-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.league8-roster .league8-player b {
+  flex: 1 0 100%;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.league8-roster .league8-player > span {
+  color: var(--dim);
+  font-size: 11.5px;
+}
+
+.league8-roster .league8-player > button,
+.league8-roster .league8-player > .dim {
+  margin-left: auto;
+}
+
 .league8-card h2 {
   font-size: 16px;
   margin: 0 0 10px;
@@ -1884,6 +1969,11 @@ code {
 .detail-id p {
   font-size: 12px;
   color: var(--dim);
+}
+
+.detail-id p.best-position {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .trait-row {
@@ -2189,9 +2279,15 @@ code {
 }
 
 .ft-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 4;
   display: flex;
   gap: 8px;
   margin-top: 16px;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--line);
 }
 
 .ft-actions .btn {

@@ -3,13 +3,14 @@ import { useGame } from '../game/store';
 import { marketValue } from '../data/market';
 import type { RadarProfile } from '../data/radar';
 import { buildSquad, toAttributes, posToRole } from '../data/sofascore';
-import { abilityStars } from './playerRating';
+import { abilityStars, bestPosition } from './playerRating';
 import { ATTR_KEYS } from './labels';
 import { League8Lineup } from './League8Lineup';
 import { PrePlayerDetail } from './PrePlayerDetail';
 import { FORMATION_NAMES, FORMATIONS } from '../engine/engine';
 import { defaultRoleFieldsForLine, ROLE_GROUP_INFO } from '../engine/roles';
 import { zoneCenter } from '../engine/zones';
+import { roleGroupForZone } from '../engine/lineupGroups';
 import { lineupStrength } from '../engine/roleFit';
 import { deriveTraits } from '../engine/traits';
 import type { Duty, PlayerDef, Role, Team, TacticRoleId, Tactics } from '../engine/types';
@@ -27,6 +28,7 @@ type DbTeam = {
     zones?: Array<{ col: number; row: number } | null>;
     offStarters?: string[];
     offZones?: Array<{ col: number; row: number } | null>;
+    offRoles?: Array<{ role: string; duty: string }>;
   };
   picks: Array<{ playerId: string; priceEur: number }>;
 };
@@ -61,16 +63,17 @@ function buildLeague8Team(team: DbTeam, pickedProfiles: RadarProfile[]): Team | 
     const p = byId.get(starterIds[i])!;
     const attr = toAttributes(p);
     const role = posToRole(p.pos);
-    const info = ROLE_GROUP_INFO[slot.group];
+    const z = team.lineup.zones?.[i];
+    const group = roleGroupForZone(slot.role, slot.group, z);
+    const info = ROLE_GROUP_INFO[group];
     const saved = team.lineup.roles?.[i];
     const tacticRole = saved?.role && info.roles.includes(saved.role as TacticRoleId)
       ? saved.role as TacticRoleId : info.defaultRole;
     const duty = saved?.duty && info.duties.includes(saved.duty as Duty)
       ? saved.duty as Duty : info.defaultDuty;
-    const z = team.lineup.zones?.[i];
     const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
     return {
-      name: p.name, number: i + 1, role, slotRole: slot.role, roleGroup: slot.group, tacticRole, duty,
+      name: p.name, number: i + 1, role, slotRole: slot.role, roleGroup: group, tacticRole, duty,
       attr, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
       traits: deriveTraits(attr, role), meta: { radarId: p.id, source: p.source },
     };
@@ -244,7 +247,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
       name: info.name, short: info.short, color: info.color, color2: info.color2, formation: info.formation,
     }).team;
     const off = myTeam.formationOff && myTeam.lineup.offStarters?.length
-      ? { starters: myTeam.lineup.offStarters, zones: myTeam.lineup.offZones ?? [] }
+      ? {
+        starters: myTeam.lineup.offStarters,
+        zones: myTeam.lineup.offZones ?? [],
+        roles: (myTeam.lineup.offRoles ?? []) as Array<{ role: TacticRoleId; duty: Duty }>,
+      }
       : undefined;
     startTestMatch(home, away, myTeam.tactics as Partial<Tactics>, off);
   };
@@ -302,7 +309,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                   {pickedPlayers.map((p) => (
                     <button type="button" key={p.id} className="league8-player league8-picked-btn" onClick={() => setDetailPlayerId(p.id)} title="查看球员属性">
                       <b>{p.name}</b>
-                      <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                      <span>{p.pos} · 能力 {abilityOf(p)} · 最佳 {bestPosition(toAttributes(p)).label}</span>
                     </button>
                   ))}
                 </div>
@@ -390,7 +397,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         return <div key={p.id} className="league8-player" data-ability={ability} data-pos={pos}>
                           <b>{p.name}</b>
                           <span>{pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
-                          <span>能力 {ability} · {stars}/5</span>
+                          <span>能力 {ability} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
                           <span>{marketValue(price)}</span>
                           {mine ? (
                             <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>

@@ -10,7 +10,7 @@ import type { Attributes, MatchState, Player } from '../engine/types';
 import { useGame } from '../game/store';
 import { ratingColor, ROLE_LABEL, staminaColor } from './format';
 import { ATTR_KEYS, ATTR_LABEL } from './labels';
-import { abilityStars, starString } from './playerRating';
+import { abilityStars, bestPosition, starString } from './playerRating';
 
 interface StatLine {
   label: string;
@@ -67,6 +67,7 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
   const openGuide = useGame((g) => g.openGuide);
   const rt = s.done ? p.st.rating : p.played ? rating(p) : 0;
   const stars = abilityStars(p.attr, p.role);
+  const best = bestPosition(p.attr);
   const team = s.teams[p.side];
 
   return (
@@ -94,6 +95,9 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
                   : p.played
                     ? ' · 已换下'
                     : ' · 替补'}
+          </p>
+          <p className="best-position" title={`能力适配 ${best.score.toFixed(1)} / 20`}>
+            最佳位置：{best.label}
           </p>
         </div>
       </div>

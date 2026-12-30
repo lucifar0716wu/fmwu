@@ -28,9 +28,10 @@ import {
   type InstructionPatch,
 } from '../engine/engine';
 import { zoneCenter, zoneCode, zoneLabel } from '../engine/zones';
-import { DUTY_LABEL, ROLE_LABEL, validRoleChoice } from '../engine/roles';
+import { DUTY_LABEL, ROLE_LABEL, effectiveRoleMods, validRoleChoice } from '../engine/roles';
 import { FORMATIONS } from '../engine/formations';
-import type { CornerRoutine, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, Tactics, Team, TeamTalkTone } from '../engine/types';
+import { roleGroupForZone } from '../engine/lineupGroups';
+import type { CornerRoutine, Duty, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, TacticRoleId, Tactics, Team, TeamTalkTone } from '../engine/types';
 import { resolveKits } from '../ui/kit';
 import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
 import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
@@ -195,6 +196,8 @@ interface GameState {
 
   speed: Speed;
   watchMode: WatchMode;
+  /** 当前是否是 8 队联赛的 AI 试阵（不计联赛成绩）。 */
+  testMatch: boolean;
   replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
@@ -239,7 +242,11 @@ interface GameState {
   swapSides: () => void;
   kickoff: () => void;
   /** 8 队联赛试阵：用自定义阵容和 AI 球队踢一场，不写入联赛成绩。 */
-  startTestMatch: (home: Team, away: Team, homeTactics?: Partial<Tactics>, homeOff?: { starters: string[]; zones: Array<{ col: number; row: number } | null> }) => void;
+  startTestMatch: (home: Team, away: Team, homeTactics?: Partial<Tactics>, homeOff?: {
+    starters: string[];
+    zones: Array<{ col: number; row: number } | null>;
+    roles: Array<{ role: TacticRoleId; duty: Duty }>;
+  }) => void;
   again: () => void;
   backToSetup: () => void;
   setSpeed: (v: Speed) => void;
@@ -303,6 +310,18 @@ const REPLAY_MAX_FRAMES = 144;
 let watchUntil = 0;
 // 伤退窗口只在球员首次离场时开启，用户未处理时仍能自动继续比赛。
 let replacementUntil = 0;
+
+type TestMatchArgs = {
+  home: Team;
+  away: Team;
+  homeTactics?: Partial<Tactics>;
+  homeOff?: {
+    starters: string[];
+    zones: Array<{ col: number; row: number } | null>;
+    roles: Array<{ role: TacticRoleId; duty: Duty }>;
+  };
+};
+let lastTestMatch: TestMatchArgs | null = null;
 // 射门起脚后先等这次飞行结束，扑救、门柱和进球使用同一条录像。
 let pendingShot: MatchEvent | null = null;
 // 扑出、封堵和门柱反弹后保留当前活球画面，等二点球归属确定再出片。
@@ -456,6 +475,7 @@ export const useGame = create<GameState>()((set, get) => ({
 
   speed: 1,
   watchMode: 'full',
+  testMatch: false,
   replayPaused: false,
   skipping: false,
   simBusy: false,
@@ -644,6 +664,7 @@ export const useGame = create<GameState>()((set, get) => ({
     }),
 
   kickoff: () => {
+    lastTestMatch = null;
     const st = get();
     const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
     // 开球页改过首发就用预览里的名单；否则现建一份
@@ -680,6 +701,7 @@ export const useGame = create<GameState>()((set, get) => ({
     set((prev) => ({
       match: s,
       warnings: built.warnings,
+      testMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -703,6 +725,7 @@ export const useGame = create<GameState>()((set, get) => ({
   },
 
   startTestMatch: (home, away, homeTactics, homeOff) => {
+    lastTestMatch = { home, away, homeTactics, homeOff };
     const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
     const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
     watchUntil = replacementUntil = 0;
@@ -725,7 +748,17 @@ export const useGame = create<GameState>()((set, get) => ({
           if (!snap) return;
           const z = homeOff.zones[i];
           const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
-          s.offSlots[0][p.id] = { ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w };
+          const group = roleGroupForZone(slot.role, slot.group, z);
+          const savedRole = homeOff.roles[i];
+          s.offSlots[0][p.id] = {
+            ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
+            slotRole: slot.role, roleGroup: group,
+            ...(savedRole ? {
+              tacticRole: savedRole.role,
+              duty: savedRole.duty,
+              roleMods: effectiveRoleMods(group, savedRole.role, savedRole.duty, slot.role),
+            } : {}),
+          };
         });
       }
     }
@@ -747,6 +780,7 @@ export const useGame = create<GameState>()((set, get) => ({
     set((prev) => ({
       match: s,
       warnings: [],
+      testMatch: true,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -770,7 +804,14 @@ export const useGame = create<GameState>()((set, get) => ({
     ensureLoop();
   },
 
-  again: () => get().kickoff(),
+  again: () => {
+    const st = get();
+    if (st.testMatch && lastTestMatch) {
+      st.startTestMatch(lastTestMatch.home, lastTestMatch.away, lastTestMatch.homeTactics, lastTestMatch.homeOff);
+      return;
+    }
+    st.kickoff();
+  },
 
   backToSetup: () => {
     sound.stopBed();

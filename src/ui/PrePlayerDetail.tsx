@@ -8,7 +8,7 @@ import { ROLE_LABEL } from './format';
 import { textOn } from './kit';
 import { ATTR_LABEL, ATTR_KEYS } from './labels';
 import { AttrBars } from './PlayerDetail';
-import { abilityStars, starString } from './playerRating';
+import { abilityStars, bestPosition, starString } from './playerRating';
 
 /** 赛前阵容页的球员属性弹层（没有本场统计，只展示能力、特质和角色） */
 export function PrePlayerDetail({
@@ -23,6 +23,7 @@ export function PrePlayerDetail({
   const openGuide = useGame((g) => g.openGuide);
   const p = player;
   const stars = abilityStars(p.attr, p.role);
+  const best = bestPosition(p.attr);
   const isStarter = team.players.includes(p);
 
   return (
@@ -49,6 +50,9 @@ export function PrePlayerDetail({
                 {team.name} · {ROLE_LABEL[p.slotRole ?? p.role]}
                 {isStarter && p.tacticRole ? ` · ${TACTIC_ROLE_LABEL[p.tacticRole]}` : ''}
                 {isStarter && p.duty ? `（${DUTY_LABEL[p.duty]}）` : ''}
+              </p>
+              <p className="best-position" title={`能力适配 ${best.score.toFixed(1)} / 20`}>
+                最佳位置：{best.label}
               </p>
             </div>
           </div>

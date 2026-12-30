@@ -117,10 +117,11 @@ try {
   const starterZones = starters.map((_, i) => (i === 0 ? { col: 1, row: 2 } : null));
   const offStarters = [...starters].reverse();
   const offZones = starters.map((_, i) => (i === 1 ? { col: 2, row: 1 } : null));
+  const offRoles = starters.map((_, i) => (i === 1 ? { role: 'CM', duty: 'support' } : {}));
   const saved = await post('/api/tactics', {
     formation: '4-2-3-1', formationOff: '4-4-2',
     tactics: { pressing: 0.8, tempo: 0.3, mentality: 1 },
-    lineup: { starters, roles: [], zones: starterZones, offStarters, offZones },
+    lineup: { starters, roles: [], zones: starterZones, offStarters, offZones, offRoles },
   }, token);
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   const st2 = await (await fetch(base + '/api/state')).json() as {
@@ -130,6 +131,7 @@ try {
         starters: string[]; roles: Array<{ role: string; duty: string }>;
         zones: Array<{ col: number; row: number } | null>;
         offStarters: string[]; offZones: Array<{ col: number; row: number } | null>;
+        offRoles: Array<{ role: string; duty: string }>;
       };
     }>;
   };
@@ -144,6 +146,7 @@ try {
   assert.equal(t1.lineup.zones.length, 11);
   assert.deepEqual(t1.lineup.offStarters, offStarters);
   assert.deepEqual(t1.lineup.offZones[1], { col: 2, row: 1 });
+  assert.deepEqual(t1.lineup.offRoles[1], { role: 'CM', duty: 'support' });
   // 无球首发必须是同一批球员
   assert.equal((await post('/api/tactics', {
     formation: '4-2-3-1', formationOff: '4-4-2',
