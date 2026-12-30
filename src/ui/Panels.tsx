@@ -174,11 +174,7 @@ export function PlayersPanel() {
   const setZone = useGame((g) => g.setZone);
   const resetZone = useGame((g) => g.resetZone);
   const flash = useGame((g) => g.flash);
-  const [zoneMode, setZoneMode] = useState(false);
 
-  useEffect(() => {
-    setZoneMode(false);
-  }, [side]);
 
   if (!s) return null;
   const lineup = lineupOf(s, side);
@@ -190,29 +186,14 @@ export function PlayersPanel() {
   const pending=replacementOptions(s,side);
   const offPlayers=unavailableOf(s,side).filter(p=>!p.sentOff&&!pending.some(t=>t.off.id===p.id));
 
-  const setMode = (next: boolean): void => {
-    if (zoneMode === next) return;
-    setZoneMode(next);
-    selectOff(-1);
-  };
-
   const pickOnPitch = (key: string | number): void => {
     const id = Number(key);
-    if (zoneMode) {
-      const p = s.players[id];
-      if (p?.role === 'GK') {
-        flash('门将不能调整负责区域');
-        return;
-      }
-      selectOff(id);
-      return;
-    }
     if (selOff < 0) {
       selectOff(id);
       return;
     }
     if (selOff === id) {
-      selectOff(id);
+      selectOff(-1);
       return;
     }
     const a = s.players[selOff];
@@ -223,15 +204,21 @@ export function PlayersPanel() {
       return;
     }
     if (!swapPos(a.id, b.id)) flash('换位失败');
+    selectOff(-1);
   };
 
-  const onZonePick = (col: number, row: number): void => {
-    if (!zoneMode) return;
-    if (selOff < 0) {
+  const onZonePick = (col: number, row: number, id = selOff): void => {
+    if (id < 0) {
       flash('先点一名场上球员，再点 5×5 格子');
       return;
     }
-    setZone(selOff, col, row);
+    const p = s.players[id];
+    if (p?.role === 'GK') {
+      flash('门将不能调整负责区域');
+      return;
+    }
+    setZone(id, col, row);
+    selectOff(-1);
   };
 
   return (
@@ -252,7 +239,6 @@ export function PlayersPanel() {
             {choices.map(candidate=><button type="button" key={candidate.id} className="btn ghost"
               onClick={()=>{
                 if(!sub(injured.id,candidate.id))flash('无法补位，请检查换人名额和球员位置');
-                else setZoneMode(false);
               }}>
               <span>{candidate.number} · {candidate.name}</span><small>{ROLE_LABEL[candidate.role]} · 选人 {Math.max(0,replacementFit(candidate,injured)).toFixed(1)}</small>
             </button>)}
@@ -264,35 +250,21 @@ export function PlayersPanel() {
           换人 <b>{used}</b>/{s.maxSubs}
         </span>
         <span className="sub-tip">
-          {zoneMode
-            ? off
-              ? `已选 ${off.number} 号 ${off.name}：点 5×5 格子设置负责区域`
-              : '区域模式：先点场上球员，再点 5×5 格子'
-            : quota
-              ? '换人名额已用完（仍可点两名场上球员换位）'
-              : off
-                ? `已选 ${off.number} 号 ${off.name}：点另一名场上球员换位，或点替补换人`
-                : '点两名场上球员换位；点一名场上球员再点替补换人'}
+          {quota && !off
+            ? '换人名额已用完（仍可点两名场上球员换位或调区域）'
+            : off
+              ? `已选 ${off.number} 号 ${off.name}：点另一名首发换位 / 点替补换人 / 点 5×5 格子设区域`
+              : '点两名场上球员换位；点一名场上球员再点替补换人；点球员再点格子设区域'}
         </span>
       </div>
       <div className="zone-bar">
-        <div className="seg" role="group" aria-label="阵型调整模式">
-          <button className={`seg-btn ${!zoneMode ? 'on' : ''}`} onClick={() => setMode(false)}>
-            换人 / 换位
-          </button>
-          <button className={`seg-btn ${zoneMode ? 'on' : ''}`} onClick={() => setMode(true)}>
-            负责区域
-          </button>
-        </div>
-        <span className="zone-tip">{zoneMode ? '点球员 → 点格子' : '点球员换位 / 点替补换人'}</span>
-        {zoneMode && (
-          <button
-            className="reset-zone-btn"
-            onClick={() => resetZone(selOff)}
-          >
-            恢复初始站位{selOff >= 0 ? '' : '（全队）'}
-          </button>
-        )}
+        <span className="zone-tip">点 / 拖球员换位 · 点替补换人 · 点 / 拖格子设区域</span>
+        <button
+          className="reset-zone-btn"
+          onClick={() => resetZone(selOff)}
+        >
+          恢复初始站位{selOff >= 0 ? '' : '（全队）'}
+        </button>
       </div>
       <Hint />
 
@@ -301,8 +273,16 @@ export function PlayersPanel() {
         title={s.formation[side]}
         color={s.teams[side].color}
         onPick={pickOnPitch}
-        zoneMode={zoneMode}
-        onZonePick={onZonePick}
+        zoneMode
+        onZonePick={(col, row) => onZonePick(col, row)}
+        onDropZone={(key, col, row) => onZonePick(col, row, Number(key))}
+        onDropPlayer={(key, targetKey) => {
+          const i = Number(key), j = Number(targetKey);
+          if (i !== j) {
+            selectOff(i);
+            pickOnPitch(j);
+          }
+        }}
         players={lineup.map((p) => ({
           key: p.id,
           name: p.name,
@@ -321,7 +301,7 @@ export function PlayersPanel() {
       </div>
 
       <h3 className="sec">替补席（{bench.length}）</h3>
-      {off && !zoneMode && <p className="note">接替 {off.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
+      {off && <p className="note">接替 {off.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
       <div className="plist">
         {bench.length === 0 && <p className="empty">替补席空了。</p>}
         {bench.map((p) => {
@@ -335,10 +315,6 @@ export function PlayersPanel() {
               target={c.ok ? off : undefined}
               why={c.ok ? '' : c.why}
               onTap={() => {
-                if (zoneMode) {
-                  flash('先关闭“负责区域”模式，再换人');
-                  return;
-                }
                 if (!c.ok) {
                   flash(c.why);
                   return;

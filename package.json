@@ -114,7 +114,8 @@
     "league8-server": "tsx scripts/league8-server.ts",
     "league8-api-check": "tsx scripts/league8-api-check.ts",
     "portrait-ui-check": "node scripts/portrait-ui-check.mjs",
-    "drag-zone-check": "tsx scripts/drag-zone-check.ts"
+    "drag-zone-check": "tsx scripts/drag-zone-check.ts",
+    "unified-zone-check": "tsx scripts/unified-zone-check.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

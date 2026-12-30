@@ -46,8 +46,7 @@ try {
   console.log('clicks', JSON.stringify({ afterFirst, afterSecond }));
   await waitFor('document.querySelector(".pre-msg")?.textContent.includes("已互换位置")', 'swap');
   const afterSwap = await evaluate(`document.querySelector('.pre-msg')?.textContent.trim()`);
-  // 负责区域模式
-  await evaluate(`[...document.querySelectorAll('.seg-btn')].find(b=>b.textContent.trim()==='负责区域').click()`);
+  // 统一画面：选中球员后直接点 5×5 格子
   await evaluate(`(()=>{const ps=[...document.querySelectorAll('.fv-p')]; ps[1].click();})()`);
   await waitFor('document.querySelector(".pre-msg")?.textContent.includes("点 5×5 格子")', 'zone select');
   const z = await evaluate(`(()=>{const z=document.querySelector('.fv-zone:not(.occ)'); return {col:z.dataset.col,row:z.dataset.row,pe:getComputedStyle(z).pointerEvents};})()`);
@@ -58,6 +57,7 @@ try {
   (await import('node:fs')).writeFileSync('docs/validation/20261230-sqlite/zone-ui.png', Buffer.from(shot.data, 'base64'));
   // 真实指针拖拽：负责区域模式下把球员拖到 5×5 格子
   await cdp('Emulation.setDeviceMetricsOverride', { width: 844, height: 900, deviceScaleFactor: 1, mobile: true });
+  await evaluate(`document.querySelector('.fv-pitch').scrollIntoView({block:'center',behavior:'instant'})`);
   const rect = await evaluate(`(()=>{const ps=[...document.querySelectorAll('.fv-p')]; const p=ps[1].getBoundingClientRect(); const z=document.querySelector('.fv-zone[data-col="4"][data-row="0"]').getBoundingClientRect(); return {x1:p.left+p.width/2,y1:p.top+p.height/2,x2:z.left+z.width/2,y2:z.top+z.height/2};})()`);
   console.log('drag rect', JSON.stringify(rect));
   await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: rect.x1, y: rect.y1, button: 'left', clickCount: 1 });

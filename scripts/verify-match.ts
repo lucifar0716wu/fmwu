@@ -75,6 +75,7 @@ try{
     await run('match-replay-check');
     await run('league8-api-check');
     await run('drag-zone-check');
+    await run('unified-zone-check');
     for(const [name,n] of [['ratings-check',40],['shooting-check',100],['tactics-check',20]] as const)await run(name,[n]);
   }
   if(include('batch')){

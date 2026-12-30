@@ -56,7 +56,6 @@ export function LineupBoard({ side }: { side: Side }) {
   const preZone = useGame((g) => g.preZone);
   const preResetZone = useGame((g) => g.preResetZone);
   const [sel, setSel] = useState(-1);
-  const [zoneMode, setZoneMode] = useState(false);
   const [info, setInfo] = useState<{ kind: 'starter' | 'bench'; idx: number } | null>(null);
   const [msg, setMsg] = useState('');
 
@@ -64,7 +63,6 @@ export function LineupBoard({ side }: { side: Side }) {
 
   useEffect(() => {
     setSel(-1);
-    setZoneMode(false);
     setInfo(null);
     setMsg('');
   }, [side, team?.formation]);
@@ -82,23 +80,9 @@ export function LineupBoard({ side }: { side: Side }) {
   const onStarter = (key: string | number): void => {
     const i = Number(key);
     const p = team.players[i];
-    if (zoneMode) {
-      if ((p.slotRole ?? p.role) === 'GK') {
-        setMsg('门将不能调整负责区域');
-        return;
-      }
-      if (sel === i) {
-        setSel(-1);
-        setMsg('');
-      } else {
-        setSel(i);
-        setMsg(`已选 ${p.number} 号 ${p.name}：点 5×5 格子设置负责区域`);
-      }
-      return;
-    }
     if (sel < 0) {
       setSel(i);
-      setMsg(`已选 ${p.number} 号 ${p.name}：再点一名首发换位，或点一名替补换人`);
+      setMsg(`已选 ${p.number} 号 ${p.name}：再点一名首发换位 / 点替补换人 / 点 5×5 格子设负责区域`);
       return;
     }
     if (sel === i) {
@@ -118,10 +102,6 @@ export function LineupBoard({ side }: { side: Side }) {
   };
 
   const onBench = (j: number): void => {
-    if (zoneMode) {
-      setMsg('先关闭“负责区域”模式，再换人');
-      return;
-    }
     if (sel < 0) {
       setMsg('先点一名场上球员，再点替补');
       return;
@@ -138,65 +118,44 @@ export function LineupBoard({ side }: { side: Side }) {
     setMsg(`${on.name} 换上，${off.name} 回到替补席`);
   };
 
-  const onZone = (col: number, row: number): void => {
-    if (!zoneMode) return;
-    if (sel < 0) {
+  const onZone = (col: number, row: number, idx = sel): void => {
+    if (idx < 0) {
       setMsg('先点一名场上球员，再点 5×5 格子设置负责区域');
       return;
     }
-    const p = team.players[sel];
+    const p = team.players[idx];
     if ((p.slotRole ?? p.role) === 'GK') {
       setMsg('门将不能调整负责区域');
       return;
     }
-    if (!preZone(side, sel, col, row)) {
+    if (!preZone(side, idx, col, row)) {
       setMsg('负责区域调整失败');
       return;
     }
     setMsg(`${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`);
   };
 
-  const setMode = (next: boolean): void => {
-    if (zoneMode === next) return;
-    setZoneMode(next);
-    setSel(-1);
-    setInfo(null);
-    setMsg('');
-  };
-
   return (
     <>
       <p className="note">
-        {zoneMode
-          ? '负责区域模式：先点一名场上球员，再点 5×5 格子。5 列按进攻方向从后场到前场，5 路从上到下为左路到右路；门将不能调整。'
-          : '点两名场上球员或互相拖拽可互换位置；点一名场上球员再点替补即可换人。赛前调整不占比赛中的 5 个换人名额。位置角色属于阵型槽位，换位时角色随位置一起交换。'}
+        先点（或拖动）一名场上球员：再点另一名首发换位、点替补换人、点 5×5 格子设负责区域；也可以直接拖球员到另一名首发或格子上。5 列按进攻方向从后场到前场，5 路从上到下为左路到右路；门将不能调区域或与外场换位。赛前调整不占比赛换人名额。
       </p>
       <MatchSquad side={side} team={team} onChange={text=>{setInfo(null);setSel(-1);setMsg(text);}} />
       <div className="zone-bar">
-        <div className="seg" role="group" aria-label="阵型调整模式">
-          <button className={`seg-btn ${!zoneMode ? 'on' : ''}`} onClick={() => setMode(false)}>
-            换人 / 换位
-          </button>
-          <button className={`seg-btn ${zoneMode ? 'on' : ''}`} onClick={() => setMode(true)}>
-            负责区域
-          </button>
-        </div>
-        <span className="zone-tip">{zoneMode ? '点球员 → 点格子 / 拖球员到格子' : '点或拖球员换位 / 点替补换人'}</span>
-        {zoneMode && (
-          <button
-            className="reset-zone-btn"
-            onClick={() => {
-              if (preResetZone(side, sel)) {
-                setSel(-1);
-                setMsg('负责区域已恢复阵型初始站位');
-              } else {
-                setMsg(sel < 0 ? '先点一名球员，或直接恢复全队' : '该球员没有可恢复的区域调整');
-              }
-            }}
-          >
-            恢复初始站位{sel >= 0 ? '' : '（全队）'}
-          </button>
-        )}
+        <span className="zone-tip">点 / 拖球员换位 · 点替补换人 · 点 / 拖格子设区域</span>
+        <button
+          className="reset-zone-btn"
+          onClick={() => {
+            if (preResetZone(side, sel)) {
+              setSel(-1);
+              setMsg('负责区域已恢复阵型初始站位');
+            } else {
+              setMsg(sel < 0 ? '先点一名球员，或直接恢复全队' : '该球员没有可恢复的区域调整');
+            }
+          }}
+        >
+          恢复初始站位{sel >= 0 ? '' : '（全队）'}
+        </button>
       </div>
       <p className="pre-msg">{msg || (sel >= 0 ? `已选 ${team.players[sel].number} 号 ${team.players[sel].name}` : ' ') }</p>
 
@@ -205,25 +164,11 @@ export function LineupBoard({ side }: { side: Side }) {
         title={team.formation}
         color={team.color}
         onPick={onStarter}
-        zoneMode={zoneMode}
-        onZonePick={onZone}
-        onDropZone={(key, col, row) => {
-          const i = Number(key);
-          if (zoneMode) {
-            setSel(i);
-            onZone(col, row);
-          } else {
-            setSel(i);
-            onStarter(i);
-            setMsg('拖到格子需在「负责区域」模式下设置；已切换为点击换位');
-          }
-        }}
+        zoneMode
+        onZonePick={(col, row) => onZone(col, row)}
+        onDropZone={(key, col, row) => onZone(col, row, Number(key))}
         onDropPlayer={(key, targetKey) => {
           const i = Number(key), j = Number(targetKey);
-          if (zoneMode) {
-            setMsg('负责区域模式下不能拖着球员换位；点「换人 / 换位」后再拖');
-            return;
-          }
           if (i !== j) {
             setSel(i);
             onStarter(j);
@@ -257,11 +202,11 @@ export function LineupBoard({ side }: { side: Side }) {
       </div>
 
       <h3 className="sec">替补席（{team.subs.length}）</h3>
-      {!zoneMode && sel>=0 && <p className="note">接替 {team.players[sel]?.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
+      {sel>=0 && <p className="note">接替 {team.players[sel]?.name} · 选人分按目标角色、职责与常用位置计算，满分 20。</p>}
       <div className="plist">
         {team.subs.map((p, j) => (
           <DefRow
-            target={!zoneMode && sel>=0 ? team.players[sel] : undefined}
+            target={sel>=0 ? team.players[sel] : undefined}
             key={`b-${p.name}-${p.number}-${j}`}
             p={p}
             color={team.color}
