@@ -254,11 +254,12 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     return [...source.all(), ...(source.legends?.all() ?? [])];
   }, [source]);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
-  const abilityOf = (p: RadarProfile) => ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+  const abilityOf = (p: RadarProfile) => market?.get(p.id)?.overall ?? ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+  const abilityMark = (p: RadarProfile) => market?.get(p.id)?.overallSource === 'estimate' ? ' *' : '';
   const pickedPlayers = useMemo(() => (myTeam?.picks ?? [])
     .map((pk) => byId.get(pk.playerId))
     .filter((p): p is RadarProfile => !!p)
-    .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId]);
+    .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId, market]);
   const opponentOptions = useMemo(() => (source
     ? teamInfos(source)
       .filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11)
@@ -287,9 +288,10 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const draftPool = useMemo(
     () => groupEntries.flatMap((e) => {
       const p = byId.get(e.id);
-      return p ? [{ p, ability: e.ability, pos: e.pos }] : [];
+      const m = market?.get(e.id);
+      return p ? [{ p, ability: m?.overall ?? e.ability, pos: e.pos, estimate: m?.overallSource === 'estimate' }] : [];
     }),
-    [groupEntries, byId],
+    [groupEntries, byId, market],
   );
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -507,7 +509,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                   {pickedPlayers.map((p) => (
                     <button type="button" key={p.id} className="league8-player league8-picked-btn" onClick={() => setDetailPlayerId(p.id)} title="查看球员属性">
                       <b>{p.name}</b>
-                      <span>{p.pos} · 能力 {abilityOf(p)} · 最佳 {bestPosition(toAttributes(p)).label}</span>
+                      <span>{p.pos} · 总评 {abilityOf(p)}{abilityMark(p)} · 最佳 {bestPosition(toAttributes(p)).label}</span>
                     </button>
                   ))}
                 </div>
@@ -572,8 +574,8 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 ) : (
                   <>
                     <p className="note">
-                      本组 {groupEntries.length} 名球员。全部球员按能力值蛇形均分为 8 组，组间不重复；你只能从本组选人。
-                      最多选 {maxSquad} 人；门将至少 {minPos.G} 人、最多 {maxPos.G} 人；后卫、中场、前锋无最低/最高人数限制。当前按能力值从高到低显示。
+                      本组 {groupEntries.length} 名球员。分组沿用赛季初 16 项属性蛇形均分，组间不重复；你只能从本组选人。
+                      最多选 {maxSquad} 人；门将至少 {minPos.G} 人、最多 {maxPos.G} 人；后卫、中场、前锋无最低/最高人数限制。当前按 FC27 总评从高到低显示；带 * 的球员未匹配到 FC27 基础卡，总评按现有属性估算。
                     </p>
                     <div className="league8-actions">
                       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索姓名或球队" />
@@ -581,7 +583,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         {['ALL', 'G', 'D', 'M', 'F'].map((p) => <option key={p} value={p}>{p === 'ALL' ? '全部位置' : p}</option>)}
                       </select>
                       <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                        <option value="ability">按能力从高到低</option>
+                        <option value="ability">按总评从高到低</option>
                         <option value="value">按身价从高到低</option>
                         <option value="rating">按外部评分从高到低</option>
                         <option value="apps">按出场数从多到少</option>
@@ -594,7 +596,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                       （最低要求：门将 {minPos.G}；其他位置无最低限制）
                     </p>
                     <div className="league8-roster">
-                      {filtered.map(({ p, ability, pos }) => {
+                      {filtered.map(({ p, ability, pos, estimate }) => {
                         const price = market?.get(p.id)?.marketValueEur ?? 0;
                         const owner = owned.get(p.id);
                         const mine = owner === myTeam.id;
@@ -604,7 +606,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         return <div key={p.id} className="league8-player" data-ability={ability} data-pos={pos}>
                           <b>{p.name}</b>
                           <span>{pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
-                          <span>能力 {ability} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
+                          <span>总评 {ability}{estimate ? ' *' : ''} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
                           <span>{marketValue(price)}</span>
                           {mine ? (
                             <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>
@@ -626,6 +628,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 team={myTeam}
                 byId={byId}
                 abilityOf={abilityOf}
+                abilityMarkOf={abilityMark}
                 onSave={async (payload) => { await api('/api/tactics', payload); }}
                 onTestMatch={startTest}
                 opponents={opponentOptions}

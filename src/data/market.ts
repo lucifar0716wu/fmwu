@@ -9,6 +9,9 @@ export interface MarketEntry {
   source: string;
   marketValueEur: number;
   valueSource: 'tm' | 'formula';
+  /** 游戏内总评：FC27 卡面总评；未匹配球员为按位置估算（overallSource=estimate）。 */
+  overall?: number;
+  overallSource?: 'fc27' | 'estimate';
   tmId?: number;
   age?: number;
   portrait?: string;

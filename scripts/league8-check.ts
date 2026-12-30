@@ -87,11 +87,18 @@ for (const n of [16, 56, 176]) {
   }
 }
 const mv = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
-  count: number; tmMatched: number; entries: Array<{ id: string; source: string; marketValueEur: number; valueSource: string; portrait?: string }>;
+  count: number; tmMatched: number; entries: Array<{ id: string; source: string; marketValueEur: number; valueSource: string; overall?: number; overallSource?: string; portrait?: string }>;
 };
 assert.equal(mv.count, all.length);
 assert.equal(new Set(mv.entries.map((e) => e.id)).size, all.length);
 assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e4));
+assert.ok(mv.entries.every((e) => Number.isFinite(e.overall) && e.overall! >= 40 && e.overall! <= 100), 'every player must have an in-game overall');
+assert.equal(mv.entries.filter((e) => e.overallSource === 'fc27').length, 2324, '2118 active + 206 legends use FC27 overall');
+assert.equal(mv.entries.filter((e) => e.overallSource === 'estimate').length, 950, '950 unmatched players use position-fit estimate');
+assert.equal(mv.entries.find((e) => e.id === '1402912')?.overall, 90, 'Lamine Yamal overall');
+assert.equal(mv.entries.find((e) => e.id === '839956')?.overall, 91, 'Erling Haaland overall');
+assert.equal(mv.entries.find((e) => e.id === 'fc27-legend:51539')?.overall, 88, 'Van der Sar overall');
+assert.equal(mv.entries.find((e) => e.id === 'fc27-legend:1397')?.overall, 94, 'Zidane overall');
 const legendEntries = mv.entries.filter((e) => e.source === 'fc27-icon' || e.source === 'fc27-hero');
 assert.equal(legendEntries.length, legends.all().length);
 for (const p of legends.all()) {

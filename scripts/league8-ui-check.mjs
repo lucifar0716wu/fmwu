@@ -49,6 +49,9 @@ try {
   await waitFor('document.body.innerText.includes("当前：") || document.body.innerText.includes("账号或口令错误")', 'logged in');
   const loginMsg = await evaluate(`document.querySelector('.note.warn-note,.note')?.textContent.trim()`);
   if (loginMsg && loginMsg.includes('错误')) throw Error('login msg: ' + loginMsg);
+  const theme = await evaluate(`(()=>{const body=getComputedStyle(document.body).backgroundImage;const tab=getComputedStyle(document.querySelector('.league8-tabs .btn.primary')||document.body);return {body,tab:tab.backgroundImage};})()`);
+  if (!theme.body.includes('repeating-linear-gradient')) throw Error('football grass background missing');
+  if (!theme.tab.includes('linear-gradient')) throw Error('football active tab style missing');
   // 顶部按钮打开 8 队名单子画面
   await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='8 支球队')`);
   await waitFor('document.querySelectorAll(".league8-team").length===8', 'teams modal');
@@ -61,6 +64,7 @@ try {
   await waitFor('!!document.querySelector(".modal .sheet")', 'player detail');
   const detailText = await evaluate(`document.querySelector('.modal .sheet')?.innerText || ''`);
   if (!detailText.includes('最佳位置')) throw Error('player detail missing best position');
+  if (!detailText.includes('总评')) throw Error('player detail missing overall');
   await evaluate(`document.querySelector('.sheet-x')?.click()`);
   await waitFor('!document.querySelector(".modal .sheet")', 'detail closed');
   await evaluate(`[...document.querySelectorAll('.league8-roster-card button')].find(b=>b.textContent.trim()==='关闭')?.click()`);
@@ -73,7 +77,8 @@ try {
   await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='选球员')`);
   await waitFor('document.querySelectorAll(".league8-roster .league8-player").length>20', 'draft list');
   const sortedAbilities = await evaluate(`[...document.querySelectorAll('.league8-roster .league8-player')].slice(0,12).map(e=>Number(e.dataset.ability))`);
-  if (!sortedAbilities.length || sortedAbilities.some((v,i,a)=>i>0&&a[i-1]<v)) throw Error('draft list not sorted by ability desc: ' + sortedAbilities.join(','));
+  if (!sortedAbilities.length || sortedAbilities.some((v,i,a)=>i>0&&a[i-1]<v)) throw Error('draft list not sorted by overall desc: ' + sortedAbilities.join(','));
+  if (sortedAbilities.some((v) => v > 100 || v < 0)) throw Error('draft list should show FC27 overall (0-100), got ' + sortedAbilities.join(','));
   const groupSize = await evaluate(`document.querySelectorAll(".league8-roster .league8-player").length`);
   if (groupSize < 300) throw Error('draft list should be one whole group, got ' + groupSize);
   const sortOptions = await evaluate(`[...document.querySelectorAll('.league8-actions select')].flatMap(s=>[...s.options].map(o=>o.value))`);
@@ -82,6 +87,7 @@ try {
   }
   const firstRowText = await evaluate(`document.querySelector('.league8-roster .league8-player')?.innerText || ''`);
   if (!firstRowText.includes('最佳')) throw Error('draft row missing best position');
+  if (!firstRowText.includes('总评')) throw Error('draft row missing FC27 overall');
   const first = await evaluate(`(()=>{const b=[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择'); return b?.textContent.trim();})()`);
   await evaluate(`[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择').click()`);
   await waitFor('document.body.innerText.includes("已选中") || document.body.innerText.includes("该位置") || document.body.innerText.includes("最多选")', 'pick player');
@@ -92,6 +98,9 @@ try {
   if (pitchPlayers !== 11) throw Error('formation pitch should show 11 players, got ' + pitchPlayers);
   const sliderCount = await evaluate(`document.querySelectorAll('.league8-lineup .slider').length`);
   if (sliderCount !== 18) throw Error('expected 18 tactic sliders, got ' + sliderCount);
+  const sliderEnds = await evaluate(`[...document.querySelectorAll('.league8-lineup .slider-ends')].map(e=>e.innerText.trim())`);
+  if (sliderEnds.length !== 18) throw Error('expected 18 tactic endpoint legends, got ' + sliderEnds.length);
+  if (!sliderEnds.some((t) => t.includes('死守') && t.includes('压上'))) throw Error('mentality slider must show 死守 / 压上 endpoints');
   const opponentCount = await evaluate(`(()=>{const s=[...document.querySelectorAll('.league8-actions select')].find(x=>[...x.options].some(o=>o.value==='Arsenal')); return s?s.options.length:0;})()`);
   if (opponentCount < 20) throw Error('AI opponent selector missing');
   const benchCount = await evaluate(`document.querySelectorAll('.league8-bench button, .league8-bench span').length`);

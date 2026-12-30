@@ -111,6 +111,7 @@
     "legends-check": "tsx scripts/legends-check.ts",
     "league8-check": "tsx scripts/league8-check.ts",
     "build-draft-groups": "tsx scripts/build-draft-groups.ts",
+    "build-overalls": "tsx scripts/build-player-overalls.ts && tsx scripts/apply-player-overalls.ts",
     "reprice-legends": "tsx scripts/reprice-legends.ts",
     "match-replay-check": "tsx scripts/match-replay-check.ts",
     "league8-server": "tsx scripts/league8-server.ts",

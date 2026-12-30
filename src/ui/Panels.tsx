@@ -363,6 +363,27 @@ export function PlayersPanel() {
 
 /* ───────────── 战术 ───────────── */
 
+const SLIDER_ENDS: Record<string, [string, string]> = {
+  '心态': ['死守', '压上'],
+  '逼抢': ['不逼抢', '全力逼抢'],
+  '节奏': ['慢', '快'],
+  '宽度': ['收缩', '拉开'],
+  '防线': ['很低', '很高'],
+  '直传': ['短传', '直传'],
+  '进攻转换': ['保持阵型', '快速反击'],
+  '传中风格': ['高球', '低平球'],
+  '远射': ['抑制', '鼓励'],
+  '盘带': ['少盘带', '多盘带'],
+  '门将出球': ['短传', '长传'],
+  '防守转换': ['退回站位', '就地反抢'],
+  '压迫陷阱': ['堵内赶边', '堵外赶中'],
+  '防线行为': ['回收', '造越位'],
+  '接球方式': ['传脚下', '传空间'],
+  '推进通道': ['走中路', '走边路'],
+  '耐心': ['快速直传', '耐心渗透'],
+  '边路套上': ['内套', '套上'],
+};
+
 function Slider({
   label,
   value,
@@ -370,6 +391,8 @@ function Slider({
   max,
   step,
   text,
+  left,
+  right,
   disabled,
   onCommit,
 }: {
@@ -379,6 +402,8 @@ function Slider({
   max: number;
   step: number;
   text: string;
+  left?: string;
+  right?: string;
   disabled: boolean;
   onCommit: (v: number) => void;
 }) {
@@ -387,6 +412,7 @@ function Slider({
   const commit = (): void => {
     if (v !== value) onCommit(v);
   };
+  const ends = (left || right) ? [left, right] : (SLIDER_ENDS[label] ?? [undefined, undefined]);
   return (
     <label className={`slider ${disabled ? 'dis' : ''}`}>
       <span className="slider-l">
@@ -405,6 +431,9 @@ function Slider({
         onKeyUp={commit}
         onBlur={commit}
       />
+      {(ends[0] || ends[1]) && (
+        <span className="slider-ends"><span>{ends[0]}</span><span>{ends[1]}</span></span>
+      )}
     </label>
   );
 }

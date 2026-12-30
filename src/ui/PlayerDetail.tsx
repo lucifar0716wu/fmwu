@@ -65,6 +65,8 @@ export function AttrBars({ attr }: { attr: Attributes }) {
 
 function Body({ s, p }: { s: MatchState; p: Player }) {
   const openGuide = useGame((g) => g.openGuide);
+  const market = useGame((g) => g.market);
+  const marketEntry = p.meta?.radarId ? market?.get(p.meta.radarId) : undefined;
   const rt = s.done ? p.st.rating : p.played ? rating(p) : 0;
   const stars = abilityStars(p.attr, p.role);
   const best = bestPosition(p.attr);
@@ -99,6 +101,12 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
           <p className="best-position" title={`能力适配 ${best.score.toFixed(1)} / 20`}>
             最佳位置：{best.label}
           </p>
+          {marketEntry?.overall != null && (
+            <p className="best-position" title="联赛选人/排序使用的总评">
+              总评：{marketEntry.overall}{marketEntry.overallSource === 'estimate' ? ' *' : ''}
+              <span className="dim">（{marketEntry.overallSource === 'estimate' ? '未匹配 FC27，按现有属性估算' : 'FC27 基础卡'}）</span>
+            </p>
+          )}
         </div>
       </div>
 

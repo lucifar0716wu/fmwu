@@ -33,6 +33,7 @@ interface Props {
   team: League8LineupTeam;
   byId: Map<string, RadarProfile>;
   abilityOf: (p: RadarProfile) => number;
+  abilityMarkOf?: (p: RadarProfile) => string;
   onSave: (payload: {
     formation: string;
     formationOff: string;
@@ -53,9 +54,10 @@ interface Props {
 }
 
 function TacSlider({
-  label, value, min, max, step, text, onChange,
+  label, value, min, max, step, text, left, right, onChange,
 }: {
-  label: string; value: number; min: number; max: number; step: number; text: string; onChange: (v: number) => void;
+  label: string; value: number; min: number; max: number; step: number; text: string;
+  left?: string; right?: string; onChange: (v: number) => void;
 }) {
   const [v, setV] = useState(value);
   useEffect(() => setV(value), [value]);
@@ -70,6 +72,9 @@ function TacSlider({
         onKeyUp={commit}
         onBlur={commit}
       />
+      {(left || right) && (
+        <span className="slider-ends"><span>{left}</span><span>{right}</span></span>
+      )}
     </label>
   );
 }
@@ -84,7 +89,7 @@ function five(v: number, names: readonly string[]): string {
 }
 
 /** 8 队梦幻选秀：首发/替补分配 + 全部球队战术参数保存。 */
-export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
+export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
   const [formation, setFormation] = useState(team.formation || '4-3-3');
   const [formationOff, setFormationOff] = useState(team.formationOff || '');
   const [starters, setStarters] = useState<string[]>([]);
@@ -440,7 +445,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
           </select>
         </label>
       </div>
-      <p className="note">每个位置可以改球员、角色和职责；改阵型会自动按位置/能力重排首发。未进首发的已选球员是替补。拖动球员到 5×5 格子可调整站位，拖到另一名球员身上可交换位置。</p>
+      <p className="note">每个位置可以改球员、角色和职责；改阵型会自动按位置与角色适配重排首发。未进首发的已选球员是替补。拖动球员到 5×5 格子可调整站位，拖到另一名球员身上可交换位置。</p>
       <div className="league8-actions">
         <button className="btn ghost" onClick={() => { setStarters(assignSlots(formation, pickedPlayers)); setSlotRoles(defaultRoles(formation)); setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>自动排首发</button>
         <button className="btn ghost" onClick={() => { setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>重置站位</button>
@@ -486,7 +491,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
             <span className="league8-lineup-slot">{info.label}</span>
             <select value={starters[i] ?? ''} onChange={(e) => setStarterAt(i, e.target.value)}>
               <option value="">未选</option>
-              {pickedPlayers.map((p) => <option key={p.id} value={p.id}>{p.name}（{p.pos} · {abilityOf(p)}）</option>)}
+              {pickedPlayers.map((p) => <option key={p.id} value={p.id}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</option>)}
             </select>
             <select value={cur.role} onChange={(e) => setRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
               {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
@@ -501,7 +506,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
       <h3 className="sec">替补（{bench.length} 人）</h3>
       <div className="league8-bench">
         {bench.length
-          ? bench.map((p) => <button type="button" className="league8-bench-btn" key={p.id} onClick={() => bringOn(p)}>{p.name}（{p.pos} · {abilityOf(p)}）</button>)
+          ? bench.map((p) => <button type="button" className="league8-bench-btn" key={p.id} onClick={() => bringOn(p)}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</button>)
           : <span>暂无替补</span>}
       </div>
 
@@ -536,7 +541,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
                   <option value="">未选</option>
                   {starters.filter(Boolean).map((id) => {
                     const p = byId.get(id);
-                    return p ? <option key={id} value={id}>{p.name}（{p.pos} · {abilityOf(p)}）</option> : null;
+                    return p ? <option key={id} value={id}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</option> : null;
                   })}
                 </select>
                 <select value={cur.role} onChange={(e) => setOffRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
@@ -552,24 +557,24 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
       )}
 
       <h3 className="sec">球队战术（全部 18 项）</h3>
-      <TacSlider label="心态" value={tactics.mentality} min={-2} max={2} step={1} text={mentalityLabel(tactics.mentality)} onChange={(v) => setTac('mentality', v)} />
-      <TacSlider label="逼抢" value={tactics.pressing} min={0} max={1} step={0.05} text={`${Math.round(tactics.pressing * 100)}%`} onChange={(v) => setTac('pressing', v)} />
-      <TacSlider label="节奏" value={tactics.tempo} min={0} max={1} step={0.05} text={`${Math.round(tactics.tempo * 100)}%`} onChange={(v) => setTac('tempo', v)} />
-      <TacSlider label="宽度" value={tactics.width} min={0} max={1} step={0.25} text={five(tactics.width, WIDTH_LABELS)} onChange={(v) => setTac('width', v)} />
-      <TacSlider label="防线" value={tactics.line} min={0} max={1} step={0.25} text={five(tactics.line, LINE_LABELS)} onChange={(v) => setTac('line', v)} />
-      <TacSlider label="直传" value={tactics.directness} min={0} max={1} step={0.25} text={five(tactics.directness, DIRECT_LABELS)} onChange={(v) => setTac('directness', v)} />
-      <TacSlider label="进攻转换" value={tactics.attackTransition} min={0} max={1} step={0.25} text={five(tactics.attackTransition, TRANSITION_LABELS)} onChange={(v) => setTac('attackTransition', v)} />
-      <TacSlider label="传中风格" value={tactics.crossStyle} min={0} max={1} step={0.25} text={five(tactics.crossStyle, CROSS_LABELS)} onChange={(v) => setTac('crossStyle', v)} />
-      <TacSlider label="远射" value={tactics.longShots} min={0} max={1} step={0.25} text={five(tactics.longShots, SHOT_LABELS)} onChange={(v) => setTac('longShots', v)} />
-      <TacSlider label="盘带" value={tactics.dribbleStyle} min={0} max={1} step={0.25} text={five(tactics.dribbleStyle, DRIBBLE_LABELS)} onChange={(v) => setTac('dribbleStyle', v)} />
-      <TacSlider label="门将出球" value={tactics.gkDistribution} min={0} max={1} step={0.25} text={five(tactics.gkDistribution, GK_LABELS)} onChange={(v) => setTac('gkDistribution', v)} />
-      <TacSlider label="防守转换" value={tactics.defTransition} min={0} max={1} step={0.25} text={five(tactics.defTransition, DEF_TRANSITION_LABELS)} onChange={(v) => setTac('defTransition', v)} />
-      <TacSlider label="压迫陷阱" value={tactics.pressingTrap} min={0} max={1} step={0.25} text={five(tactics.pressingTrap, TRAP_LABELS)} onChange={(v) => setTac('pressingTrap', v)} />
-      <TacSlider label="防线行为" value={tactics.defLineBehavior} min={0} max={1} step={0.25} text={five(tactics.defLineBehavior, DEF_LINE_LABELS)} onChange={(v) => setTac('defLineBehavior', v)} />
-      <TacSlider label="接球方式" value={tactics.passStyle} min={0} max={1} step={0.25} text={five(tactics.passStyle, PASS_STYLE_LABELS)} onChange={(v) => setTac('passStyle', v)} />
-      <TacSlider label="推进通道" value={tactics.progChannel} min={0} max={1} step={0.25} text={five(tactics.progChannel, CHANNEL_LABELS)} onChange={(v) => setTac('progChannel', v)} />
-      <TacSlider label="耐心" value={tactics.patience} min={0} max={1} step={0.25} text={five(tactics.patience, PATIENCE_LABELS)} onChange={(v) => setTac('patience', v)} />
-      <TacSlider label="边路套上" value={tactics.overlap} min={0} max={1} step={0.25} text={five(tactics.overlap, OVERLAP_LABELS)} onChange={(v) => setTac('overlap', v)} />
+      <TacSlider label="心态" value={tactics.mentality} min={-2} max={2} step={1} text={mentalityLabel(tactics.mentality)} left="死守" right="压上" onChange={(v) => setTac('mentality', v)} />
+      <TacSlider label="逼抢" value={tactics.pressing} min={0} max={1} step={0.05} text={`${Math.round(tactics.pressing * 100)}%`} left="不逼抢" right="全力逼抢" onChange={(v) => setTac('pressing', v)} />
+      <TacSlider label="节奏" value={tactics.tempo} min={0} max={1} step={0.05} text={`${Math.round(tactics.tempo * 100)}%`} left="慢" right="快" onChange={(v) => setTac('tempo', v)} />
+      <TacSlider label="宽度" value={tactics.width} min={0} max={1} step={0.25} text={five(tactics.width, WIDTH_LABELS)} left={WIDTH_LABELS[0]} right={WIDTH_LABELS[4]} onChange={(v) => setTac('width', v)} />
+      <TacSlider label="防线" value={tactics.line} min={0} max={1} step={0.25} text={five(tactics.line, LINE_LABELS)} left={LINE_LABELS[0]} right={LINE_LABELS[4]} onChange={(v) => setTac('line', v)} />
+      <TacSlider label="直传" value={tactics.directness} min={0} max={1} step={0.25} text={five(tactics.directness, DIRECT_LABELS)} left={DIRECT_LABELS[0]} right={DIRECT_LABELS[4]} onChange={(v) => setTac('directness', v)} />
+      <TacSlider label="进攻转换" value={tactics.attackTransition} min={0} max={1} step={0.25} text={five(tactics.attackTransition, TRANSITION_LABELS)} left={TRANSITION_LABELS[0]} right={TRANSITION_LABELS[4]} onChange={(v) => setTac('attackTransition', v)} />
+      <TacSlider label="传中风格" value={tactics.crossStyle} min={0} max={1} step={0.25} text={five(tactics.crossStyle, CROSS_LABELS)} left={CROSS_LABELS[0]} right={CROSS_LABELS[4]} onChange={(v) => setTac('crossStyle', v)} />
+      <TacSlider label="远射" value={tactics.longShots} min={0} max={1} step={0.25} text={five(tactics.longShots, SHOT_LABELS)} left={SHOT_LABELS[0]} right={SHOT_LABELS[4]} onChange={(v) => setTac('longShots', v)} />
+      <TacSlider label="盘带" value={tactics.dribbleStyle} min={0} max={1} step={0.25} text={five(tactics.dribbleStyle, DRIBBLE_LABELS)} left={DRIBBLE_LABELS[0]} right={DRIBBLE_LABELS[4]} onChange={(v) => setTac('dribbleStyle', v)} />
+      <TacSlider label="门将出球" value={tactics.gkDistribution} min={0} max={1} step={0.25} text={five(tactics.gkDistribution, GK_LABELS)} left={GK_LABELS[0]} right={GK_LABELS[4]} onChange={(v) => setTac('gkDistribution', v)} />
+      <TacSlider label="防守转换" value={tactics.defTransition} min={0} max={1} step={0.25} text={five(tactics.defTransition, DEF_TRANSITION_LABELS)} left={DEF_TRANSITION_LABELS[0]} right={DEF_TRANSITION_LABELS[4]} onChange={(v) => setTac('defTransition', v)} />
+      <TacSlider label="压迫陷阱" value={tactics.pressingTrap} min={0} max={1} step={0.25} text={five(tactics.pressingTrap, TRAP_LABELS)} left={TRAP_LABELS[0]} right={TRAP_LABELS[4]} onChange={(v) => setTac('pressingTrap', v)} />
+      <TacSlider label="防线行为" value={tactics.defLineBehavior} min={0} max={1} step={0.25} text={five(tactics.defLineBehavior, DEF_LINE_LABELS)} left={DEF_LINE_LABELS[0]} right={DEF_LINE_LABELS[4]} onChange={(v) => setTac('defLineBehavior', v)} />
+      <TacSlider label="接球方式" value={tactics.passStyle} min={0} max={1} step={0.25} text={five(tactics.passStyle, PASS_STYLE_LABELS)} left={PASS_STYLE_LABELS[0]} right={PASS_STYLE_LABELS[4]} onChange={(v) => setTac('passStyle', v)} />
+      <TacSlider label="推进通道" value={tactics.progChannel} min={0} max={1} step={0.25} text={five(tactics.progChannel, CHANNEL_LABELS)} left={CHANNEL_LABELS[0]} right={CHANNEL_LABELS[4]} onChange={(v) => setTac('progChannel', v)} />
+      <TacSlider label="耐心" value={tactics.patience} min={0} max={1} step={0.25} text={five(tactics.patience, PATIENCE_LABELS)} left={PATIENCE_LABELS[0]} right={PATIENCE_LABELS[4]} onChange={(v) => setTac('patience', v)} />
+      <TacSlider label="边路套上" value={tactics.overlap} min={0} max={1} step={0.25} text={five(tactics.overlap, OVERLAP_LABELS)} left={OVERLAP_LABELS[0]} right={OVERLAP_LABELS[4]} onChange={(v) => setTac('overlap', v)} />
     </div>
   );
 }

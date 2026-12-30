@@ -1593,6 +1593,27 @@ code {
   font-variant-numeric: tabular-nums;
 }
 
+.slider-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+}
+
+.slider-ends span:first-child::before {
+  content: '← ';
+  opacity: 0.65;
+}
+
+.slider-ends span:last-child::after {
+  content: ' →';
+  opacity: 0.65;
+}
+
 .slider input[type='range'] {
   width: 100%;
   margin: 0;
@@ -3291,3 +3312,266 @@ button.analysis-player[aria-expanded=true] { background:#1b3642; box-shadow:inse
   .mx-talk-card { min-height:78px; padding:8px; }
 }
 
+
+/* ═════════ 足球场主题：草地、球场线、足球游戏按钮与标签 ═════════ */
+:root {
+  --bg: #071a10;
+  --panel: #0a2416;
+  --panel2: #12351f;
+  --line: #2b5739;
+  --text: #eff8ef;
+  --dim: #a3bdab;
+  --good: #7ee787;
+  --bad: #ff7b72;
+}
+
+body {
+  background-color: #082414;
+  background-image:
+    radial-gradient(1200px 700px at 50% -10%, rgba(245, 197, 66, 0.10), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(0, 0, 0, 0.38), transparent 65%),
+    repeating-linear-gradient(90deg, #0d3c22 0 88px, #0b331d 88px 176px);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDIzNSwyNTUsMjQwLDAuMDcpIiBzdHJva2Utd2lkdGg9IjIiPjxyZWN0IHg9IjgwIiB5PSI1MCIgd2lkdGg9IjE0NDAiIGhlaWdodD0iODAwIi8+PGxpbmUgeDE9IjgwMCIgeTE9IjUwIiB4Mj0iODAwIiB5Mj0iODUwIi8+PGNpcmNsZSBjeD0iODAwIiBjeT0iNDUwIiByPSIxMjAiLz48cmVjdCB4PSI4MCIgeT0iMjUwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjQwMCIvPjxyZWN0IHg9IjEzMDAiIHk9IjI1MCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI0MDAiLz48cmVjdCB4PSI4MCIgeT0iMzUwIiB3aWR0aD0iODAiIGhlaWdodD0iMjAwIi8+PHJlY3QgeD0iMTQ0MCIgeT0iMzUwIiB3aWR0aD0iODAiIGhlaWdodD0iMjAwIi8+PC9nPjwvc3ZnPg==") center / cover no-repeat;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+#root { position: relative; z-index: 1; }
+
+.app,
+.league8-app,
+.setup { background: transparent; }
+
+/* 联赛页：半透明绿茵卡片，让草地从卡片下面透出来 */
+.league8-card {
+  background: linear-gradient(145deg, rgba(7, 34, 19, 0.74), rgba(4, 22, 12, 0.86));
+  border-color: rgba(188, 235, 195, 0.18);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.league8-topbar {
+  background: linear-gradient(180deg, rgba(3, 20, 11, 0.70), rgba(3, 20, 11, 0.10));
+  border-bottom: 1px solid rgba(245, 197, 66, 0.16);
+  border-radius: 0 0 18px 18px;
+  padding-bottom: 12px;
+}
+
+.league8-brand h1 {
+  color: #f4fbf4;
+  text-shadow: 0 0 20px rgba(245, 197, 66, 0.14);
+}
+
+.league8-tabs {
+  background: linear-gradient(180deg, rgba(2, 18, 10, 0.80), rgba(5, 26, 14, 0.60));
+  border-color: rgba(188, 235, 195, 0.16);
+}
+
+.league8-tabs .btn {
+  background: transparent;
+  border-color: transparent;
+  color: #b8d3bd;
+  box-shadow: none;
+}
+
+.league8-tabs .btn:hover {
+  background: rgba(33, 86, 54, 0.55);
+  color: #fff8db;
+}
+
+.league8-tabs .btn.primary {
+  background: linear-gradient(180deg, #ffd760, #e3b13a);
+  border-color: #f5c542;
+  color: #1d1608;
+  box-shadow: 0 6px 18px rgba(245, 197, 66, 0.22);
+}
+
+.league8-user {
+  background: rgba(4, 22, 12, 0.58);
+  border-color: rgba(188, 235, 195, 0.20);
+}
+
+.league8-card input:not([type='range']),
+.league8-card select,
+.league8-inline input,
+.league8-login input,
+.league8-login select,
+.league8-import textarea {
+  background: rgba(4, 22, 12, 0.72);
+  border-color: rgba(188, 235, 195, 0.20);
+  color: #eef8ef;
+}
+
+.league8-modal-backdrop {
+  background: rgba(2, 12, 7, 0.72);
+}
+
+.league8-text, .league8-card h2 { color: #f4fbf4; }
+
+/* 全局按钮：草绿底 + 金色主操作 */
+.btn {
+  border-radius: 10px;
+  border-color: rgba(196, 235, 200, 0.18);
+  background: linear-gradient(180deg, #1a4a2c, #10331e);
+  color: #eaf8ea;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #23613d, #16482a);
+  border-color: rgba(245, 197, 66, 0.48);
+  color: #fff8db;
+}
+
+.btn.on {
+  background: linear-gradient(180deg, #2e6b45, #1d4f32);
+  border-color: var(--accent);
+  color: #fff3c4;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #ffd760, #e3b13a);
+  border-color: #f5c542;
+  color: #1d1608;
+  box-shadow: 0 6px 16px rgba(245, 197, 66, 0.22);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffe78a, #f0c34f);
+}
+
+.btn.ghost {
+  background: rgba(3, 20, 11, 0.30);
+  color: #d4e8d6;
+  border-color: rgba(196, 235, 200, 0.16);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: rgba(30, 80, 50, 0.55);
+  color: #ffffff;
+}
+
+/* 比赛页标签：记分牌/更衣室风格 */
+.tabs {
+  background: linear-gradient(180deg, #0a2717, #071f11);
+  border-bottom-color: rgba(245, 197, 66, 0.20);
+}
+
+.tab {
+  color: #b5cdb9;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border-bottom-width: 3px;
+}
+
+.tab.on {
+  color: #fff6d8;
+  background: linear-gradient(180deg, rgba(245, 197, 66, 0.15), rgba(8, 32, 18, 0.75));
+  border-bottom-color: var(--accent);
+  text-shadow: 0 0 12px rgba(245, 197, 66, 0.25);
+}
+
+.sb {
+  background: linear-gradient(180deg, #123a22, #0a2416);
+  border-bottom-color: rgba(245, 197, 66, 0.22);
+}
+
+.side {
+  background: rgba(5, 25, 14, 0.88);
+  border-top-color: rgba(245, 197, 66, 0.22);
+}
+
+.panel { background: transparent; }
+
+.picker,
+.prep-card,
+.ready-card {
+  background: rgba(7, 32, 18, 0.82);
+  border-color: rgba(188, 235, 195, 0.16);
+}
+
+.setup-head h1 {
+  color: #f7fff6;
+  text-shadow: 0 0 22px rgba(245, 197, 66, 0.15);
+}
+
+.modal { background: rgba(2, 12, 7, 0.76); }
+.sheet-x { background: var(--panel2); }
+
+.league8-card h2 {
+  color: #f4fbf4;
+  letter-spacing: 0.01em;
+}
+
+.league8-card h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 1em;
+  margin-right: 8px;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffd760, #c9972c);
+}
+
+.activity-choices button {
+  background: rgba(5, 28, 15, 0.82);
+  color: #cfe6d3;
+  border-color: rgba(188, 235, 195, 0.18);
+}
+
+.mx-talk {
+  background: rgba(5, 28, 15, 0.95);
+  border-color: rgba(245, 197, 66, 0.42);
+}
+
+.mx-talk-score,
+.mx-talk-sub,
+.mx-talk-card span {
+  color: #b8d3bd;
+}
+
+.mx-talk-card {
+  background: rgba(8, 36, 20, 0.92);
+  color: #eef8ef;
+  border-color: rgba(188, 235, 195, 0.20);
+}
+
+.mx-talk-card.on {
+  background: rgba(71, 55, 20, 0.95);
+}
+
+.roster-sheet button,
+.roster-search input,
+.roster-search select {
+  background: rgba(5, 28, 15, 0.82);
+  color: #edfbff;
+  border-color: rgba(188, 235, 195, 0.20);
+}
+
+.sub-bar {
+  background: rgba(4, 22, 12, 0.72);
+}
+
+.stat-bar,
+.pstam,
+.stam-bar,
+.attr-bar {
+  background: rgba(2, 12, 7, 0.70);
+}
