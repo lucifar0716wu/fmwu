@@ -157,6 +157,23 @@ try {
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [...starters.slice(0, 10), p2.id], roles: [] } }, token)).status, 400);
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [starters[0], starters[0], ...starters.slice(2)], roles: [] } }, token)).status, 400);
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: starters.slice(0, 10), roles: [] } }, token)).status, 400);
+  // 试阵记录：不写联赛赛程，但能查询最近记录
+  const result = await post('/api/test-result', {
+    homeName: '我的球队', awayName: 'AI 队', homeShort: 'MY', awayShort: 'AI',
+    homeColor: '#2f6fed', awayColor: '#d6453d', homeGoals: 2, awayGoals: 1,
+    scorers: [{ side: 0, minute: '12′', player: '测试球员', assist: '队友', xg: 0.4 }],
+    stats: { home: { shots: 9, onTarget: 4, xg: 1.5 }, away: { shots: 6, onTarget: 2, xg: 0.8 } },
+  }, token);
+  assert.equal(result.status, 200, JSON.stringify(result.data));
+  const st3 = await (await fetch(base + '/api/state')).json() as {
+    fixtures: Array<{ played: number }>;
+    testMatches: Array<{ homeName: string; homeGoals: number; awayGoals: number; scorers: Array<{ player: string }> }>;
+  };
+  assert.equal(st3.testMatches[0].homeName, '我的球队');
+  assert.equal(st3.testMatches[0].homeGoals, 2);
+  assert.equal(st3.testMatches[0].awayGoals, 1);
+  assert.equal(st3.testMatches[0].scorers[0].player, '测试球员');
+  assert.equal(st3.fixtures.every((f) => f.played === 0), true, 'test result must not touch league fixtures');
   // 数据库口令确为哈希、非明文
   const raw = new DatabaseSync(dbPath);
   const acc = raw.prepare('SELECT passcode_hash FROM accounts WHERE id=?').get('A1') as { passcode_hash: string };

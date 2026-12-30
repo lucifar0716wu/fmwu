@@ -38,6 +38,15 @@ type DbState = {
   fixtures: Array<{ matchday: number; home_id: string; away_id: string; played: number; home_goals: number | null; away_goals: number | null }>;
   standings: Array<{ teamId: string; played: number; won: number; drawn: number; lost: number; goalsFor: number; goalsAgainst: number; points: number }>;
   transfers: unknown[];
+  testMatches?: Array<{
+    id: number; at: string;
+    homeName: string; awayName: string;
+    homeShort: string; awayShort: string;
+    homeColor: string; awayColor: string;
+    homeGoals: number; awayGoals: number;
+    scorers: Array<{ side: number; minute: string; player: string; assist?: string; xg?: number }>;
+    stats: Record<string, unknown>;
+  }>;
 };
 
 function abilityOfProfile(p: RadarProfile): number {
@@ -436,6 +445,27 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     <span>{s.points} 分</span>
                   </div>;
                 })}
+                <h3 className="sec">最近试阵记录</h3>
+                {(state?.testMatches ?? []).length === 0 && <p className="note">还没有试阵记录。</p>}
+                {(state?.testMatches ?? []).map((m) => (
+                  <div key={m.id} className="league8-test-match">
+                    <div className="league8-test-row">
+                      <span className="chip" style={{ background: m.homeColor, color: textOn(m.homeColor) }}>{m.homeShort || m.homeName.slice(0, 3)}</span>
+                      <b>{m.homeName} {m.homeGoals} : {m.awayGoals} {m.awayName}</b>
+                      <span className="chip" style={{ background: m.awayColor, color: textOn(m.awayColor) }}>{m.awayShort || m.awayName.slice(0, 3)}</span>
+                    </div>
+                    <span className="note">
+                      {new Date(m.at).toLocaleString('zh-CN', { hour12: false })}
+                      {' · '}
+                      {m.scorers.length
+                        ? m.scorers.map((x) => `${x.minute} ${x.player}${x.assist ? `（${x.assist}助攻）` : ''}`).join(' · ')
+                        : '无进球'}
+                    </span>
+                    <span className="note">
+                      射门 {String((m.stats.home as { shots?: number } | undefined)?.shots ?? '—')} vs {String((m.stats.away as { shots?: number } | undefined)?.shots ?? '—')} · xG {String((m.stats.home as { xg?: number } | undefined)?.xg ?? '—')} vs {String((m.stats.away as { xg?: number } | undefined)?.xg ?? '—')}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </section>

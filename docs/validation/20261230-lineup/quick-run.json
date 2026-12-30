@@ -5,7 +5,7 @@
   "revision": {
     "engine": "e075c172cf837cf91a2c2a0d148812d7db9492e856d2d4516769424c1b7b4a50",
     "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
-    "project": "e870d9d931f8fb92390f441447629fa05e08efb516e6fb5e99b6003db198d5b2"
+    "project": "3314a56ff05aab94b1dcf04cef3339ea2e98d0b38dcb238681b0ec39afba9004"
   },
   "node": "v24.14.0",
   "workers": 18,
@@ -14,13 +14,13 @@
       "command": "wing-recovery-check",
       "args": [],
       "ok": true,
-      "seconds": 0.35
+      "seconds": 0.36
     },
     {
       "command": "midfield-cover-check",
       "args": [],
       "ok": true,
-      "seconds": 0.36
+      "seconds": 0.34
     },
     {
       "command": "league-review",
@@ -28,7 +28,7 @@
         "--verify"
       ],
       "ok": true,
-      "seconds": 0.28
+      "seconds": 0.29
     },
     {
       "command": "league-supplement",
@@ -37,25 +37,25 @@
         "--report=docs\\validation\\20261230-lineup\\league-supplement.json"
       ],
       "ok": true,
-      "seconds": 0.41
+      "seconds": 0.38
     },
     {
       "command": "typecheck",
       "args": [],
       "ok": true,
-      "seconds": 0.87
+      "seconds": 0.79
     },
     {
       "command": "smoke",
       "args": [],
       "ok": true,
-      "seconds": 2.06
+      "seconds": 1.89
     },
     {
       "command": "ai-check",
       "args": [],
       "ok": true,
-      "seconds": 54.68
+      "seconds": 52.82
     },
     {
       "command": "offside-check",
@@ -67,7 +67,7 @@
       "command": "aerial-check",
       "args": [],
       "ok": true,
-      "seconds": 0.57
+      "seconds": 0.55
     },
     {
       "command": "keeper-contact-check",
@@ -79,25 +79,25 @@
       "command": "formation-grid-check",
       "args": [],
       "ok": true,
-      "seconds": 0.27
+      "seconds": 0.25
     },
     {
       "command": "dual-formation-check",
       "args": [],
       "ok": true,
-      "seconds": 2.42
+      "seconds": 2.29
     },
     {
       "command": "first-touch-check",
       "args": [],
       "ok": true,
-      "seconds": 0.4
+      "seconds": 0.37
     },
     {
       "command": "triangle-check",
       "args": [],
       "ok": true,
-      "seconds": 0.37
+      "seconds": 0.34
     },
     {
       "command": "late-arrival-check",
@@ -115,7 +115,7 @@
       "command": "finish-choice-check",
       "args": [],
       "ok": true,
-      "seconds": 2.29
+      "seconds": 2.25
     },
     {
       "command": "wide-support-check",
@@ -139,13 +139,13 @@
       "command": "combination-check",
       "args": [],
       "ok": true,
-      "seconds": 8.12
+      "seconds": 8.2
     },
     {
       "command": "role-behavior-check",
       "args": [],
       "ok": true,
-      "seconds": 2.21
+      "seconds": 2.07
     },
     {
       "command": "role-fit-check",
@@ -157,7 +157,7 @@
       "command": "roster-pool-check",
       "args": [],
       "ok": true,
-      "seconds": 0.89
+      "seconds": 0.92
     },
     {
       "command": "fixture-check",
@@ -169,13 +169,13 @@
       "command": "transition-check",
       "args": [],
       "ok": true,
-      "seconds": 6.7
+      "seconds": 6.79
     },
     {
       "command": "feedback-check",
       "args": [],
       "ok": true,
-      "seconds": 3.24
+      "seconds": 3.41
     },
     {
       "command": "replacement-check",
@@ -187,49 +187,49 @@
       "command": "camera-check",
       "args": [],
       "ok": true,
-      "seconds": 0.24
+      "seconds": 0.25
     },
     {
       "command": "activity-check",
       "args": [],
       "ok": true,
-      "seconds": 6.19
+      "seconds": 6.04
     },
     {
       "command": "report-check",
       "args": [],
       "ok": true,
-      "seconds": 15.03
+      "seconds": 14.67
     },
     {
       "command": "minute-format-check",
       "args": [],
       "ok": true,
-      "seconds": 0.28
+      "seconds": 0.25
     },
     {
       "command": "timeline-check",
       "args": [],
       "ok": true,
-      "seconds": 2.05
+      "seconds": 2.11
     },
     {
       "command": "physical-profile-check",
       "args": [],
       "ok": true,
-      "seconds": 0.35
+      "seconds": 0.37
     },
     {
       "command": "anticipation-check",
       "args": [],
       "ok": true,
-      "seconds": 0.28
+      "seconds": 0.31
     },
     {
       "command": "marking-check",
       "args": [],
       "ok": true,
-      "seconds": 6.8
+      "seconds": 7.03
     },
     {
       "command": "positioning-check",
@@ -241,13 +241,13 @@
       "command": "watch-invariance-check",
       "args": [],
       "ok": true,
-      "seconds": 35.49
+      "seconds": 33.94
     },
     {
       "command": "tactics-options-check",
       "args": [],
       "ok": true,
-      "seconds": 57.05
+      "seconds": 57.15
     },
     {
       "command": "corner-check",
@@ -255,7 +255,7 @@
         "20"
       ],
       "ok": true,
-      "seconds": 24.36
+      "seconds": 23.35
     },
     {
       "command": "carry-check",
@@ -263,7 +263,7 @@
         "10"
       ],
       "ok": true,
-      "seconds": 10.93
+      "seconds": 10.85
     },
     {
       "command": "dribble-check",
@@ -271,7 +271,7 @@
         "20"
       ],
       "ok": true,
-      "seconds": 21.01
+      "seconds": 20
     },
     {
       "command": "five-league-check",
@@ -295,61 +295,61 @@
       "command": "six-yard-check",
       "args": [],
       "ok": true,
-      "seconds": 0.78
+      "seconds": 0.83
     },
     {
       "command": "match-extras-check",
       "args": [],
       "ok": true,
-      "seconds": 5.12
+      "seconds": 5
     },
     {
       "command": "matchup-check",
       "args": [],
       "ok": true,
-      "seconds": 2.51
+      "seconds": 2.63
     },
     {
       "command": "legends-check",
       "args": [],
       "ok": true,
-      "seconds": 2.77
+      "seconds": 2.67
     },
     {
       "command": "league8-check",
       "args": [],
       "ok": true,
-      "seconds": 2.49
+      "seconds": 2.46
     },
     {
       "command": "match-replay-check",
       "args": [],
       "ok": true,
-      "seconds": 0.24
+      "seconds": 0.25
     },
     {
       "command": "league8-api-check",
       "args": [],
       "ok": true,
-      "seconds": 1.12
+      "seconds": 1.15
     },
     {
       "command": "drag-zone-check",
       "args": [],
       "ok": true,
-      "seconds": 0.24
+      "seconds": 0.26
     },
     {
       "command": "unified-zone-check",
       "args": [],
       "ok": true,
-      "seconds": 0.25
+      "seconds": 0.24
     },
     {
       "command": "watch-camera-check",
       "args": [],
       "ok": true,
-      "seconds": 0.57
+      "seconds": 0.59
     },
     {
       "command": "ratings-check",
@@ -357,7 +357,7 @@
         "40"
       ],
       "ok": true,
-      "seconds": 19.82
+      "seconds": 18.86
     },
     {
       "command": "shooting-check",
@@ -365,7 +365,7 @@
         "100"
       ],
       "ok": true,
-      "seconds": 181.92
+      "seconds": 183.76
     },
     {
       "command": "tactics-check",
@@ -373,7 +373,7 @@
         "20"
       ],
       "ok": true,
-      "seconds": 26.17
+      "seconds": 25.21
     }
   ]
 }

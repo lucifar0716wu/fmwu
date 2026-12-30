@@ -129,6 +129,25 @@ const server = createServer(async (req, res) => {
         if (!acc || acc.passcode_hash !== hashPass(String(b.passcode || ''))) return send(res, 401, { error: '账号或口令错误' });
         return send(res, 200, { token: newSession(acc), accountId: acc.id, teamId: acc.team_id, mustChange: !!acc.must_change, state: snapshot(db), adminRequired: !!adminToken });
       }
+      if (path === '/api/test-result' && req.method === 'POST') {
+        if (!adminOk(req)) return send(res, 401, { error: '需要管理员令牌' });
+        const b = await body(req);
+        const homeName = String(b.homeName || '').slice(0, 40);
+        const awayName = String(b.awayName || '').slice(0, 40);
+        if (!homeName || !awayName) return send(res, 400, { error: '缺少球队名' });
+        const goals = (v: unknown) => Math.max(0, Math.min(99, Math.trunc(Number(v) || 0)));
+        const scorers = Array.isArray(b.scorers) ? b.scorers.slice(0, 40) : [];
+        const stats = b.stats && typeof b.stats === 'object' ? b.stats : {};
+        db.prepare(`INSERT INTO test_matches
+          (at,home_name,away_name,home_short,away_short,home_color,away_color,home_goals,away_goals,scorers_json,stats_json)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(
+          new Date().toISOString(), homeName, awayName,
+          String(b.homeShort || '').slice(0, 8), String(b.awayShort || '').slice(0, 8),
+          String(b.homeColor || '').slice(0, 16), String(b.awayColor || '').slice(0, 16),
+          goals(b.homeGoals), goals(b.awayGoals), JSON.stringify(scorers), JSON.stringify(stats),
+        );
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
       if (!adminOk(req)) return send(res, 401, { error: '需要管理员令牌' });
       const s = auth(req);
       if (!s) return send(res, 401, { error: '未登录或会话已过期' });

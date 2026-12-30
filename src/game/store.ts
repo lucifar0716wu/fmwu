@@ -33,6 +33,7 @@ import { FORMATIONS } from '../engine/formations';
 import { roleGroupForZone } from '../engine/lineupGroups';
 import type { CornerRoutine, Duty, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, TacticRoleId, Tactics, Team, TeamTalkTone } from '../engine/types';
 import { resolveKits } from '../ui/kit';
+import { fmtMatchMinute } from '../ui/format';
 import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
 import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
 import { aerialCue, type AerialCue, commit, facingAngle, markPrev, reset, resync } from './view';
@@ -322,6 +323,7 @@ type TestMatchArgs = {
   };
 };
 let lastTestMatch: TestMatchArgs | null = null;
+const savedTestMatches = new WeakSet<MatchState>();
 // 射门起脚后先等这次飞行结束，扑救、门柱和进球使用同一条录像。
 let pendingShot: MatchEvent | null = null;
 // 扑出、封堵和门柱反弹后保留当前活球画面，等二点球归属确定再出片。
@@ -1452,7 +1454,35 @@ function finish(s: MatchState): void {
     matchReplays: matchReplays.slice(),
     frame: prev.frame + 1,
   }));
-  void s;
+  if (useGame.getState().testMatch && !savedTestMatches.has(s)) {
+    savedTestMatches.add(s);
+    const scorers = s.events
+      .filter((e) => e.type === 'goal')
+      .map((e) => ({
+        side: e.side,
+        minute: fmtMatchMinute(e.clock, e.half),
+        player: s.players[e.player]?.name ?? '',
+        assist: e.second >= 0 ? (s.players[e.second]?.name ?? '') : '',
+        xg: Number(e.xg.toFixed(2)),
+      }));
+    let admin = '';
+    try { admin = localStorage.getItem('fm-league8-admin') || ''; } catch { /* 无 localStorage */ }
+    void fetch('/api/test-result', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(admin ? { 'X-Admin-Token': admin } : {}) },
+      body: JSON.stringify({
+        homeName: s.teams[0].name, awayName: s.teams[1].name,
+        homeShort: s.teams[0].short, awayShort: s.teams[1].short,
+        homeColor: s.teams[0].color, awayColor: s.teams[1].color,
+        homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals,
+        scorers,
+        stats: {
+          home: { shots: s.stats[0].shots, onTarget: s.stats[0].onTarget, xg: Number(s.stats[0].xg.toFixed(2)) },
+          away: { shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
+        },
+      }),
+    }).catch(() => { /* 静态预览或离线时忽略 */ });
+  }
 }
 
 /** 在定位球准备结束前切回现场。即使直接任意球未达到射门筛选阈值，也能看到主罚。 */

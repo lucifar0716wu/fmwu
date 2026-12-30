@@ -1841,6 +1841,29 @@ code {
   font-size: 12px;
 }
 
+.league8-test-match {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.league8-test-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.league8-test-row b {
+  flex: 1;
+  min-width: 140px;
+}
+
 .league8-team span:last-child,
 .league8-player span:last-child {
   margin-left: auto;

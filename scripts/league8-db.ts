@@ -61,6 +61,16 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       picked_at TEXT NOT NULL,
       PRIMARY KEY (team_id, player_id)
     );
+    CREATE TABLE IF NOT EXISTS test_matches (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      home_name TEXT NOT NULL, away_name TEXT NOT NULL,
+      home_short TEXT NOT NULL DEFAULT '', away_short TEXT NOT NULL DEFAULT '',
+      home_color TEXT NOT NULL DEFAULT '', away_color TEXT NOT NULL DEFAULT '',
+      home_goals INTEGER NOT NULL, away_goals INTEGER NOT NULL,
+      scorers_json TEXT NOT NULL DEFAULT '[]',
+      stats_json TEXT NOT NULL DEFAULT '{}'
+    );
     CREATE TABLE IF NOT EXISTS fixtures (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       matchday INTEGER NOT NULL, home_id TEXT NOT NULL, away_id TEXT NOT NULL,
@@ -148,6 +158,19 @@ export function snapshot(db: DatabaseSync) {
     fixtures: (db.prepare('SELECT * FROM fixtures ORDER BY matchday,id').all() as unknown as DbFixture[]),
     transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),
     standings: standings(db),
+    testMatches: (db.prepare('SELECT * FROM test_matches ORDER BY id DESC LIMIT 12').all() as Array<{
+      id: number; at: string; home_name: string; away_name: string;
+      home_short: string; away_short: string; home_color: string; away_color: string;
+      home_goals: number; away_goals: number; scorers_json: string; stats_json: string;
+    }>).map((m) => ({
+      id: m.id, at: m.at,
+      homeName: m.home_name, awayName: m.away_name,
+      homeShort: m.home_short, awayShort: m.away_short,
+      homeColor: m.home_color, awayColor: m.away_color,
+      homeGoals: m.home_goals, awayGoals: m.away_goals,
+      scorers: JSON.parse(m.scorers_json) as Array<{ side: number; minute: string; player: string; assist?: string; xg?: number }>,
+      stats: JSON.parse(m.stats_json) as Record<string, unknown>,
+    })),
   };
 }
 
