@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { toAttributes } from '../src/data/sofascore';
 import { sourceFromBundle } from '../src/data/radar';
+import { legendMarketValue } from './lib/legendPricing';
 
 const out = process.argv[2] ?? 'public/data/market-values.json';
 const tm = JSON.parse(readFileSync('docs/validation/transfermarkt-raw.json', 'utf8')) as {
@@ -25,14 +26,17 @@ for (const r of tm.rows) {
 
 /** 公式身价（欧元）：能力星级 + 位置溢价 + 传奇/英雄系数，取整到 50 万。 */
 function formulaValue(p: ReturnType<typeof live.all>[number]): number {
+  if (p.source === 'fc27-icon' || p.source === 'fc27-hero') {
+    const ability = Object.values(toAttributes(p)).reduce((a, b) => a + b, 0);
+    return legendMarketValue(ability, p.source);
+  }
   const attr = toAttributes(p);
   const vals = Object.values(attr).filter((_, i) => i !== 4); // 排除 keeping（非门将时恒为 1）
   const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
   const base = Math.pow(Math.max(0, mean - 5) / 8, 3) * 6e6;
   const ovr = p.stats?.ovr ?? (p.rating != null ? p.rating * 10 : 78);
-  const legendFactor = p.source === 'fc27-icon' ? 1.8 : p.source === 'fc27-hero' ? 1.45 : 1;
   const posFactor = p.pos === 'G' ? 0.65 : p.pos === 'F' ? 1.2 : 1;
-  const raw = Math.max(5e5, base * legendFactor * posFactor * (0.6 + ovr / 140));
+  const raw = Math.max(5e5, base * posFactor * (0.6 + ovr / 140));
   return Math.max(5e5, Math.round(raw / 5e5) * 5e5);
 }
 

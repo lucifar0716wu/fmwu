@@ -6,6 +6,7 @@ import { buildDoubleRoundRobin, hashPasscode, LEAGUE8_CLUBS, LEAGUE8_IDS, type L
 import { sourceFromBundle } from '../src/data/radar';
 import { toAttributes } from '../src/data/sofascore';
 import { ATTR_KEYS } from '../src/ui/labels';
+import { legendMarketValue } from './lib/legendPricing';
 
 const state = JSON.parse(readFileSync('public/data/league8.json', 'utf8')) as League8State;
 const passcards = JSON.parse(readFileSync('docs/validation/league8-passcards.local.json', 'utf8')) as {
@@ -86,11 +87,18 @@ for (const n of [16, 56, 176]) {
   }
 }
 const mv = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
-  count: number; tmMatched: number; entries: Array<{ id: string; marketValueEur: number; valueSource: string; portrait?: string }>;
+  count: number; tmMatched: number; entries: Array<{ id: string; source: string; marketValueEur: number; valueSource: string; portrait?: string }>;
 };
 assert.equal(mv.count, all.length);
 assert.equal(new Set(mv.entries.map((e) => e.id)).size, all.length);
 assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e4));
+const legendEntries = mv.entries.filter((e) => e.source === 'fc27-icon' || e.source === 'fc27-hero');
+assert.equal(legendEntries.length, legends.all().length);
+for (const p of legends.all()) {
+  const e = legendEntries.find((x) => x.id === p.id);
+  const ability = ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+  assert.equal(e?.marketValueEur, legendMarketValue(ability, p.source), 'legend price mismatch ' + p.name);
+}
 const legs = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 const acts = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 const rawCounts = JSON.parse(readFileSync('docs/validation/fc27-legends-raw.json', 'utf8')) as { counts: { baseIcon: number; baseHero: number } };
