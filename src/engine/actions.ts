@@ -335,6 +335,14 @@ export function setDribbleTarget(s: MatchState, c: Player, near: { p: Player; d:
     dx = dx * 0.35 + (ddx / l) * 0.65;
     dy = dy * 0.35 + (ddy / l) * 0.65;
   }
+  // V5 实验开关：门线前被围堵时不再直冲球门，带球目标转向侧前方 6–9m 清晰射门区
+  if (p.goalLineDribbleStop > 0 && Math.hypot(gx - c.x, CENTER_Y - c.y) < 6.5 && crowdInSight(s, c, gx) > 0) {
+    const sideSign = c.y < CENTER_Y ? -1 : 1;
+    const [wx, wy] = toWorld(s, side, clamp(cu + 1.5, 0, PITCH_L - 1), clamp(CENTER_Y + sideSign * 7, 6, PITCH_W - 6));
+    const ox = wx - c.x, oy = wy - c.y, ol = Math.hypot(ox, oy) || 1;
+    dx = dx * (1 - p.goalLineDribbleStop) + (ox / ol) * p.goalLineDribbleStop;
+    dy = dy * (1 - p.goalLineDribbleStop) + (oy / ol) * p.goalLineDribbleStop;
+  }
   if (near && near.d < 7) {
     const ax = c.x - near.p.x;
     const ay = c.y - near.p.y;
@@ -438,6 +446,10 @@ export function decide(s: MatchState, c: Player): void {
     const choice = dGoal<17 ? finishChoice(s,c,gx,nd,xg,crowd) : 1;
     const ratio = xg * confidence * choice / Math.max(0.001, thresh);
     let take = 0.83 * ratio ** 4 / (1 + ratio ** 4);
+    // V6 实验开关：门线前多人封堵时降低硬挤射门概率，优先回做给清晰位置的队友
+    if (p.crowdedGoalLinePenalty > 0 && dGoal < 6 && crowd >= 2) {
+      take *= Math.max(0, 1 - p.crowdedGoalLinePenalty);
+    }
     // 机会紧迫度：小禁区（dGoal<9）且原始射门 xG>=0.16、线路未被 2 人以上堵死时，
     // 起脚概率下限不低于 urgentShotFloor，并把上一轮没射的累积意愿 shotUrge 加入本轮。
     const rawXg = shotXg(s, side, c.x, c.y, 0.15 * shotPressure);

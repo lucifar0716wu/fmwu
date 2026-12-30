@@ -2,7 +2,7 @@
  * 门前选择单变量配对实验（预注册方案 docs/validation/finishing-20261230/PLAN.md）。
  *
  * 用法：npx tsx scripts/finishing-experiment.ts <variant> <count> <mode> <seed> <out.json>
- * variant: closeSquare045 | cutback025 | runBox0055 | penalty018 | both
+ * variant: closeSquare045 | cutback025 | runBox0055 | penalty018 | goalLineStop1 | crowdedPenalty035 | both
  * 每组使用同种子、平衡夹具；基线 s.p 保持默认，试验只覆盖选定单变量。
  */
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { pairedEstimate, roundTo } from './lib/stats';
 
 const [variant, countRaw = '200', mode = 'real', seedRaw = '2026', out = '-'] = process.argv.slice(2);
 const n = Number(countRaw), seed = Number(seedRaw);
-if (!['closeSquare045', 'cutback025', 'runBox0055', 'penalty018', 'both'].includes(variant) || n < 20 || n % 4 !== 0 ||
+if (!['closeSquare045', 'cutback025', 'runBox0055', 'penalty018', 'goalLineStop1', 'crowdedPenalty035', 'both'].includes(variant) || n < 20 || n % 4 !== 0 ||
     !Number.isInteger(seed) || !['real', 'demo'].includes(mode)) throw Error('无效实验参数');
 const teams = mode === 'real' && process.env.FM_SHARD !== undefined ? realTeams(null) : null;
 if (mode === 'real' && process.env.FM_SHARD !== undefined && !teams?.length) throw Error('无真实球队');
@@ -30,6 +30,8 @@ const rows = await parallel(import.meta.url, n, (i): Row => {
   if (trial && (variant === 'cutback025' || variant === 'both')) s.p.cutbackBoost = 0.25;
   if (trial && variant === 'runBox0055') s.p.runBoxRate = 0.0055;
   if (trial && variant === 'penalty018') s.p.openShotLateralPenalty = 0.18;
+  if (trial && variant === 'goalLineStop1') s.p.goalLineDribbleStop = 1;
+  if (trial && variant === 'crowdedPenalty035') s.p.crowdedGoalLinePenalty = 0.35;
   startMatch(s);
   runToEnd(s);
   assert.equal(s.done, true);

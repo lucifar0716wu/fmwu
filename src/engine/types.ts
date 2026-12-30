@@ -743,6 +743,10 @@ export interface Params {
   cutbackBoost: number;
   /** 2026-12-30 实验开关：持球人处于清晰射门窗口时对横向/回传的惩罚（0=关闭） */
   openShotLateralPenalty: number;
+  /** 2026-12-30 实验开关：门线前被围堵时带球目标转向侧前清晰区（0=关闭） */
+  goalLineDribbleStop: number;
+  /** 2026-12-30 实验开关：门线前多人封堵时降低硬挤射门概率（0=关闭） */
+  crowdedGoalLinePenalty: number;
   /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
   cutInsideRate: number;
   /** 每次犯规导致伤病的概率 */
