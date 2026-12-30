@@ -77,6 +77,9 @@ assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits'
 assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
 assert.ok(atlas.map['866469'], 'Bruno Guimarães must be indexed');
 assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 2400, 'almost all players should have portraits');
+// 图集背景必须使用百分比定位（整格缩放），避免 54px 框只裁到左上角一角
+const marketSrc = readFileSync('src/data/market.ts', 'utf8');
+assert.ok(marketSrc.includes('atlas!.cols - 1') && marketSrc.includes('atlas!.cols * 100'), 'atlas must use percentage sprite positioning');
 for (let i = 0; i < atlas.sheets; i++) {
   assert.ok(statSync(`public/data/portrait-atlas/sheet-v3-${i}.webp`).size > 5000);
 }

@@ -71,8 +71,10 @@ export function atlasBackground(p: RadarProfile, atlas: PortraitAtlas | null): s
   if (!pos) return undefined;
   const [sheet, cell] = pos;
   const col = cell % atlas!.cols, row = Math.floor(cell / atlas!.cols);
-  const size = atlas!.cell * atlas!.cols;
-  return `url('data/portrait-atlas/sheet-${ATLAS_VERSION}-${sheet}.webp') -${col * atlas!.cell}px -${row * atlas!.cell}px / ${size}px ${size}px no-repeat`;
+  // CSS 百分比定位：整张图集缩放到 cols×rows 个头像框，每格正好占满一个框。
+  const px = (col / (atlas!.cols - 1)) * 100;
+  const py = (row / (atlas!.rows - 1)) * 100;
+  return `url('data/portrait-atlas/sheet-${ATLAS_VERSION}-${sheet}.webp') ${px}% ${py}% / ${atlas!.cols * 100}% ${atlas!.rows * 100}% no-repeat`;
 }
 
 export function portraitOf(p: RadarProfile, market: Market | null): string | undefined {
