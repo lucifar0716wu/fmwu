@@ -326,6 +326,8 @@ interface GameState {
 }
 
 const REPLAY_MAX_SECONDS = 14;
+/** 非进球关键镜头只保留起脚附近的前情，避免禁区内横传铺垫占满慢镜。 */
+const EVENT_REPLAY_MAX_SECONDS = 5;
 const REPLAY_MAX_FRAMES = 144;
 let watchUntil = 0;
 // 伤退窗口只在球员首次离场时开启，用户未处理时仍能自动继续比赛。
@@ -412,7 +414,7 @@ function captureEventReplay(s: MatchState, e: MatchEvent, force = false): GoalRe
   if (!force && !replayWorthy(s, e)) return null;
   // 一次出界通常同时产生射门结果和定位球。相同帧只保留一次。
   if (s.t <= lastClipEnd + 1e-6) return null;
-  const from = Math.max(s.t - REPLAY_MAX_SECONDS, lastClipEnd);
+  const from = Math.max(s.t - EVENT_REPLAY_MAX_SECONDS, lastClipEnd);
   const frames = poseHistory.filter(f => f.t >= from && f.t <= s.t);
   if (frames.length && s.t - frames[frames.length - 1].t > 2 * TICK) return null;
   if (frames.length && s.t > frames[frames.length-1].t + 0.01) {

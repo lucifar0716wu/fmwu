@@ -79,11 +79,24 @@ function readCross(s: MatchState, f: Flight): NonNullable<Flight['duel']> {
   return duel;
 }
 
+/** 门将附近已有本方后卫能先一步处理球时，不再冲出去“跟着”进攻球员。 */
+function defenderAlreadyCovering(s: MatchState, keeper: Player, x: number, y: number): boolean {
+  const keeperEta = timeToBall(s, keeper, x, y, s.p.controlRadius + .6);
+  for (const q of s.players) {
+    if (!q.onPitch || q.id === keeper.id || q.side !== keeper.side ||
+        q.slotRole !== 'DEF' || q.stun > s.t) continue;
+    if (dist(q.x, q.y, x, y) > 5.0) continue;
+    if (timeToBall(s, q, x, y, s.p.controlRadius + .6) <= keeperEta + .25) return true;
+  }
+  return false;
+}
+
 function canWinSweep(s: MatchState, keeper: Player, x: number, y: number, available: number): boolean {
   const [target] = toLocal(s,keeper.side,x,y);
   const eta = timeToBall(s,keeper,x,y,s.p.controlRadius+.6);
   const read = clamp((keeper.attr.anticipation-10)*.024,-.18,.22);
   if (eta > available + .34 + read) return false;
+  if (defenderAlreadyCovering(s, keeper, x, y)) return false;
   let nearestDefender = Infinity, rival = Infinity;
   for (const q of s.players) {
     if (!q.onPitch || q.id===keeper.id) continue;
@@ -107,7 +120,8 @@ function gkShouldSweep(s: MatchState, pl: Player): boolean {
   const b = s.ball;
   if (b.mode === 'loose') {
     if (dist(b.x,b.y,pl.x,pl.y) >= 16) return false;
-    if (inBox(b.x,b.y,ownX(s,pl.side))) return true;
+    if (defenderAlreadyCovering(s, pl, b.x, b.y)) return false;
+    if (inBox(b.x,b.y,ownX(s,pl.side))) return canWinSweep(s,pl,b.x,b.y,2.2);
     return pl.roleMods.sweep>0 && Math.abs(b.y-CENTER_Y)<=14 &&
       toLocal(s,pl.side,b.x,b.y)[0] < 19+18*pl.roleMods.sweep && canWinSweep(s,pl,b.x,b.y,2.2);
   }
@@ -143,6 +157,7 @@ function gkShouldSweep(s: MatchState, pl: Player): boolean {
   if (inPenaltyBox) {
     // Stay set on a square pass that an attacker will receive well before
     // the keeper. Do not chase every pass across the penalty area.
+    if (defenderAlreadyCovering(s, pl, f.x1, f.y1)) return false;
     const remaining = f.t0 + f.T - s.t;
     const eta = timeToBall(s,pl,f.x1,f.y1,1.1);
     const read = clamp((pl.attr.anticipation-10)*.018,-.12,.14);
@@ -248,7 +263,7 @@ export function formationTarget(s: MatchState, pl: Player, line: number, tm: Tac
       const danger=Math.abs(bw-CENTER_Y);
       const lane = b.mode==='held' && danger<11 && bu<21 &&
         !s.players.some(q=>q.side===side && q.onPitch && q.role!=='GK' &&
-          (q.x-b.x)*s.dir[side]<0 && Math.abs(q.y-b.y)<4.2);
+          Math.hypot(q.x-b.x,q.y-b.y)<5.0);
       const depth=clamp(1.05+bu*(lane ? .29 : .12)+pl.roleMods.push*.15,1,6);
       const angle=clamp((bw-CENTER_Y)*depth/Math.max(2.5,bu),-2.95,2.95);
       const weight=clamp((32-bu)/10,0,1);

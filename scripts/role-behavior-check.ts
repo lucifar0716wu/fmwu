@@ -193,7 +193,7 @@ assert(effectiveRoleMods('AM', 'AP', 'attack', 'MID').dropRun > 0, 'AP must crea
 for (const side of [0, 1] as Side[]) {
   for (const half of [1, 2] as const) {
     const keeperChases = (role: 'GK' | 'GKS', targetU: number, targetW = CENTER_Y, action: 'control' | 'shot' = 'control',
-      scenario: 'clear' | 'late' | 'opponent' | 'covered' | 'retreat' | 'loose' = 'clear') => {
+      scenario: 'clear' | 'late' | 'opponent' | 'covered' | 'retreat' | 'loose' | 'marked' | 'looseMarked' = 'clear') => {
       const s = createMatch(teams, 10800 + side * 10 + half, undefined, side);
       startMatch(s);
       s.half = half;
@@ -220,6 +220,10 @@ for (const side of [0, 1] as Side[]) {
         const defender=s.players.find(p=>p.onPitch && p.side===side && p.slotRole==='DEF')!;
         [defender.x,defender.y]=toWorld(s,side,15,CENTER_Y+15);
       }
+      if(scenario==='marked'||scenario==='looseMarked'){
+        const defender=s.players.find(p=>p.onPitch && p.side===side && p.slotRole==='DEF')!;
+        [defender.x,defender.y]=toWorld(s,side,Math.max(1,targetU-.6),targetW+.7);
+      }
       s.ball.mode = 'flight';
       s.ball.owner = -1;
       s.ball.x = tx;
@@ -230,7 +234,7 @@ for (const side of [0, 1] as Side[]) {
         action, actor: passer.id, passKind: 'ground', from: passer.id, to: rival.id,
         flagged: false, miscontrol: false, corner: false, shot: null,
       };
-      if (scenario==='loose') { s.ball.mode='loose'; s.ball.flight=null; }
+      if (scenario==='loose'||scenario==='looseMarked') { s.ball.mode='loose'; s.ball.flight=null; }
       updateMovement(s);
       return Math.hypot(keeper.tx - tx, keeper.ty - ty) < 0.05;
     };
@@ -239,12 +243,43 @@ for (const side of [0, 1] as Side[]) {
     assert(!keeperChases('GK',20,CENTER_Y,'control','loose'), 'GK cannot chase a loose ball outside');
     assert(keeperChases('GKS',20,CENTER_Y,'control','loose'), 'GKS can win an uncontested loose ball outside');
     assert(keeperChases('GK', 14), `standard keeper must claim a central pass in the box, side ${side}, half ${half}`);
+    assert(!keeperChases('GK', 14, CENTER_Y, 'control', 'marked'), `GK must not rush a box pass already covered by a defender, side ${side}, half ${half}`);
+    assert(!keeperChases('GKS', 14, CENTER_Y, 'control', 'marked'), `GKS must not rush a box pass already covered by a defender, side ${side}, half ${half}`);
+    assert(!keeperChases('GK', 14, CENTER_Y, 'control', 'looseMarked'), `GK must not chase a loose box ball when a defender is already on it, side ${side}, half ${half}`);
     assert(!keeperChases('GK', 17), `standard keeper must stay inside the box on a central pass, side ${side}, half ${half}`);
     assert(!keeperChases('GK', 24), `standard keeper must hold back from an out-of-box pass, side ${side}, half ${half}`);
     assert(keeperChases('GKS', 24), `GKS must sweep for a central pass behind the line, side ${side}, half ${half}`);
     assert(!keeperChases('GKS', 24, CENTER_Y + 16), `GKS must not chase a wide pass outside the box, side ${side}, half ${half}`);
     assert(!keeperChases('GKS', 24, CENTER_Y, 'shot'), `GKS movement must not chase a shot as a pass, side ${side}, half ${half}`);
   }
+}
+
+// A held ball in the box with a covering defender must not pull the keeper off his line as far.
+for (const side of [0, 1] as Side[]) {
+  const keeperDepth = (marked: boolean) => {
+    const s = createMatch(teams, 10840 + side, undefined, side);
+    startMatch(s);
+    s.half = 1;
+    s.dir = [1, -1];
+    s.phase = 'play';
+    s.possSide = (1 - side) as Side;
+    s.restart = null;
+    s.t = 100;
+    const keeper = s.players.find((p) => p.side === side && p.onPitch && p.roleGroup === 'GK')!;
+    for (const p of s.players) if (p.onPitch && p.id !== keeper.id) [p.x, p.y] = toWorld(s, side, p.side === side ? 34 : 45, CENTER_Y + 5);
+    const carrier = s.players.find((p) => p.side !== side && p.onPitch && p.role !== 'GK')!;
+    [carrier.x, carrier.y] = toWorld(s, side, 14, CENTER_Y);
+    if (marked) {
+      const defender = s.players.find((p) => p.side === side && p.onPitch && p.slotRole === 'DEF')!;
+      [defender.x, defender.y] = toWorld(s, side, 13.3, CENTER_Y + .5);
+    }
+    keeper.intentKind = '';
+    keeper.intentUntil = 0;
+    s.ball.mode = 'held'; s.ball.owner = carrier.id; s.ball.x = carrier.x; s.ball.y = carrier.y;
+    updateMovement(s);
+    return toLocal(s, side, keeper.tx, keeper.ty)[0];
+  };
+  assert(keeperDepth(true) < keeperDepth(false) - .3, 'covering defender must keep the keeper closer to his line, side ' + side);
 }
 
 // A role shared by two groups should survive dual-shape mirroring when the player maps between them.

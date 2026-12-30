@@ -42,7 +42,7 @@ function atGameTime(s:NonNullable<ReturnType<typeof useGame.getState>['match']>,
 }
 // 真实引擎样本。每次扑救后原进攻方都在三秒内补射，落点和结局不同。
 const reboundCases=selectRebounds();
-const report:{seed:number;operations:string[];mode:WatchMode;score:number[];count:number;goalReplays:number;paused:number;maxFrames:number;events:number;maxCelebration:number;liveRestarts:number;aerialFrames:number;keeperFrames:number}[]=[];
+const report:{seed:number;operations:string[];mode:WatchMode;score:number[];count:number;goalReplays:number;nonGoalClips:number;paused:number;maxFrames:number;events:number;maxCelebration:number;liveRestarts:number;aerialFrames:number;keeperFrames:number}[]=[];
 function play(seed:number,mode:WatchMode,manage=false) {
   const originalRandom=Math.random;
   useGame.setState({preview:{teams:demoTeams(new RNG(48000)),warnings:[]},controlledSide:0});
@@ -98,7 +98,7 @@ function play(seed:number,mode:WatchMode,manage=false) {
     read().closeGuide();
   }
   let aerialFrames=0, keeperFrames=0;
-  let count=0, goalReplays=0,maxFrames=0,lastEnd=-1, paused=0;
+  let count=0, goalReplays=0,nonGoalClips=0,maxFrames=0,lastEnd=-1, paused=0;
   let celebration=0, maxCelebration=0;
   const liveRestarts=new Set<number>();
   const ids=new Set<number>();
@@ -130,6 +130,10 @@ function play(seed:number,mode:WatchMode,manage=false) {
           assert.ok(poses[0].t<=shot.t-0.2,'进球回放缺少起脚前情 '+seed+' '+mode+' '+clip.id);
           assert.ok(poses.at(-1)!.t>=shot.t-1e-6,'进球回放缺少射门 '+seed+' '+mode+' '+clip.id);
         }
+      }
+      if(event.type!=='goal'){
+        nonGoalClips++;
+        assert.ok(poses.at(-1)!.t-poses[0].t<=5.21,'非进球关键镜头前情过长 '+seed+' '+mode+' '+clip.id);
       }
       for(const frame of poses){
         const cue=frame.aerial;
@@ -210,7 +214,7 @@ function play(seed:number,mode:WatchMode,manage=false) {
     });
     assert.ok(liveRestarts.size>=due.length,'漏播危险定位球 '+mode+' '+liveRestarts.size+'/'+due.length);
   }
-  report.push({seed,operations,mode,score:s.stats.map(t=>t.goals),count,goalReplays,paused,maxFrames,events:s.events.length,maxCelebration:maxCelebration/10,liveRestarts:liveRestarts.size,aerialFrames,keeperFrames});
+  report.push({seed,operations,mode,score:s.stats.map(t=>t.goals),count,goalReplays,nonGoalClips,paused,maxFrames,events:s.events.length,maxCelebration:maxCelebration/10,liveRestarts:liveRestarts.size,aerialFrames,keeperFrames});
   read().backToSetup();
   return signature;
 }
@@ -235,6 +239,7 @@ for(const seed of [20261222,20261223,20261224]){
   }
 }
 assert.ok(report.some(r=>r.goalReplays>0));
+assert.ok(report.some(r=>r.nonGoalClips>0),'需要包含非进球关键镜头以验证横传铺垫已缩短');
 assert.ok(report.some(r=>r.mode==='key'&&r.maxFrames>=80));
 assert.ok(report.some(r=>r.mode==='key'&&r.liveRestarts>0));
 console.table(report);
