@@ -130,7 +130,7 @@ export function bestPass(s: MatchState, c: Player, nd: number, maxD = 48, minD =
     const runner = forwardRun && mu > cu ? 0.09 * visionK : m.intentKind === 'drop' ? 0.1 : 0;
     // 接球方式：传空间(open 权重高) vs 传脚下(open 权重低、更看重接球成功率)
     let val =
-      0.44 + recycle + changeSide + runner - safety + (cutback ? 0.39 : 0) +
+      0.44 + recycle + changeSide + runner - safety + (cutback ? p.cutbackBoost : 0) +
       tm.channelBias * (0.5 - centralness) * 0.56 * p.channelBiasStrength +
       tm.direct * clamp((d - 16) / 24, -0.6, 1) * 0.32 +
       progW * clamp(prog, -0.33, 0.75) * visionK * channelK +
@@ -377,7 +377,7 @@ function finishChoice(s: MatchState, c: Player, gx: number, nd: number, xg: numb
   // A blocked, marginal chance is a reason to square the ball. When isolated,
   // a clear view of goal should be taken before recovering defenders arrive.
   const read=clamp(.75+.034*(c.attr.vision-10)+.018*(c.attr.composure-10),.45,1);
-  const closeSquare = dist(c.x,c.y,gx,CENTER_Y) < 11 ? 0.68 : 1;
+  const closeSquare = dist(c.x,c.y,gx,CENTER_Y) < 11 ? p.closeSquareK : 1;
   const layoff=clamp((best-own+.025)/.115,0,1)*read*closeSquare;
   const window=clamp((own-.095)/.085,0,1)*clamp((own-best)/.1,0,1);
   return 1+.075*window-.18*layoff;

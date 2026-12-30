@@ -737,6 +737,10 @@ export interface Params {
   lineSliderGain: number;
   /** 对位能力差对称放大器（1=关闭；>1 放大强弱队机会质量差而保持均值） */
   matchupGain: number;
+  /** 2026-12-30 实验开关：finishChoice 近距离横传折减（0.68=基线，实验已撤回，勿改默认） */
+  closeSquareK: number;
+  /** 2026-12-30 实验开关：bestPass 倒三角加分（0.39=基线，实验已撤回，勿改默认） */
+  cutbackBoost: number;
   /** 带「内切」特质的边路球员在进攻三区带球时真正向内切的概率 */
   cutInsideRate: number;
   /** 每次犯规导致伤病的概率 */

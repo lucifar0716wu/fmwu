@@ -49,6 +49,8 @@ export const DEFAULT_PARAMS: Params = {
   wideLoopK: 1,
   lineSliderGain: 1,
   matchupGain: 2,
+  closeSquareK: 0.68,
+  cutbackBoost: 0.39,
   cutInsideRate: 0.35,
   injuryRate: 0.012,
   injurySevereRate: 0.45,
