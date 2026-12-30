@@ -199,6 +199,8 @@ interface GameState {
   watchMode: WatchMode;
   /** 当前是否是 8 队联赛的 AI 试阵（不计联赛成绩）。 */
   testMatch: boolean;
+  /** 当前是否是房间实时对战（不计联赛成绩）。 */
+  roomMatch: boolean;
   replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
@@ -247,6 +249,20 @@ interface GameState {
     starters: string[];
     zones: Array<{ col: number; row: number } | null>;
     roles: Array<{ role: TacticRoleId; duty: Duty }>;
+  }) => void;
+  /** 房间实时对战：双方阵容/战术先由服务器锁定，客户端对齐同一 seed 与开始时间。 */
+  startRoomMatch: (home: Team, away: Team, seed: number, opts?: {
+    homeTactics?: Partial<Tactics>;
+    awayTactics?: Partial<Tactics>;
+    homeOff?: {
+      starters: string[]; zones: Array<{ col: number; row: number } | null>;
+      roles: Array<{ role: TacticRoleId; duty: Duty }>;
+    };
+    awayOff?: {
+      starters: string[]; zones: Array<{ col: number; row: number } | null>;
+      roles: Array<{ role: TacticRoleId; duty: Duty }>;
+    };
+    elapsedSec?: number;
   }) => void;
   again: () => void;
   backToSetup: () => void;
@@ -478,6 +494,7 @@ export const useGame = create<GameState>()((set, get) => ({
   speed: 1,
   watchMode: 'full',
   testMatch: false,
+  roomMatch: false,
   replayPaused: false,
   skipping: false,
   simBusy: false,
@@ -704,6 +721,7 @@ export const useGame = create<GameState>()((set, get) => ({
       match: s,
       warnings: built.warnings,
       testMatch: false,
+      roomMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -783,8 +801,98 @@ export const useGame = create<GameState>()((set, get) => ({
       match: s,
       warnings: [],
       testMatch: true,
+      roomMatch: false,
       seed,
       speed: 1,
+      watchMode: 'full',
+      replayPaused: false,
+      skipping: false,
+      simBusy: false,
+      fullOpen: false,
+      tab: 'match',
+      feed: [],
+      selOff: -1,
+      detailId: -1,
+      replay: null,
+      controlledSide: 0,
+      squadSide: 0,
+      tacticSide: 0,
+      hint: '',
+      frame: prev.frame + 1,
+    }));
+    drain(s, false);
+    set({ feed: feedBuf.slice() });
+    ensureLoop();
+  },
+
+  startRoomMatch: (home, away, seed, opts) => {
+    lastTestMatch = null;
+    const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
+    watchUntil = replacementUntil = 0;
+    clearShotSequence();
+    lastClipEnd = -Infinity;
+    s.aiSides = [true, true];
+    if (opts?.homeTactics) s.tactics[0] = { ...s.tactics[0], ...opts.homeTactics };
+    if (opts?.awayTactics) s.tactics[1] = { ...s.tactics[1], ...opts.awayTactics };
+    startMatch(s);
+    for (const side of [0, 1] as Side[]) {
+      if (s.formationOff[side]) setDualFormation(s, side, s.formationOff[side]);
+    }
+    const applyOff = (side: Side, off?: {
+      starters: string[]; zones: Array<{ col: number; row: number } | null>;
+      roles: Array<{ role: TacticRoleId; duty: Duty }>;
+    }) => {
+      if (!off || !s.formationOff[side]) return;
+      const offSlots = FORMATIONS[s.formationOff[side]];
+      if (!offSlots) return;
+      off.starters.forEach((radarId, i) => {
+        const p = s.players.find((q) => q.side === side && q.meta?.radarId === radarId);
+        const slot = offSlots[i];
+        if (!p || !slot) return;
+        const snap = s.offSlots[side][p.id];
+        if (!snap) return;
+        const z = off.zones[i];
+        const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
+        const group = roleGroupForZone(slot.role, slot.group, z);
+        const savedRole = off.roles[i];
+        s.offSlots[side][p.id] = {
+          ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
+          slotRole: slot.role, roleGroup: group,
+          ...(savedRole ? {
+            tacticRole: savedRole.role,
+            duty: savedRole.duty,
+            roleMods: effectiveRoleMods(group, savedRole.role, savedRole.duty, slot.role),
+          } : {}),
+        };
+      });
+    };
+    applyOff(0, opts?.homeOff);
+    applyOff(1, opts?.awayOff);
+    // 让后加入/较慢的客户端追到服务器统一的开赛时间。
+    const elapsed = Math.max(0, Math.min(HALF_SEC * 2 - 1, opts?.elapsedSec ?? 0));
+    while (!s.done && s.t < elapsed) advance(s, TICK);
+    reset(s);
+    s.cut = false;
+    readPos = 0;
+    lastEventPos = 0;
+    feedBuf = [];
+    poseHistory = [];
+    pendingReplay = null;
+    matchReplays.length = 0;
+    useGame.setState({ matchReplays: [] });
+    sim = 0;
+    danger = 0;
+    lastSig = '';
+    loop.alpha = 1;
+    sound.unlock();
+    sound.startBed();
+    set((prev) => ({
+      match: s,
+      warnings: [],
+      testMatch: false,
+      roomMatch: true,
+      seed,
+      speed: 16,
       watchMode: 'full',
       replayPaused: false,
       skipping: false,
@@ -1454,7 +1562,8 @@ function finish(s: MatchState): void {
     matchReplays: matchReplays.slice(),
     frame: prev.frame + 1,
   }));
-  if (useGame.getState().testMatch && !savedTestMatches.has(s)) {
+  const state = useGame.getState();
+  if ((state.testMatch || state.roomMatch) && !savedTestMatches.has(s)) {
     savedTestMatches.add(s);
     const scorers = s.events
       .filter((e) => e.type === 'goal')

@@ -73,13 +73,23 @@ try {
   assert.equal((await post('/api/pick', { playerId: p2.id }, token2)).status, 200);
   // 非门将位置不再有 8 人上限：A2 选到 9 名后卫也应成功
   let a2Defenders = p2.pos === 'D' ? 1 : 0;
+  const a2Picked = new Set<string>([p2.id]);
   for (const e of groups.groups.A2.filter((x) => x.pos === 'D' && x.id !== p2.id)) {
     if (a2Defenders >= 9) break;
     const r = await post('/api/pick', { playerId: e.id }, token2);
     assert.equal(r.status, 200, JSON.stringify(r.data));
+    a2Picked.add(e.id);
     a2Defenders++;
   }
   assert.ok(a2Defenders >= 9, 'should allow more than 8 defenders');
+  for (const e of groups.groups.A2) {
+    if (a2Picked.size >= 11) break;
+    if (a2Picked.has(e.id)) continue;
+    const r = await post('/api/pick', { playerId: e.id }, token2);
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    a2Picked.add(e.id);
+  }
+  assert.equal(a2Picked.size, 11);
   // A1 按 3 门将 / 5 后卫 / 5 中场 / 5 前锋凑满 18 人，并验证门将上限 3。
   const targets: Record<string, number> = { G: 3, D: 5, M: 5, F: 5 };
   const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
@@ -157,6 +167,29 @@ try {
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [...starters.slice(0, 10), p2.id], roles: [] } }, token)).status, 400);
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [starters[0], starters[0], ...starters.slice(2)], roles: [] } }, token)).status, 400);
   assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: starters.slice(0, 10), roles: [] } }, token)).status, 400);
+  // 房间实时对战：创建/加入/状态/离开，房间结果不进入联赛赛程
+  const created = await post('/api/room/create', {}, token);
+  assert.equal(created.status, 200, JSON.stringify(created.data));
+  const roomCode = String((created.data.room as { code: string }).code);
+  assert.ok(/^[A-Z0-9]{4}$/.test(roomCode), 'room code format');
+  assert.equal((await post('/api/room/join', { code: roomCode }, token)).status, 400, 'host cannot join own room');
+  const joined = await post('/api/room/join', { code: roomCode }, token2);
+  assert.equal(joined.status, 200, JSON.stringify(joined.data));
+  const joinedRoom = joined.data.room as { status: string; seed: number; startedAt: number; homeTeam?: { name: string }; awayTeam?: { name: string } };
+  assert.equal(joinedRoom.status, 'playing');
+  assert.ok(Number.isInteger(joinedRoom.seed));
+  assert.ok(joinedRoom.startedAt > Date.now() - 1000);
+  assert.ok(joinedRoom.homeTeam?.name && joinedRoom.awayTeam?.name);
+  const gotRoom = await (await fetch(`${base}/api/room?code=${roomCode}`, { headers: { Authorization: `Bearer ${token}` } })).json() as { room?: { status: string; guestAccountId?: string } };
+  assert.equal(gotRoom.room?.status, 'playing');
+  assert.equal(gotRoom.room?.guestAccountId, 'A2');
+  assert.equal((await post('/api/room/leave', { code: roomCode }, token2)).status, 200);
+  const gotWaiting = await (await fetch(`${base}/api/room?code=${roomCode}`, { headers: { Authorization: `Bearer ${token}` } })).json() as { room?: { status: string; guestAccountId?: string } };
+  assert.equal(gotWaiting.room?.status, 'waiting');
+  assert.equal(gotWaiting.room?.guestAccountId, undefined);
+  assert.equal((await post('/api/room/join', { code: roomCode }, token2)).status, 200);
+  assert.equal((await post('/api/room/leave', { code: roomCode }, token)).status, 200);
+  assert.equal((await fetch(`${base}/api/room?code=${roomCode}`, { headers: { Authorization: `Bearer ${token}` } })).status, 404);
   // 试阵记录：不写联赛赛程，但能查询最近记录
   const result = await post('/api/test-result', {
     homeName: '我的球队', awayName: 'AI 队', homeShort: 'MY', awayShort: 'AI',

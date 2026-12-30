@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../game/store';
 import { marketValue } from '../data/market';
 import type { RadarProfile } from '../data/radar';
@@ -48,6 +48,29 @@ type DbState = {
     stats: Record<string, unknown>;
   }>;
 };
+
+type RoomState = {
+  code: string;
+  status: 'waiting' | 'playing';
+  hostAccountId: string;
+  guestAccountId?: string;
+  hostTeamId: string;
+  guestTeamId?: string;
+  homeTeam?: DbTeam;
+  awayTeam?: DbTeam;
+  seed?: number;
+  startedAt?: number;
+  now: number;
+};
+
+function offSetupOf(team: DbTeam) {
+  if (!team.formationOff || !team.lineup.offStarters?.length) return undefined;
+  return {
+    starters: team.lineup.offStarters,
+    zones: team.lineup.offZones ?? [],
+    roles: (team.lineup.offRoles ?? []) as Array<{ role: TacticRoleId; duty: Duty }>,
+  };
+}
 
 function abilityOfProfile(p: RadarProfile): number {
   return ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
@@ -122,6 +145,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const market = useGame((g) => g.market);
   const source = useGame((g) => g.source);
   const startTestMatch = useGame((g) => g.startTestMatch);
+  const startRoomMatch = useGame((g) => g.startRoomMatch);
   const [state, setState] = useState<DbState | null>(null);
   const [token, setToken] = useState('');
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem('fm-league8-admin') || '');
@@ -129,7 +153,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [pass, setPass] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'league'>('team');
+  const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'room' | 'league'>('team');
   const [groups, setGroups] = useState<DraftGroupsData | null>(null);
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
@@ -140,6 +164,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [oldPass, setOldPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [online, setOnline] = useState(true);
+  const [room, setRoom] = useState<RoomState | null>(null);
+  const [roomCodeInput, setRoomCodeInput] = useState('');
+  const [roomMsg, setRoomMsg] = useState('');
+  const [roomErr, setRoomErr] = useState('');
+  const startedRoomRef = useRef('');
 
   const headers = (): Record<string, string> => ({
     'Content-Type': 'application/json',
@@ -264,6 +293,88 @@ export function League8Page({ onBack }: { onBack: () => void }) {
       : undefined;
     startTestMatch(home, away, myTeam.tactics as Partial<Tactics>, off);
   };
+  const createRoom = async () => {
+    setRoomErr(''); setRoomMsg('');
+    if (!token || !myTeam) { setRoomErr('请先登录'); return; }
+    if (myTeam.picks.length < 11) { setRoomErr('请先选满 11 人并保存阵型'); return; }
+    try {
+      const r = await api('/api/room/create', {});
+      setRoom(r.room as RoomState);
+      setRoomMsg('房间已创建，把房间号发给对手');
+    } catch (e) { setRoomErr((e as Error).message); }
+  };
+
+  const joinRoom = async () => {
+    setRoomErr(''); setRoomMsg('');
+    if (!token || !myTeam) { setRoomErr('请先登录'); return; }
+    const code = roomCodeInput.trim().toUpperCase();
+    if (!code) { setRoomErr('请输入房间号'); return; }
+    try {
+      const r = await api('/api/room/join', { code });
+      setRoom(r.room as RoomState);
+      setRoomCodeInput('');
+      setRoomMsg('已加入房间，等倒计时结束自动开赛');
+    } catch (e) { setRoomErr((e as Error).message); }
+  };
+
+  const leaveRoom = async () => {
+    if (!room) return;
+    try { await api('/api/room/leave', { code: room.code }); } catch { /* 已过期 */ }
+    setRoom(null);
+    setRoomMsg('已离开房间');
+    setRoomErr('');
+  };
+
+  const tryStartRoom = (r: RoomState) => {
+    if (r.status !== 'playing' || !r.startedAt || !r.seed) return;
+    if (!r.homeTeam || !r.awayTeam) return;
+    const key = `${r.code}:${r.startedAt}`;
+    if (startedRoomRef.current === key) return;
+    const serverOffset = r.now - Date.now();
+    const startLocal = r.startedAt - serverOffset;
+    if (Date.now() < startLocal) return;
+    const profilesOf = (t: DbTeam) => t.picks
+      .map((p) => byId.get(p.playerId))
+      .filter((p): p is RadarProfile => !!p);
+    const home = buildLeague8Team(r.homeTeam, profilesOf(r.homeTeam));
+    const away = buildLeague8Team(r.awayTeam, profilesOf(r.awayTeam));
+    if (!home || !away) { setRoomErr('双方至少需要 11 名已选球员和有效首发'); return; }
+    startedRoomRef.current = key;
+    startRoomMatch(home, away, r.seed, {
+      homeTactics: r.homeTeam.tactics as Partial<Tactics>,
+      awayTactics: r.awayTeam.tactics as Partial<Tactics>,
+      homeOff: offSetupOf(r.homeTeam),
+      awayOff: offSetupOf(r.awayTeam),
+      elapsedSec: Math.max(0, (Date.now() - startLocal) / 1000 * 16),
+    });
+  };
+
+  useEffect(() => {
+    if (!room || !token) return;
+    let cancelled = false;
+    const poll = async () => {
+      try {
+        const res = await api(`/api/room?code=${encodeURIComponent(room.code)}`);
+        if (cancelled) return;
+        const next = res.room as RoomState | undefined;
+        if (!next) return;
+        setRoom(next);
+        tryStartRoom(next);
+      } catch (e) {
+        if (cancelled) return;
+        const msg = (e as Error).message;
+        if (msg.includes('不存在') || msg.includes('过期')) {
+          setRoom(null);
+          setRoomErr('房间已过期或已关闭');
+        }
+      }
+    };
+    void poll();
+    const timer = setInterval(() => { void poll(); }, 400);
+    return () => { cancelled = true; clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room?.code, room?.status, token]);
+
   const maxSquad = groups?.maxSquad ?? 18;
   const maxPos = groups?.positionMax ?? { G: 3, D: 18, M: 18, F: 18 };
   const minPos = groups?.positionMin ?? { G: 2, D: 0, M: 0, F: 0 };
@@ -345,7 +456,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         {token && myTeam && (
           <section className="league8-card">
             <div className="league8-tabs">
-              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['league', '联赛']] as const).map(([k, label]) => (
+              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
               ))}
             </div>
@@ -433,6 +544,53 @@ export function League8Page({ onBack }: { onBack: () => void }) {
               />
             )}
 
+            {tab === 'room' && (
+              <div>
+                <h2>实时对战房间</h2>
+                {!room ? (
+                  <>
+                    <p className="note">
+                      创建房间并把房间号发给对手；对手输入房间号加入后，双方同时开始同一场比赛，默认 16 倍速。
+                      房间比赛使用双方已保存的首发、阵型、无球职责与战术，不写入联赛成绩。
+                    </p>
+                    <div className="league8-actions">
+                      <button className="btn primary" onClick={() => void createRoom()}>创建房间</button>
+                    </div>
+                    <div className="league8-actions">
+                      <input
+                        value={roomCodeInput}
+                        onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
+                        placeholder="输入房间号"
+                        maxLength={6}
+                      />
+                      <button className="btn ghost" onClick={() => void joinRoom()}>加入房间</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="note">
+                      房间号：<b className="league8-room-code">{room.code}</b>
+                      {' '}
+                      <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(room.code); }}>复制</button>
+                    </p>
+                    <p className="note">
+                      状态：{room.status === 'waiting' ? '等待对手加入' : '已就绪，倒计时后自动开赛'} · 默认 16 倍速
+                    </p>
+                    <div className="league8-room-teams">
+                      {room.homeTeam && <div className="league8-player"><b>{room.homeTeam.name}</b><span>房主</span></div>}
+                      {room.awayTeam && <div className="league8-player"><b>{room.awayTeam.name}</b><span>挑战者</span></div>}
+                      {!room.awayTeam && <p className="note">等待另一名玩家输入房间号加入。</p>}
+                    </div>
+                    <div className="league8-actions">
+                      <button className="btn ghost" onClick={() => void leaveRoom()}>离开房间</button>
+                    </div>
+                    {room.status === 'playing' && <p className="note">比赛即将开始，请保持页面开启。</p>}
+                  </>
+                )}
+                {(roomErr || roomMsg) && <p className={`note ${roomErr ? 'warn-note' : ''}`}>{roomErr || roomMsg}</p>}
+              </div>
+            )}
+
             {tab === 'league' && (
               <div>
                 <h2>联赛积分榜</h2>
@@ -445,7 +603,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     <span>{s.points} 分</span>
                   </div>;
                 })}
-                <h3 className="sec">最近试阵记录</h3>
+                <h3 className="sec">最近试阵/对战记录</h3>
                 {(state?.testMatches ?? []).length === 0 && <p className="note">还没有试阵记录。</p>}
                 {(state?.testMatches ?? []).map((m) => (
                   <div key={m.id} className="league8-test-match">

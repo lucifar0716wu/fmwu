@@ -111,6 +111,47 @@ function teamOf(db: DatabaseSync, session: Session) {
     roles_json: string; tactics_json: string; lineup_json: string; updated_at: string;
   } | undefined;
 }
+type TeamSnapshot = ReturnType<typeof snapshot>['teams'][number];
+type Room = {
+  code: string;
+  createdAt: number;
+  status: 'waiting' | 'playing';
+  hostAccountId: string;
+  guestAccountId?: string;
+  hostTeamId: string;
+  guestTeamId?: string;
+  homeTeam?: TeamSnapshot;
+  awayTeam?: TeamSnapshot;
+  seed?: number;
+  startedAt?: number;
+};
+const rooms = new Map<string, Room>();
+
+function pruneRooms(): void {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    const end = room.startedAt ?? room.createdAt;
+    if (now - end > 30 * 60_000) rooms.delete(code);
+  }
+}
+function newRoomCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 50; attempt++) {
+    let code = '';
+    for (const b of randomBytes(4)) code += chars[b % chars.length];
+    if (!rooms.has(code)) return code;
+  }
+  throw Error('无法生成房间号');
+}
+function teamSnapshotFor(accountId: string): TeamSnapshot | undefined {
+  const state = snapshot(db);
+  const account = state.accounts.find((a) => a.id === accountId);
+  return account ? state.teams.find((t) => t.id === account.teamId) : undefined;
+}
+function roomView(room: Room) {
+  return { ...room, now: Date.now() };
+}
+
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${host}:${port}`);
@@ -288,6 +329,67 @@ const server = createServer(async (req, res) => {
         db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, updated_at=? WHERE id=?')
           .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), new Date().toISOString(), s.teamId);
         return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/room/create' && req.method === 'POST') {
+        pruneRooms();
+        const picked = db.prepare('SELECT COUNT(*) AS n FROM picks WHERE team_id=?').get(s.teamId) as { n: number };
+        if (picked.n < 11) return send(res, 400, { error: '请先选满 11 人并保存阵型后再开房间' });
+        for (const [code, room] of rooms) {
+          if (room.hostAccountId === s.accountId && room.status === 'waiting') rooms.delete(code);
+        }
+        const room: Room = {
+          code: newRoomCode(), createdAt: Date.now(), status: 'waiting',
+          hostAccountId: s.accountId, hostTeamId: s.teamId,
+          homeTeam: teamSnapshotFor(s.accountId),
+        };
+        rooms.set(room.code, room);
+        return send(res, 200, { room: roomView(room) });
+      }
+      if (path === '/api/room/join' && req.method === 'POST') {
+        pruneRooms();
+        const b = await body(req);
+        const code = String(b.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) return send(res, 400, { error: '房间不存在或已过期' });
+        if (room.hostAccountId === s.accountId) return send(res, 400, { error: '不能加入自己创建的房间' });
+        if (room.status !== 'waiting' || room.guestAccountId) return send(res, 409, { error: '房间已满或已开始' });
+        const picked = db.prepare('SELECT COUNT(*) AS n FROM picks WHERE team_id=?').get(s.teamId) as { n: number };
+        if (picked.n < 11) return send(res, 400, { error: '请先选满 11 人并保存阵型后再加入房间' });
+        const homeTeam = teamSnapshotFor(room.hostAccountId);
+        const awayTeam = teamSnapshotFor(s.accountId);
+        if (!homeTeam || !awayTeam) return send(res, 400, { error: '双方球队数据不完整' });
+        room.guestAccountId = s.accountId;
+        room.guestTeamId = s.teamId;
+        room.homeTeam = homeTeam;
+        room.awayTeam = awayTeam;
+        room.seed = Math.floor(Math.random() * 0x7fffffff) || 1;
+        room.startedAt = Date.now() + 3000;
+        room.status = 'playing';
+        return send(res, 200, { room: roomView(room) });
+      }
+      if (path === '/api/room' && req.method === 'GET') {
+        pruneRooms();
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) return send(res, 404, { error: '房间不存在或已过期' });
+        return send(res, 200, { room: roomView(room) });
+      }
+      if (path === '/api/room/leave' && req.method === 'POST') {
+        const b = await body(req);
+        const code = String(b.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        if (!room) return send(res, 200, { ok: true });
+        if (room.hostAccountId === s.accountId) {
+          rooms.delete(code);
+        } else if (room.guestAccountId === s.accountId) {
+          room.guestAccountId = undefined;
+          room.guestTeamId = undefined;
+          room.awayTeam = undefined;
+          room.seed = undefined;
+          room.startedAt = undefined;
+          room.status = 'waiting';
+        }
+        return send(res, 200, { ok: true });
       }
       return send(res, 404, { error: 'no api route' });
     }

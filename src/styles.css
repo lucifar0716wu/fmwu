@@ -1864,6 +1864,19 @@ code {
   min-width: 140px;
 }
 
+.league8-room-code {
+  font-size: 20px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+}
+
+.league8-room-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
 .league8-team span:last-child,
 .league8-player span:last-child {
   margin-left: auto;
