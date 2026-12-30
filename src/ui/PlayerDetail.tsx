@@ -1,4 +1,5 @@
 import { PlayerActivity } from './PlayerActivity';
+import { PlayerPortrait } from './PlayerEvidence';
 import { PlayerEvidence } from './PlayerEvidence';
 import { RoleFit } from './RoleFit';
 import { useEffect } from 'react';
@@ -74,6 +75,7 @@ function Body({ s, p }: { s: MatchState; p: Player }) {
         <span className="detail-num" style={{ background: team.color, color: team.color === '#ffffff' ? '#10151f' : '#fff' }}>
           {p.number}
         </span>
+        <PlayerPortrait player={p} />
         <div className="detail-id">
           <h2>{p.name}</h2>
           <p>

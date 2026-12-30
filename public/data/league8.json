@@ -1,0 +1,657 @@
+{
+  "schemaVersion": 1,
+  "season": "2026/27",
+  "poolVersion": "radar-2026-12-17+fc27-legends",
+  "accounts": [
+    {
+      "id": "A1",
+      "name": "账号 A1",
+      "teamId": "T1",
+      "passcodeHash": "ba941ede805ce26755778dc3be52e9f45e1c6377113cc873704a563a447dab9f"
+    },
+    {
+      "id": "A2",
+      "name": "账号 A2",
+      "teamId": "T2",
+      "passcodeHash": "30be4ff4a59a93f112632af8aeb125a8901d58e213177604933748006e219113"
+    },
+    {
+      "id": "A3",
+      "name": "账号 A3",
+      "teamId": "T3",
+      "passcodeHash": "1281f0e2ccaf3b8756182be3a489bbb6ac4dacfa06919d76dcce89d19696ed13"
+    },
+    {
+      "id": "A4",
+      "name": "账号 A4",
+      "teamId": "T4",
+      "passcodeHash": "2fbb71fdb9d65a72ebb3e3d173c8efa87140907520db66c727b4c879434c4b87"
+    },
+    {
+      "id": "A5",
+      "name": "账号 A5",
+      "teamId": "T5",
+      "passcodeHash": "c9eb5b74255836f7120690aadabc40d775f82a29ac7d9c43494c9e79260b830e"
+    },
+    {
+      "id": "A6",
+      "name": "账号 A6",
+      "teamId": "T6",
+      "passcodeHash": "8b9cc8cd29ab2f7b0bcb9c91bb9bd2dc7b16a297229a64f67aec6dfd76500b07"
+    },
+    {
+      "id": "A7",
+      "name": "账号 A7",
+      "teamId": "T7",
+      "passcodeHash": "baeacb642140a67b25f2c7ddba2bf356b30b404362e13629a10f090f3fbc4301"
+    },
+    {
+      "id": "A8",
+      "name": "账号 A8",
+      "teamId": "T8",
+      "passcodeHash": "c4741343e817c4ca6ae31320d1b0ad245bf8c09a0c429cfa23d2cc0da4a607ed"
+    }
+  ],
+  "teams": [
+    {
+      "id": "T1",
+      "name": "星辰联队",
+      "short": "STR",
+      "color": "#2f6fed",
+      "color2": "#ffffff",
+      "ownerAccountId": "A1",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T2",
+      "name": "赤焰竞技",
+      "short": "FLM",
+      "color": "#d6453d",
+      "color2": "#ffffff",
+      "ownerAccountId": "A2",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T3",
+      "name": "翡翠城",
+      "short": "EMR",
+      "color": "#189b68",
+      "color2": "#ffffff",
+      "ownerAccountId": "A3",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T4",
+      "name": "金盾军团",
+      "short": "GLD",
+      "color": "#c99a2e",
+      "color2": "#1b2433",
+      "ownerAccountId": "A4",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T5",
+      "name": "紫电FC",
+      "short": "VLT",
+      "color": "#7b4fd1",
+      "color2": "#ffffff",
+      "ownerAccountId": "A5",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T6",
+      "name": "北境铁卫",
+      "short": "NRD",
+      "color": "#2b6a8a",
+      "color2": "#ffffff",
+      "ownerAccountId": "A6",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T7",
+      "name": "海港风暴",
+      "short": "HBR",
+      "color": "#0e9aa7",
+      "color2": "#ffffff",
+      "ownerAccountId": "A7",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    },
+    {
+      "id": "T8",
+      "name": "苍穹漫游者",
+      "short": "SKY",
+      "color": "#5b6472",
+      "color2": "#ffffff",
+      "ownerAccountId": "A8",
+      "budgetEur": 100000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "playerIds": [],
+      "roles": {},
+      "tactics": {}
+    }
+  ],
+  "rosters": {
+    "T1": [],
+    "T2": [],
+    "T3": [],
+    "T4": [],
+    "T5": [],
+    "T6": [],
+    "T7": [],
+    "T8": []
+  },
+  "fixtures": [
+    {
+      "matchday": 1,
+      "homeId": "T1",
+      "awayId": "T8",
+      "seed": 2026,
+      "played": false
+    },
+    {
+      "matchday": 1,
+      "homeId": "T7",
+      "awayId": "T2",
+      "seed": 2027,
+      "played": false
+    },
+    {
+      "matchday": 1,
+      "homeId": "T3",
+      "awayId": "T6",
+      "seed": 2028,
+      "played": false
+    },
+    {
+      "matchday": 1,
+      "homeId": "T5",
+      "awayId": "T4",
+      "seed": 2029,
+      "played": false
+    },
+    {
+      "matchday": 2,
+      "homeId": "T2",
+      "awayId": "T1",
+      "seed": 2043,
+      "played": false
+    },
+    {
+      "matchday": 2,
+      "homeId": "T3",
+      "awayId": "T8",
+      "seed": 2044,
+      "played": false
+    },
+    {
+      "matchday": 2,
+      "homeId": "T7",
+      "awayId": "T4",
+      "seed": 2045,
+      "played": false
+    },
+    {
+      "matchday": 2,
+      "homeId": "T5",
+      "awayId": "T6",
+      "seed": 2046,
+      "played": false
+    },
+    {
+      "matchday": 3,
+      "homeId": "T1",
+      "awayId": "T3",
+      "seed": 2060,
+      "played": false
+    },
+    {
+      "matchday": 3,
+      "homeId": "T2",
+      "awayId": "T4",
+      "seed": 2061,
+      "played": false
+    },
+    {
+      "matchday": 3,
+      "homeId": "T5",
+      "awayId": "T8",
+      "seed": 2062,
+      "played": false
+    },
+    {
+      "matchday": 3,
+      "homeId": "T7",
+      "awayId": "T6",
+      "seed": 2063,
+      "played": false
+    },
+    {
+      "matchday": 4,
+      "homeId": "T4",
+      "awayId": "T1",
+      "seed": 2077,
+      "played": false
+    },
+    {
+      "matchday": 4,
+      "homeId": "T5",
+      "awayId": "T3",
+      "seed": 2078,
+      "played": false
+    },
+    {
+      "matchday": 4,
+      "homeId": "T2",
+      "awayId": "T6",
+      "seed": 2079,
+      "played": false
+    },
+    {
+      "matchday": 4,
+      "homeId": "T7",
+      "awayId": "T8",
+      "seed": 2080,
+      "played": false
+    },
+    {
+      "matchday": 5,
+      "homeId": "T1",
+      "awayId": "T5",
+      "seed": 2094,
+      "played": false
+    },
+    {
+      "matchday": 5,
+      "homeId": "T4",
+      "awayId": "T6",
+      "seed": 2095,
+      "played": false
+    },
+    {
+      "matchday": 5,
+      "homeId": "T7",
+      "awayId": "T3",
+      "seed": 2096,
+      "played": false
+    },
+    {
+      "matchday": 5,
+      "homeId": "T2",
+      "awayId": "T8",
+      "seed": 2097,
+      "played": false
+    },
+    {
+      "matchday": 6,
+      "homeId": "T6",
+      "awayId": "T1",
+      "seed": 2111,
+      "played": false
+    },
+    {
+      "matchday": 6,
+      "homeId": "T7",
+      "awayId": "T5",
+      "seed": 2112,
+      "played": false
+    },
+    {
+      "matchday": 6,
+      "homeId": "T4",
+      "awayId": "T8",
+      "seed": 2113,
+      "played": false
+    },
+    {
+      "matchday": 6,
+      "homeId": "T2",
+      "awayId": "T3",
+      "seed": 2114,
+      "played": false
+    },
+    {
+      "matchday": 7,
+      "homeId": "T1",
+      "awayId": "T7",
+      "seed": 2128,
+      "played": false
+    },
+    {
+      "matchday": 7,
+      "homeId": "T6",
+      "awayId": "T8",
+      "seed": 2129,
+      "played": false
+    },
+    {
+      "matchday": 7,
+      "homeId": "T2",
+      "awayId": "T5",
+      "seed": 2130,
+      "played": false
+    },
+    {
+      "matchday": 7,
+      "homeId": "T4",
+      "awayId": "T3",
+      "seed": 2131,
+      "played": false
+    },
+    {
+      "matchday": 8,
+      "homeId": "T8",
+      "awayId": "T1",
+      "seed": 2145,
+      "played": false
+    },
+    {
+      "matchday": 8,
+      "homeId": "T2",
+      "awayId": "T7",
+      "seed": 2146,
+      "played": false
+    },
+    {
+      "matchday": 8,
+      "homeId": "T6",
+      "awayId": "T3",
+      "seed": 2147,
+      "played": false
+    },
+    {
+      "matchday": 8,
+      "homeId": "T4",
+      "awayId": "T5",
+      "seed": 2148,
+      "played": false
+    },
+    {
+      "matchday": 9,
+      "homeId": "T1",
+      "awayId": "T2",
+      "seed": 2162,
+      "played": false
+    },
+    {
+      "matchday": 9,
+      "homeId": "T8",
+      "awayId": "T3",
+      "seed": 2163,
+      "played": false
+    },
+    {
+      "matchday": 9,
+      "homeId": "T4",
+      "awayId": "T7",
+      "seed": 2164,
+      "played": false
+    },
+    {
+      "matchday": 9,
+      "homeId": "T6",
+      "awayId": "T5",
+      "seed": 2165,
+      "played": false
+    },
+    {
+      "matchday": 10,
+      "homeId": "T3",
+      "awayId": "T1",
+      "seed": 2179,
+      "played": false
+    },
+    {
+      "matchday": 10,
+      "homeId": "T4",
+      "awayId": "T2",
+      "seed": 2180,
+      "played": false
+    },
+    {
+      "matchday": 10,
+      "homeId": "T8",
+      "awayId": "T5",
+      "seed": 2181,
+      "played": false
+    },
+    {
+      "matchday": 10,
+      "homeId": "T6",
+      "awayId": "T7",
+      "seed": 2182,
+      "played": false
+    },
+    {
+      "matchday": 11,
+      "homeId": "T1",
+      "awayId": "T4",
+      "seed": 2196,
+      "played": false
+    },
+    {
+      "matchday": 11,
+      "homeId": "T3",
+      "awayId": "T5",
+      "seed": 2197,
+      "played": false
+    },
+    {
+      "matchday": 11,
+      "homeId": "T6",
+      "awayId": "T2",
+      "seed": 2198,
+      "played": false
+    },
+    {
+      "matchday": 11,
+      "homeId": "T8",
+      "awayId": "T7",
+      "seed": 2199,
+      "played": false
+    },
+    {
+      "matchday": 12,
+      "homeId": "T5",
+      "awayId": "T1",
+      "seed": 2213,
+      "played": false
+    },
+    {
+      "matchday": 12,
+      "homeId": "T6",
+      "awayId": "T4",
+      "seed": 2214,
+      "played": false
+    },
+    {
+      "matchday": 12,
+      "homeId": "T3",
+      "awayId": "T7",
+      "seed": 2215,
+      "played": false
+    },
+    {
+      "matchday": 12,
+      "homeId": "T8",
+      "awayId": "T2",
+      "seed": 2216,
+      "played": false
+    },
+    {
+      "matchday": 13,
+      "homeId": "T1",
+      "awayId": "T6",
+      "seed": 2230,
+      "played": false
+    },
+    {
+      "matchday": 13,
+      "homeId": "T5",
+      "awayId": "T7",
+      "seed": 2231,
+      "played": false
+    },
+    {
+      "matchday": 13,
+      "homeId": "T8",
+      "awayId": "T4",
+      "seed": 2232,
+      "played": false
+    },
+    {
+      "matchday": 13,
+      "homeId": "T3",
+      "awayId": "T2",
+      "seed": 2233,
+      "played": false
+    },
+    {
+      "matchday": 14,
+      "homeId": "T7",
+      "awayId": "T1",
+      "seed": 2247,
+      "played": false
+    },
+    {
+      "matchday": 14,
+      "homeId": "T8",
+      "awayId": "T6",
+      "seed": 2248,
+      "played": false
+    },
+    {
+      "matchday": 14,
+      "homeId": "T5",
+      "awayId": "T2",
+      "seed": 2249,
+      "played": false
+    },
+    {
+      "matchday": 14,
+      "homeId": "T3",
+      "awayId": "T4",
+      "seed": 2250,
+      "played": false
+    }
+  ],
+  "standings": [
+    {
+      "teamId": "T1",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T2",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T3",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T4",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T5",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T6",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T7",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T8",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    }
+  ],
+  "transfers": [],
+  "updatedAt": "2026-12-30T01:32:28.346Z"
+}

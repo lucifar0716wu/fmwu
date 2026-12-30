@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { sound } from '../audio/sound';
 import { loadRadarJson, type RadarSource } from '../data/radar';
+import { loadMarket, loadPortraitAtlas, type Market, type PortraitAtlas } from '../data/market';
+import { hashPasscode, type League8Account, type League8State } from '../data/league8';
 import { CENTER_Y, HALF_SEC, PITCH_L, TICK } from '../engine/consts';
 import {
   advance,
@@ -207,6 +209,21 @@ interface GameState {
   /** 16 项属性说明页；打开时若比赛在跑会临时暂停，关闭后恢复原速度 */
   guideOpen: boolean;
   guideResumeSpeed: Speed | null;
+  /** 8 队联赛：身价与头像、本地账号状态 */
+  market: Market | null;
+  portraitAtlas: PortraitAtlas | null;
+  /** 本场已录制的回放集，终场后仍可回看 */
+  matchReplays: GoalReplay[];
+  league8: League8State | null;
+  league8Account: League8Account | null;
+  league8Msg: string;
+  league8Login: (accountId: string, passcode: string) => Promise<boolean>;
+  league8Logout: () => void;
+  league8SaveTeam: (teamId: string, formation: string, formationOff: string, playerIds: string[], roles: Record<string, string>) => void;
+  league8Import: (raw: string) => boolean;
+  league8Export: () => string;
+  /** 终场后从回放集手动打开某一段回放 */
+  openMatchReplay: (id: number) => void;
 
   load: () => Promise<void>;
   pick: (side: Side, key: string) => void;
@@ -288,6 +305,8 @@ function clearShotSequence(): void {
 let lastClipEnd = -Infinity;
 let poseHistory: ReplayFrame[] = [];
 let pendingReplay: GoalReplay | null = null;
+const matchReplays: GoalReplay[] = [];
+let lastEventPos = 0;
 
 function snapshotPose(s: MatchState): ReplayFrame {
   const n = s.players.length;
@@ -353,10 +372,12 @@ function captureEventReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
   }
   if (frames.length < 4) return null;
   lastClipEnd = s.t;
-  return {
+  const replay: GoalReplay = {
     id: e.id, side: e.side, scorer: e.player, score: [s.stats[0].goals,s.stats[1].goals],
     half: e.half, clock: e.clock, frames: [...frames], kind:'event', detail:e.detail,
   };
+  matchReplays.push(replay);
+  return replay;
 }
 
 export function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
@@ -383,7 +404,7 @@ function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
   poseHistory = [];
   lastClipEnd = e.t;
   if (frames.length < 2) return null;
-  return {
+  const replay: GoalReplay = {
     id: e.id,
     side: e.side,
     scorer: e.player,
@@ -392,6 +413,8 @@ function captureGoalReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
     clock: e.clock,
     frames,
   };
+  matchReplays.push(replay);
+  return replay;
 }
 
 export const useGame = create<GameState>()((set, get) => ({
@@ -430,11 +453,59 @@ export const useGame = create<GameState>()((set, get) => ({
   hint: '',
   guideOpen: false,
   guideResumeSpeed: null,
+  market: null,
+  portraitAtlas: null,
+  matchReplays: [],
+  league8: null,
+  league8Account: null,
+  league8Msg: '',
+
+  league8Login: async (accountId, passcode) => {
+    const state = get().league8;
+    if (!state) return false;
+    const account = state.accounts.find((a) => a.id === accountId);
+    if (!account) return false;
+    const expected = await hashPasscode('fm-league8-v1', passcode);
+    if (expected !== account.passcodeHash) {
+      set({ league8Msg: '口令错误' });
+      return false;
+    }
+    set({ league8Account: account, league8Msg: `已登录 ${account.name} · ${state.teams.find((t) => t.id === account.teamId)?.name ?? ''}` });
+    return true;
+  },
+  league8Logout: () => set({ league8Account: null, league8Msg: '' }),
+  league8SaveTeam: (teamId, formation, formationOff, playerIds, roles) =>
+    set((s) => {
+      if (!s.league8Account || s.league8Account.teamId !== teamId) return { league8Msg: '无权编辑该球队' };
+      const teams = s.league8!.teams.map((t) => (t.id === teamId ? { ...t, formation, formationOff, playerIds, roles } : t));
+      return { league8: { ...s.league8!, teams, updatedAt: new Date().toISOString() }, league8Msg: '已保存本队阵型与首发（本地）' };
+    }),
+  league8Import: (raw) => {
+    try {
+      const state = JSON.parse(raw) as League8State;
+      if (state.schemaVersion !== 1 || !Array.isArray(state.accounts) || state.accounts.length !== 8 ||
+          !Array.isArray(state.teams) || state.teams.length !== 8 || !Array.isArray(state.fixtures)) return false;
+      set({ league8: state, league8Msg: '已导入联赛状态' });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  league8Export: () => JSON.stringify(get().league8 ?? {}, null, 2),
+  openMatchReplay: (id) => {
+    const r = matchReplays.find((x) => x.id === id);
+    if (r) set({ replay: r, replayPaused: false });
+  },
 
   load: async () => {
     if (get().dataStatus !== 'idle') return;
     set({ dataStatus: 'loading' });
-    const source = await loadRadarJson('./data/radar.json', './data/fc27-legends.json');
+    const [source, market, portraitAtlas, league8] = await Promise.all([
+      loadRadarJson('./data/radar.json', './data/fc27-legends.json'),
+      loadMarket(),
+      loadPortraitAtlas(),
+      fetch('./data/league8.json').then((r) => (r.ok ? r.json() as Promise<League8State> : null)).catch(() => null),
+    ]);
     const infos = teamInfos(source);
     const keys = infos.map((t) => t.key);
     const fallback = keys.length ? keys : [DEMO_KEY];
@@ -443,6 +514,9 @@ export const useGame = create<GameState>()((set, get) => ({
     if (away === home && fallback.length > 1) away = fallback.find((k) => k !== home) ?? away;
     set({
       source,
+      market,
+      portraitAtlas,
+      league8,
       infos,
       dataStatus: source ? 'ok' : 'failed',
       homeKey: home,
@@ -570,9 +644,12 @@ export const useGame = create<GameState>()((set, get) => ({
     reset(s);
     s.cut = false;
     readPos = 0;
+    lastEventPos = 0;
     feedBuf = [];
     poseHistory = [];
     pendingReplay = null;
+    matchReplays.length = 0;
+    useGame.setState({ matchReplays: [] });
     sim = 0;
     danger = 0;
     lastSig = '';
@@ -682,16 +759,28 @@ export const useGame = create<GameState>()((set, get) => ({
     window.setTimeout(() => {
       // 竞态保护：期间若已重选/重开比赛，放弃这次过期回调
       if (get().match !== s || !get().simBusy) return;
-      runToEnd(s);
+      // 分段推进并逐帧录制姿态与事件，使快进也能留下完整回放。
+      while (!s.done) {
+        const from = s.t;
+        advance(s, TICK);
+        recordPose(s);
+        drain(s, true);
+        for (const e of s.events.slice(lastEventPos)) {
+          if (e.type === 'goal') captureGoalReplay(s, e);
+          else if (e.type === 'shot' && e.xg >= 0.14) captureEventReplay(s, e);
+        }
+        lastEventPos = s.events.length;
+        if (s.t <= from + 1e-6) break;
+      }
       s.cut = false;
       resync(s);
-      drain(s, true);
       sound.whistle('triple');
       loop.alpha = 1;
       set((prev) => ({
         simBusy: false,
         speed: 1,
         fullOpen: true,
+        matchReplays: matchReplays.slice(),
         feed: feedBuf.slice(),
         selOff: -1,
         frame: prev.frame + 1,
@@ -1232,6 +1321,7 @@ function finish(s: MatchState): void {
     feed: feedBuf.slice(),
     selOff: -1,
     replay: null,
+    matchReplays: matchReplays.slice(),
     frame: prev.frame + 1,
   }));
   void s;

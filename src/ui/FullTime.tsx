@@ -6,8 +6,9 @@ import { fmtPeriodClock, fmtMatchMinute } from './format';
 import { textOn } from './kit';
 import { ranked } from '../engine/ratings';
 import { MatchAnalysis } from './MatchAnalysis';
+import { shortName } from './format';
 
-function Scorers({ s, side }: { s: MatchState; side: 0 | 1 }) {
+function Scorers({ s, side, replays, openMatchReplay }: { s: MatchState; side: 0 | 1; replays: ReturnType<typeof useGame.getState>['matchReplays']; openMatchReplay: (id: number) => void }) {
   const goals = useMemo(
     () => s.events.filter((e) => e.type === 'goal' && e.side === side),
     [s, side],
@@ -23,7 +24,12 @@ function Scorers({ s, side }: { s: MatchState; side: 0 | 1 }) {
             <b>{pl ? pl.name : '？'}</b>
             <span>
               {fmtMatchMinute(e.clock, e.half)}
-              {as ? ` · ${as.name} 助攻` : ''} · xG {e.xg.toFixed(2)}
+              {as ? ` · ${shortName(as.name)} 助攻` : ''} · xG {e.xg.toFixed(2)}
+              {replays.some((r) => r.id === e.id) && (
+                <button type="button" className="ft-replay" onClick={() => openMatchReplay(e.id)}>
+                  看回放
+                </button>
+              )}
             </span>
           </li>
         );
@@ -39,6 +45,8 @@ export function FullTime() {
   const closeFull = useGame((g) => g.closeFull);
   const again = useGame((g) => g.again);
   const backToSetup = useGame((g) => g.backToSetup);
+  const replays = useGame((g) => g.matchReplays);
+  const openMatchReplay = useGame((g) => g.openMatchReplay);
 
   if (!s || !open || !s.done) return null;
   const [h, a] = s.teams;
@@ -125,11 +133,11 @@ export function FullTime() {
         <div className="ft-grid">
           <div>
             <h3 className="sec">进球</h3>
-            <Scorers s={s} side={0} />
+            <Scorers s={s} side={0} replays={replays} openMatchReplay={openMatchReplay} />
           </div>
           <div>
             <h3 className="sec">进球</h3>
-            <Scorers s={s} side={1} />
+            <Scorers s={s} side={1} replays={replays} openMatchReplay={openMatchReplay} />
           </div>
         </div>
 
@@ -157,6 +165,25 @@ export function FullTime() {
         </div>
 
         <MatchAnalysis s={s} />
+
+        <h3 className="sec">比赛回放（{replays.length}）</h3>
+        {replays.length === 0 ? (
+          <p className="ft-none">本场没有录下回放镜头。</p>
+        ) : (
+          <ul className="ft-replays">
+            {replays.map((r) => {
+              const team = s.teams[r.side];
+              const pl = s.players[r.scorer];
+              return (
+                <li key={r.id}>
+                  <button type="button" className="btn ghost" onClick={() => openMatchReplay(r.id)}>
+                    ▶ {fmtMatchMinute(r.clock, r.half)} · {r.kind === 'goal' ? '进球' : '关键镜头'} · {r.kind === 'goal' ? (pl ? shortName(pl.name) : '？') : (r.detail || '')} · {team.short}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         <div className="ft-actions">
           <button className="btn ghost" onClick={closeFull}>

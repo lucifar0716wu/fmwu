@@ -9,6 +9,7 @@ dist/
 .shots2/
 
 # 环境与密钥
+*.local.json
 .env
 .env.*
 *.pem

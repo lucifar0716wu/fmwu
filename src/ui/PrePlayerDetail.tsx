@@ -1,4 +1,4 @@
-import { PlayerEvidence } from './PlayerEvidence';
+import { PlayerEvidence, PlayerPortrait } from './PlayerEvidence';
 import { RoleFit } from './RoleFit';
 import { DUTY_LABEL, ROLE_LABEL as TACTIC_ROLE_LABEL } from '../engine/roles';
 import { TRAIT_HINT, TRAIT_LABEL } from '../engine/traits';
@@ -42,6 +42,7 @@ export function PrePlayerDetail({
             <span className="detail-num" style={{ background: team.color, color: textOn(team.color) }}>
               {p.number}
             </span>
+            <PlayerPortrait player={p} />
             <div className="detail-id">
               <h2>{p.name}</h2>
               <p>

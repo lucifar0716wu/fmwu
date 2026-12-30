@@ -1,0 +1,80 @@
+/** 8 队联赛、8 账号、头像、身价、Excel 的非零退出回归检查。 */
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { buildDoubleRoundRobin, hashPasscode, LEAGUE8_CLUBS, LEAGUE8_IDS, type League8State } from '../src/data/league8';
+import { sourceFromBundle } from '../src/data/radar';
+
+const state = JSON.parse(readFileSync('public/data/league8.json', 'utf8')) as League8State;
+const passcards = JSON.parse(readFileSync('docs/validation/league8-passcards.local.json', 'utf8')) as {
+  salt: string; accounts: Record<string, string>;
+};
+assert.equal(state.schemaVersion, 1);
+assert.equal(state.accounts.length, 8);
+assert.equal(state.teams.length, 8);
+assert.deepEqual(state.accounts.map((a) => a.id), [...LEAGUE8_IDS]);
+assert.deepEqual(state.teams.map((t) => t.id), LEAGUE8_CLUBS.map((c) => c.id));
+assert.equal(new Set(state.accounts.map((a) => a.teamId)).size, 8);
+assert.equal(new Set(state.teams.map((t) => t.ownerAccountId)).size, 8);
+assert.ok(state.accounts.every((a) => /^[0-9a-f]{64}$/.test(a.passcodeHash)), 'passcode must be SHA-256 hex');
+assert.ok(!JSON.stringify(state).includes(Object.values(passcards.accounts)[0]), 'no plaintext passcode');
+for (const a of state.accounts) {
+  assert.equal(a.passcodeHash, await hashPasscode(passcards.salt, passcards.accounts[a.id]), 'passcode hash mismatch ' + a.id);
+}
+assert.ok(state.teams.every((t) => t.budgetEur >= 0 && t.playerIds.length === 0));
+
+// 双循环赛程：14 轮 × 4 场，每轮每队恰好一场，每对球队主客各一次。
+assert.equal(state.fixtures.length, 56);
+for (let md = 1; md <= 14; md++) {
+  const round = state.fixtures.filter((f) => f.matchday === md);
+  assert.equal(round.length, 4);
+  const teams = round.flatMap((f) => [f.homeId, f.awayId]);
+  assert.equal(new Set(teams).size, 8, 'each team plays once per round');
+}
+const pairs = new Set(state.fixtures.map((f) => `${f.homeId}>${f.awayId}`));
+assert.equal(pairs.size, 56);
+for (const a of LEAGUE8_CLUBS) for (const b of LEAGUE8_CLUBS) {
+  if (a.id !== b.id) assert.ok(pairs.has(`${a.id}>${b.id}`), 'missing home-' + a.id + '-away-' + b.id);
+}
+assert.deepEqual(buildDoubleRoundRobin(LEAGUE8_CLUBS.map((c) => c.id), 2026), state.fixtures);
+
+// 头像与身价完整性。
+const active = sourceFromBundle(JSON.parse(readFileSync('public/data/radar.json', 'utf8')));
+const legends = sourceFromBundle(JSON.parse(readFileSync('public/data/fc27-legends.json', 'utf8')));
+const all = [...active.all(), ...legends.all()];
+const mv = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
+  count: number; tmMatched: number; entries: Array<{ id: string; marketValueEur: number; valueSource: string; portrait?: string }>;
+};
+assert.equal(mv.count, all.length);
+assert.equal(new Set(mv.entries.map((e) => e.id)).size, all.length);
+assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e5));
+const legs = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
+const acts = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
+assert.equal(legs.count, 235);
+const rawCounts = JSON.parse(readFileSync('docs/validation/fc27-legends-raw.json', 'utf8')) as { counts: { baseIcon: number; baseHero: number } };
+assert.equal(legs.count, rawCounts.counts.baseIcon + rawCounts.counts.baseHero - 1);
+assert.equal(acts.count, 500);
+for (const item of legs.items) {
+  const path = 'public/data/portraits/legends/' + item.file;
+  assert.ok(existsSync(path) && statSync(path).size > 1000, 'missing legend portrait ' + item.file);
+  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), item.sha256);
+}
+for (const item of acts.items) {
+  const path = 'public/data/portraits/active/' + item.file;
+  assert.ok(existsSync(path) && statSync(path).size > 500, 'missing active portrait ' + item.file);
+  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), item.sha256);
+}
+// 传奇/英雄 235 人全部有头像路径；TM 匹配者 500 人全部有头像路径。
+assert.ok(legends.all().every((p) => mv.entries.find((e) => e.id === p.id)?.portrait?.endsWith(`${p.id.split(':')[1]}.webp`)));
+assert.equal(mv.entries.filter((e) => e.valueSource === 'tm').length, 484);
+const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => f.endsWith('.webp'));
+const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
+assert.equal(legWebp.length, 235);
+assert.equal(actWebp.length, 500);
+const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
+assert.equal(atlas.sheets, 8);
+assert.equal(Object.keys(atlas.map).length, 735);
+for (let i = 0; i < atlas.sheets; i++) {
+  assert.ok(statSync(`public/data/portrait-atlas/sheet-${i}.webp`).size > 5000);
+}
+console.log(`league8-check: 8 账号/8 队、56 场双循环、${mv.count} 人身价、${legs.count + acts.count} 张头像全部通过`);

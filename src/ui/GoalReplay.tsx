@@ -224,7 +224,7 @@ export function GoalReplay() {
             {paused ? '继续' : '暂停'}
           </button>
           <button className="btn primary" onClick={skip}>
-            跳过回放
+            {s.done ? '关闭回放' : '跳过回放'}
           </button>
         </div>
       </div>

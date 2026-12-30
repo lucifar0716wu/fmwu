@@ -120,7 +120,7 @@ function SquadSources({home,away}:{home:string;away:string}) {
   </details>;
 }
 
-export function SetupPage() {
+export function SetupPage({ onLeague8 }: { onLeague8: () => void }) {
   const swapSides = useGame((s) => s.swapSides);
   const dataStatus = useGame((s) => s.dataStatus);
   const homeKey = useGame((s) => s.homeKey);
@@ -148,6 +148,9 @@ export function SetupPage() {
           <h1>比赛日</h1>
           <button className="btn ghost" onClick={openGuide}>
             16项属性说明
+          </button>
+          <button className="btn ghost" onClick={onLeague8}>
+            8队联赛
           </button>
         </div>
         <p>
