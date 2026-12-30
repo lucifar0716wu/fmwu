@@ -1,0 +1,1723 @@
+{
+  "generatedAt": "2026-12-30T11:15:30.306Z",
+  "sourceDb": "data/league8.db",
+  "backupDb": "data/backups/league8-20261230-191522.db",
+  "note": "完整备份：8 队阵型/战术/首发/无球职责/已选球员，以及联赛赛程和积分榜；不包含账号口令哈希。",
+  "schemaVersion": 1,
+  "season": "2026/27",
+  "poolVersion": "radar-2026-12-17+fc27-legends",
+  "updatedAt": "2026-12-30T11:15:30.289Z",
+  "accounts": [
+    {
+      "id": "A1",
+      "name": "账号 A1",
+      "teamId": "T1"
+    },
+    {
+      "id": "A2",
+      "name": "账号 A2",
+      "teamId": "T2"
+    },
+    {
+      "id": "A3",
+      "name": "账号 A3",
+      "teamId": "T3"
+    },
+    {
+      "id": "A4",
+      "name": "账号 A4",
+      "teamId": "T4"
+    },
+    {
+      "id": "A5",
+      "name": "账号 A5",
+      "teamId": "T5"
+    },
+    {
+      "id": "A6",
+      "name": "账号 A6",
+      "teamId": "T6"
+    },
+    {
+      "id": "A7",
+      "name": "账号 A7",
+      "teamId": "T7"
+    },
+    {
+      "id": "A8",
+      "name": "账号 A8",
+      "teamId": "T8"
+    }
+  ],
+  "teams": [
+    {
+      "id": "T1",
+      "name": "袁神高手",
+      "short": "原告",
+      "color": "#2f6fed",
+      "color2": "#ffffff",
+      "ownerAccountId": "A1",
+      "budgetEur": 500000000,
+      "formation": "4-4-2",
+      "formationOff": "4-4-2",
+      "roles": {},
+      "tactics": {
+        "mentality": 0,
+        "pressing": 0.85,
+        "tempo": 0.7,
+        "width": 0.25,
+        "line": 0.25,
+        "directness": 1,
+        "attackTransition": 1,
+        "defTransition": 0.25,
+        "crossStyle": 1,
+        "longShots": 1,
+        "dribbleStyle": 0.25,
+        "gkDistribution": 0.5,
+        "pressingTrap": 0.25,
+        "defLineBehavior": 0.5,
+        "passStyle": 0.5,
+        "progChannel": 0.5,
+        "patience": 0.5,
+        "overlap": 0.5
+      },
+      "lineup": {
+        "starters": [
+          "930267",
+          "fc27-legend:5454",
+          "fc27-legend:238443",
+          "fc27-legend:26709",
+          "fc27-legend:1088",
+          "fc27-legend:1397",
+          "fc27-legend:41",
+          "fc27-legend:250",
+          "fc27-legend:182521",
+          "fc27-legend:243075",
+          "fc27-legend:247553"
+        ],
+        "roles": [
+          {
+            "role": "GK",
+            "duty": "defend"
+          },
+          {
+            "role": "FB",
+            "duty": "support"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "FB",
+            "duty": "support"
+          },
+          {
+            "role": "W",
+            "duty": "attack"
+          },
+          {
+            "role": "CM",
+            "duty": "support"
+          },
+          {
+            "role": "CM",
+            "duty": "support"
+          },
+          {
+            "role": "W",
+            "duty": "attack"
+          },
+          {
+            "role": "ST",
+            "duty": "attack"
+          },
+          {
+            "role": "ST",
+            "duty": "attack"
+          }
+        ],
+        "zones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "col": 2,
+            "row": 1
+          },
+          {
+            "col": 3,
+            "row": 1
+          },
+          null,
+          {
+            "col": 2,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 2
+          },
+          {
+            "col": 3,
+            "row": 3
+          }
+        ]
+      },
+      "picks": [
+        {
+          "playerId": "fc27-legend:1397",
+          "priceEur": 27500000
+        },
+        {
+          "playerId": "fc27-legend:250",
+          "priceEur": 21000000
+        },
+        {
+          "playerId": "fc27-legend:182521",
+          "priceEur": 21000000
+        },
+        {
+          "playerId": "fc27-legend:53302",
+          "priceEur": 14500000
+        },
+        {
+          "playerId": "fc27-legend:243075",
+          "priceEur": 23000000
+        },
+        {
+          "playerId": "fc27-legend:238443",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:247553",
+          "priceEur": 24000000
+        },
+        {
+          "playerId": "fc27-legend:47390",
+          "priceEur": 12500000
+        },
+        {
+          "playerId": "108579",
+          "priceEur": 60000000
+        },
+        {
+          "playerId": "fc27-legend:5454",
+          "priceEur": 12000000
+        },
+        {
+          "playerId": "fc27-legend:26709",
+          "priceEur": 11500000
+        },
+        {
+          "playerId": "fc27-legend:41",
+          "priceEur": 20000000
+        },
+        {
+          "playerId": "fc27-legend:214649",
+          "priceEur": 14500000
+        },
+        {
+          "playerId": "fc27-legend:30110",
+          "priceEur": 13500000
+        },
+        {
+          "playerId": "930267",
+          "priceEur": 45000000
+        },
+        {
+          "playerId": "fc27-legend:1088",
+          "priceEur": 8500000
+        },
+        {
+          "playerId": "fc27-legend:1183",
+          "priceEur": 8500000
+        },
+        {
+          "playerId": "fc27-legend:51539",
+          "priceEur": 4000000
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "name": "赤焰竞技",
+      "short": "FLM",
+      "color": "#d6453d",
+      "color2": "#ffffff",
+      "ownerAccountId": "A2",
+      "budgetEur": 500000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "roles": {},
+      "tactics": {},
+      "lineup": {},
+      "picks": [
+        {
+          "playerId": "fc27-legend:5479",
+          "priceEur": 5000000
+        },
+        {
+          "playerId": "fc27-legend:176676",
+          "priceEur": 20500000
+        },
+        {
+          "playerId": "fc27-legend:28130",
+          "priceEur": 24500000
+        },
+        {
+          "playerId": "fc27-legend:191695",
+          "priceEur": 18500000
+        },
+        {
+          "playerId": "fc27-legend:120533",
+          "priceEur": 8500000
+        },
+        {
+          "playerId": "15466",
+          "priceEur": 3000000
+        },
+        {
+          "playerId": "fc27-legend:1179",
+          "priceEur": 4500000
+        },
+        {
+          "playerId": "989768",
+          "priceEur": 80000000
+        },
+        {
+          "playerId": "fc27-legend:230025",
+          "priceEur": 20000000
+        },
+        {
+          "playerId": "fc27-legend:238435",
+          "priceEur": 23500000
+        },
+        {
+          "playerId": "fc27-legend:121944",
+          "priceEur": 19500000
+        },
+        {
+          "playerId": "831005",
+          "priceEur": 70000000
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "蠕动者",
+      "short": "RDZ",
+      "color": "#189b68",
+      "color2": "#ffffff",
+      "ownerAccountId": "A3",
+      "budgetEur": 500000000,
+      "formation": "3-4-3",
+      "formationOff": "4-2-3-1",
+      "roles": {},
+      "tactics": {
+        "mentality": 0,
+        "pressing": 0.5,
+        "tempo": 0.5,
+        "width": 0.5,
+        "line": 0.5,
+        "directness": 0.5,
+        "attackTransition": 0.5,
+        "defTransition": 0.5,
+        "crossStyle": 0.5,
+        "longShots": 0.5,
+        "dribbleStyle": 0.5,
+        "gkDistribution": 0.5,
+        "pressingTrap": 0.5,
+        "defLineBehavior": 0.5,
+        "passStyle": 0.5,
+        "progChannel": 0.5,
+        "patience": 0.5,
+        "overlap": 0.5
+      },
+      "lineup": {
+        "starters": [
+          "581310",
+          "fc27-legend:167135",
+          "fc27-legend:166906",
+          "fc27-legend:5003",
+          "fc27-legend:28765",
+          "fc27-legend:45197",
+          "fc27-legend:173210",
+          "fc27-legend:190042",
+          "839956",
+          "fc27-legend:242519",
+          "1402912"
+        ],
+        "roles": [
+          {
+            "role": "GK",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "WB",
+            "duty": "support"
+          },
+          {
+            "role": "CM",
+            "duty": "support"
+          },
+          {
+            "role": "CM",
+            "duty": "support"
+          },
+          {
+            "role": "WB",
+            "duty": "support"
+          },
+          {
+            "role": "W",
+            "duty": "attack"
+          },
+          {
+            "role": "ST",
+            "duty": "attack"
+          },
+          {
+            "role": "W",
+            "duty": "attack"
+          }
+        ],
+        "zones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          {
+            "col": 3,
+            "row": 2
+          },
+          {
+            "col": 4,
+            "row": 1
+          },
+          {
+            "col": 4,
+            "row": 3
+          },
+          {
+            "col": 2,
+            "row": 4
+          }
+        ],
+        "offStarters": [
+          "581310",
+          "fc27-legend:167135",
+          "fc27-legend:5003",
+          "fc27-legend:166906",
+          "1402912",
+          "fc27-legend:28765",
+          "fc27-legend:173210",
+          "fc27-legend:190042",
+          "fc27-legend:45197",
+          "fc27-legend:242519",
+          "839956"
+        ],
+        "offZones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "picks": [
+        {
+          "playerId": "1402912",
+          "priceEur": 250000000
+        },
+        {
+          "playerId": "fc27-legend:28765",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:173210",
+          "priceEur": 16000000
+        },
+        {
+          "playerId": "fc27-legend:191972",
+          "priceEur": 16500000
+        },
+        {
+          "playerId": "fc27-legend:190042",
+          "priceEur": 21500000
+        },
+        {
+          "playerId": "fc27-legend:167135",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:45197",
+          "priceEur": 17500000
+        },
+        {
+          "playerId": "fc27-legend:5003",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:242519",
+          "priceEur": 22000000
+        },
+        {
+          "playerId": "fc27-legend:166906",
+          "priceEur": 12000000
+        },
+        {
+          "playerId": "581310",
+          "priceEur": 28000000
+        },
+        {
+          "playerId": "797291",
+          "priceEur": 22000000
+        },
+        {
+          "playerId": "fc27-legend:16619",
+          "priceEur": 9500000
+        },
+        {
+          "playerId": "839956",
+          "priceEur": 220000000
+        },
+        {
+          "playerId": "978838",
+          "priceEur": 200000000
+        },
+        {
+          "playerId": "856714",
+          "priceEur": 120000000
+        },
+        {
+          "playerId": "fc27-legend:5467",
+          "priceEur": 7000000
+        },
+        {
+          "playerId": "fc27-legend:221162",
+          "priceEur": 16500000
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "name": "韩红老师",
+      "short": "RED",
+      "color": "#c99a2e",
+      "color2": "#1b2433",
+      "ownerAccountId": "A4",
+      "budgetEur": 500000000,
+      "formation": "3-4-3",
+      "formationOff": "5-4-1",
+      "roles": {},
+      "tactics": {
+        "mentality": 0,
+        "pressing": 0.75,
+        "tempo": 0.5,
+        "width": 0.75,
+        "line": 0.75,
+        "directness": 0.5,
+        "attackTransition": 0.75,
+        "defTransition": 0.5,
+        "crossStyle": 0.5,
+        "longShots": 0.5,
+        "dribbleStyle": 0.5,
+        "gkDistribution": 0.5,
+        "pressingTrap": 0.75,
+        "defLineBehavior": 0.75,
+        "passStyle": 0.75,
+        "progChannel": 0.5,
+        "patience": 0.75,
+        "overlap": 0.75
+      },
+      "lineup": {
+        "starters": [
+          "70988",
+          "fc27-legend:168473",
+          "fc27-legend:163631",
+          "fc27-legend:161840",
+          "fc27-legend:166691",
+          "fc27-legend:7763",
+          "fc27-legend:192190",
+          "fc27-legend:46857",
+          "fc27-legend:71557",
+          "fc27-legend:41236",
+          "fc27-legend:268513"
+        ],
+        "roles": [
+          {
+            "role": "GK",
+            "duty": "defend"
+          },
+          {
+            "role": "CB_BALL",
+            "duty": "support"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "IF",
+            "duty": "attack"
+          },
+          {
+            "role": "B2B",
+            "duty": "support"
+          },
+          {
+            "role": "CM",
+            "duty": "defend"
+          },
+          {
+            "role": "WB",
+            "duty": "support"
+          },
+          {
+            "role": "W",
+            "duty": "attack"
+          },
+          {
+            "role": "TM",
+            "duty": "attack"
+          },
+          {
+            "role": "IF",
+            "duty": "support"
+          }
+        ],
+        "zones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "offStarters": [
+          "70988",
+          "fc27-legend:166691",
+          "fc27-legend:168473",
+          "fc27-legend:163631",
+          "fc27-legend:161840",
+          "fc27-legend:7763",
+          "fc27-legend:192190",
+          "fc27-legend:46857",
+          "fc27-legend:71557",
+          "fc27-legend:41236",
+          "fc27-legend:268513"
+        ],
+        "offZones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "picks": [
+        {
+          "playerId": "fc27-legend:168473",
+          "priceEur": 23000000
+        },
+        {
+          "playerId": "fc27-legend:166691",
+          "priceEur": 22500000
+        },
+        {
+          "playerId": "fc27-legend:41236",
+          "priceEur": 23000000
+        },
+        {
+          "playerId": "fc27-legend:138449",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:192190",
+          "priceEur": 17500000
+        },
+        {
+          "playerId": "fc27-legend:71557",
+          "priceEur": 25500000
+        },
+        {
+          "playerId": "fc27-legend:163631",
+          "priceEur": 13500000
+        },
+        {
+          "playerId": "fc27-legend:161840",
+          "priceEur": 15000000
+        },
+        {
+          "playerId": "fc27-legend:7763",
+          "priceEur": 20000000
+        },
+        {
+          "playerId": "fc27-legend:46857",
+          "priceEur": 14500000
+        },
+        {
+          "playerId": "fc27-legend:268513",
+          "priceEur": 22500000
+        },
+        {
+          "playerId": "fc27-legend:170890",
+          "priceEur": 12500000
+        },
+        {
+          "playerId": "fc27-legend:142754",
+          "priceEur": 10000000
+        },
+        {
+          "playerId": "fc27-legend:50752",
+          "priceEur": 8000000
+        },
+        {
+          "playerId": "856076",
+          "priceEur": 22000000
+        },
+        {
+          "playerId": "70988",
+          "priceEur": 14000000
+        },
+        {
+          "playerId": "1031251",
+          "priceEur": 27000000
+        },
+        {
+          "playerId": "556696",
+          "priceEur": 4000000
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "name": "护林员",
+      "short": "HLY",
+      "color": "#7b4fd1",
+      "color2": "#ffffff",
+      "ownerAccountId": "A5",
+      "budgetEur": 500000000,
+      "formation": "3-4-2-1",
+      "formationOff": "5-4-1",
+      "roles": {},
+      "tactics": {
+        "mentality": 1,
+        "pressing": 0.5,
+        "tempo": 0.5,
+        "width": 0.75,
+        "line": 0.75,
+        "directness": 0.5,
+        "attackTransition": 0.75,
+        "defTransition": 0.5,
+        "crossStyle": 0.5,
+        "longShots": 0.75,
+        "dribbleStyle": 0.5,
+        "gkDistribution": 0.5,
+        "pressingTrap": 0.75,
+        "defLineBehavior": 0.75,
+        "passStyle": 0.25,
+        "progChannel": 0.75,
+        "patience": 0.5,
+        "overlap": 0.25
+      },
+      "lineup": {
+        "starters": [
+          "fc27-legend:16254",
+          "fc27-legend:1116",
+          "fc27-legend:190044",
+          "fc27-legend:1615",
+          "fc27-legend:25924",
+          "fc27-legend:10535",
+          "fc27-legend:214100",
+          "818244",
+          "fc27-legend:1625",
+          "fc27-legend:168542",
+          "fc27-legend:153079"
+        ],
+        "roles": [
+          {
+            "role": "GK",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB",
+            "duty": "defend"
+          },
+          {
+            "role": "CB_BALL",
+            "duty": "support"
+          },
+          {
+            "role": "FB",
+            "duty": "support"
+          },
+          {
+            "role": "CM",
+            "duty": "defend"
+          },
+          {
+            "role": "CM",
+            "duty": "attack"
+          },
+          {
+            "role": "WB",
+            "duty": "attack"
+          },
+          {
+            "role": "AM",
+            "duty": "attack"
+          },
+          {
+            "role": "AM",
+            "duty": "support"
+          },
+          {
+            "role": "ST",
+            "duty": "support"
+          }
+        ],
+        "zones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "offStarters": [
+          "fc27-legend:16254",
+          "fc27-legend:25924",
+          "fc27-legend:190044",
+          "fc27-legend:10535",
+          "fc27-legend:1116",
+          "fc27-legend:1615",
+          "fc27-legend:1625",
+          "fc27-legend:214100",
+          "fc27-legend:168542",
+          "818244",
+          "fc27-legend:153079"
+        ],
+        "offZones": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "picks": [
+        {
+          "playerId": "fc27-legend:214100",
+          "priceEur": 24000000
+        },
+        {
+          "playerId": "fc27-legend:10535",
+          "priceEur": 20500000
+        },
+        {
+          "playerId": "fc27-legend:238430",
+          "priceEur": 21500000
+        },
+        {
+          "playerId": "fc27-legend:5739",
+          "priceEur": 15000000
+        },
+        {
+          "playerId": "fc27-legend:1625",
+          "priceEur": 23500000
+        },
+        {
+          "playerId": "fc27-legend:190044",
+          "priceEur": 15500000
+        },
+        {
+          "playerId": "fc27-legend:1615",
+          "priceEur": 14500000
+        },
+        {
+          "playerId": "fc27-legend:168542",
+          "priceEur": 15500000
+        },
+        {
+          "playerId": "fc27-legend:1201",
+          "priceEur": 12500000
+        },
+        {
+          "playerId": "fc27-legend:153079",
+          "priceEur": 17500000
+        },
+        {
+          "playerId": "fc27-legend:214101",
+          "priceEur": 14000000
+        },
+        {
+          "playerId": "818244",
+          "priceEur": 90000000
+        },
+        {
+          "playerId": "fc27-legend:1116",
+          "priceEur": 9500000
+        },
+        {
+          "playerId": "353138",
+          "priceEur": 18000000
+        },
+        {
+          "playerId": "fc27-legend:16254",
+          "priceEur": 3500000
+        },
+        {
+          "playerId": "69768",
+          "priceEur": 14000000
+        },
+        {
+          "playerId": "fc27-legend:25924",
+          "priceEur": 13500000
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "name": "北境铁卫",
+      "short": "NRD",
+      "color": "#2b6a8a",
+      "color2": "#ffffff",
+      "ownerAccountId": "A6",
+      "budgetEur": 500000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "roles": {},
+      "tactics": {},
+      "lineup": {},
+      "picks": []
+    },
+    {
+      "id": "T7",
+      "name": "海门珂缔缘",
+      "short": "KDY",
+      "color": "#0e9aa7",
+      "color2": "#ffffff",
+      "ownerAccountId": "A7",
+      "budgetEur": 500000000,
+      "formation": "4-4-2",
+      "formationOff": "",
+      "roles": {},
+      "tactics": {
+        "mentality": 0,
+        "pressing": 0.5,
+        "tempo": 0.5,
+        "width": 0.5,
+        "line": 0.5,
+        "directness": 0.5,
+        "attackTransition": 0.5,
+        "defTransition": 0.5,
+        "crossStyle": 0.5,
+        "longShots": 0.5,
+        "dribbleStyle": 0.5,
+        "gkDistribution": 0.5,
+        "pressingTrap": 0.5,
+        "defLineBehavior": 0.5,
+        "passStyle": 0.5,
+        "progChannel": 0.5,
+        "patience": 0.5,
+        "overlap": 0.5
+      },
+      "lineup": {},
+      "picks": [
+        {
+          "playerId": "826643",
+          "priceEur": 200000000
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "name": "苍穹漫游者",
+      "short": "SKY",
+      "color": "#5b6472",
+      "color2": "#ffffff",
+      "ownerAccountId": "A8",
+      "budgetEur": 500000000,
+      "formation": "4-3-3",
+      "formationOff": "",
+      "roles": {},
+      "tactics": {},
+      "lineup": {},
+      "picks": [
+        {
+          "playerId": "fc27-legend:184943",
+          "priceEur": 15000000
+        },
+        {
+          "playerId": "fc27-legend:237067",
+          "priceEur": 25000000
+        },
+        {
+          "playerId": "fc27-legend:167680",
+          "priceEur": 21500000
+        },
+        {
+          "playerId": "fc27-legend:254642",
+          "priceEur": 25000000
+        },
+        {
+          "playerId": "fc27-legend:266690",
+          "priceEur": 17000000
+        },
+        {
+          "playerId": "fc27-legend:167198",
+          "priceEur": 22500000
+        },
+        {
+          "playerId": "fc27-legend:34079",
+          "priceEur": 15500000
+        },
+        {
+          "playerId": "fc27-legend:191190",
+          "priceEur": 19500000
+        },
+        {
+          "playerId": "fc27-legend:45674",
+          "priceEur": 15500000
+        },
+        {
+          "playerId": "fc27-legend:37576",
+          "priceEur": 22000000
+        },
+        {
+          "playerId": "fc27-legend:39386",
+          "priceEur": 12500000
+        },
+        {
+          "playerId": "288205",
+          "priceEur": 8000000
+        },
+        {
+          "playerId": "fc27-legend:5740",
+          "priceEur": 7500000
+        },
+        {
+          "playerId": "fc27-legend:7289",
+          "priceEur": 9000000
+        },
+        {
+          "playerId": "fc27-legend:49369",
+          "priceEur": 16500000
+        },
+        {
+          "playerId": "913762",
+          "priceEur": 20000000
+        },
+        {
+          "playerId": "827362",
+          "priceEur": 32000000
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": 1,
+      "matchday": 1,
+      "home_id": "T1",
+      "away_id": "T8",
+      "seed": 2026,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 2,
+      "matchday": 1,
+      "home_id": "T7",
+      "away_id": "T2",
+      "seed": 2027,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 3,
+      "matchday": 1,
+      "home_id": "T3",
+      "away_id": "T6",
+      "seed": 2028,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 4,
+      "matchday": 1,
+      "home_id": "T5",
+      "away_id": "T4",
+      "seed": 2029,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 5,
+      "matchday": 2,
+      "home_id": "T2",
+      "away_id": "T1",
+      "seed": 2043,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 6,
+      "matchday": 2,
+      "home_id": "T3",
+      "away_id": "T8",
+      "seed": 2044,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 7,
+      "matchday": 2,
+      "home_id": "T7",
+      "away_id": "T4",
+      "seed": 2045,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 8,
+      "matchday": 2,
+      "home_id": "T5",
+      "away_id": "T6",
+      "seed": 2046,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 9,
+      "matchday": 3,
+      "home_id": "T1",
+      "away_id": "T3",
+      "seed": 2060,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 10,
+      "matchday": 3,
+      "home_id": "T2",
+      "away_id": "T4",
+      "seed": 2061,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 11,
+      "matchday": 3,
+      "home_id": "T5",
+      "away_id": "T8",
+      "seed": 2062,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 12,
+      "matchday": 3,
+      "home_id": "T7",
+      "away_id": "T6",
+      "seed": 2063,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 13,
+      "matchday": 4,
+      "home_id": "T4",
+      "away_id": "T1",
+      "seed": 2077,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 14,
+      "matchday": 4,
+      "home_id": "T5",
+      "away_id": "T3",
+      "seed": 2078,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 15,
+      "matchday": 4,
+      "home_id": "T2",
+      "away_id": "T6",
+      "seed": 2079,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 16,
+      "matchday": 4,
+      "home_id": "T7",
+      "away_id": "T8",
+      "seed": 2080,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 17,
+      "matchday": 5,
+      "home_id": "T1",
+      "away_id": "T5",
+      "seed": 2094,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 18,
+      "matchday": 5,
+      "home_id": "T4",
+      "away_id": "T6",
+      "seed": 2095,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 19,
+      "matchday": 5,
+      "home_id": "T7",
+      "away_id": "T3",
+      "seed": 2096,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 20,
+      "matchday": 5,
+      "home_id": "T2",
+      "away_id": "T8",
+      "seed": 2097,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 21,
+      "matchday": 6,
+      "home_id": "T6",
+      "away_id": "T1",
+      "seed": 2111,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 22,
+      "matchday": 6,
+      "home_id": "T7",
+      "away_id": "T5",
+      "seed": 2112,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 23,
+      "matchday": 6,
+      "home_id": "T4",
+      "away_id": "T8",
+      "seed": 2113,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 24,
+      "matchday": 6,
+      "home_id": "T2",
+      "away_id": "T3",
+      "seed": 2114,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 25,
+      "matchday": 7,
+      "home_id": "T1",
+      "away_id": "T7",
+      "seed": 2128,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 26,
+      "matchday": 7,
+      "home_id": "T6",
+      "away_id": "T8",
+      "seed": 2129,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 27,
+      "matchday": 7,
+      "home_id": "T2",
+      "away_id": "T5",
+      "seed": 2130,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 28,
+      "matchday": 7,
+      "home_id": "T4",
+      "away_id": "T3",
+      "seed": 2131,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 29,
+      "matchday": 8,
+      "home_id": "T8",
+      "away_id": "T1",
+      "seed": 2145,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 30,
+      "matchday": 8,
+      "home_id": "T2",
+      "away_id": "T7",
+      "seed": 2146,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 31,
+      "matchday": 8,
+      "home_id": "T6",
+      "away_id": "T3",
+      "seed": 2147,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 32,
+      "matchday": 8,
+      "home_id": "T4",
+      "away_id": "T5",
+      "seed": 2148,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 33,
+      "matchday": 9,
+      "home_id": "T1",
+      "away_id": "T2",
+      "seed": 2162,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 34,
+      "matchday": 9,
+      "home_id": "T8",
+      "away_id": "T3",
+      "seed": 2163,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 35,
+      "matchday": 9,
+      "home_id": "T4",
+      "away_id": "T7",
+      "seed": 2164,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 36,
+      "matchday": 9,
+      "home_id": "T6",
+      "away_id": "T5",
+      "seed": 2165,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 37,
+      "matchday": 10,
+      "home_id": "T3",
+      "away_id": "T1",
+      "seed": 2179,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 38,
+      "matchday": 10,
+      "home_id": "T4",
+      "away_id": "T2",
+      "seed": 2180,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 39,
+      "matchday": 10,
+      "home_id": "T8",
+      "away_id": "T5",
+      "seed": 2181,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 40,
+      "matchday": 10,
+      "home_id": "T6",
+      "away_id": "T7",
+      "seed": 2182,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 41,
+      "matchday": 11,
+      "home_id": "T1",
+      "away_id": "T4",
+      "seed": 2196,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 42,
+      "matchday": 11,
+      "home_id": "T3",
+      "away_id": "T5",
+      "seed": 2197,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 43,
+      "matchday": 11,
+      "home_id": "T6",
+      "away_id": "T2",
+      "seed": 2198,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 44,
+      "matchday": 11,
+      "home_id": "T8",
+      "away_id": "T7",
+      "seed": 2199,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 45,
+      "matchday": 12,
+      "home_id": "T5",
+      "away_id": "T1",
+      "seed": 2213,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 46,
+      "matchday": 12,
+      "home_id": "T6",
+      "away_id": "T4",
+      "seed": 2214,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 47,
+      "matchday": 12,
+      "home_id": "T3",
+      "away_id": "T7",
+      "seed": 2215,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 48,
+      "matchday": 12,
+      "home_id": "T8",
+      "away_id": "T2",
+      "seed": 2216,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 49,
+      "matchday": 13,
+      "home_id": "T1",
+      "away_id": "T6",
+      "seed": 2230,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 50,
+      "matchday": 13,
+      "home_id": "T5",
+      "away_id": "T7",
+      "seed": 2231,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 51,
+      "matchday": 13,
+      "home_id": "T8",
+      "away_id": "T4",
+      "seed": 2232,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 52,
+      "matchday": 13,
+      "home_id": "T3",
+      "away_id": "T2",
+      "seed": 2233,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 53,
+      "matchday": 14,
+      "home_id": "T7",
+      "away_id": "T1",
+      "seed": 2247,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 54,
+      "matchday": 14,
+      "home_id": "T8",
+      "away_id": "T6",
+      "seed": 2248,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 55,
+      "matchday": 14,
+      "home_id": "T5",
+      "away_id": "T2",
+      "seed": 2249,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    },
+    {
+      "id": 56,
+      "matchday": 14,
+      "home_id": "T3",
+      "away_id": "T4",
+      "seed": 2250,
+      "played": 0,
+      "home_goals": null,
+      "away_goals": null
+    }
+  ],
+  "transfers": [],
+  "standings": [
+    {
+      "teamId": "T1",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T2",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T3",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T4",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T5",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T6",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T7",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    },
+    {
+      "teamId": "T8",
+      "played": 0,
+      "won": 0,
+      "drawn": 0,
+      "lost": 0,
+      "goalsFor": 0,
+      "goalsAgainst": 0,
+      "points": 0
+    }
+  ],
+  "testMatches": []
+}
