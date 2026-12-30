@@ -43,6 +43,16 @@ try {
   const rect = await evaluate(`(()=>{const r=document.querySelector('.sheet .player-portrait').getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height};})()`);
   const shot = await cdp('Page.captureScreenshot', { format: 'png', clip: { ...rect, scale: 1 }, captureBeyondViewport: false });
   (await import('node:fs')).writeFileSync('docs/validation/20261230-drag/portrait-element.png', Buffer.from(shot.data, 'base64'));
-  const check = await evaluate(`(async()=>{const img=new Image(); img.src='data/portrait-atlas/sheet-v2-2.webp'; await img.decode(); const c=document.createElement('canvas'); c.width=160;c.height=160; c.getContext('2d').drawImage(img,480,1280,160,160,0,0,160,160); const d=c.getContext('2d').getImageData(0,0,160,160).data; let sum=0; for(let i=0;i<d.length;i+=4)sum+=d[i]+d[i+1]+d[i+2]; return {imgOk:true,mean:sum/(160*160*3)};})()`);
+  const check = await evaluate(`(async()=>{
+    const atlas=await (await fetch('data/portrait-atlas/index-v3.json')).json();
+    const pos=atlas.map['866469'];
+    const img=new Image(); img.src='data/portrait-atlas/sheet-v3-'+pos[0]+'.webp'; await img.decode();
+    const c=document.createElement('canvas'); c.width=160;c.height=160;
+    const col=pos[1]%atlas.cols, row=Math.floor(pos[1]/atlas.cols);
+    c.getContext('2d').drawImage(img,col*atlas.cell,row*atlas.cell,160,160,0,0,160,160);
+    const d=c.getContext('2d').getImageData(0,0,160,160).data;
+    let sum=0; for(let i=0;i<d.length;i+=4)sum+=d[i]+d[i+1]+d[i+2];
+    return {imgOk:true,pos,mean:sum/(160*160*3)};
+  })()`);
   console.log('portrait visual', JSON.stringify({ rect, check }));
 } finally { await closeBrowser().catch(() => {}); await closeTestBrowser(child, profile); }

@@ -13,8 +13,8 @@ const core = [
   'data/fc27-legends.json',
   'data/league8.json',
   'data/market-values.json',
-  'data/portrait-atlas/index-v2.json',
-  ...readdirSync('dist/data/portrait-atlas').filter((f) => f.startsWith('sheet-v2-') && f.endsWith('.webp')).map((f) => 'data/portrait-atlas/' + f),
+  'data/portrait-atlas/index-v3.json',
+  ...readdirSync('dist/data/portrait-atlas').filter((f) => f.startsWith('sheet-v3-') && f.endsWith('.webp')).map((f) => 'data/portrait-atlas/' + f),
 ];
 console.log('deploy files', core.length, 'bytes', core.reduce((s, f) => s + readFileSync('dist/' + f).length, 0));
 const zipPath = 'docs/validation/_ship-deploy.zip';
@@ -34,7 +34,7 @@ const out = JSON.parse(text) as { url: string; slug: string; expires_at: string 
 writeFileSync('docs/validation/ship-league8-url.txt', out.url + '\n');
 console.log('url', out.url, 'expires', out.expires_at);
 const js = core.find((f) => /^assets\/index-.*\.js$/.test(f))!;
-for (const f of [js, 'data/portrait-atlas/sheet-v2-2.webp', 'data/portrait-atlas/index-v2.json']) {
+for (const f of [js, 'data/portrait-atlas/sheet-v3-0.webp', 'data/portrait-atlas/index-v3.json']) {
   const live = await fetch(out.url + f);
   const liveBuf = Buffer.from(await live.arrayBuffer());
   const localBuf = readFileSync('dist/' + f);

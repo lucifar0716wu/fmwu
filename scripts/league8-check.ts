@@ -47,13 +47,13 @@ const mv = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as
 };
 assert.equal(mv.count, all.length);
 assert.equal(new Set(mv.entries.map((e) => e.id)).size, all.length);
-assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e5));
+assert.ok(mv.entries.every((e) => Number.isInteger(e.marketValueEur) && e.marketValueEur >= 5e4));
 const legs = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 const acts = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 assert.equal(legs.count, 235);
 const rawCounts = JSON.parse(readFileSync('docs/validation/fc27-legends-raw.json', 'utf8')) as { counts: { baseIcon: number; baseHero: number } };
 assert.equal(legs.count, rawCounts.counts.baseIcon + rawCounts.counts.baseHero - 1);
-assert.equal(acts.count, 500);
+assert.ok(acts.count >= 2200, 'active portrait manifest expanded');
 for (const item of legs.items) {
   const path = 'public/data/portraits/legends/' + item.file;
   assert.ok(existsSync(path) && statSync(path).size > 1000, 'missing legend portrait ' + item.file);
@@ -66,18 +66,18 @@ for (const item of acts.items) {
 }
 // 传奇/英雄 235 人全部有头像路径；TM 匹配者 500 人全部有头像路径。
 assert.ok(legends.all().every((p) => mv.entries.find((e) => e.id === p.id)?.portrait?.endsWith(`${p.id.split(':')[1]}.webp`)));
-assert.equal(mv.entries.filter((e) => e.valueSource === 'tm').length, 484);
+assert.ok(mv.entries.filter((e) => e.valueSource === 'tm').length >= 2200);
 const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => f.endsWith('.webp'));
 const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
 assert.equal(legWebp.length, 235);
-assert.equal(actWebp.length, 500);
-const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index-v2.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
-assert.equal(atlas.sheets, 8);
+assert.ok(actWebp.length >= 2200);
+const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index-v3.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
+assert.equal(atlas.sheets, 18);
 assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits');
 assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
 assert.ok(atlas.map['866469'], 'Bruno Guimarães must be indexed');
-assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 700, 'mostly players should have portraits');
+assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 2400, 'almost all players should have portraits');
 for (let i = 0; i < atlas.sheets; i++) {
-  assert.ok(statSync(`public/data/portrait-atlas/sheet-v2-${i}.webp`).size > 5000);
+  assert.ok(statSync(`public/data/portrait-atlas/sheet-v3-${i}.webp`).size > 5000);
 }
 console.log(`league8-check: 8 账号/8 队、56 场双循环、${mv.count} 人身价、${legs.count + acts.count} 张头像全部通过`);

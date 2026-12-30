@@ -52,9 +52,9 @@ export function marketValue(eur: number | undefined): string {
   return `€${Math.round(eur / 1e3)}K`;
 }
 
-export const ATLAS_VERSION = 'v2';
+export const ATLAS_VERSION = 'v3';
 
-export async function loadPortraitAtlas(url = './data/portrait-atlas/index-v2.json'): Promise<PortraitAtlas | null> {
+export async function loadPortraitAtlas(url = './data/portrait-atlas/index-v3.json'): Promise<PortraitAtlas | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;

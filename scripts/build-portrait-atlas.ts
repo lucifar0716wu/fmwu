@@ -24,7 +24,7 @@ const items = [
     return { id: i.id, path, alias: radarIds };
   }),
 ];
-const CELL = 160, COLS = 10, ROWS = 10, PER_SHEET = COLS * ROWS;
+const CELL = 160, COLS = 12, ROWS = 12, PER_SHEET = COLS * ROWS;
 const map: Record<string, [number, number]> = {};
 const py = `
 import sys, json
@@ -41,15 +41,15 @@ for idx, it in enumerate(items):
     if s == 0 and c == 0:
         canvas = Image.new('RGB', (cols*cell, rows*cell), '#e8edf4')
     if s != last_sheet:
-        if last_sheet >= 0: canvas.save(f'{out_dir}/sheet-v2-{last_sheet}.webp', 'WEBP', quality=82, method=6)
+        if last_sheet >= 0: canvas.save(f'{out_dir}/sheet-v3-{last_sheet}.webp', 'WEBP', quality=82, method=6)
         canvas = Image.new('RGB', (cols*cell, rows*cell), '#e8edf4')
         last_sheet = s
     canvas.paste(im, (col*cell, r*cell))
     mapping[it['id']] = [s, c]
     for alias in it.get('alias', []):
         mapping[alias] = [s, c]
-canvas.save(f'{out_dir}/sheet-v2-{last_sheet}.webp', 'WEBP', quality=82, method=6)
-json.dump({'cell':cell,'cols':cols,'rows':rows,'sheets':sheets,'map':mapping}, open(out_dir+'/index-v2.json','w'))
+canvas.save(f'{out_dir}/sheet-v3-{last_sheet}.webp', 'WEBP', quality=82, method=6)
+json.dump({'cell':cell,'cols':cols,'rows':rows,'sheets':sheets,'map':mapping}, open(out_dir+'/index-v3.json','w'))
 print('sheets', sheets, 'portraits', len(items), 'keys', len(mapping))
 `;
 const tmp = 'docs/validation/_atlas-items.json';
