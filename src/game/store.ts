@@ -148,6 +148,13 @@ const KEY_EVENTS: ReadonlySet<EventType> = new Set<EventType>([
   'full',
 ]);
 
+/** 近门射门距离阈值（米）：观赛镜头与回放优先聚焦这类高价值机会。 */
+const NEAR_GOAL_M = 16;
+function nearGoalShot(e: MatchEvent): boolean {
+  if (e.type !== 'shot' && e.type !== 'goal') return false;
+  return Math.hypot((e.attackDir === 1 ? PITCH_L : 0) - e.x, CENTER_Y - e.y) < NEAR_GOAL_M;
+}
+
 const FEED_MAX = 80;
 
 /** 渲染层的时间状态：alpha 是「距离上一步引擎 tick 过了多久 / TICK」，0..1 */
@@ -349,8 +356,17 @@ function recordPose(s: MatchState): void {
   if (poseHistory.length > REPLAY_MAX_FRAMES) poseHistory.splice(0, poseHistory.length - REPLAY_MAX_FRAMES);
 }
 
+/** 低价值横传/回传慢镜不再自动录制；近门射门与关键事件仍保留。 */
+function replayWorthy(s: MatchState, e: MatchEvent): boolean {
+  if (e.type === 'goal' || e.type === 'half' || e.type === 'full') return false;
+  if (nearGoalShot(e)) return true;
+  if (e.type === 'shot') return e.xg >= 0.14 || !!e.oneOnOne;
+  return e.type === 'save' || e.type === 'post' || e.type === 'block' || e.type === 'penalty' ||
+    e.type === 'card' || e.type === 'injury' || e.type === 'var' || e.type === 'offside';
+}
+
 function captureEventReplay(s: MatchState, e: MatchEvent): GoalReplay | null {
-  if (e.type === 'goal' || e.type === 'half' || e.type === 'full') return null;
+  if (!replayWorthy(s, e)) return null;
   // 一次出界通常同时产生射门结果和定位球。相同帧只保留一次。
   if (s.t <= lastClipEnd + 1e-6) return null;
   const from = Math.max(s.t - REPLAY_MAX_SECONDS, lastClipEnd);
@@ -384,7 +400,8 @@ export function watchQualifies(mode: WatchMode, e: MatchEvent): boolean {
   if (e.type === 'goal') return true;
   if (mode === 'instant' || mode === 'full') return false;
   if (mode === 'goals') return false;
-  if (e.type === 'shot') return e.xg >= (mode === 'key' ? 0.14 : 0.065) || !!e.oneOnOne;
+  // 近门射门（<16m）始终优先进入关键镜头；远射按 xG 门槛筛选，避免低价值横传/远射慢镜
+  if (e.type === 'shot') return nearGoalShot(e) || e.xg >= (mode === 'key' ? 0.14 : 0.065) || !!e.oneOnOne;
   if (mode === 'key') return (e.type === 'save' && e.xg >= 0.085) || e.type === 'post' || e.type === 'penalty' ||
     (e.type === 'freekick' && Math.hypot((e.attackDir === 1 ? PITCH_L : 0) - e.x, e.y - CENTER_Y) < 30) ||
     e.type === 'half' || e.type === 'full' || (e.type === 'card' && e.card === 'red');
@@ -1240,7 +1257,6 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
       : gs.watchMode === 'full' && gs.skipping
         ? KEY_EVENTS.has(e.type) && (e.type !== 'shot' || e.xg >= 0.12)
         : gs.watchMode !== 'full' ? watchQualifies(gs.watchMode,e) : false;
-    const highlightMode = gs.watchMode === 'full' && gs.skipping ? 'key' : gs.watchMode;
     const followUp = rebound && e.side === rebound.side && e.half === rebound.event.half &&
       s.chains[e.side] === rebound.chain && e.t <= rebound.until + 1e-6;
     // 同次进攻的补射即使低于单独入选门槛，也要等球飞完。
@@ -1268,7 +1284,7 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
       const replay = captureGoalReplay(s, e);
       if (replay) pendingReplay = replay;
     } else {
-      const replayEvent = shot || watchQualifies(highlightMode,e);
+      const replayEvent = shot || replayWorthy(s, e);
       if (replayEvent && !pendingReplay) {
         const replay = captureEventReplay(s, e);
         if (replay) pendingReplay = replay;

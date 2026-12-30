@@ -8,7 +8,7 @@
 - 每次改完：`npm run typecheck`、`npm run build`、`npm run verify-match -- quick <tag>`；涉及发布时按六阶段流程执行。
 - 提交前检查 `git status`；与 FM 无关的本地目录（如 `zywjy/`、`astra-local-audit-*/`）不提交。
 - 改动 `src/`、`scripts/`、`package.json` 或 `public/data/radar.json` 后，`verify-match` 的源码指纹会失效：必须重跑对应阶段并重新生成 `docs/validation/<tag>/REPORT.md`。
-- 每次代码改动完成后：commit 并推送 GitHub `main`，同步重新部署到 ship.page 并核对线上 JS 资源哈希；GitHub Pages 发布门禁包含 `verify-match -- quick`（当前 57 项）。
+- 每次代码改动完成后：commit 并推送 GitHub `main`，同步重新部署到 ship.page 并核对线上 JS 资源哈希；GitHub Pages 发布门禁包含 `verify-match -- quick`（当前 58 项）。
 
 ## 测量与实验规则
 
@@ -38,6 +38,6 @@
 
 ## 2026-12-28 增补：纯比赛模块与 quick 门禁
 
-- `verify-match -- quick` 现为 **57 项**（新增 `six-yard-check`、`match-extras-check`、`matchup-check`、`legends-check`、`league8-check`、`match-replay-check`、`league8-api-check`、`drag-zone-check`、`unified-zone-check`），新增脚本须同步注册 npm script。
+- `verify-match -- quick` 现为 **58 项**（新增 `six-yard-check`、`match-extras-check`、`matchup-check`、`legends-check`、`league8-check`、`match-replay-check`、`league8-api-check`、`drag-zone-check`、`unified-zone-check`、`watch-camera-check`），新增脚本须同步注册 npm script。
 - 针对性指令与定位球设置只改比赛态，不触碰 `s.tactics` 或转会/联赛数据；半场训话零 RNG，生效窗口为下半场 `clock-2700 ∈ [0,durationSec)`。
 - 观赛回放样本由 `verify-match -- samples` 生成（`probe-browser-injury` 固定种子 15400），`watch`/`browser` 阶段须传入 `FM_WATCH_CASES`、`FM_AERIAL_CASES`、`FM_INJURY_CASES`。
