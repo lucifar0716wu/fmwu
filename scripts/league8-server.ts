@@ -13,7 +13,9 @@ import { extname, join, normalize } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
-import { FORMATION_NAMES } from '../src/engine/engine';
+import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
+import { ROLE_GROUP_INFO } from '../src/engine/roles';
+import type { Duty, TacticRoleId, Tactics } from '../src/engine/types';
 
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 const host = process.env.LEAGUE8_HOST || '127.0.0.1';
@@ -35,6 +37,39 @@ const marketPath = process.env.LEAGUE8_MARKET || 'public/data/market-values.json
 if (existsSync(marketPath)) {
   const mv = JSON.parse(readFileSync(marketPath, 'utf8')) as { entries: Array<{ id: string; marketValueEur: number }> };
   for (const e of mv.entries) market.set(e.id, e.marketValueEur);
+}
+
+/**
+ * 8 队梦幻选秀分组：每个账号只能从自己的组里选人，组与组互不重叠（球员全联赛唯一）。
+ * 规则：最多 18 人；门将 2–3 人，其余位置各 5–8 人。
+ */
+type DraftGroupEntry = { id: string; pos: string; ability: number };
+type DraftGroupsFile = {
+  maxSquad: number;
+  positionMin: Record<string, number>;
+  positionMax: Record<string, number>;
+  groups: Record<string, DraftGroupEntry[]>;
+};
+const groupOf = new Map<string, string>();
+const posOf = new Map<string, string>();
+let draftMaxSquad = 18;
+let draftPositionMin: Record<string, number> = { G: 2, D: 0, M: 0, F: 0 };
+let draftPositionMax: Record<string, number> = { G: 3, D: 18, M: 18, F: 18 };
+{
+  const groupsPath = [process.env.LEAGUE8_GROUPS, 'public/data/draft-groups.json', 'dist/data/draft-groups.json']
+    .find((p) => p && existsSync(p));
+  if (!groupsPath) throw new Error('找不到 draft-groups.json，请先运行 npx tsx scripts/build-draft-groups.ts');
+  const file = JSON.parse(readFileSync(groupsPath, 'utf8')) as DraftGroupsFile;
+  draftMaxSquad = file.maxSquad;
+  if (file.positionMin) draftPositionMin = file.positionMin;
+  if (file.positionMax) draftPositionMax = file.positionMax;
+  for (const [account, entries] of Object.entries(file.groups)) {
+    for (const e of entries) {
+      groupOf.set(e.id, account);
+      posOf.set(e.id, e.pos);
+    }
+  }
+  console.log('draft groups loaded', Object.keys(file.groups).length, 'groups', groupOf.size, 'players');
 }
 
 type Session = { token: string; accountId: string; teamId: string; exp: number };
@@ -72,20 +107,18 @@ function teamOf(db: DatabaseSync, session: Session) {
   return db.prepare('SELECT * FROM teams WHERE id=?').get(session.teamId) as unknown as {
     id: string; name: string; short: string; color: string; color2: string;
     owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
-    roles_json: string; tactics_json: string; updated_at: string;
+    roles_json: string; tactics_json: string; lineup_json: string; updated_at: string;
   } | undefined;
 }
-function spend(db: DatabaseSync, teamId: string): number {
-  const r = db.prepare('SELECT COALESCE(SUM(price_eur),0) AS s FROM picks WHERE team_id=?').get(teamId) as { s: number };
-  return r.s;
-}
-
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${host}:${port}`);
     const path = url.pathname;
     if (path === '/api/config' && req.method === 'GET') {
-      return send(res, 200, { adminRequired: !!adminToken, db: 'sqlite', budgetEur: 500_000_000 });
+      return send(res, 200, {
+        adminRequired: !!adminToken, db: 'sqlite', draftMode: 'groups', maxSquad: draftMaxSquad,
+        positionMin: draftPositionMin, positionMax: draftPositionMax,
+      });
     }
     if (path.startsWith('/api/')) {
       if (path === '/api/state' && req.method === 'GET') return send(res, 200, snapshot(db));
@@ -126,15 +159,33 @@ const server = createServer(async (req, res) => {
         const playerId = String(b.playerId || '');
         const price = market.get(playerId);
         if (price == null) return send(res, 400, { error: '球员不在身价表中' });
-        const t = teamOf(db, s)!;
+        const group = groupOf.get(playerId);
+        if (!group) return send(res, 400, { error: '球员不在分组池中' });
+        if (group !== s.accountId) return send(res, 400, { error: `该球员属于 ${group} 组，不在你的选人池` });
         const now = new Date().toISOString();
         if (b.remove) {
           const del = db.prepare('DELETE FROM picks WHERE team_id=? AND player_id=?').run(s.teamId, playerId);
           if (!del.changes) return send(res, 400, { error: '该球员不属于本队' });
         } else {
           const exists = db.prepare('SELECT team_id FROM picks WHERE player_id=?').get(playerId) as { team_id: string } | undefined;
-          if (exists) return send(res, 409, { error: exists.team_id === s.teamId ? '已在本队名单中' : '该球员已被其他球队签下' });
-          if (spend(db, s.teamId) + price > t.budget_eur) return send(res, 400, { error: '超出转会预算' });
+          if (exists) return send(res, 409, { error: exists.team_id === s.teamId ? '已在本队名单中' : '该球员已被其他球队选走' });
+          const picked = db.prepare('SELECT player_id FROM picks WHERE team_id=?').all(s.teamId) as Array<{ player_id: string }>;
+          if (picked.length >= draftMaxSquad) return send(res, 400, { error: `最多选 ${draftMaxSquad} 人` });
+          const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
+          for (const p of picked) {
+            const pos = posOf.get(p.player_id);
+            if (pos) counts[pos] = (counts[pos] ?? 0) + 1;
+          }
+          const pos = posOf.get(playerId) ?? 'M';
+          const cap = draftPositionMax[pos] ?? 8;
+          if ((counts[pos] ?? 0) >= cap) return send(res, 400, { error: `该位置最多 ${cap} 人` });
+          // 保证剩余名额仍能补齐各位置最低人数，避免选到无法成队。
+          const nextCounts: Record<string, number> = { ...counts, [pos]: (counts[pos] ?? 0) + 1 };
+          const remainingSlots = draftMaxSquad - (picked.length + 1);
+          const need = Object.entries(draftPositionMin).reduce((sum, [k, min]) => sum + Math.max(0, min - (nextCounts[k] ?? 0)), 0);
+          if (need > remainingSlots) {
+            return send(res, 400, { error: `位置不均衡：剩余 ${remainingSlots} 个名额不足以补齐最低人数` });
+          }
           db.prepare('INSERT INTO picks (team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)').run(s.teamId, playerId, price, now);
         }
         db.prepare('UPDATE teams SET updated_at=? WHERE id=?').run(now, s.teamId);
@@ -144,13 +195,68 @@ const server = createServer(async (req, res) => {
         const b = await body(req);
         const formation = String(b.formation || '4-3-3');
         const formationOff = String(b.formationOff || '');
-        const roles = b.roles && typeof b.roles === 'object' ? b.roles : {};
-        const tactics = b.tactics && typeof b.tactics === 'object' ? b.tactics : {};
         if (!FORMATION_NAMES.includes(formation) || (formationOff && !FORMATION_NAMES.includes(formationOff))) {
           return send(res, 400, { error: '阵型无效' });
         }
-        db.prepare('UPDATE teams SET formation=?, formation_off=?, roles_json=?, tactics_json=?, updated_at=? WHERE id=?')
-          .run(formation, formationOff, JSON.stringify(roles), JSON.stringify(tactics), new Date().toISOString(), s.teamId);
+        const t = teamOf(db, s)!;
+        const prevTactics = JSON.parse(t.tactics_json || '{}') as Partial<Tactics>;
+        const sentTactics = (b.tactics && typeof b.tactics === 'object' ? b.tactics : {}) as Partial<Tactics>;
+        const tactics = clampTactics(sentTactics, { ...DEFAULT_TACTICS, ...prevTactics });
+        let lineup = JSON.parse(t.lineup_json || '{}') as unknown;
+        if (b.lineup && typeof b.lineup === 'object') {
+          const raw = b.lineup as {
+            starters?: unknown; roles?: unknown; zones?: unknown; offStarters?: unknown; offZones?: unknown;
+          };
+          const starters = Array.isArray(raw.starters) ? raw.starters.map(String) : [];
+          const roleRows = Array.isArray(raw.roles) ? raw.roles : [];
+          const zoneRows = Array.isArray(raw.zones) ? raw.zones : [];
+          const offRows = Array.isArray(raw.offStarters) ? raw.offStarters.map(String) : [];
+          const offZoneRows = Array.isArray(raw.offZones) ? raw.offZones : [];
+          const picked = db.prepare('SELECT player_id FROM picks WHERE team_id=?').all(s.teamId) as Array<{ player_id: string }>;
+          const pickedIds = new Set(picked.map((p) => p.player_id));
+          const slots = FORMATIONS[formation];
+          if (starters.length > slots.length) return send(res, 400, { error: '首发人数超过阵型槽位' });
+          if (starters.length !== new Set(starters).size) return send(res, 400, { error: '首发有重复球员' });
+          if (starters.some((id) => !pickedIds.has(id))) return send(res, 400, { error: '首发必须是本队已选球员' });
+          if (pickedIds.size >= slots.length && starters.length !== slots.length) {
+            return send(res, 400, { error: `需要选出 ${slots.length} 名首发` });
+          }
+          const roles = starters.map((_, i) => {
+            const slot = slots[i];
+            const info = ROLE_GROUP_INFO[slot.group];
+            const r = roleRows[i] as { role?: string; duty?: string } | undefined;
+            const role = r?.role && info.roles.includes(r.role as TacticRoleId) ? r.role as TacticRoleId : info.defaultRole;
+            const duty = r?.duty && info.duties.includes(r.duty as Duty) ? r.duty as Duty : info.defaultDuty;
+            return { role, duty };
+          });
+          const zones = starters.map((_, i) => {
+            const z = zoneRows[i] as { col?: unknown; row?: unknown } | null | undefined;
+            const col = Number(z?.col), row = Number(z?.row);
+            return z && Number.isInteger(col) && Number.isInteger(row) && col >= 0 && col < 5 && row >= 0 && row < 5
+              ? { col, row } : null;
+          });
+          let offStarters: string[] = [];
+          let offZones: Array<{ col: number; row: number } | null> = [];
+          if (formationOff && starters.length === slots.length) {
+            const offSlots = FORMATIONS[formationOff];
+            if (offRows.length !== offSlots.length) return send(res, 400, { error: `无球首发需要 ${offSlots.length} 人` });
+            if (new Set(offRows).size !== offRows.length) return send(res, 400, { error: '无球首发有重复球员' });
+            const starterSet = new Set(starters);
+            if (offRows.some((id) => !starterSet.has(id))) {
+              return send(res, 400, { error: '无球首发必须和持球首发是同一批球员' });
+            }
+            offStarters = offRows;
+            offZones = offRows.map((_, i) => {
+              const z = offZoneRows[i] as { col?: unknown; row?: unknown } | null | undefined;
+              const col = Number(z?.col), row = Number(z?.row);
+              return z && Number.isInteger(col) && Number.isInteger(row) && col >= 0 && col < 5 && row >= 0 && row < 5
+                ? { col, row } : null;
+            });
+          }
+          lineup = { starters, roles, zones, offStarters, offZones };
+        }
+        db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, updated_at=? WHERE id=?')
+          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), new Date().toISOString(), s.teamId);
         return send(res, 200, { ok: true, state: snapshot(db) });
       }
       return send(res, 404, { error: 'no api route' });

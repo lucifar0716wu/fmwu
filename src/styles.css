@@ -1684,11 +1684,19 @@ code {
 
 .league8-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
-  padding: 16px;
-  max-width: 1180px;
+  padding: 12px;
+  max-width: 1440px;
   margin: 0 auto;
+  width: 100%;
+}
+
+@media (min-width: 1081px) {
+  .league8-grid {
+    grid-template-columns: minmax(250px, 0.9fr) minmax(460px, 1.7fr) minmax(250px, 0.9fr);
+    padding: 16px;
+  }
 }
 
 .league8-card {
@@ -1696,6 +1704,7 @@ code {
   border-radius: 12px;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.04);
+  min-width: 0;
 }
 
 .league8-card h2 {
@@ -1758,6 +1767,88 @@ code {
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 8px;
+}
+
+.league8-actions input {
+  min-width: 0;
+  flex: 1 1 150px;
+}
+
+.league8-actions select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.league8-lineup-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+}
+
+.league8-lineup-slot {
+  width: 52px;
+  flex: none;
+  color: var(--dim);
+}
+
+.league8-lineup-row select {
+  flex: 1 1 150px;
+  font-size: 12px;
+}
+
+.league8-bench {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.league8-bench span,
+.league8-bench button {
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: transparent;
+  color: #eef2f8;
+}
+
+.league8-bench button {
+  cursor: pointer;
+}
+
+.league8-bench button:hover {
+  border-color: #f0b13b;
+  color: #f0b13b;
+}
+
+.league8-pitch {
+  width: 100%;
+  max-width: 640px;
+  margin: 6px auto 4px;
+}
+
+.league8-picked {
+  max-height: 260px;
+  overflow: auto;
+}
+
+.league8-picked-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.league8-picked-btn:hover b {
+  color: #f0b13b;
 }
 
 .player-portrait {

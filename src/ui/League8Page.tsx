@@ -1,13 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../game/store';
-import { FORMATION_NAMES } from '../engine/engine';
 import { marketValue } from '../data/market';
+import type { RadarProfile } from '../data/radar';
+import { buildSquad, toAttributes, posToRole } from '../data/sofascore';
+import { abilityStars } from './playerRating';
+import { ATTR_KEYS } from './labels';
+import { League8Lineup } from './League8Lineup';
+import { PrePlayerDetail } from './PrePlayerDetail';
+import { FORMATION_NAMES, FORMATIONS } from '../engine/engine';
+import { defaultRoleFieldsForLine, ROLE_GROUP_INFO } from '../engine/roles';
+import { zoneCenter } from '../engine/zones';
+import { lineupStrength } from '../engine/roleFit';
+import { deriveTraits } from '../engine/traits';
+import type { Duty, PlayerDef, Role, Team, TacticRoleId, Tactics } from '../engine/types';
+import { teamInfos } from './squads';
+import { LEGEND_KEY } from '../data/legends';
 import { textOn } from './kit';
 
 type DbTeam = {
   id: string; name: string; short: string; color: string; color2: string;
   ownerAccountId: string; budgetEur: number; formation: string; formationOff: string;
   roles: Record<string, string>; tactics: Record<string, number>;
+  lineup: {
+    starters?: string[];
+    roles?: Array<{ role: string; duty: string }>;
+    zones?: Array<{ col: number; row: number } | null>;
+    offStarters?: string[];
+    offZones?: Array<{ col: number; row: number } | null>;
+  };
   picks: Array<{ playerId: string; priceEur: number }>;
 };
 type DbState = {
@@ -18,10 +38,78 @@ type DbState = {
   transfers: unknown[];
 };
 
+function abilityOfProfile(p: RadarProfile): number {
+  return ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+}
+
+/** 用已选球员 + 保存的首发/站位/战术构造一场试阵用的引擎球队。 */
+function buildLeague8Team(team: DbTeam, pickedProfiles: RadarProfile[]): Team | null {
+  if (pickedProfiles.length < 11) return null;
+  const formation = FORMATION_NAMES.includes(team.formation) ? team.formation : '4-3-3';
+  const slots = FORMATIONS[formation];
+  const byId = new Map(pickedProfiles.map((p) => [p.id, p]));
+  const starterIds = (team.lineup.starters ?? []).filter(Boolean);
+  const validLineup = starterIds.length === slots.length && new Set(starterIds).size === starterIds.length &&
+    starterIds.every((id) => byId.has(id));
+  if (!validLineup) {
+    const fallback = buildSquad(pickedProfiles, {
+      name: team.name, short: team.short, color: team.color, color2: team.color2, formation,
+    });
+    return fallback.team;
+  }
+  const players: PlayerDef[] = slots.map((slot, i) => {
+    const p = byId.get(starterIds[i])!;
+    const attr = toAttributes(p);
+    const role = posToRole(p.pos);
+    const info = ROLE_GROUP_INFO[slot.group];
+    const saved = team.lineup.roles?.[i];
+    const tacticRole = saved?.role && info.roles.includes(saved.role as TacticRoleId)
+      ? saved.role as TacticRoleId : info.defaultRole;
+    const duty = saved?.duty && info.duties.includes(saved.duty as Duty)
+      ? saved.duty as Duty : info.defaultDuty;
+    const z = team.lineup.zones?.[i];
+    const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
+    return {
+      name: p.name, number: i + 1, role, slotRole: slot.role, roleGroup: slot.group, tacticRole, duty,
+      attr, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
+      traits: deriveTraits(attr, role), meta: { radarId: p.id, source: p.source },
+    };
+  });
+  const starterSet = new Set(starterIds);
+  const benchCol: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  const bench = pickedProfiles
+    .filter((p) => !starterSet.has(p.id))
+    .sort((a, b) => abilityOfProfile(b) - abilityOfProfile(a) || a.name.localeCompare(b.name));
+  const subs: PlayerDef[] = bench.map((p, i) => {
+    const attr = toAttributes(p);
+    const role = posToRole(p.pos);
+    const [u, w] = zoneCenter(benchCol[role], 2);
+    return {
+      name: p.name, number: 12 + i, role, attr, slotU: u, slotW: w,
+      ...defaultRoleFieldsForLine(role), traits: deriveTraits(attr, role),
+      meta: { radarId: p.id, source: p.source },
+    };
+  });
+  return {
+    name: team.name, short: team.short, color: team.color, color2: team.color2,
+    formation,
+    formationOff: team.formationOff && FORMATION_NAMES.includes(team.formationOff) ? team.formationOff : undefined,
+    strength: lineupStrength(players), players, subs, reserves: [],
+  };
+}
+type DraftGroupEntry = { id: string; pos: string; ability: number };
+type DraftGroupsData = {
+  maxSquad: number;
+  positionMin: Record<string, number>;
+  positionMax: Record<string, number>;
+  groups: Record<string, DraftGroupEntry[]>;
+};
+
 /** 8 队联赛：本地 SQLite 服务持久化，8 账号登录/改密/改队名/预算内选人/阵型战术。 */
 export function League8Page({ onBack }: { onBack: () => void }) {
   const market = useGame((g) => g.market);
   const source = useGame((g) => g.source);
+  const startTestMatch = useGame((g) => g.startTestMatch);
   const [state, setState] = useState<DbState | null>(null);
   const [token, setToken] = useState('');
   const [adminToken, setAdminToken] = useState(() => localStorage.getItem('fm-league8-admin') || '');
@@ -30,9 +118,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'league'>('team');
-  const [draftOpen, setDraftOpen] = useState(false);
+  const [groups, setGroups] = useState<DraftGroupsData | null>(null);
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('ability');
+  const [detailPlayerId, setDetailPlayerId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
   const [oldPass, setOldPass] = useState('');
@@ -57,6 +147,12 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     catch (e) { setOnline(false); setErr((e as Error).message); }
   };
   useEffect(() => { void refresh(); }, []);
+  useEffect(() => {
+    fetch('./data/draft-groups.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((g) => { if (g) setGroups(g as DraftGroupsData); })
+      .catch(() => {});
+  }, []);
 
   const myTeam = useMemo(() => state?.teams.find((t) => t.ownerAccountId === accountId) ?? null, [state, accountId]);
   const players = useMemo(() => {
@@ -64,18 +160,59 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     return [...source.all(), ...(source.legends?.all() ?? [])];
   }, [source]);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
-  const owned = useMemo(() => new Map<string, string>(), []);
-  if (state) for (const t of state.teams) for (const p of t.picks) owned.set(p.playerId, t.id);
+  const abilityOf = (p: RadarProfile) => ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+  const pickedPlayers = useMemo(() => (myTeam?.picks ?? [])
+    .map((pk) => byId.get(pk.playerId))
+    .filter((p): p is RadarProfile => !!p)
+    .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId]);
+  const posMap = useMemo(() => {
+    const m = new Map<string, string>();
+    if (groups) for (const entries of Object.values(groups.groups)) for (const e of entries) m.set(e.id, e.pos);
+    return m;
+  }, [groups]);
+  const owned = useMemo(() => {
+    const m = new Map<string, string>();
+    if (state) for (const t of state.teams) for (const p of t.picks) m.set(p.playerId, t.id);
+    return m;
+  }, [state]);
+  const pickPos = useMemo(() => {
+    const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
+    if (myTeam) for (const pk of myTeam.picks) {
+      const pos = posMap.get(pk.playerId) ?? byId.get(pk.playerId)?.pos;
+      if (pos) counts[pos] = (counts[pos] ?? 0) + 1;
+    }
+    return counts;
+  }, [myTeam, posMap, byId]);
   const spent = myTeam?.picks.reduce((s, p) => s + p.priceEur, 0) ?? 0;
-  const remaining = (myTeam?.budgetEur ?? 0) - spent;
+  const groupEntries = useMemo(() => (groups && accountId ? groups.groups[accountId] ?? [] : []), [groups, accountId]);
+  const draftPool = useMemo(
+    () => groupEntries.flatMap((e) => {
+      const p = byId.get(e.id);
+      return p ? [{ p, ability: e.ability, pos: e.pos }] : [];
+    }),
+    [groupEntries, byId],
+  );
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return players.filter((p) => {
-      if (posFilter !== 'ALL' && p.pos !== posFilter) return false;
-      if (q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q)) return false;
-      return true;
-    }).sort((a, b) => (market?.get(b.id)?.marketValueEur ?? 0) - (market?.get(a.id)?.marketValueEur ?? 0)).slice(0, 80);
-  }, [players, market, search, posFilter]);
+    const posOrder: Record<string, number> = { G: 0, D: 1, M: 2, F: 3 };
+    const byAbility = (a: { p: RadarProfile; ability: number }, b: { p: RadarProfile; ability: number }) =>
+      b.ability - a.ability || a.p.name.localeCompare(b.p.name);
+    return draftPool
+      .filter(({ p, pos }) => {
+        if (posFilter !== 'ALL' && pos !== posFilter) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.team.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        let diff = 0;
+        if (sortBy === 'value') diff = (market?.get(b.p.id)?.marketValueEur ?? 0) - (market?.get(a.p.id)?.marketValueEur ?? 0);
+        else if (sortBy === 'rating') diff = (b.p.rating ?? -1) - (a.p.rating ?? -1);
+        else if (sortBy === 'apps') diff = (b.p.apps ?? -1) - (a.p.apps ?? -1);
+        else if (sortBy === 'pos') diff = (posOrder[a.pos] ?? 9) - (posOrder[b.pos] ?? 9);
+        else if (sortBy === 'name') diff = a.p.name.localeCompare(b.p.name);
+        return diff !== 0 ? diff : byAbility(a, b);
+      });
+  }, [draftPool, search, posFilter, sortBy, market]);
 
   const doLogin = async () => {
     setErr(''); setMsg('');
@@ -92,6 +229,47 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     setErr(''); setMsg('');
     try { await fn(); setMsg(okMsg); } catch (e) { setErr((e as Error).message); }
   };
+  const startTest = () => {
+    setErr(''); setMsg('');
+    if (!source || !myTeam) { setErr('数据尚未加载'); return; }
+    const pickedProfiles = myTeam.picks
+      .map((p) => byId.get(p.playerId))
+      .filter((p): p is RadarProfile => !!p);
+    const home = buildLeague8Team(myTeam, pickedProfiles);
+    if (!home) { setErr('至少选满 11 人并保存首发后才能试阵'); return; }
+    const infos = teamInfos(source).filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11);
+    if (!infos.length) { setErr('没有可用的 AI 球队'); return; }
+    const info = infos[Math.floor(Math.random() * infos.length)];
+    const away = buildSquad(source.byTeam(info.key), {
+      name: info.name, short: info.short, color: info.color, color2: info.color2, formation: info.formation,
+    }).team;
+    const off = myTeam.formationOff && myTeam.lineup.offStarters?.length
+      ? { starters: myTeam.lineup.offStarters, zones: myTeam.lineup.offZones ?? [] }
+      : undefined;
+    startTestMatch(home, away, myTeam.tactics as Partial<Tactics>, off);
+  };
+  const maxSquad = groups?.maxSquad ?? 18;
+  const maxPos = groups?.positionMax ?? { G: 3, D: 18, M: 18, F: 18 };
+  const minPos = groups?.positionMin ?? { G: 2, D: 0, M: 0, F: 0 };
+  const detailPlayer = detailPlayerId ? byId.get(detailPlayerId) ?? null : null;
+  let detailDef: PlayerDef | null = null;
+  let detailTeam: Team | null = null;
+  if (detailPlayer && myTeam) {
+    const role = posToRole(detailPlayer.pos);
+    const attr = toAttributes(detailPlayer);
+    detailDef = {
+      name: detailPlayer.name,
+      number: Math.max(1, pickedPlayers.findIndex((p) => p.id === detailPlayer.id) + 1),
+      role, slotRole: role, attr, slotU: 0, slotW: 0,
+      ...defaultRoleFieldsForLine(role),
+      traits: deriveTraits(attr, role),
+      meta: { radarId: detailPlayer.id, source: detailPlayer.source },
+    };
+    detailTeam = {
+      name: myTeam.name, short: myTeam.short, color: myTeam.color, color2: myTeam.color2,
+      formation: '4-3-3', strength: 0, players: [detailDef], subs: [],
+    };
+  }
 
   return (
     <div className="app setup">
@@ -101,7 +279,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           <button className="btn ghost" onClick={onBack}>返回比赛日</button>
         </div>
         <p>
-          {online ? '已连接本地 SQLite 服务，8 人各自登录后可改口令、改队名、在预算内选球员、设置阵型与战术。' : '本地服务未启动，请运行 npx tsx scripts/league8-server.ts；当前只能查看缓存。'}
+          {online ? '已连接本地 SQLite 服务，8 人各自登录后可改口令、改队名、在各自球员池内选人、设置阵型与战术。' : '本地服务未启动，请运行 npx tsx scripts/league8-server.ts；当前只能查看缓存。'}
         </p>
         <div className="league8-actions">
           <label className="league8-inline">管理员令牌
@@ -117,7 +295,18 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           {token ? (
             <div>
               <p>当前：<b>{accountId}</b> · <b>{myTeam?.name}</b>（{myTeam?.short}）</p>
-              <p>预算 {marketValue(myTeam?.budgetEur)} · 已花 {marketValue(spent)} · 剩余 <b>{marketValue(remaining)}</b> · 已选 {myTeam?.picks.length ?? 0} 人</p>
+              <p>已选 <b>{myTeam?.picks.length ?? 0}/{groups?.maxSquad ?? 18}</b> 人 · 阵容身价 {marketValue(spent)}（选人不限预算）</p>
+              <h3 className="sec">我的选人名单</h3>
+              {pickedPlayers.length ? (
+                <div className="league8-picked">
+                  {pickedPlayers.map((p) => (
+                    <button type="button" key={p.id} className="league8-player league8-picked-btn" onClick={() => setDetailPlayerId(p.id)} title="查看球员属性">
+                      <b>{p.name}</b>
+                      <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : <p className="note">尚未选人</p>}
               <div className="league8-actions">
                 <button className="btn ghost" onClick={() => { setToken(''); setAccountId(''); setMsg('已退出'); }}>退出登录</button>
               </div>
@@ -140,7 +329,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         {token && myTeam && (
           <section className="league8-card">
             <div className="league8-tabs">
-              {([['team', '队名与口令'], ...(draftOpen ? [['draft', '选球员'] as const] : []), ['tactics', '阵型战术'], ['league', '联赛']] as const).map(([k, label]) => (
+              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
               ))}
             </div>
@@ -163,54 +352,69 @@ export function League8Page({ onBack }: { onBack: () => void }) {
 
             {tab === 'draft' && (
               <div>
-                <h2>预算内自由签约</h2>
-                <p className="note">剩余预算 {marketValue(remaining)} · 同一球员全联赛唯一归属。现役按 Transfermarkt 身价，传奇/英雄按公式身价。</p>
-                <div className="league8-actions">
-                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索姓名或球队" />
-                  <select value={posFilter} onChange={(e) => setPosFilter(e.target.value)}>
-                    {['ALL', 'G', 'D', 'M', 'F'].map((p) => <option key={p} value={p}>{p === 'ALL' ? '全部位置' : p}</option>)}
-                  </select>
-                </div>
-                <div className="league8-roster">
-                  {filtered.map((p) => {
-                    const price = market?.get(p.id)?.marketValueEur ?? 0;
-                    const owner = owned.get(p.id);
-                    const mine = owner === myTeam.id;
-                    return <div key={p.id} className="league8-player">
-                      <b>{p.name}</b>
-                      <span>{p.pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
-                      <span>{marketValue(price)}</span>
-                      {mine ? (
-                        <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移除 ${p.name}`)}>移出</button>
-                      ) : owner ? (
-                        <span className="dim">已归属 {state?.teams.find((t) => t.id === owner)?.short}</span>
-                      ) : (
-                        <button className="btn primary" disabled={price > remaining} onClick={() => void act(() => api('/api/pick', { playerId: p.id }), `已签下 ${p.name}`)}>签下</button>
-                      )}
-                    </div>;
-                  })}
-                </div>
+                <h2>梦幻选秀 · 你的球员池（{accountId} 组）</h2>
+                {!groups ? (
+                  <p className="note">正在加载分组数据...</p>
+                ) : (
+                  <>
+                    <p className="note">
+                      本组 {groupEntries.length} 名球员。全部球员按能力值蛇形均分为 8 组，组间不重复；你只能从本组选人。
+                      最多选 {maxSquad} 人；门将至少 {minPos.G} 人、最多 {maxPos.G} 人；后卫、中场、前锋无最低/最高人数限制。当前按能力值从高到低显示。
+                    </p>
+                    <div className="league8-actions">
+                      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索姓名或球队" />
+                      <select value={posFilter} onChange={(e) => setPosFilter(e.target.value)}>
+                        {['ALL', 'G', 'D', 'M', 'F'].map((p) => <option key={p} value={p}>{p === 'ALL' ? '全部位置' : p}</option>)}
+                      </select>
+                      <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                        <option value="ability">按能力从高到低</option>
+                        <option value="value">按身价从高到低</option>
+                        <option value="rating">按外部评分从高到低</option>
+                        <option value="apps">按出场数从多到少</option>
+                        <option value="pos">按位置（门将→前锋）</option>
+                        <option value="name">按姓名 A–Z</option>
+                      </select>
+                    </div>
+                    <p className="note">
+                      已选 <b>{myTeam.picks.length}/{maxSquad}</b> · 门将 {pickPos.G}/{maxPos.G} · 后卫 {pickPos.D} · 中场 {pickPos.M} · 前锋 {pickPos.F}
+                      （最低要求：门将 {minPos.G}；其他位置无最低限制）
+                    </p>
+                    <div className="league8-roster">
+                      {filtered.map(({ p, ability, pos }) => {
+                        const price = market?.get(p.id)?.marketValueEur ?? 0;
+                        const owner = owned.get(p.id);
+                        const mine = owner === myTeam.id;
+                        const full = myTeam.picks.length >= maxSquad;
+                        const posFull = (pickPos[pos] ?? 0) >= (maxPos[pos] ?? 8);
+                        const stars = abilityStars(toAttributes(p), posToRole(p.pos));
+                        return <div key={p.id} className="league8-player" data-ability={ability} data-pos={pos}>
+                          <b>{p.name}</b>
+                          <span>{pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
+                          <span>能力 {ability} · {stars}/5</span>
+                          <span>{marketValue(price)}</span>
+                          {mine ? (
+                            <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>
+                          ) : owner ? (
+                            <span className="dim">已归属 {state?.teams.find((t) => t.id === owner)?.short}</span>
+                          ) : (
+                            <button className="btn primary" disabled={full || posFull} onClick={() => void act(() => api('/api/pick', { playerId: p.id }), `已选中 ${p.name}`)}>选择</button>
+                          )}
+                        </div>;
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
             {tab === 'tactics' && (
-              <div>
-                <h2>阵型与战术</h2>
-                <div className="league8-forms">
-                  <label>持球阵型
-                    <select value={myTeam.formation} onChange={(e) => void act(() => api('/api/tactics', { formation: e.target.value, formationOff: myTeam.formationOff, roles: myTeam.roles, tactics: myTeam.tactics }), '阵型已保存')}>
-                      {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
-                    </select>
-                  </label>
-                  <label>无球阵型
-                    <select value={myTeam.formationOff} onChange={(e) => void act(() => api('/api/tactics', { formation: myTeam.formation, formationOff: e.target.value, roles: myTeam.roles, tactics: myTeam.tactics }), '阵型已保存')}>
-                      <option value="">同持球</option>
-                      {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <p className="note">已签 {myTeam.picks.length} 人；首发/替补与战术参数编辑将在选人完成后接入保存。</p>
-              </div>
+              <League8Lineup
+                team={myTeam}
+                byId={byId}
+                abilityOf={abilityOf}
+                onSave={async (payload) => { await api('/api/tactics', payload); }}
+                onTestMatch={startTest}
+              />
             )}
 
             {tab === 'league' && (
@@ -237,11 +441,14 @@ export function League8Page({ onBack }: { onBack: () => void }) {
               <span className="chip" style={{ background: t.color, color: textOn(t.color) }}>{t.short}</span>
               <b>{t.name}</b>
               <span>{t.ownerAccountId} · {t.formation}</span>
-              <span>{t.picks.length} 人 · {marketValue(t.picks.reduce((s, p) => s + p.priceEur, 0))} / {marketValue(t.budgetEur)}</span>
+              <span>{t.picks.length} 人 · 阵容身价 {marketValue(t.picks.reduce((s, p) => s + p.priceEur, 0))}</span>
             </div>
           ))}
         </section>
       </div>
+      {detailDef && detailTeam && (
+        <PrePlayerDetail team={detailTeam} player={detailDef} onClose={() => setDetailPlayerId(null)} />
+      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { buildDoubleRoundRobin, hashPasscode, LEAGUE8_CLUBS, LEAGUE8_IDS, type League8State } from '../src/data/league8';
 import { sourceFromBundle } from '../src/data/radar';
+import { toAttributes } from '../src/data/sofascore';
+import { ATTR_KEYS } from '../src/ui/labels';
 
 const state = JSON.parse(readFileSync('public/data/league8.json', 'utf8')) as League8State;
 const passcards = JSON.parse(readFileSync('docs/validation/league8-passcards.local.json', 'utf8')) as {
@@ -42,6 +44,47 @@ assert.deepEqual(buildDoubleRoundRobin(LEAGUE8_CLUBS.map((c) => c.id), 2026), st
 const active = sourceFromBundle(JSON.parse(readFileSync('public/data/radar.json', 'utf8')));
 const legends = sourceFromBundle(JSON.parse(readFileSync('public/data/fc27-legends.json', 'utf8')));
 const all = [...active.all(), ...legends.all()];
+
+// 梦幻选秀分组：全部球员互不重复地均分到 A1–A8，能力分布一致。
+type GroupEntry = { id: string; ability: number; pos: string };
+const draftGroups = JSON.parse(readFileSync('public/data/draft-groups.json', 'utf8')) as {
+  maxSquad: number; positionMin: Record<string, number>; positionMax: Record<string, number>;
+  groups: Record<string, GroupEntry[]>;
+};
+assert.equal(draftGroups.maxSquad, 18);
+assert.deepEqual(draftGroups.positionMin, { G: 2, D: 0, M: 0, F: 0 });
+assert.deepEqual(draftGroups.positionMax, { G: 3, D: 18, M: 18, F: 18 });
+assert.deepEqual(Object.keys(draftGroups.groups).sort(), [...LEAGUE8_IDS].sort());
+const abilityOf = (p: (typeof all)[number]) => ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
+const sortedAll = all.slice().sort((a, b) => abilityOf(b) - abilityOf(a) || a.id.localeCompare(b.id));
+const expectedGroup = new Map<string, string>();
+sortedAll.forEach((p, idx) => {
+  const slot = idx % LEAGUE8_IDS.length;
+  expectedGroup.set(p.id, LEAGUE8_IDS[Math.floor(idx / LEAGUE8_IDS.length) % 2 === 0 ? slot : LEAGUE8_IDS.length - 1 - slot]);
+});
+const expectedSizes: Record<string, number> = {};
+for (const acc of expectedGroup.values()) expectedSizes[acc] = (expectedSizes[acc] ?? 0) + 1;
+const seenDraft = new Set<string>();
+for (const [account, entries] of Object.entries(draftGroups.groups)) {
+  assert.equal(entries.length, expectedSizes[account], 'group size uneven ' + account);
+  for (const e of entries) {
+    assert.ok(!seenDraft.has(e.id), 'duplicate player in draft groups ' + e.id);
+    seenDraft.add(e.id);
+    assert.equal(expectedGroup.get(e.id), account, 'snake assignment mismatch ' + e.id);
+    assert.equal(e.ability, abilityOf(all.find((p) => p.id === e.id)!), 'ability mismatch ' + e.id);
+  }
+  const pos = { G: 0, D: 0, M: 0, F: 0 } as Record<string, number>;
+  for (const e of entries) pos[e.pos] = (pos[e.pos] ?? 0) + 1;
+  assert.ok(pos.G >= draftGroups.positionMax.G && pos.D >= draftGroups.positionMax.D && pos.M >= draftGroups.positionMax.M && pos.F >= draftGroups.positionMax.F, 'group not enough players per position ' + account);
+}
+assert.equal(seenDraft.size, all.length, 'draft groups must cover every player exactly once');
+const topIds = (n: number) => new Set(sortedAll.slice(0, n).map((p) => p.id));
+for (const n of [16, 56, 176]) {
+  const top = topIds(n);
+  for (const entries of Object.values(draftGroups.groups)) {
+    assert.equal(entries.filter((e) => top.has(e.id)).length, n / 8, `top ${n} not evenly split`);
+  }
+}
 const mv = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
   count: number; tmMatched: number; entries: Array<{ id: string; marketValueEur: number; valueSource: string; portrait?: string }>;
 };

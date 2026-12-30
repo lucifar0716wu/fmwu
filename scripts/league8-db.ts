@@ -25,7 +25,7 @@ export interface DbAccount {
 export interface DbTeam {
   id: string; name: string; short: string; color: string; color2: string;
   owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
-  roles_json: string; tactics_json: string; updated_at: string;
+  roles_json: string; tactics_json: string; lineup_json: string; updated_at: string;
 }
 export interface DbPick {
   team_id: string; player_id: string; price_eur: number; picked_at: string;
@@ -51,6 +51,7 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       budget_eur INTEGER NOT NULL CHECK (budget_eur >= 0),
       formation TEXT NOT NULL DEFAULT '4-3-3', formation_off TEXT NOT NULL DEFAULT '',
       roles_json TEXT NOT NULL DEFAULT '{}', tactics_json TEXT NOT NULL DEFAULT '{}',
+      lineup_json TEXT NOT NULL DEFAULT '{}',
       updated_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS picks (
@@ -73,6 +74,11 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       fee_eur INTEGER NOT NULL CHECK (fee_eur >= 0)
     );
   `);
+  // 旧库升级：补 lineup_json 列（赛前首发/角色配置）。
+  const columns = db.prepare('PRAGMA table_info(teams)').all() as Array<{ name: string }>;
+  if (!columns.some((c) => c.name === 'lineup_json')) {
+    db.exec("ALTER TABLE teams ADD COLUMN lineup_json TEXT NOT NULL DEFAULT '{}'");
+  }
   return db;
 }
 
@@ -135,6 +141,7 @@ export function snapshot(db: DatabaseSync) {
       formation: t.formation, formationOff: t.formation_off,
       roles: JSON.parse(t.roles_json) as Record<string, string>,
       tactics: JSON.parse(t.tactics_json) as Record<string, number>,
+      lineup: JSON.parse(t.lineup_json || '{}') as { starters?: string[]; roles?: Array<{ role: string; duty: string }> },
       picks: (db.prepare('SELECT player_id,price_eur FROM picks WHERE team_id=? ORDER BY picked_at').all(t.id) as Array<{ player_id: string; price_eur: number }>)
         .map((p) => ({ playerId: p.player_id, priceEur: p.price_eur })),
     })),

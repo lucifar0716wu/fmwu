@@ -29,6 +29,7 @@ import {
 } from '../engine/engine';
 import { zoneCenter, zoneCode, zoneLabel } from '../engine/zones';
 import { DUTY_LABEL, ROLE_LABEL, validRoleChoice } from '../engine/roles';
+import { FORMATIONS } from '../engine/formations';
 import type { CornerRoutine, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, Tactics, Team, TeamTalkTone } from '../engine/types';
 import { resolveKits } from '../ui/kit';
 import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
@@ -237,6 +238,8 @@ interface GameState {
   setControlledSide: (side: Side) => void;
   swapSides: () => void;
   kickoff: () => void;
+  /** 8 队联赛试阵：用自定义阵容和 AI 球队踢一场，不写入联赛成绩。 */
+  startTestMatch: (home: Team, away: Team, homeTactics?: Partial<Tactics>, homeOff?: { starters: string[]; zones: Array<{ col: number; row: number } | null> }) => void;
   again: () => void;
   backToSetup: () => void;
   setSpeed: (v: Speed) => void;
@@ -691,6 +694,74 @@ export const useGame = create<GameState>()((set, get) => ({
       replay: null,
       squadSide: st.controlledSide,
       tacticSide: st.controlledSide,
+      hint: '',
+      frame: prev.frame + 1,
+    }));
+    drain(s, false);
+    set({ feed: feedBuf.slice() });
+    ensureLoop();
+  },
+
+  startTestMatch: (home, away, homeTactics, homeOff) => {
+    const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
+    const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
+    watchUntil = replacementUntil = 0;
+    clearShotSequence();
+    lastClipEnd = -Infinity;
+    s.aiSides = [false, true];
+    if (homeTactics) s.tactics[0] = { ...s.tactics[0], ...homeTactics };
+    startMatch(s);
+    for (const side of [0, 1] as Side[]) {
+      if (s.formationOff[side]) setDualFormation(s, side, s.formationOff[side]);
+    }
+    if (homeOff && s.formationOff[0]) {
+      const offSlots = FORMATIONS[s.formationOff[0]];
+      if (offSlots) {
+        homeOff.starters.forEach((radarId, i) => {
+          const p = s.players.find((q) => q.side === 0 && q.meta?.radarId === radarId);
+          const slot = offSlots[i];
+          if (!p || !slot) return;
+          const snap = s.offSlots[0][p.id];
+          if (!snap) return;
+          const z = homeOff.zones[i];
+          const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
+          s.offSlots[0][p.id] = { ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w };
+        });
+      }
+    }
+    reset(s);
+    s.cut = false;
+    readPos = 0;
+    lastEventPos = 0;
+    feedBuf = [];
+    poseHistory = [];
+    pendingReplay = null;
+    matchReplays.length = 0;
+    useGame.setState({ matchReplays: [] });
+    sim = 0;
+    danger = 0;
+    lastSig = '';
+    loop.alpha = 1;
+    sound.unlock();
+    sound.startBed();
+    set((prev) => ({
+      match: s,
+      warnings: [],
+      seed,
+      speed: 1,
+      watchMode: 'full',
+      replayPaused: false,
+      skipping: false,
+      simBusy: false,
+      fullOpen: false,
+      tab: 'match',
+      feed: [],
+      selOff: -1,
+      detailId: -1,
+      replay: null,
+      controlledSide: 0,
+      squadSide: 0,
+      tacticSide: 0,
       hint: '',
       frame: prev.frame + 1,
     }));

@@ -1,7 +1,7 @@
-/** 非零退出：8 队 SQLite 服务 API 端到端校验（登录、改密、改队名、预算内选人、唯一归属）。 */
+/** 非零退出：8 队 SQLite 服务 API 端到端校验（登录、改密、改队名、分组选人、人数与位置上限、唯一归属）。 */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -52,43 +52,114 @@ try {
   assert.equal((await post('/api/password', { oldPasscode: passcodes.A1, newPasscode: 'new-secret-1' }, token)).status, 200);
   assert.equal((await post('/api/login', { accountId: 'A1', passcode: passcodes.A1 })).status, 401);
   assert.equal((await post('/api/login', { accountId: 'A1', passcode: 'new-secret-1' })).status, 200);
-  // 预算内选人、唯一归属与超预算拒绝
-  const mv = JSON.parse((await import('node:fs')).readFileSync('public/data/market-values.json', 'utf8')) as { entries: Array<{ id: string; marketValueEur: number }> };
-  const sorted = mv.entries.slice().sort((a, b) => b.marketValueEur - a.marketValueEur);
-  const p1 = sorted[0];
+  // 梦幻选秀分组：只能从自己组里选、最多 18 人、每位置有人数上限、全联赛不重复。
+  const groups = JSON.parse(readFileSync('public/data/draft-groups.json', 'utf8')) as {
+    maxSquad: number; groups: Record<string, Array<{ id: string; pos: string }>>;
+  };
+  const posOf = new Map<string, string>();
+  for (const entries of Object.values(groups.groups)) for (const e of entries) posOf.set(e.id, e.pos);
+  const a1 = groups.groups.A1.slice();
+  const p1 = a1[0];
   const first = await post('/api/pick', { playerId: p1.id }, token);
   assert.equal(first.status, 200, JSON.stringify(first.data));
   assert.equal((await post('/api/pick', { playerId: p1.id }, token)).status, 409);
   const login2 = await post('/api/login', { accountId: 'A2', passcode: passcodes.A2 });
   const token2 = String(login2.data.token);
-  assert.equal((await post('/api/pick', { playerId: p1.id }, token2)).status, 409);
-  // 连续签约直到超预算，验证预算不变式（p1 已在上面签下）
-  let spent = p1.marketValueEur;
-  let hitBudget = false;
-  for (const e of sorted) {
-    const r = await post('/api/pick', { playerId: e.id }, token);
-    if (r.status === 200) spent += e.marketValueEur;
-    else if (r.status === 409) continue; // 已被 A2 选中则跳过
-    else { assert.equal(r.status, 400); assert.ok(String(r.data.error).includes('预算')); hitBudget = true; break; }
+  const cross = await post('/api/pick', { playerId: p1.id }, token2);
+  assert.equal(cross.status, 400);
+  assert.ok(String(cross.data.error).includes('选人池'));
+  // A2 只能选 A2 组的人
+  const p2 = groups.groups.A2[0];
+  assert.equal((await post('/api/pick', { playerId: p2.id }, token2)).status, 200);
+  // 非门将位置不再有 8 人上限：A2 选到 9 名后卫也应成功
+  let a2Defenders = p2.pos === 'D' ? 1 : 0;
+  for (const e of groups.groups.A2.filter((x) => x.pos === 'D' && x.id !== p2.id)) {
+    if (a2Defenders >= 9) break;
+    const r = await post('/api/pick', { playerId: e.id }, token2);
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    a2Defenders++;
   }
-  assert.ok(hitBudget, 'must hit budget limit');
-  const st = await (await fetch(base + '/api/state')).json() as { teams: Array<{ budgetEur: number; picks: Array<{ playerId: string; priceEur: number }> }> };
-  const team1 = st.teams[0];
-  const total = team1.picks.reduce((s, p) => s + p.priceEur, 0);
-  assert.equal(total, spent);
-  assert.ok(total <= team1.budgetEur, 'budget invariant');
-  // 改阵型与移除球员
-  assert.equal((await post('/api/tactics', { formation: '4-2-3-1', formationOff: '4-4-2' }, token)).status, 200);
-  assert.equal((await post('/api/tactics', { formation: '9-9-9' }, token)).status, 400);
-  const removable = st.teams[0].picks[0]?.playerId;
-  assert.ok(removable);
+  assert.ok(a2Defenders >= 9, 'should allow more than 8 defenders');
+  // A1 按 3 门将 / 5 后卫 / 5 中场 / 5 前锋凑满 18 人，并验证门将上限 3。
+  const targets: Record<string, number> = { G: 3, D: 5, M: 5, F: 5 };
+  const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
+  const picked = new Set<string>([p1.id]);
+  counts[posOf.get(p1.id)!]++;
+  const pickFrom = async (pos: string) => {
+    const e = a1.find((x) => x.pos === pos && !picked.has(x.id));
+    assert.ok(e, 'no player left for ' + pos);
+    const r = await post('/api/pick', { playerId: e.id }, token);
+    assert.equal(r.status, 200, JSON.stringify(r.data));
+    picked.add(e.id);
+    counts[pos]++;
+    return e;
+  };
+  while (counts.G < targets.G) await pickFrom('G');
+  const extraGk = a1.find((x) => x.pos === 'G' && !picked.has(x.id));
+  const gkOver = await post('/api/pick', { playerId: extraGk!.id }, token);
+  assert.equal(gkOver.status, 400);
+  assert.ok(String(gkOver.data.error).includes('位置'));
+  for (const pos of ['D', 'M', 'F']) while (counts[pos] < targets[pos]) await pickFrom(pos);
+  assert.equal(picked.size, 18, 'picked 18 players');
+  const extra = a1.find((x) => !picked.has(x.id));
+  const full = await post('/api/pick', { playerId: extra!.id }, token);
+  assert.equal(full.status, 400);
+  assert.ok(String(full.data.error).includes('最多选'));
+  // 移出后可以重新选回
+  const removable = [...picked][0];
   assert.equal((await post('/api/pick', { playerId: removable, remove: true }, token)).status, 200);
+  assert.equal((await post('/api/pick', { playerId: removable }, token)).status, 200);
+  const st = await (await fetch(base + '/api/state')).json() as { teams: Array<{ picks: Array<{ playerId: string; priceEur: number }> }> };
+  const team1 = st.teams[0];
+  assert.equal(team1.picks.length, 18, 'team must have 18 picks');
+  // 阵型、首发、角色与全部战术参数保存
+  const starters = team1.picks.slice(0, 11).map((p) => p.playerId);
+  const starterZones = starters.map((_, i) => (i === 0 ? { col: 1, row: 2 } : null));
+  const offStarters = [...starters].reverse();
+  const offZones = starters.map((_, i) => (i === 1 ? { col: 2, row: 1 } : null));
+  const saved = await post('/api/tactics', {
+    formation: '4-2-3-1', formationOff: '4-4-2',
+    tactics: { pressing: 0.8, tempo: 0.3, mentality: 1 },
+    lineup: { starters, roles: [], zones: starterZones, offStarters, offZones },
+  }, token);
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  const st2 = await (await fetch(base + '/api/state')).json() as {
+    teams: Array<{
+      formation: string; formationOff: string; tactics: Record<string, number>;
+      lineup: {
+        starters: string[]; roles: Array<{ role: string; duty: string }>;
+        zones: Array<{ col: number; row: number } | null>;
+        offStarters: string[]; offZones: Array<{ col: number; row: number } | null>;
+      };
+    }>;
+  };
+  const t1 = st2.teams[0];
+  assert.equal(t1.formation, '4-2-3-1');
+  assert.equal(t1.formationOff, '4-4-2');
+  assert.equal(t1.tactics.pressing, 0.8);
+  assert.equal(t1.tactics.tempo, 0.3);
+  assert.deepEqual(t1.lineup.starters, starters);
+  assert.equal(t1.lineup.roles.length, 11);
+  assert.deepEqual(t1.lineup.zones[0], { col: 1, row: 2 });
+  assert.equal(t1.lineup.zones.length, 11);
+  assert.deepEqual(t1.lineup.offStarters, offStarters);
+  assert.deepEqual(t1.lineup.offZones[1], { col: 2, row: 1 });
+  // 无球首发必须是同一批球员
+  assert.equal((await post('/api/tactics', {
+    formation: '4-2-3-1', formationOff: '4-4-2',
+    lineup: { starters, roles: [], zones: starterZones, offStarters: [...starters.slice(0, 10), p2.id], offZones: [] },
+  }, token)).status, 400);
+  assert.equal((await post('/api/tactics', { formation: '9-9-9' }, token)).status, 400);
+  // 首发必须是本队已选球员、不能重复、18 人时必须正好 11 人
+  assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [...starters.slice(0, 10), p2.id], roles: [] } }, token)).status, 400);
+  assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: [starters[0], starters[0], ...starters.slice(2)], roles: [] } }, token)).status, 400);
+  assert.equal((await post('/api/tactics', { formation: '4-2-3-1', lineup: { starters: starters.slice(0, 10), roles: [] } }, token)).status, 400);
   // 数据库口令确为哈希、非明文
   const raw = new DatabaseSync(dbPath);
   const acc = raw.prepare('SELECT passcode_hash FROM accounts WHERE id=?').get('A1') as { passcode_hash: string };
   assert.equal(acc.passcode_hash, hashPass('new-secret-1'));
   raw.close();
-  console.log('league8-api-check: 登录/改密/改队名/预算内选人/唯一归属/阵型/持久化全部通过');
+  console.log('league8-api-check: 登录/改密/改队名/分组选人(18人、门将3、位置上限)/唯一归属/阵型首发战术/持久化全部通过');
 } finally {
   proc.kill();
   await new Promise((r) => setTimeout(r, 300));
