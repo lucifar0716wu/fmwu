@@ -13,6 +13,7 @@ import { extname, join, normalize } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
+import { loadLeagueMatchProfiles, simulateDueFixtures } from './league8-runner';
 import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
 import { roleGroupForZone } from '../src/engine/lineupGroups';
@@ -27,6 +28,7 @@ if (existsSync(passcardsPath)) {
   const cards = JSON.parse(readFileSync(passcardsPath, 'utf8')) as { accounts: Record<string, string> };
   initDb(db, cards.accounts);
 }
+const matchProfiles = loadLeagueMatchProfiles();
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -395,6 +397,12 @@ const server = createServer(async (req, res) => {
         }
         return send(res, 200, { ok: true });
       }
+      if (path === '/api/fixture/replay' && req.method === 'GET') {
+        const id = Number(url.searchParams.get('id') || 0);
+        const row = db.prepare('SELECT replay_json FROM fixtures WHERE id=? AND played=1').get(id) as { replay_json: string | null } | undefined;
+        if (!row?.replay_json) return send(res, 404, { error: '录像不存在' });
+        return send(res, 200, JSON.parse(row.replay_json));
+      }
       return send(res, 404, { error: 'no api route' });
     }
     const rel = normalize(path).replace(/^([/\\])+/, '').replace(/^(\.\.[/\\])+/, '') || 'index.html';
@@ -405,9 +413,30 @@ const server = createServer(async (req, res) => {
       console.log('STATIC MISS', path, 'rel', rel, 'full', full);
       return send(res, 404, 'Not found', 'text/plain');
     }
-    send(res, 200, readFileSync(full).toString('utf8'), MIME[extname(full)] || 'application/octet-stream');
+    const data = readFileSync(full);
+    res.writeHead(200, {
+      'Content-Type': MIME[extname(full)] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
+    res.end(data);
   } catch (e) {
     send(res, 500, { error: (e as Error).message });
   }
 });
 server.listen(port, host, () => console.log(`league8-server listening http://${host}:${port} (db=${process.env.LEAGUE8_DB || 'data/league8.db'}, adminToken=${!!adminToken})`));
+
+let simRunning = false;
+function runDueFixtures(): void {
+  if (simRunning) return;
+  simRunning = true;
+  try {
+    const done = simulateDueFixtures(db, matchProfiles, new Date(), (msg) => console.log('[league8]', msg));
+    if (done) console.log(`[league8] simulated ${done} due fixtures`);
+  } catch (e) {
+    console.error('[league8] simulate error', e);
+  } finally {
+    simRunning = false;
+  }
+}
+setInterval(runDueFixtures, 15_000).unref?.();
+setTimeout(runDueFixtures, 1500).unref?.();

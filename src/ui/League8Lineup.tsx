@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import type { RadarProfile } from '../data/radar';
 import {
   DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, CHANNEL_LABELS, CROSS_LABELS,
@@ -33,7 +33,6 @@ interface Props {
   team: League8LineupTeam;
   byId: Map<string, RadarProfile>;
   abilityOf: (p: RadarProfile) => number;
-  abilityMarkOf?: (p: RadarProfile) => string;
   onSave: (payload: {
     formation: string;
     formationOff: string;
@@ -89,7 +88,7 @@ function five(v: number, names: readonly string[]): string {
 }
 
 /** 8 队梦幻选秀：首发/替补分配 + 全部球队战术参数保存。 */
-export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
+export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
   const [formation, setFormation] = useState(team.formation || '4-3-3');
   const [formationOff, setFormationOff] = useState(team.formationOff || '');
   const [starters, setStarters] = useState<string[]>([]);
@@ -104,6 +103,9 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
   const [saved, setSaved] = useState('');
   const [error, setError] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [selectedBenchId, setSelectedBenchId] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [boardTab, setBoardTab] = useState<'tactics' | 'onball' | 'offball'>('tactics');
 
   const pickedPlayers = useMemo(
     () => team.picks
@@ -190,6 +192,9 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
         : null;
     }));
     setTactics({ ...DEFAULT_TACTICS, ...(team.tactics as Partial<Tactics>) });
+    setSelectedSlot(null);
+    setSelectedBenchId(null);
+    setBoardTab('tactics');
     // 只在切换到另一支球队时重新加载，避免保存后的状态刷新覆盖正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [team.id]);
@@ -219,6 +224,7 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
     setSlotRoles(defaultRoles(f));
     setZones((FORMATIONS[f] ?? FORMATIONS['4-3-3']).map(() => null));
     setSelectedSlot(null);
+    setSelectedBenchId(null);
     setSaved('');
   };
 
@@ -305,11 +311,20 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
       return next;
     });
     setSelectedSlot(null);
+    setSelectedBenchId(null);
     setSaved('');
   };
 
   const onPitchPick = (key: string | number) => {
     const idx = Number(key);
+    if (selectedBenchId) {
+      setStarterAt(idx, selectedBenchId);
+      setSelectedBenchId(null);
+      setSelectedSlot(null);
+      setError('');
+      setSaved('');
+      return;
+    }
     if (selectedSlot === null) { setSelectedSlot(idx); return; }
     if (selectedSlot === idx) { setSelectedSlot(null); return; }
     swapSlots(selectedSlot, idx);
@@ -383,14 +398,72 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
     setSaved('');
   };
 
-  const bringOn = (p: RadarProfile) => {
-    if (selectedSlot === null) {
-      setError('先在阵型图上点一个位置，再点替补换上');
+  const swapStarterWithBench = (slotIndex: number, benchId: string) => {
+    setStarterAt(slotIndex, benchId);
+    setSelectedSlot(null);
+    setSelectedBenchId(null);
+    setError('');
+    setSaved('');
+  };
+
+  const onStarterRowClick = (i: number) => {
+    setError('');
+    if (selectedBenchId) {
+      swapStarterWithBench(i, selectedBenchId);
       return;
     }
-    setStarterAt(selectedSlot, p.id);
-    setSelectedSlot(null);
+    if (selectedSlot === null) {
+      setSelectedSlot(i);
+      return;
+    }
+    if (selectedSlot === i) {
+      setSelectedSlot(null);
+      return;
+    }
+    swapSlots(selectedSlot, i);
+  };
+
+  const onBenchClick = (p: RadarProfile) => {
     setError('');
+    if (selectedSlot !== null) {
+      swapStarterWithBench(selectedSlot, p.id);
+      return;
+    }
+    if (selectedBenchId === p.id) {
+      setSelectedBenchId(null);
+      return;
+    }
+    setSelectedBenchId(p.id);
+  };
+
+  const beginDrag = (e: DragEvent<HTMLElement>, payload: string) => {
+    e.dataTransfer?.setData('text/plain', payload);
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    setDragging(payload);
+  };
+
+  const endDrag = () => setDragging(null);
+
+  const onStarterDrop = (i: number, e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    const data = e.dataTransfer?.getData('text/plain') ?? '';
+    if (data.startsWith('starter:')) {
+      const from = Number(data.slice('starter:'.length));
+      if (Number.isInteger(from) && from !== i) swapSlots(from, i);
+    } else if (data.startsWith('bench:')) {
+      swapStarterWithBench(i, data.slice('bench:'.length));
+    }
+    setDragging(null);
+  };
+
+  const onBenchDrop = (p: RadarProfile, e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    const data = e.dataTransfer?.getData('text/plain') ?? '';
+    if (data.startsWith('starter:')) {
+      const from = Number(data.slice('starter:'.length));
+      if (Number.isInteger(from)) swapStarterWithBench(from, p.id);
+    }
+    setDragging(null);
   };
 
   const save = async () => {
@@ -431,150 +504,234 @@ export function League8Lineup({ team, byId, abilityOf, abilityMarkOf, onSave, on
 
   return (
     <div className="league8-lineup">
-      <h2>阵型、首发与战术</h2>
-      <div className="league8-forms">
-        <label>持球阵型
-          <select value={formation} onChange={(e) => onFormationChange(e.target.value)}>
-            {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
-          </select>
-        </label>
-        <label>无球阵型
-          <select value={formationOff} onChange={(e) => onOffFormationChange(e.target.value)}>
-            <option value="">同持球</option>
-            {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
-          </select>
-        </label>
-      </div>
-      <p className="note">每个位置可以改球员、角色和职责；改阵型会自动按位置与角色适配重排首发。未进首发的已选球员是替补。拖动球员到 5×5 格子可调整站位，拖到另一名球员身上可交换位置。</p>
-      <div className="league8-actions">
-        <button className="btn ghost" onClick={() => { setStarters(assignSlots(formation, pickedPlayers)); setSlotRoles(defaultRoles(formation)); setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>自动排首发</button>
-        <button className="btn ghost" onClick={() => { setZones(slots.map(() => null)); setSelectedSlot(null); setSaved(''); }}>重置站位</button>
-        <button className="btn primary" disabled={saving} onClick={() => void save()}>{saving ? '保存中…' : '保存首发与战术'}</button>
-        {onTestMatch && opponents && (
-          <label className="league8-inline">AI 对手
-            <select value={opponentKey ?? ''} onChange={(e) => onOpponentChange?.(e.target.value)}>
-              <option value="">随机</option>
-              {opponents.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
-            </select>
-          </label>
-        )}
-        {onTestMatch && (
-          <button className="btn ghost" onClick={onTestMatch} title="使用已保存的首发、站位和战术，与指定或随机 AI 球队踢一场，不写入联赛成绩">与AI试阵（不记联赛成绩）</button>
-        )}
-        {saved && <span className="note">{saved}</span>}
-        {error && <span className="note warn-note">{error}</span>}
-      </div>
-      <div className="league8-pitch">
-        <FormationPitch
-          players={formationPlayers}
-          color={team.color || '#2f6fed'}
-          onPick={onPitchPick}
-          onDropPlayer={swapSlots}
-          onDropZone={onDropZone}
-        />
-      </div>
-      <p className="note">
-        {selectedSlot === null
-          ? '点击阵型图上的位置选中，再点另一名首发交换；选中位置后点替补可以换上。拖动球员到 5×5 格子可改站位；也可以在下方下拉里精确改位置、角色和职责。'
-          : `已选中：${ROLE_GROUP_INFO[slots[selectedSlot]?.group ?? 'CM'].label}；点另一名首发交换，或点替补换上。`}
-      </p>
-
-      <h3 className="sec">首发 11 人</h3>
-      <div className="league8-lineup-list">
-        {slots.map((slot, i) => {
-          const group = roleGroupForZone(slot.role, slot.group, zones[i]);
-          const info = ROLE_GROUP_INFO[group];
-          const raw = slotRoles[i];
-          const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
-            ? raw : { role: info.defaultRole, duty: info.defaultDuty };
-          return <div className="league8-lineup-row" key={i}>
-            <span className="league8-lineup-slot">{info.label}</span>
-            <select value={starters[i] ?? ''} onChange={(e) => setStarterAt(i, e.target.value)}>
-              <option value="">未选</option>
-              {pickedPlayers.map((p) => <option key={p.id} value={p.id}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</option>)}
-            </select>
-            <select value={cur.role} onChange={(e) => setRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
-              {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-            </select>
-            <select value={cur.duty} onChange={(e) => setRoleAt(i, cur.role, e.target.value as Duty)}>
-              {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
-            </select>
-          </div>;
-        })}
+      <div className="league8-lineup-head">
+        <div className="league8-lineup-title">
+          <h2>阵型、首发与战术</h2>
+          <span className="league8-formation-pill">
+            持球 {formation} · {formationOff ? `无球 ${formationOff}` : '无球 同持球'}
+          </span>
+        </div>
+        <p className="note">
+          左侧是首发阵型和替补：点选或拖动球员即可换人，拖动球场上的球员可换位置。右侧三个标签页分别设置战术指示、有球阵型和无球设定。
+        </p>
+        <div className="league8-actions">
+          <button className="btn ghost" onClick={() => { setStarters(assignSlots(formation, pickedPlayers)); setSlotRoles(defaultRoles(formation)); setZones(slots.map(() => null)); setSelectedSlot(null); setSelectedBenchId(null); setSaved(''); }}>自动排首发</button>
+          <button className="btn ghost" onClick={() => { setZones(slots.map(() => null)); setSelectedSlot(null); setSelectedBenchId(null); setSaved(''); }}>重置站位</button>
+          <button className="btn primary" disabled={saving} onClick={() => void save()}>{saving ? '保存中…' : '保存首发与战术'}</button>
+          {onTestMatch && opponents && (
+            <label className="league8-inline">AI 对手
+              <select value={opponentKey ?? ''} onChange={(e) => onOpponentChange?.(e.target.value)}>
+                <option value="">随机</option>
+                {opponents.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
+              </select>
+            </label>
+          )}
+          {onTestMatch && (
+            <button className="btn ghost" onClick={onTestMatch} title="使用已保存的首发、站位和战术，与指定或随机 AI 球队踢一场，不写入联赛成绩">与AI试阵（不记联赛成绩）</button>
+          )}
+          {saved && <span className="note">{saved}</span>}
+          {error && <span className="note warn-note">{error}</span>}
+        </div>
       </div>
 
-      <h3 className="sec">替补（{bench.length} 人）</h3>
-      <div className="league8-bench">
-        {bench.length
-          ? bench.map((p) => <button type="button" className="league8-bench-btn" key={p.id} onClick={() => bringOn(p)}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</button>)
-          : <span>暂无替补</span>}
-      </div>
-
-      {formationOff && (
-        <>
-          <h3 className="sec">无球阵型图（{formationOff}）</h3>
+      <div className="league8-lineup-shell">
+        <section className="league8-lineup-left">
+          <div className="league8-board-head">
+            <h3 className="sec">首发阵型</h3>
+            <span className="league8-formation-tag">{formation}</span>
+          </div>
           <div className="league8-pitch">
             <FormationPitch
-              players={offFormationPlayers}
+              players={formationPlayers}
               color={team.color || '#2f6fed'}
-              onPick={onOffPitchPick}
-              onDropPlayer={swapOffSlots}
-              onDropZone={onOffDropZone}
+              onPick={onPitchPick}
+              onDropPlayer={swapSlots}
+              onDropZone={onDropZone}
             />
           </div>
           <p className="note">
-            {selectedOffSlot === null
-              ? '无球阵型采用同一批 11 名首发。点击位置选中，再点另一名球员交换；拖动球员到 5×5 格子可指定无球时的站位。'
-              : `已选中：${ROLE_GROUP_INFO[offSlots[selectedOffSlot]?.group ?? 'CM'].label}；点另一名球员交换，或拖到格子指定无球站位。`}
+            {selectedBenchId
+              ? `已选替补：${byId.get(selectedBenchId)?.name ?? ''}；点击左侧首发位置或球场位置换上。`
+              : selectedSlot !== null
+                ? `已选：${ROLE_GROUP_INFO[slots[selectedSlot]?.group ?? 'CM'].label}${starters[selectedSlot] ? ` · ${byId.get(starters[selectedSlot])?.name ?? ''}` : ''}；点替补换上，或点另一名首发/球场位置换位。`
+                : '点一名首发再点另一名首发可换位；点替补再点首发，或直接拖动球员到另一名球员/替补上可换人。'}
           </p>
-          <h3 className="sec">无球职责</h3>
+
+          <h3 className="sec">首发 11 人</h3>
           <div className="league8-lineup-list">
-            {offSlots.map((slot, i) => {
-              const group = roleGroupForZone(slot.role, slot.group, offZones[i]);
+            {slots.map((slot, i) => {
+              const group = roleGroupForZone(slot.role, slot.group, zones[i]);
               const info = ROLE_GROUP_INFO[group];
-              const raw = offSlotRoles[i];
-              const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
-                ? raw : { role: info.defaultRole, duty: info.defaultDuty };
-              return <div className="league8-lineup-row" key={i}>
+              const p = starters[i] ? byId.get(starters[i]) : undefined;
+              return <div
+                key={i}
+                data-slot={i}
+                data-pos={p?.pos ?? ''}
+                className={`league8-lineup-row is-clickable ${selectedSlot === i ? 'selected' : ''} ${dragging === `starter:${i}` ? 'is-dragging' : ''} ${selectedBenchId ? 'can-drop' : ''}`}
+                onClick={() => onStarterRowClick(i)}
+                draggable={!!p}
+                onDragStart={(e) => beginDrag(e, `starter:${i}`)}
+                onDragEnd={endDrag}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => onStarterDrop(i, e)}
+                title="点击选中/换位，或拖动换人"
+              >
                 <span className="league8-lineup-slot">{info.label}</span>
-                <select value={offStarters[i] ?? ''} onChange={(e) => setOffStarterAt(i, e.target.value)}>
-                  <option value="">未选</option>
-                  {starters.filter(Boolean).map((id) => {
-                    const p = byId.get(id);
-                    return p ? <option key={id} value={id}>{p.name}（{p.pos} · 总评 {abilityOf(p)}{abilityMarkOf?.(p) ?? ''}）</option> : null;
-                  })}
-                </select>
-                <select value={cur.role} onChange={(e) => setOffRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
-                  {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-                </select>
-                <select value={cur.duty} onChange={(e) => setOffRoleAt(i, cur.role, e.target.value as Duty)}>
-                  {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
-                </select>
+                <b className="league8-lineup-player">{p?.name ?? '未选'}</b>
+                <span className="league8-lineup-meta">{p ? `${p.pos} · 能力 ${abilityOf(p)}` : ''}</span>
               </div>;
             })}
           </div>
-        </>
-      )}
 
-      <h3 className="sec">球队战术（全部 18 项）</h3>
-      <TacSlider label="心态" value={tactics.mentality} min={-2} max={2} step={1} text={mentalityLabel(tactics.mentality)} left="死守" right="压上" onChange={(v) => setTac('mentality', v)} />
-      <TacSlider label="逼抢" value={tactics.pressing} min={0} max={1} step={0.05} text={`${Math.round(tactics.pressing * 100)}%`} left="不逼抢" right="全力逼抢" onChange={(v) => setTac('pressing', v)} />
-      <TacSlider label="节奏" value={tactics.tempo} min={0} max={1} step={0.05} text={`${Math.round(tactics.tempo * 100)}%`} left="慢" right="快" onChange={(v) => setTac('tempo', v)} />
-      <TacSlider label="宽度" value={tactics.width} min={0} max={1} step={0.25} text={five(tactics.width, WIDTH_LABELS)} left={WIDTH_LABELS[0]} right={WIDTH_LABELS[4]} onChange={(v) => setTac('width', v)} />
-      <TacSlider label="防线" value={tactics.line} min={0} max={1} step={0.25} text={five(tactics.line, LINE_LABELS)} left={LINE_LABELS[0]} right={LINE_LABELS[4]} onChange={(v) => setTac('line', v)} />
-      <TacSlider label="直传" value={tactics.directness} min={0} max={1} step={0.25} text={five(tactics.directness, DIRECT_LABELS)} left={DIRECT_LABELS[0]} right={DIRECT_LABELS[4]} onChange={(v) => setTac('directness', v)} />
-      <TacSlider label="进攻转换" value={tactics.attackTransition} min={0} max={1} step={0.25} text={five(tactics.attackTransition, TRANSITION_LABELS)} left={TRANSITION_LABELS[0]} right={TRANSITION_LABELS[4]} onChange={(v) => setTac('attackTransition', v)} />
-      <TacSlider label="传中风格" value={tactics.crossStyle} min={0} max={1} step={0.25} text={five(tactics.crossStyle, CROSS_LABELS)} left={CROSS_LABELS[0]} right={CROSS_LABELS[4]} onChange={(v) => setTac('crossStyle', v)} />
-      <TacSlider label="远射" value={tactics.longShots} min={0} max={1} step={0.25} text={five(tactics.longShots, SHOT_LABELS)} left={SHOT_LABELS[0]} right={SHOT_LABELS[4]} onChange={(v) => setTac('longShots', v)} />
-      <TacSlider label="盘带" value={tactics.dribbleStyle} min={0} max={1} step={0.25} text={five(tactics.dribbleStyle, DRIBBLE_LABELS)} left={DRIBBLE_LABELS[0]} right={DRIBBLE_LABELS[4]} onChange={(v) => setTac('dribbleStyle', v)} />
-      <TacSlider label="门将出球" value={tactics.gkDistribution} min={0} max={1} step={0.25} text={five(tactics.gkDistribution, GK_LABELS)} left={GK_LABELS[0]} right={GK_LABELS[4]} onChange={(v) => setTac('gkDistribution', v)} />
-      <TacSlider label="防守转换" value={tactics.defTransition} min={0} max={1} step={0.25} text={five(tactics.defTransition, DEF_TRANSITION_LABELS)} left={DEF_TRANSITION_LABELS[0]} right={DEF_TRANSITION_LABELS[4]} onChange={(v) => setTac('defTransition', v)} />
-      <TacSlider label="压迫陷阱" value={tactics.pressingTrap} min={0} max={1} step={0.25} text={five(tactics.pressingTrap, TRAP_LABELS)} left={TRAP_LABELS[0]} right={TRAP_LABELS[4]} onChange={(v) => setTac('pressingTrap', v)} />
-      <TacSlider label="防线行为" value={tactics.defLineBehavior} min={0} max={1} step={0.25} text={five(tactics.defLineBehavior, DEF_LINE_LABELS)} left={DEF_LINE_LABELS[0]} right={DEF_LINE_LABELS[4]} onChange={(v) => setTac('defLineBehavior', v)} />
-      <TacSlider label="接球方式" value={tactics.passStyle} min={0} max={1} step={0.25} text={five(tactics.passStyle, PASS_STYLE_LABELS)} left={PASS_STYLE_LABELS[0]} right={PASS_STYLE_LABELS[4]} onChange={(v) => setTac('passStyle', v)} />
-      <TacSlider label="推进通道" value={tactics.progChannel} min={0} max={1} step={0.25} text={five(tactics.progChannel, CHANNEL_LABELS)} left={CHANNEL_LABELS[0]} right={CHANNEL_LABELS[4]} onChange={(v) => setTac('progChannel', v)} />
-      <TacSlider label="耐心" value={tactics.patience} min={0} max={1} step={0.25} text={five(tactics.patience, PATIENCE_LABELS)} left={PATIENCE_LABELS[0]} right={PATIENCE_LABELS[4]} onChange={(v) => setTac('patience', v)} />
-      <TacSlider label="边路套上" value={tactics.overlap} min={0} max={1} step={0.25} text={five(tactics.overlap, OVERLAP_LABELS)} left={OVERLAP_LABELS[0]} right={OVERLAP_LABELS[4]} onChange={(v) => setTac('overlap', v)} />
+          <h3 className="sec">替补（{bench.length} 人）</h3>
+          <div className="league8-bench">
+            {bench.length
+              ? bench.map((p) => (
+                <button
+                  type="button"
+                  key={p.id}
+                  data-bench-id={p.id}
+                  data-pos={p.pos}
+                  className={`league8-bench-btn ${selectedBenchId === p.id ? 'selected' : ''} ${dragging === `bench:${p.id}` ? 'is-dragging' : ''}`}
+                  onClick={() => onBenchClick(p)}
+                  draggable
+                  onDragStart={(e) => beginDrag(e, `bench:${p.id}`)}
+                  onDragEnd={endDrag}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => onBenchDrop(p, e)}
+                  title="点击选中后点首发换上，或直接拖动到首发"
+                >
+                  <b>{p.name}</b>
+                  <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                </button>
+              ))
+              : <span>暂无替补</span>}
+          </div>
+        </section>
+
+        <section className="league8-lineup-right">
+          <nav className="league8-board-tabs" aria-label="阵型与战术设置">
+            {([['tactics', '战术指示'], ['onball', '有球阵型'], ['offball', '无球设定']] as const).map(([k, label]) => (
+              <button key={k} type="button" className={`btn ${boardTab === k ? 'primary' : 'ghost'}`} onClick={() => setBoardTab(k)}>{label}</button>
+            ))}
+          </nav>
+          <div className="league8-board-panel">
+            {boardTab === 'tactics' && (
+              <>
+                <h3 className="sec">战术指示</h3>
+                <p className="note">滑轨两端是该项的极端含义，中间值为当前设置；18 项都会在保存后用于比赛。</p>
+                <TacSlider label="心态" value={tactics.mentality} min={-2} max={2} step={1} text={mentalityLabel(tactics.mentality)} left="死守" right="压上" onChange={(v) => setTac('mentality', v)} />
+                <TacSlider label="逼抢" value={tactics.pressing} min={0} max={1} step={0.05} text={`${Math.round(tactics.pressing * 100)}%`} left="不逼抢" right="全力逼抢" onChange={(v) => setTac('pressing', v)} />
+                <TacSlider label="节奏" value={tactics.tempo} min={0} max={1} step={0.05} text={`${Math.round(tactics.tempo * 100)}%`} left="慢" right="快" onChange={(v) => setTac('tempo', v)} />
+                <TacSlider label="宽度" value={tactics.width} min={0} max={1} step={0.25} text={five(tactics.width, WIDTH_LABELS)} left={WIDTH_LABELS[0]} right={WIDTH_LABELS[4]} onChange={(v) => setTac('width', v)} />
+                <TacSlider label="防线" value={tactics.line} min={0} max={1} step={0.25} text={five(tactics.line, LINE_LABELS)} left={LINE_LABELS[0]} right={LINE_LABELS[4]} onChange={(v) => setTac('line', v)} />
+                <TacSlider label="直传" value={tactics.directness} min={0} max={1} step={0.25} text={five(tactics.directness, DIRECT_LABELS)} left={DIRECT_LABELS[0]} right={DIRECT_LABELS[4]} onChange={(v) => setTac('directness', v)} />
+                <TacSlider label="进攻转换" value={tactics.attackTransition} min={0} max={1} step={0.25} text={five(tactics.attackTransition, TRANSITION_LABELS)} left={TRANSITION_LABELS[0]} right={TRANSITION_LABELS[4]} onChange={(v) => setTac('attackTransition', v)} />
+                <TacSlider label="传中风格" value={tactics.crossStyle} min={0} max={1} step={0.25} text={five(tactics.crossStyle, CROSS_LABELS)} left={CROSS_LABELS[0]} right={CROSS_LABELS[4]} onChange={(v) => setTac('crossStyle', v)} />
+                <TacSlider label="远射" value={tactics.longShots} min={0} max={1} step={0.25} text={five(tactics.longShots, SHOT_LABELS)} left={SHOT_LABELS[0]} right={SHOT_LABELS[4]} onChange={(v) => setTac('longShots', v)} />
+                <TacSlider label="盘带" value={tactics.dribbleStyle} min={0} max={1} step={0.25} text={five(tactics.dribbleStyle, DRIBBLE_LABELS)} left={DRIBBLE_LABELS[0]} right={DRIBBLE_LABELS[4]} onChange={(v) => setTac('dribbleStyle', v)} />
+                <TacSlider label="门将出球" value={tactics.gkDistribution} min={0} max={1} step={0.25} text={five(tactics.gkDistribution, GK_LABELS)} left={GK_LABELS[0]} right={GK_LABELS[4]} onChange={(v) => setTac('gkDistribution', v)} />
+                <TacSlider label="防守转换" value={tactics.defTransition} min={0} max={1} step={0.25} text={five(tactics.defTransition, DEF_TRANSITION_LABELS)} left={DEF_TRANSITION_LABELS[0]} right={DEF_TRANSITION_LABELS[4]} onChange={(v) => setTac('defTransition', v)} />
+                <TacSlider label="压迫陷阱" value={tactics.pressingTrap} min={0} max={1} step={0.25} text={five(tactics.pressingTrap, TRAP_LABELS)} left={TRAP_LABELS[0]} right={TRAP_LABELS[4]} onChange={(v) => setTac('pressingTrap', v)} />
+                <TacSlider label="防线行为" value={tactics.defLineBehavior} min={0} max={1} step={0.25} text={five(tactics.defLineBehavior, DEF_LINE_LABELS)} left={DEF_LINE_LABELS[0]} right={DEF_LINE_LABELS[4]} onChange={(v) => setTac('defLineBehavior', v)} />
+                <TacSlider label="接球方式" value={tactics.passStyle} min={0} max={1} step={0.25} text={five(tactics.passStyle, PASS_STYLE_LABELS)} left={PASS_STYLE_LABELS[0]} right={PASS_STYLE_LABELS[4]} onChange={(v) => setTac('passStyle', v)} />
+                <TacSlider label="推进通道" value={tactics.progChannel} min={0} max={1} step={0.25} text={five(tactics.progChannel, CHANNEL_LABELS)} left={CHANNEL_LABELS[0]} right={CHANNEL_LABELS[4]} onChange={(v) => setTac('progChannel', v)} />
+                <TacSlider label="耐心" value={tactics.patience} min={0} max={1} step={0.25} text={five(tactics.patience, PATIENCE_LABELS)} left={PATIENCE_LABELS[0]} right={PATIENCE_LABELS[4]} onChange={(v) => setTac('patience', v)} />
+                <TacSlider label="边路套上" value={tactics.overlap} min={0} max={1} step={0.25} text={five(tactics.overlap, OVERLAP_LABELS)} left={OVERLAP_LABELS[0]} right={OVERLAP_LABELS[4]} onChange={(v) => setTac('overlap', v)} />
+              </>
+            )}
+
+            {boardTab === 'onball' && (
+              <>
+                <div className="league8-forms">
+                  <label>持球阵型
+                    <select value={formation} onChange={(e) => onFormationChange(e.target.value)}>
+                      {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <p className="note">有球时的阵型与球员指示。改阵型会按位置重排首发；左侧点击或拖动球员可调整具体站位。</p>
+                <div className="league8-role-list">
+                  {slots.map((slot, i) => {
+                    const group = roleGroupForZone(slot.role, slot.group, zones[i]);
+                    const info = ROLE_GROUP_INFO[group];
+                    const raw = slotRoles[i];
+                    const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
+                      ? raw : { role: info.defaultRole, duty: info.defaultDuty };
+                    const p = starters[i] ? byId.get(starters[i]) : undefined;
+                    return <div className="league8-role-row" key={i} data-slot={i}>
+                      <span className="league8-lineup-slot">{info.label}</span>
+                      <span className="league8-role-player">{p?.name ?? '未选'}</span>
+                      <select value={cur.role} onChange={(e) => setRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
+                        {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                      </select>
+                      <select value={cur.duty} onChange={(e) => setRoleAt(i, cur.role, e.target.value as Duty)}>
+                        {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
+                      </select>
+                    </div>;
+                  })}
+                </div>
+              </>
+            )}
+
+            {boardTab === 'offball' && (
+              <>
+                <div className="league8-forms">
+                  <label>无球阵型
+                    <select value={formationOff} onChange={(e) => onOffFormationChange(e.target.value)}>
+                      <option value="">同持球</option>
+                      {FORMATION_NAMES.map((f) => <option key={f}>{f}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {formationOff ? (
+                  <>
+                    <div className="league8-pitch league8-off-pitch">
+                      <FormationPitch
+                        players={offFormationPlayers}
+                        color={team.color || '#2f6fed'}
+                        onPick={onOffPitchPick}
+                        onDropPlayer={swapOffSlots}
+                        onDropZone={onOffDropZone}
+                      />
+                    </div>
+                    <p className="note">
+                      {selectedOffSlot === null
+                        ? '无球阵型采用同一批 11 名首发。点击位置选中，再点另一名球员交换；拖动球员到 5×5 格子可指定无球站位。'
+                        : `已选中：${ROLE_GROUP_INFO[offSlots[selectedOffSlot]?.group ?? 'CM'].label}；点另一名球员交换，或拖到格子指定无球站位。`}
+                    </p>
+                    <div className="league8-actions">
+                      <button className="btn ghost" onClick={() => { setOffZones(offSlots.map(() => null)); setSelectedOffSlot(null); setSaved(''); }}>重置无球站位</button>
+                    </div>
+                    <div className="league8-role-list">
+                      {offSlots.map((slot, i) => {
+                        const group = roleGroupForZone(slot.role, slot.group, offZones[i]);
+                        const info = ROLE_GROUP_INFO[group];
+                        const raw = offSlotRoles[i];
+                        const cur = raw && info.roles.includes(raw.role) && info.duties.includes(raw.duty)
+                          ? raw : { role: info.defaultRole, duty: info.defaultDuty };
+                        const p = offStarters[i] ? byId.get(offStarters[i]) : undefined;
+                        return <div className="league8-role-row" key={i} data-slot={i}>
+                          <span className="league8-lineup-slot">{info.label}</span>
+                          <span className="league8-role-player">{p?.name ?? '未选'}</span>
+                          <select value={cur.role} onChange={(e) => setOffRoleAt(i, e.target.value as TacticRoleId, cur.duty)}>
+                            {info.roles.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                          </select>
+                          <select value={cur.duty} onChange={(e) => setOffRoleAt(i, cur.role, e.target.value as Duty)}>
+                            {info.duties.map((d) => <option key={d} value={d}>{DUTY_LABEL[d]}</option>)}
+                          </select>
+                        </div>;
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <p className="note">选择无球阵型后，可设置防守时的站位和球员职责；不选则无球沿用持球阵型。</p>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

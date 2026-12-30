@@ -201,6 +201,8 @@ interface GameState {
   testMatch: boolean;
   /** 当前是否是房间实时对战（不计联赛成绩）。 */
   roomMatch: boolean;
+  /** 当前是联赛历史比赛的重放；不写入任何赛果。 */
+  replayMatch: boolean;
   replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
@@ -252,6 +254,7 @@ interface GameState {
   }) => void;
   /** 房间实时对战：双方阵容/战术先由服务器锁定，客户端对齐同一 seed 与开始时间。 */
   startRoomMatch: (home: Team, away: Team, seed: number, opts?: {
+    replay?: boolean;
     homeTactics?: Partial<Tactics>;
     awayTactics?: Partial<Tactics>;
     homeOff?: {
@@ -506,6 +509,7 @@ export const useGame = create<GameState>()((set, get) => ({
   watchMode: 'full',
   testMatch: false,
   roomMatch: false,
+  replayMatch: false,
   replayPaused: false,
   skipping: false,
   simBusy: false,
@@ -733,6 +737,7 @@ export const useGame = create<GameState>()((set, get) => ({
       warnings: built.warnings,
       testMatch: false,
       roomMatch: false,
+      replayMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -813,6 +818,7 @@ export const useGame = create<GameState>()((set, get) => ({
       warnings: [],
       testMatch: true,
       roomMatch: false,
+      replayMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -902,6 +908,7 @@ export const useGame = create<GameState>()((set, get) => ({
       warnings: [],
       testMatch: false,
       roomMatch: true,
+      replayMatch: !!opts?.replay,
       seed,
       speed: 16,
       watchMode: 'full',
@@ -1584,7 +1591,7 @@ function finish(s: MatchState): void {
     frame: prev.frame + 1,
   }));
   const state = useGame.getState();
-  if ((state.testMatch || state.roomMatch) && !savedTestMatches.has(s)) {
+  if ((state.testMatch || state.roomMatch) && !state.replayMatch && !savedTestMatches.has(s)) {
     savedTestMatches.add(s);
     const scorers = s.events
       .filter((e) => e.type === 'goal')

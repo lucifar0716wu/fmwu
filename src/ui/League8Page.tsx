@@ -35,7 +35,12 @@ type DbTeam = {
 type DbState = {
   accounts: Array<{ id: string; name: string; teamId: string }>;
   teams: DbTeam[];
-  fixtures: Array<{ matchday: number; home_id: string; away_id: string; played: number; home_goals: number | null; away_goals: number | null }>;
+  fixtures: Array<{
+    id: number; matchday: number; home_id: string; away_id: string; played: number;
+    home_goals: number | null; away_goals: number | null;
+    scheduled_at?: string | null; played_at?: string | null;
+    scorers_json?: string; stats_json?: string;
+  }>;
   standings: Array<{ teamId: string; played: number; won: number; drawn: number; lost: number; goalsFor: number; goalsAgainst: number; points: number }>;
   transfers: unknown[];
   testMatches?: Array<{
@@ -67,6 +72,18 @@ function saveLeague8Session(token: string, accountId: string): void {
 }
 function clearLeague8Session(): void {
   try { sessionStorage.removeItem(LEAGUE8_SESSION_KEY); } catch { /* 隐私模式等 */ }
+}
+
+function parseFixtureJson<T>(raw: string | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try { return JSON.parse(raw) as T; } catch { return fallback; }
+}
+
+function formatKickoff(iso?: string | null): string {
+  if (!iso) return '待定';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '待定';
+  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Shanghai' });
 }
 
 type RoomState = {
@@ -254,12 +271,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     return [...source.all(), ...(source.legends?.all() ?? [])];
   }, [source]);
   const byId = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
-  const abilityOf = (p: RadarProfile) => market?.get(p.id)?.overall ?? ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
-  const abilityMark = (p: RadarProfile) => market?.get(p.id)?.overallSource === 'estimate' ? ' *' : '';
+  const abilityOf = (p: RadarProfile) => ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
   const pickedPlayers = useMemo(() => (myTeam?.picks ?? [])
     .map((pk) => byId.get(pk.playerId))
     .filter((p): p is RadarProfile => !!p)
-    .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId, market]);
+    .sort((a, b) => abilityOf(b) - abilityOf(a) || a.name.localeCompare(b.name)), [myTeam, byId]);
   const opponentOptions = useMemo(() => (source
     ? teamInfos(source)
       .filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11)
@@ -288,10 +304,9 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const draftPool = useMemo(
     () => groupEntries.flatMap((e) => {
       const p = byId.get(e.id);
-      const m = market?.get(e.id);
-      return p ? [{ p, ability: m?.overall ?? e.ability, pos: e.pos, estimate: m?.overallSource === 'estimate' }] : [];
+      return p ? [{ p, ability: e.ability, pos: e.pos }] : [];
     }),
-    [groupEntries, byId, market],
+    [groupEntries, byId],
   );
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -421,6 +436,23 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     });
   };
 
+  const watchReplay = async (fixtureId: number) => {
+    setMsg(''); setErr('');
+    try {
+      const r = await api(`/api/fixture/replay?id=${fixtureId}`) as any;
+      if (!r?.home || !r?.away || !Number.isFinite(Number(r.seed))) throw Error('录像数据不完整');
+      startRoomMatch(r.home, r.away, Number(r.seed), {
+        homeTactics: r.homeTactics,
+        awayTactics: r.awayTactics,
+        homeOff: r.homeOff,
+        awayOff: r.awayOff,
+        replay: true,
+      });
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
   useEffect(() => {
     if (!room || !token) return;
     let cancelled = false;
@@ -509,7 +541,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                   {pickedPlayers.map((p) => (
                     <button type="button" key={p.id} className="league8-player league8-picked-btn" onClick={() => setDetailPlayerId(p.id)} title="查看球员属性">
                       <b>{p.name}</b>
-                      <span>{p.pos} · 总评 {abilityOf(p)}{abilityMark(p)} · 最佳 {bestPosition(toAttributes(p)).label}</span>
+                      <span>{p.pos} · 能力 {abilityOf(p)} · 最佳 {bestPosition(toAttributes(p)).label}</span>
                     </button>
                   ))}
                 </div>
@@ -546,7 +578,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
             {(msg || err) && <p className={`note league8-toast ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
             <div className="league8-tabs">
               {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
-                <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
+                <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => { setTab(k); setMsg(''); setErr(''); }}>{label}</button>
               ))}
             </div>
 
@@ -574,8 +606,8 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 ) : (
                   <>
                     <p className="note">
-                      本组 {groupEntries.length} 名球员。分组沿用赛季初 16 项属性蛇形均分，组间不重复；你只能从本组选人。
-                      最多选 {maxSquad} 人；门将至少 {minPos.G} 人、最多 {maxPos.G} 人；后卫、中场、前锋无最低/最高人数限制。当前按 FC27 总评从高到低显示；带 * 的球员未匹配到 FC27 基础卡，总评按现有属性估算。
+                      本组 {groupEntries.length} 名球员。全部球员按能力值蛇形均分为 8 组，组间不重复；你只能从本组选人。
+                      最多选 {maxSquad} 人；门将至少 {minPos.G} 人、最多 {maxPos.G} 人；后卫、中场、前锋无最低/最高人数限制。当前按能力值从高到低显示。
                     </p>
                     <div className="league8-actions">
                       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索姓名或球队" />
@@ -583,7 +615,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         {['ALL', 'G', 'D', 'M', 'F'].map((p) => <option key={p} value={p}>{p === 'ALL' ? '全部位置' : p}</option>)}
                       </select>
                       <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                        <option value="ability">按总评从高到低</option>
+                        <option value="ability">按能力从高到低</option>
                         <option value="value">按身价从高到低</option>
                         <option value="rating">按外部评分从高到低</option>
                         <option value="apps">按出场数从多到少</option>
@@ -596,7 +628,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                       （最低要求：门将 {minPos.G}；其他位置无最低限制）
                     </p>
                     <div className="league8-roster">
-                      {filtered.map(({ p, ability, pos, estimate }) => {
+                      {filtered.map(({ p, ability, pos }) => {
                         const price = market?.get(p.id)?.marketValueEur ?? 0;
                         const owner = owned.get(p.id);
                         const mine = owner === myTeam.id;
@@ -606,7 +638,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         return <div key={p.id} className="league8-player" data-ability={ability} data-pos={pos}>
                           <b>{p.name}</b>
                           <span>{pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
-                          <span>总评 {ability}{estimate ? ' *' : ''} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
+                          <span>能力 {ability} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
                           <span>{marketValue(price)}</span>
                           {mine ? (
                             <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>
@@ -628,7 +660,6 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 team={myTeam}
                 byId={byId}
                 abilityOf={abilityOf}
-                abilityMarkOf={abilityMark}
                 onSave={async (payload) => { await api('/api/tactics', payload); }}
                 onTestMatch={startTest}
                 opponents={opponentOptions}
@@ -696,6 +727,51 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     <span>{s.points} 分</span>
                   </div>;
                 })}
+                <h3 className="sec">赛程与赛果（14轮 · 主客双循环）</h3>
+                <p className="note">
+                  每天北京时间 11:00 一轮，第 1 轮是 2026-12-31 11:00。到点后服务器自动比赛并保存比分、进球者、统计和录像；刷新页面即可看到结果，已结束的比赛可点“看录像”回看。
+                </p>
+                <div className="league8-fixtures">
+                  {Array.from({ length: 14 }, (_, i) => i + 1).map((matchday) => {
+                    const fixtures = (state?.fixtures ?? []).filter((f) => f.matchday === matchday);
+                    if (!fixtures.length) return null;
+                    const at = fixtures[0]?.scheduled_at;
+                    return <div className="league8-fixture-round" key={matchday}>
+                      <div className="league8-fixture-round-head">
+                        <b>第 {matchday} 轮</b>
+                        <span>{formatKickoff(at)} 北京时间</span>
+                      </div>
+                      {fixtures.map((f) => {
+                        const home = state?.teams.find((t) => t.id === f.home_id);
+                        const away = state?.teams.find((t) => t.id === f.away_id);
+                        const played = !!f.played;
+                        const scorers = parseFixtureJson<Array<{ side: number; minute: string; player: string; assist?: string }>>(f.scorers_json, []);
+                        const stats = parseFixtureJson<{
+                          home?: { shots?: number; xg?: number };
+                          away?: { shots?: number; xg?: number };
+                        }>(f.stats_json, {});
+                        return <div className="league8-fixture" key={f.id}>
+                          <div className="league8-fixture-row">
+                            <span className="chip" style={{ background: home?.color, color: textOn(home?.color || '#fff') }}>{home?.short ?? f.home_id}</span>
+                            <b>{home?.name ?? f.home_id}</b>
+                            <span className="league8-fixture-score">{played ? `${f.home_goals} : ${f.away_goals}` : '未赛'}</span>
+                            <b>{away?.name ?? f.away_id}</b>
+                            <span className="chip" style={{ background: away?.color, color: textOn(away?.color || '#fff') }}>{away?.short ?? f.away_id}</span>
+                            {played ? <button type="button" className="btn ghost" onClick={() => void watchReplay(f.id)}>看录像</button> : <span className="league8-fixture-wait">等开赛</span>}
+                          </div>
+                          {played && (
+                            <span className="league8-fixture-scorers">
+                              {scorers.length
+                                ? `进球：${scorers.map((x) => `${x.minute} ${x.player}${x.assist ? `（${x.assist}助攻）` : ''}`).join(' · ')}`
+                                : '进球：无'}
+                              {' · '}射门 {stats.home?.shots ?? '—'} vs {stats.away?.shots ?? '—'} · xG {stats.home?.xg ?? '—'} vs {stats.away?.xg ?? '—'}
+                            </span>
+                          )}
+                        </div>;
+                      })}
+                    </div>;
+                  })}
+                </div>
                 <h3 className="sec">最近试阵/对战记录</h3>
                 {(state?.testMatches ?? []).length === 0 && <p className="note">还没有试阵记录。</p>}
                 {(state?.testMatches ?? []).map((m) => (

@@ -3575,3 +3575,308 @@ body::after {
 .attr-bar {
   background: rgba(2, 12, 7, 0.70);
 }
+
+/* ───────── 8 队联赛阵型页：左首发/替补 + 右三个设置页 ───────── */
+.league8-lineup-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.league8-lineup-title h2 { margin: 0; }
+
+.league8-formation-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 197, 66, 0.30);
+  background: rgba(245, 197, 66, 0.08);
+  color: #ffe9a8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.league8-lineup-shell {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(360px, 1.08fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.league8-lineup-left,
+.league8-lineup-right {
+  min-width: 0;
+}
+
+.league8-board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.league8-formation-tag {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-board-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 5px;
+  border: 1px solid rgba(188, 235, 195, 0.16);
+  border-radius: 12px;
+  background: rgba(3, 20, 11, 0.55);
+}
+
+.league8-board-tabs .btn {
+  flex: 1;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.league8-board-panel {
+  min-height: 220px;
+  padding: 14px;
+  border: 1px solid rgba(188, 235, 195, 0.14);
+  border-radius: 14px;
+  background: rgba(4, 22, 12, 0.38);
+}
+
+.league8-board-panel .league8-forms {
+  margin-bottom: 8px;
+}
+
+.league8-board-panel .league8-pitch {
+  max-width: 100%;
+}
+
+.league8-lineup-row.is-clickable {
+  margin-bottom: 5px;
+  padding: 8px 10px;
+  border: 1px solid rgba(188, 235, 195, 0.13);
+  border-radius: 9px;
+  background: rgba(4, 22, 12, 0.38);
+  cursor: grab;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.league8-lineup-row.is-clickable:hover {
+  border-color: rgba(245, 197, 66, 0.40);
+  background: rgba(24, 62, 38, 0.52);
+}
+
+.league8-lineup-row.selected {
+  border-color: var(--accent);
+  background: rgba(245, 197, 66, 0.13);
+  box-shadow: 0 0 0 1px rgba(245, 197, 66, 0.20);
+}
+
+.league8-lineup-row.is-dragging,
+.league8-bench-btn.is-dragging {
+  opacity: 0.42;
+}
+
+.league8-lineup-row.can-drop {
+  border-style: dashed;
+}
+
+.league8-lineup-player {
+  flex: 1 1 100px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.league8-lineup-meta {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.league8-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.league8-role-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.league8-role-player {
+  flex: 1 1 100px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.league8-role-row select {
+  flex: 0 1 104px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.league8-bench {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.league8-bench-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(188, 235, 195, 0.13);
+  border-radius: 9px;
+  background: rgba(4, 22, 12, 0.38);
+  color: #eaf8ea;
+  cursor: grab;
+  text-align: left;
+}
+
+.league8-bench-btn:hover {
+  border-color: rgba(245, 197, 66, 0.40);
+  background: rgba(24, 62, 38, 0.52);
+}
+
+.league8-bench-btn.selected {
+  border-color: var(--accent);
+  background: rgba(245, 197, 66, 0.13);
+}
+
+.league8-bench-btn b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.league8-bench-btn span {
+  flex: none;
+  color: var(--dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .league8-lineup-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .league8-bench-btn {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .league8-bench-btn span { white-space: normal; }
+  .league8-board-tabs .btn { font-size: 11px; }
+}
+
+/* 8 队联赛赛程/赛果 */
+.league8-fixtures {
+  max-height: 420px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding-right: 4px;
+}
+
+.league8-fixture-round {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(188, 235, 195, 0.12);
+  border-radius: 10px;
+  background: rgba(4, 22, 12, 0.32);
+}
+
+.league8-fixture-round-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.league8-fixture-round-head b {
+  color: #ffe9a8;
+  font-size: 12px;
+}
+
+.league8-fixture {
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.league8-fixture-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.league8-fixture-row b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league8-fixture-score {
+  flex: none;
+  min-width: 52px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(2, 12, 7, 0.65);
+  color: #fff3c4;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-fixture-wait {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.league8-fixture-row .btn {
+  margin-left: auto;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.league8-fixture-scorers {
+  display: block;
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.35;
+}

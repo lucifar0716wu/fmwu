@@ -33,6 +33,8 @@ export interface DbPick {
 export interface DbFixture {
   id: number; matchday: number; home_id: string; away_id: string; seed: number;
   played: number; home_goals: number | null; away_goals: number | null;
+  scheduled_at: string | null; played_at: string | null;
+  scorers_json: string; stats_json: string; replay_json: string | null;
 }
 
 export function openDb(path = DEFAULT_DB): DatabaseSync {
@@ -76,6 +78,9 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       matchday INTEGER NOT NULL, home_id TEXT NOT NULL, away_id TEXT NOT NULL,
       seed INTEGER NOT NULL, played INTEGER NOT NULL DEFAULT 0,
       home_goals INTEGER, away_goals INTEGER,
+      scheduled_at TEXT, played_at TEXT,
+      scorers_json TEXT NOT NULL DEFAULT '[]', stats_json TEXT NOT NULL DEFAULT '{}',
+      replay_json TEXT,
       UNIQUE (matchday, home_id, away_id)
     );
     CREATE TABLE IF NOT EXISTS transfers (
@@ -88,6 +93,19 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
   const columns = db.prepare('PRAGMA table_info(teams)').all() as Array<{ name: string }>;
   if (!columns.some((c) => c.name === 'lineup_json')) {
     db.exec("ALTER TABLE teams ADD COLUMN lineup_json TEXT NOT NULL DEFAULT '{}'");
+  }
+  const fixtureColumns = db.prepare('PRAGMA table_info(fixtures)').all() as Array<{ name: string }>;
+  const fixtureAdds: Array<[string, string]> = [
+    ['scheduled_at', 'TEXT'],
+    ['played_at', 'TEXT'],
+    ['scorers_json', "TEXT NOT NULL DEFAULT '[]'"],
+    ['stats_json', "TEXT NOT NULL DEFAULT '{}'"],
+    ['replay_json', 'TEXT'],
+  ];
+  for (const [name, ddl] of fixtureAdds) {
+    if (!fixtureColumns.some((c) => c.name === name)) {
+      db.exec(`ALTER TABLE fixtures ADD COLUMN ${name} ${ddl}`);
+    }
   }
   return db;
 }
@@ -116,6 +134,13 @@ export function initDb(db: DatabaseSync, passcodes: Record<string, string>): voi
         insFix.run(round + 1, swap ? a : b, swap ? b : a, 2026 + round * 17 + i);
       }
     }
+  }
+  // 每天上午 11:00（Asia/Shanghai）一轮；第一轮是 2026-12-31 11:00。
+  // 只补空值，不覆盖已经手动改过的开赛时间。
+  const firstRoundAt = Date.parse('2026-12-31T03:00:00.000Z');
+  const setSchedule = db.prepare('UPDATE fixtures SET scheduled_at=? WHERE matchday=? AND scheduled_at IS NULL');
+  for (let round = 1; round <= 14; round++) {
+    setSchedule.run(new Date(firstRoundAt + (round - 1) * 86400_000).toISOString(), round);
   }
 }
 
@@ -155,7 +180,9 @@ export function snapshot(db: DatabaseSync) {
       picks: (db.prepare('SELECT player_id,price_eur FROM picks WHERE team_id=? ORDER BY picked_at').all(t.id) as Array<{ player_id: string; price_eur: number }>)
         .map((p) => ({ playerId: p.player_id, priceEur: p.price_eur })),
     })),
-    fixtures: (db.prepare('SELECT * FROM fixtures ORDER BY matchday,id').all() as unknown as DbFixture[]),
+    fixtures: (db.prepare(`SELECT id, matchday, home_id, away_id, seed, played, home_goals, away_goals,
+      scheduled_at, played_at, scorers_json, stats_json
+      FROM fixtures ORDER BY matchday,id`).all() as unknown as DbFixture[]),
     transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),
     standings: standings(db),
     testMatches: (db.prepare('SELECT * FROM test_matches ORDER BY id DESC LIMIT 12').all() as Array<{

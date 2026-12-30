@@ -15,6 +15,10 @@ const db = openDb(dbPath);
 initDb(db, passcodes);
 assert.equal(snapshot(db).teams.length, 8);
 assert.equal(snapshot(db).fixtures.length, 56);
+const initSnap = snapshot(db);
+assert.ok(initSnap.fixtures.every((f) => typeof f.scheduled_at === 'string'), 'every fixture must have a kickoff time');
+assert.equal(initSnap.fixtures.find((f) => f.matchday === 1)?.scheduled_at, '2026-12-31T03:00:00.000Z', 'round 1 is 2026-12-31 11:00 Asia/Shanghai');
+assert.equal(initSnap.fixtures.find((f) => f.matchday === 14)?.scheduled_at, '2027-01-13T03:00:00.000Z', 'round 14 is 13 days later');
 db.close();
 
 const port = 4188;
@@ -217,7 +221,15 @@ try {
   const raw = new DatabaseSync(dbPath);
   const acc = raw.prepare('SELECT passcode_hash FROM accounts WHERE id=?').get('A1') as { passcode_hash: string };
   assert.equal(acc.passcode_hash, hashPass('new-secret-1'));
+  raw.prepare('UPDATE fixtures SET played=1, home_goals=1, away_goals=0, replay_json=? WHERE id=1')
+    .run(JSON.stringify({ version: 1, seed: 7, home: { name: 'H' }, away: { name: 'A' } }));
   raw.close();
+  const replayRes = await fetch(base + '/api/fixture/replay?id=1', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(replayRes.status, 200);
+  const replay = await replayRes.json() as { version: number; seed: number };
+  assert.equal(replay.version, 1);
+  assert.equal(replay.seed, 7);
+  assert.equal((await fetch(base + '/api/fixture/replay?id=2', { headers: { Authorization: `Bearer ${token}` } })).status, 404);
   console.log('league8-api-check: 登录/改密/改队名/分组选人(18人、门将3、位置上限)/唯一归属/阵型首发战术/持久化全部通过');
 } finally {
   proc.kill();
