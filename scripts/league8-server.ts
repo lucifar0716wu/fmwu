@@ -9,7 +9,7 @@
  */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
@@ -408,15 +408,18 @@ const server = createServer(async (req, res) => {
     const rel = normalize(path).replace(/^([/\\])+/, '').replace(/^(\.\.[/\\])+/, '') || 'index.html';
     const root = join(process.cwd(), 'dist');
     const full = join(root, rel);
-    if (!full.startsWith(root + '\\') && full !== root) return send(res, 403, 'Forbidden', 'text/plain');
+    if (!full.startsWith(root + sep) && full !== root) return send(res, 403, 'Forbidden', 'text/plain');
     if (!existsSync(full) || !statSync(full).isFile()) {
       console.log('STATIC MISS', path, 'rel', rel, 'full', full);
       return send(res, 404, 'Not found', 'text/plain');
     }
     const data = readFileSync(full);
+    const cache = path.startsWith('/assets/') || path.startsWith('/data/portrait-atlas/')
+      ? 'public, max-age=31536000, immutable'
+      : 'no-store';
     res.writeHead(200, {
       'Content-Type': MIME[extname(full)] || 'application/octet-stream',
-      'Cache-Control': 'no-store',
+      'Cache-Control': cache,
     });
     res.end(data);
   } catch (e) {

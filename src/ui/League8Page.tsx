@@ -7,13 +7,10 @@ import { abilityStars, bestPosition } from './playerRating';
 import { ATTR_KEYS } from './labels';
 import { League8Lineup } from './League8Lineup';
 import { PrePlayerDetail } from './PrePlayerDetail';
-import { FORMATION_NAMES, FORMATIONS } from '../engine/engine';
-import { defaultRoleFieldsForLine, ROLE_GROUP_INFO } from '../engine/roles';
-import { zoneCenter } from '../engine/zones';
-import { roleGroupForZone } from '../engine/lineupGroups';
-import { lineupStrength } from '../engine/roleFit';
+import { buildLeagueMatchTeam, leagueOffSetupOf } from '../data/league8Match';
+import { defaultRoleFieldsForLine } from '../engine/roles';
 import { deriveTraits } from '../engine/traits';
-import type { Duty, PlayerDef, Role, Team, TacticRoleId, Tactics } from '../engine/types';
+import type { Duty, PlayerDef, Team, TacticRoleId, Tactics } from '../engine/types';
 import { teamInfos } from './squads';
 import { LEGEND_KEY } from '../data/legends';
 import { textOn } from './kit';
@@ -100,75 +97,7 @@ type RoomState = {
   now: number;
 };
 
-function offSetupOf(team: DbTeam) {
-  if (!team.formationOff || !team.lineup.offStarters?.length) return undefined;
-  return {
-    starters: team.lineup.offStarters,
-    zones: team.lineup.offZones ?? [],
-    roles: (team.lineup.offRoles ?? []) as Array<{ role: TacticRoleId; duty: Duty }>,
-  };
-}
 
-function abilityOfProfile(p: RadarProfile): number {
-  return ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
-}
-
-/** 用已选球员 + 保存的首发/站位/战术构造一场试阵用的引擎球队。 */
-function buildLeague8Team(team: DbTeam, pickedProfiles: RadarProfile[]): Team | null {
-  if (pickedProfiles.length < 11) return null;
-  const formation = FORMATION_NAMES.includes(team.formation) ? team.formation : '4-3-3';
-  const slots = FORMATIONS[formation];
-  const byId = new Map(pickedProfiles.map((p) => [p.id, p]));
-  const starterIds = (team.lineup.starters ?? []).filter(Boolean);
-  const validLineup = starterIds.length === slots.length && new Set(starterIds).size === starterIds.length &&
-    starterIds.every((id) => byId.has(id));
-  if (!validLineup) {
-    const fallback = buildSquad(pickedProfiles, {
-      name: team.name, short: team.short, color: team.color, color2: team.color2, formation,
-    });
-    return fallback.team;
-  }
-  const players: PlayerDef[] = slots.map((slot, i) => {
-    const p = byId.get(starterIds[i])!;
-    const attr = toAttributes(p);
-    const role = posToRole(p.pos);
-    const z = team.lineup.zones?.[i];
-    const group = roleGroupForZone(slot.role, slot.group, z);
-    const info = ROLE_GROUP_INFO[group];
-    const saved = team.lineup.roles?.[i];
-    const tacticRole = saved?.role && info.roles.includes(saved.role as TacticRoleId)
-      ? saved.role as TacticRoleId : info.defaultRole;
-    const duty = saved?.duty && info.duties.includes(saved.duty as Duty)
-      ? saved.duty as Duty : info.defaultDuty;
-    const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
-    return {
-      name: p.name, number: i + 1, role, slotRole: slot.role, roleGroup: group, tacticRole, duty,
-      attr, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
-      traits: deriveTraits(attr, role), meta: { radarId: p.id, source: p.source },
-    };
-  });
-  const starterSet = new Set(starterIds);
-  const benchCol: Record<Role, number> = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
-  const bench = pickedProfiles
-    .filter((p) => !starterSet.has(p.id))
-    .sort((a, b) => abilityOfProfile(b) - abilityOfProfile(a) || a.name.localeCompare(b.name));
-  const subs: PlayerDef[] = bench.map((p, i) => {
-    const attr = toAttributes(p);
-    const role = posToRole(p.pos);
-    const [u, w] = zoneCenter(benchCol[role], 2);
-    return {
-      name: p.name, number: 12 + i, role, attr, slotU: u, slotW: w,
-      ...defaultRoleFieldsForLine(role), traits: deriveTraits(attr, role),
-      meta: { radarId: p.id, source: p.source },
-    };
-  });
-  return {
-    name: team.name, short: team.short, color: team.color, color2: team.color2,
-    formation,
-    formationOff: team.formationOff && FORMATION_NAMES.includes(team.formationOff) ? team.formationOff : undefined,
-    strength: lineupStrength(players), players, subs, reserves: [],
-  };
-}
 type DraftGroupEntry = { id: string; pos: string; ability: number };
 type DraftGroupsData = {
   maxSquad: number;
@@ -230,6 +159,17 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     catch (e) { setOnline(false); setErr((e as Error).message); }
   };
   useEffect(() => { void refresh(); }, []);
+  // 赛程由服务端到点自动模拟；留在联赛页时静默刷新，避免必须手动点“刷新”。
+  useEffect(() => {
+    if (tab !== 'league' || !token) return;
+    const timer = setInterval(() => {
+      void api('/api/state')
+        .then((s) => { setState(s as unknown as DbState); setOnline(true); })
+        .catch(() => { /* 后台轮询失败不打断当前页面 */ });
+    }, 15_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, token]);
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -362,7 +302,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     const pickedProfiles = myTeam.picks
       .map((p) => byId.get(p.playerId))
       .filter((p): p is RadarProfile => !!p);
-    const home = buildLeague8Team(myTeam, pickedProfiles);
+    const home = buildLeagueMatchTeam(myTeam, pickedProfiles);
     if (!home) { setErr('至少选满 11 人并保存首发后才能试阵'); return; }
     const infos = teamInfos(source).filter((t) => t.key !== LEGEND_KEY && source.byTeam(t.key).length >= 11);
     if (!infos.length) { setErr('没有可用的 AI 球队'); return; }
@@ -423,15 +363,15 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     const profilesOf = (t: DbTeam) => t.picks
       .map((p) => byId.get(p.playerId))
       .filter((p): p is RadarProfile => !!p);
-    const home = buildLeague8Team(r.homeTeam, profilesOf(r.homeTeam));
-    const away = buildLeague8Team(r.awayTeam, profilesOf(r.awayTeam));
+    const home = buildLeagueMatchTeam(r.homeTeam, profilesOf(r.homeTeam));
+    const away = buildLeagueMatchTeam(r.awayTeam, profilesOf(r.awayTeam));
     if (!home || !away) { setRoomErr('双方至少需要 11 名已选球员和有效首发'); return; }
     startedRoomRef.current = key;
     startRoomMatch(home, away, r.seed, {
       homeTactics: r.homeTeam.tactics as Partial<Tactics>,
       awayTactics: r.awayTeam.tactics as Partial<Tactics>,
-      homeOff: offSetupOf(r.homeTeam),
-      awayOff: offSetupOf(r.awayTeam),
+      homeOff: leagueOffSetupOf(r.homeTeam),
+      awayOff: leagueOffSetupOf(r.awayTeam),
       elapsedSec: Math.max(0, (Date.now() - startLocal) / 1000 * 16),
     });
   };
@@ -729,7 +669,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 })}
                 <h3 className="sec">赛程与赛果（14轮 · 主客双循环）</h3>
                 <p className="note">
-                  每天北京时间 11:00 一轮，第 1 轮是 2026-12-31 11:00。到点后服务器自动比赛并保存比分、进球者、统计和录像；刷新页面即可看到结果，已结束的比赛可点“看录像”回看。
+                  每天北京时间 11:00 一轮，第 1 轮是 2026-12-31 11:00。到点后服务器自动比赛并保存比分、进球者、统计和录像；留在本页会每 15 秒自动刷新，已结束的比赛可点“看录像”回看。
                 </p>
                 <div className="league8-fixtures">
                   {Array.from({ length: 14 }, (_, i) => i + 1).map((matchday) => {
@@ -757,7 +697,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                             <span className="league8-fixture-score">{played ? `${f.home_goals} : ${f.away_goals}` : '未赛'}</span>
                             <b>{away?.name ?? f.away_id}</b>
                             <span className="chip" style={{ background: away?.color, color: textOn(away?.color || '#fff') }}>{away?.short ?? f.away_id}</span>
-                            {played ? <button type="button" className="btn ghost" onClick={() => void watchReplay(f.id)}>看录像</button> : <span className="league8-fixture-wait">等开赛</span>}
+                            {played ? <button type="button" className="btn ghost" title="按当场阵容、战术和 seed 重放；引擎升级后重放过程可能与当时不同" onClick={() => void watchReplay(f.id)}>看录像</button> : <span className="league8-fixture-wait">等开赛</span>}
                           </div>
                           {played && (
                             <span className="league8-fixture-scorers">
