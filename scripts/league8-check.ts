@@ -71,12 +71,13 @@ const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => 
 const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
 assert.equal(legWebp.length, 235);
 assert.equal(actWebp.length, 500);
-const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
+const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index-v2.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
 assert.equal(atlas.sheets, 8);
 assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits');
 assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
+assert.ok(atlas.map['866469'], 'Bruno Guimarães must be indexed');
 assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 700, 'mostly players should have portraits');
 for (let i = 0; i < atlas.sheets; i++) {
-  assert.ok(statSync(`public/data/portrait-atlas/sheet-${i}.webp`).size > 5000);
+  assert.ok(statSync(`public/data/portrait-atlas/sheet-v2-${i}.webp`).size > 5000);
 }
 console.log(`league8-check: 8 账号/8 队、56 场双循环、${mv.count} 人身价、${legs.count + acts.count} 张头像全部通过`);

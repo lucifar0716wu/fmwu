@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { Role } from '../engine/types';
 import { zoneOf, zoneTitle, ZONE_COLS, ZONE_ROWS } from '../engine/zones';
 import { ROLE_LABEL, shortName } from './format';
@@ -24,13 +25,19 @@ interface Props {
   /** 打开后 5×5 区域格子可点击；普通模式下只显示网格，不影响换位/换人 */
   zoneMode?: boolean;
   onZonePick?: (col: number, row: number) => void;
+  /** 把球员拖到 5×5 格子：父组件决定换位或设置负责区域 */
+  onDropZone?: (key: string | number, col: number, row: number) => void;
+  /** 把球员拖到另一名首发上：父组件决定换位 */
+  onDropPlayer?: (key: string | number, targetKey: string | number) => void;
 }
 
 /**
  * 首发/换人界面用的站位图：按阵型槽位 (u, w) 把球员摆在横向球场上。
- * 球门在左右，进攻方向向右；点击球员只负责回调，换位/换人逻辑由父组件决定。
+ * 支持点击，也支持鼠标/触屏拖拽：拖到格子或另一名首发上完成换位/设区域。
  */
-export function FormationPitch({ players, color, onPick, title, zoneMode = false, onZonePick }: Props) {
+export function FormationPitch({
+  players, color, onPick, title, zoneMode = false, onZonePick, onDropZone, onDropPlayer,
+}: Props) {
   const occupied = new Set<string>();
   let selectedKey = '';
   for (const p of players) {
@@ -44,6 +51,81 @@ export function FormationPitch({ players, color, onPick, title, zoneMode = false
   for (let row = 0; row < ZONE_ROWS; row++) {
     for (let col = 0; col < ZONE_COLS; col++) zones.push({ col, row });
   }
+
+  const [drag, setDrag] = useState<{ key: string | number; x: number; y: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{ key: string | number; x: number; y: number; moved: boolean } | null>(null);
+
+  const startDrag = (e: React.PointerEvent<HTMLButtonElement>, p: FormationPlayer) => {
+    if (p.disabled || e.button !== 0) return;
+    const next = { key: p.key, x: e.clientX, y: e.clientY, moved: false };
+    dragRef.current = next;
+    setDrag(next);
+  };
+  const moveDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const cur = dragRef.current;
+    if (!cur) return;
+    if (!cur.moved && Math.hypot(e.clientX - cur.x, e.clientY - cur.y) < 8) return;
+    const next = { ...cur, x: e.clientX, y: e.clientY, moved: true };
+    dragRef.current = next;
+    setDrag(next);
+  };
+  const endDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const cur = dragRef.current;
+    dragRef.current = null;
+    setDrag(null);
+    if (!cur || !cur.moved) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const zone = el?.closest('.fv-zone') as HTMLElement | null;
+    const player = el?.closest('.fv-p') as HTMLElement | null;
+    const key = cur.key;
+    if (zone && onDropZone) {
+      onDropZone(key, Number(zone.dataset.col), Number(zone.dataset.row));
+      e.preventDefault();
+    } else if (player && onDropPlayer) {
+      const other = players.find((p) => String(p.key) === player.dataset.key);
+      if (other && other.key !== key) { onDropPlayer(key, other.key); e.preventDefault(); }
+    }
+  };
+
+  const windowDrag = (e: PointerEvent) => {
+    const cur = dragRef.current;
+    if (!cur) return;
+    if (e.type === 'pointermove') {
+      if (!cur.moved && Math.hypot(e.clientX - cur.x, e.clientY - cur.y) < 8) return;
+      const next = { ...cur, x: e.clientX, y: e.clientY, moved: true };
+      dragRef.current = next;
+      setDrag(next);
+    } else if (e.type === 'pointerup') {
+      dragRef.current = null;
+      setDrag(null);
+      if (!cur.moved) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const zone = el?.closest('.fv-zone') as HTMLElement | null;
+      const player = el?.closest('.fv-p') as HTMLElement | null;
+      if (zone && onDropZone) onDropZone(cur.key, Number(zone.dataset.col), Number(zone.dataset.row));
+      else if (player) {
+        const other = players.find((p) => String(p.key) === player.dataset.key);
+        if (other && other.key !== cur.key && onDropPlayer) onDropPlayer(cur.key, other.key);
+      }
+    } else {
+      dragRef.current = null;
+      setDrag(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!drag) return;
+    window.addEventListener('pointermove', windowDrag);
+    window.addEventListener('pointerup', windowDrag);
+    window.addEventListener('pointercancel', windowDrag);
+    return () => {
+      window.removeEventListener('pointermove', windowDrag);
+      window.removeEventListener('pointerup', windowDrag);
+      window.removeEventListener('pointercancel', windowDrag);
+    };
+  }, [drag, players, onDropZone, onDropPlayer]);
+
+  const active = drag?.moved ? players.find((p) => p.key === drag.key) : null;
 
   return (
     <div className="fv">
@@ -61,7 +143,7 @@ export function FormationPitch({ players, color, onPick, title, zoneMode = false
           <circle cx="93.5" cy="34" r="0.35" />
         </svg>
         <div
-          className={`fv-zones ${zoneMode ? 'on' : ''}`}
+          className={`fv-zones ${zoneMode ? 'on' : ''} ${drag?.moved ? 'drag-on' : ''}`}
           role={zoneMode ? 'group' : undefined}
           aria-label={zoneMode ? '5乘5负责区域' : undefined}
         >
@@ -86,12 +168,17 @@ export function FormationPitch({ players, color, onPick, title, zoneMode = false
           <button
             key={p.key}
             type="button"
-            className={`fv-p ${p.selected ? 'on' : ''} ${p.disabled ? 'dis' : ''}`}
+            data-key={String(p.key)}
+            className={`fv-p ${p.selected ? 'on' : ''} ${p.disabled ? 'dis' : ''} ${drag?.moved && drag.key === p.key ? 'dragging' : ''}`}
             style={{
               left: `${(Math.min(105, Math.max(0, p.u)) / 105) * 100}%`,
               top: `${(Math.min(68, Math.max(0, p.w)) / 68) * 100}%`,
             }}
             onClick={() => onPick(p.key)}
+            onPointerDown={(e) => startDrag(e, p)}
+            onPointerMove={moveDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={() => setDrag(null)}
             title={`${p.number}号 ${p.name} · ${ROLE_LABEL[p.role]}`}
           >
             <span className="fv-num" style={{ background: color, color: textOn(color) }}>
@@ -100,6 +187,11 @@ export function FormationPitch({ players, color, onPick, title, zoneMode = false
             <span className="fv-name">{shortName(p.name)}</span>
           </button>
         ))}
+        {active && (
+          <div className="fv-drag-ghost" style={{ left: drag!.x, top: drag!.y, background: color, color: textOn(color) }}>
+            {active.number} {shortName(active.name)}
+          </div>
+        )}
       </div>
       <div className="fv-arrow">进攻方向 →</div>
     </div>

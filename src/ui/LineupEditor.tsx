@@ -169,7 +169,7 @@ export function LineupBoard({ side }: { side: Side }) {
       <p className="note">
         {zoneMode
           ? '负责区域模式：先点一名场上球员，再点 5×5 格子。5 列按进攻方向从后场到前场，5 路从上到下为左路到右路；门将不能调整。'
-          : '点两名场上球员可互换位置；点一名场上球员再点替补即可换人。赛前调整不占比赛中的 5 个换人名额。位置角色属于阵型槽位，换位时角色随位置一起交换。'}
+          : '点两名场上球员或互相拖拽可互换位置；点一名场上球员再点替补即可换人。赛前调整不占比赛中的 5 个换人名额。位置角色属于阵型槽位，换位时角色随位置一起交换。'}
       </p>
       <MatchSquad side={side} team={team} onChange={text=>{setInfo(null);setSel(-1);setMsg(text);}} />
       <div className="zone-bar">
@@ -181,7 +181,7 @@ export function LineupBoard({ side }: { side: Side }) {
             负责区域
           </button>
         </div>
-        <span className="zone-tip">{zoneMode ? '点球员 → 点格子' : '点球员换位 / 点替补换人'}</span>
+        <span className="zone-tip">{zoneMode ? '点球员 → 点格子 / 拖球员到格子' : '点或拖球员换位 / 点替补换人'}</span>
         {zoneMode && (
           <button
             className="reset-zone-btn"
@@ -207,6 +207,28 @@ export function LineupBoard({ side }: { side: Side }) {
         onPick={onStarter}
         zoneMode={zoneMode}
         onZonePick={onZone}
+        onDropZone={(key, col, row) => {
+          const i = Number(key);
+          if (zoneMode) {
+            setSel(i);
+            onZone(col, row);
+          } else {
+            setSel(i);
+            onStarter(i);
+            setMsg('拖到格子需在「负责区域」模式下设置；已切换为点击换位');
+          }
+        }}
+        onDropPlayer={(key, targetKey) => {
+          const i = Number(key), j = Number(targetKey);
+          if (zoneMode) {
+            setMsg('负责区域模式下不能拖着球员换位；点「换人 / 换位」后再拖');
+            return;
+          }
+          if (i !== j) {
+            setSel(i);
+            onStarter(j);
+          }
+        }}
         players={team.players.map((p, i) => ({
           key: i,
           name: p.name,
