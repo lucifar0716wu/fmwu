@@ -7,9 +7,22 @@ const outDir = 'public/data/portrait-atlas';
 mkdirSync(outDir, { recursive: true });
 const leg = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { items: Array<{ id: string; file: string }> };
 const act = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { items: Array<{ id: string; file: string }> };
+const market = JSON.parse(readFileSync('public/data/market-values.json', 'utf8')) as {
+  entries: Array<{ id: string; portrait?: string }>;
+};
+const tmIdByRadarId = new Map<string, number>();
+for (const e of market.entries) {
+  const m = e.portrait?.match(/active-webp\/(\d+)\.webp/);
+  if (m) tmIdByRadarId.set(e.id, Number(m[1]));
+}
+// 图集索引同时以 RadarProfile.id 与 tm:<id> 为键，保证现役球员能命中。
 const items = [
   ...leg.items.map((i) => ({ id: i.id, path: join('public/data/portraits/legends-webp', i.file.replace(/\.png$/, '.webp')) })),
-  ...act.items.map((i) => ({ id: i.id, path: join('public/data/portraits/active-webp', i.file.replace(/\.jpg$/, '.webp')) })),
+  ...act.items.map((i) => {
+    const path = join('public/data/portraits/active-webp', i.file.replace(/\.jpg$/, '.webp'));
+    const radarIds = [...tmIdByRadarId.entries()].filter(([, tmId]) => `tm:${tmId}` === i.id).map(([rid]) => rid);
+    return { id: i.id, path, alias: radarIds };
+  }),
 ];
 const CELL = 160, COLS = 10, ROWS = 10, PER_SHEET = COLS * ROWS;
 const map: Record<string, [number, number]> = {};
@@ -33,9 +46,11 @@ for idx, it in enumerate(items):
         last_sheet = s
     canvas.paste(im, (col*cell, r*cell))
     mapping[it['id']] = [s, c]
+    for alias in it.get('alias', []):
+        mapping[alias] = [s, c]
 canvas.save(f'{out_dir}/sheet-{last_sheet}.webp', 'WEBP', quality=82, method=6)
 json.dump({'cell':cell,'cols':cols,'rows':rows,'sheets':sheets,'map':mapping}, open(out_dir+'/index.json','w'))
-print('sheets', sheets, 'portraits', len(mapping))
+print('sheets', sheets, 'portraits', len(items), 'keys', len(mapping))
 `;
 const tmp = 'docs/validation/_atlas-items.json';
 writeFileSync(tmp, JSON.stringify(items));

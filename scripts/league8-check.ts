@@ -73,7 +73,9 @@ assert.equal(legWebp.length, 235);
 assert.equal(actWebp.length, 500);
 const atlas = JSON.parse(readFileSync('public/data/portrait-atlas/index.json', 'utf8')) as { sheets: number; map: Record<string, [number, number]> };
 assert.equal(atlas.sheets, 8);
-assert.equal(Object.keys(atlas.map).length, 735);
+assert.ok(Object.keys(atlas.map).length >= 735, 'atlas must index all portraits');
+assert.ok(atlas.map['934235'] && atlas.map['tm:433177'], 'active portraits must be indexed by radar id and tm id');
+assert.ok(mv.entries.filter((e) => !!e.portrait).length >= 700, 'mostly players should have portraits');
 for (let i = 0; i < atlas.sheets; i++) {
   assert.ok(statSync(`public/data/portrait-atlas/sheet-${i}.webp`).size > 5000);
 }

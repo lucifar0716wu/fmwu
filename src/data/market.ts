@@ -70,7 +70,7 @@ export function atlasBackground(p: RadarProfile, atlas: PortraitAtlas | null): s
   const [sheet, cell] = pos;
   const col = cell % atlas!.cols, row = Math.floor(cell / atlas!.cols);
   const size = atlas!.cell * atlas!.cols;
-  return `url('./data/portrait-atlas/sheet-${sheet}.webp') -${col * atlas!.cell}px -${row * atlas!.cell}px / ${size}px ${size}px no-repeat`;
+  return `url('data/portrait-atlas/sheet-${sheet}.webp') -${col * atlas!.cell}px -${row * atlas!.cell}px / ${size}px ${size}px no-repeat`;
 }
 
 export function portraitOf(p: RadarProfile, market: Market | null): string | undefined {
