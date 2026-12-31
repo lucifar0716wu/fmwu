@@ -648,6 +648,8 @@ export interface MatchState {
   maxSubs: number;
   /** 各队是否由 AI 控制（true=AI 自动换人/变阵；false=玩家手控，引擎不干预） */
   aiSides: [boolean, boolean];
+  /** AI 是否允许自行调整阵型和战术；联赛只允许 AI 换人，玩家设置保持不动 */
+  aiTactics: boolean;
   /** AI 是否已因落后变过阵（每队一次性） */
   aiFormationShifted: [boolean, boolean];
   /** AI 本场是否曾调整心态（仅统计） */

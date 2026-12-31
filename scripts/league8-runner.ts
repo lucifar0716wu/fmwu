@@ -57,6 +57,7 @@ export function prepareFixtureMatch(
   if (!homeTeam || !awayTeam) throw Error('incomplete lineup');
   const s = createMatch([homeTeam, awayTeam], seed, DEFAULT_PARAMS, 0);
   s.aiSides = [true, true];
+  s.aiTactics = false;
   s.tactics[0] = { ...s.tactics[0], ...(home.tactics as Partial<Tactics>) };
   s.tactics[1] = { ...s.tactics[1], ...(away.tactics as Partial<Tactics>) };
   startMatch(s);

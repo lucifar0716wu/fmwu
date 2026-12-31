@@ -62,6 +62,7 @@ export function updateAI(s: MatchState): void {
     }
     c.lastMen = team.length;
     changes(s,side,team,diff);
+    if (!s.aiTactics) continue;
     const minute = s.clock/60;
     if (!emergency && (s.t < c.nextChange || minute < 25)) continue;
     const tired = team.reduce((sum,q)=>sum+q.stamina,0)/Math.max(1,team.length) < 0.67;

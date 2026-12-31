@@ -1,0 +1,1819 @@
+[
+  {
+    "id": 1,
+    "home": "T1",
+    "away": "T8",
+    "homeName": "袁神高手",
+    "awayName": "蓝白制裁者",
+    "score": [
+      1,
+      1
+    ],
+    "stats": {
+      "home": {
+        "goals": 1,
+        "shots": 16,
+        "onTarget": 5,
+        "xg": 1.76
+      },
+      "away": {
+        "goals": 1,
+        "shots": 8,
+        "onTarget": 2,
+        "xg": 0.86
+      }
+    },
+    "goalList": [
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "19′",
+        "player": "Fernando Torres",
+        "assist": "Ferenc Puskás",
+        "xg": 0.159,
+        "detail": "Fernando Torres 破门（Ferenc Puskás 助攻）"
+      },
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "27′",
+        "player": "Daniele De Rossi",
+        "assist": "Karl-Heinz Rummenigge",
+        "xg": 0.061,
+        "detail": "Daniele De Rossi 破门（Karl-Heinz Rummenigge 助攻）"
+      }
+    ],
+    "goalsBySide": [
+      1,
+      1
+    ],
+    "shotsBySide": [
+      17,
+      9
+    ],
+    "savesBySide": [
+      1,
+      4
+    ],
+    "cards": [
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "4′",
+        "player": "Rafael Márquez",
+        "card": "yellow",
+        "detail": "Rafael Márquez 黄牌"
+      },
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "36′",
+        "player": "Ashley Cole",
+        "card": "yellow",
+        "detail": "Ashley Cole 黄牌"
+      },
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "44′",
+        "player": "Ramires",
+        "card": "yellow",
+        "detail": "Ramires 黄牌"
+      }
+    ],
+    "subs": [
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "70′",
+        "player": "Fabio Cannavaro",
+        "on": "Rafael Márquez",
+        "detail": "Fabio Cannavaro 换下 Rafael Márquez（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "70′",
+        "player": "Rio Ferdinand",
+        "on": "Ashley Cole",
+        "detail": "Rio Ferdinand 换下 Ashley Cole（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "79′",
+        "player": "Davor Šuker",
+        "on": "Karl-Heinz Rummenigge",
+        "detail": "Davor Šuker 换下 Karl-Heinz Rummenigge（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "79′",
+        "player": "Bruno Fernandes",
+        "on": "Ramires",
+        "detail": "Bruno Fernandes 换下 Ramires（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "88′",
+        "player": "Dimitar Berbatov",
+        "on": "Garrincha",
+        "detail": "Dimitar Berbatov 换下 Garrincha（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "SPA",
+        "minute": "88′",
+        "player": "Ronaldo",
+        "on": "Ferenc Puskás",
+        "detail": "Ronaldo 换下 Ferenc Puskás（补充体能）"
+      }
+    ],
+    "injuries": [],
+    "tactics": [
+      {
+        "side": 0,
+        "team": "YS",
+        "minute": "1′",
+        "player": "",
+        "detail": "袁神高手 无球阵型 4-3-3"
+      }
+    ],
+    "bigChances": [
+      {
+        "side": 0,
+        "minute": "46′",
+        "player": "Harry Kane",
+        "xg": 0.289,
+        "result": "off",
+        "shotKind": "open",
+        "oneOnOne": true,
+        "detail": "Harry Kane 单刀射门"
+      }
+    ],
+    "byHalf": [
+      [
+        {
+          "half": 1,
+          "goals": 1,
+          "shots": 6,
+          "xg": 0.55
+        },
+        {
+          "half": 2,
+          "goals": 0,
+          "shots": 11,
+          "xg": 1.27
+        }
+      ],
+      [
+        {
+          "half": 1,
+          "goals": 1,
+          "shots": 6,
+          "xg": 0.63
+        },
+        {
+          "half": 2,
+          "goals": 0,
+          "shots": 3,
+          "xg": 0.39
+        }
+      ]
+    ],
+    "homeTactics": {
+      "mentality": 1,
+      "pressing": 0.8,
+      "tempo": 0.65,
+      "width": 0.6,
+      "line": 0.65,
+      "directness": 0.55,
+      "attackTransition": 0.7,
+      "defTransition": 0.65,
+      "crossStyle": 0.5,
+      "longShots": 0.4,
+      "dribbleStyle": 0.6,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.6,
+      "defLineBehavior": 0.6,
+      "passStyle": 0.55,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.6
+    },
+    "awayTactics": {
+      "mentality": 1,
+      "pressing": 0.6,
+      "tempo": 0.65,
+      "width": 0.5,
+      "line": 0.5,
+      "directness": 0.5,
+      "attackTransition": 0.5,
+      "defTransition": 0.5,
+      "crossStyle": 0.75,
+      "longShots": 0.5,
+      "dribbleStyle": 0.5,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.5,
+      "defLineBehavior": 0.5,
+      "passStyle": 0.75,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.75
+    },
+    "homeFormation": "4-3-3",
+    "homeFormationOff": "4-3-3",
+    "awayFormation": "4-3-3",
+    "homePlayers": {
+      "name": "袁神高手",
+      "short": "YS",
+      "formation": "4-3-3",
+      "formationOff": "4-3-3",
+      "players": [
+        {
+          "name": "Edwin van der Sar",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Bixente Lizarazu",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 2
+        },
+        {
+          "name": "Rafael Márquez",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Alessandro Nesta",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Laurent Blanc",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Daniele De Rossi",
+          "roleGroup": "DM",
+          "tacticRole": "DM",
+          "duty": "defend",
+          "number": 6
+        },
+        {
+          "name": "Zinedine Zidane",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "David Beckham",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 8
+        },
+        {
+          "name": "Garrincha",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Harry Kane",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Karl-Heinz Rummenigge",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "awayPlayers": {
+      "name": "蓝白制裁者",
+      "short": "SPA",
+      "formation": "4-3-3",
+      "players": [
+        {
+          "name": "Christos Mandas",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Ashley Cole",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 2
+        },
+        {
+          "name": "Lúcio",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Ronald Koeman",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Jaap Stam",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Rivellino",
+          "roleGroup": "AM",
+          "tacticRole": "AM",
+          "duty": "attack",
+          "number": 6
+        },
+        {
+          "name": "Michaël Essien",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "Ramires",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 8
+        },
+        {
+          "name": "Ferenc Puskás",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Fernando Torres",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Pelé",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "eventTypes": {
+      "kickoff": 4,
+      "tactic": 1,
+      "receptionDuel": 121,
+      "interception": 219,
+      "foul": 20,
+      "freekick": 29,
+      "offside": 11,
+      "card": 3,
+      "throwin": 33,
+      "shot": 24,
+      "block": 8,
+      "corner": 10,
+      "advantage": 2,
+      "clearance": 6,
+      "goal": 2,
+      "miss": 8,
+      "goalkick": 5,
+      "half": 1,
+      "save": 5,
+      "sub": 6,
+      "post": 1,
+      "full": 1
+    },
+    "totalEvents": 520
+  },
+  {
+    "id": 2,
+    "home": "T7",
+    "away": "T2",
+    "homeName": "海门珂缔缘",
+    "awayName": "TEAM OF B",
+    "score": [
+      2,
+      3
+    ],
+    "stats": {
+      "home": {
+        "goals": 2,
+        "shots": 3,
+        "onTarget": 2,
+        "xg": 0.41
+      },
+      "away": {
+        "goals": 3,
+        "shots": 22,
+        "onTarget": 11,
+        "xg": 2.5
+      }
+    },
+    "goalList": [
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "14′",
+        "player": "Johan Cruyff",
+        "assist": "Kylian Mbappé",
+        "xg": 0.147,
+        "detail": "Johan Cruyff 破门（Kylian Mbappé 助攻）"
+      },
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "51′",
+        "player": "Kylian Mbappé",
+        "assist": "Johan Cruyff",
+        "xg": 0.245,
+        "detail": "Kylian Mbappé 破门（Johan Cruyff 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "53′",
+        "player": "Ronaldinho",
+        "assist": "Raphinha",
+        "xg": 0.138,
+        "detail": "Ronaldinho 破门（Raphinha 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "60′",
+        "player": "Bobby Charlton",
+        "assist": "Ronaldinho",
+        "xg": 0.101,
+        "detail": "Bobby Charlton 破门（Ronaldinho 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "90′",
+        "player": "Raphinha",
+        "assist": "Bobby Charlton",
+        "xg": 0.11,
+        "detail": "Raphinha 破门（Bobby Charlton 助攻）"
+      }
+    ],
+    "goalsBySide": [
+      2,
+      3
+    ],
+    "shotsBySide": [
+      5,
+      25
+    ],
+    "savesBySide": [
+      8,
+      0
+    ],
+    "cards": [
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "3′",
+        "player": "Pepe",
+        "card": "yellow",
+        "detail": "Pepe 黄牌"
+      }
+    ],
+    "subs": [
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "70′",
+        "player": "Kenny Dalglish",
+        "on": "Khvicha Kvaratskhelia",
+        "detail": "Kenny Dalglish 换下 Khvicha Kvaratskhelia（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "81′",
+        "player": "Joe Cole",
+        "on": "Luís Figo",
+        "detail": "Joe Cole 换下 Luís Figo（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "81′",
+        "player": "Park Ji Sung",
+        "on": "Luka Modrić",
+        "detail": "Park Ji Sung 换下 Luka Modrić（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "90′",
+        "player": "Ricardo Carvalho",
+        "on": "João Cancelo",
+        "detail": "Ricardo Carvalho 换下 João Cancelo（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "90′",
+        "player": "Nuno Mendes",
+        "on": "Pepe",
+        "detail": "Nuno Mendes 换下 Pepe（补充体能）"
+      }
+    ],
+    "injuries": [],
+    "tactics": [
+      {
+        "side": 0,
+        "team": "KDY",
+        "minute": "1′",
+        "player": "",
+        "detail": "海门珂缔缘 无球阵型 4-4-1-1"
+      },
+      {
+        "side": 1,
+        "team": "FCB",
+        "minute": "1′",
+        "player": "",
+        "detail": "TEAM OF B 无球阵型 4-1-4-1"
+      }
+    ],
+    "bigChances": [],
+    "byHalf": [
+      [
+        {
+          "half": 1,
+          "goals": 1,
+          "shots": 3,
+          "xg": 0.31
+        },
+        {
+          "half": 2,
+          "goals": 1,
+          "shots": 2,
+          "xg": 0.49
+        }
+      ],
+      [
+        {
+          "half": 1,
+          "goals": 0,
+          "shots": 11,
+          "xg": 1.14
+        },
+        {
+          "half": 2,
+          "goals": 3,
+          "shots": 14,
+          "xg": 1.7
+        }
+      ]
+    ],
+    "homeTactics": {
+      "mentality": 0,
+      "pressing": 0.65,
+      "tempo": 0.7,
+      "width": 0.55,
+      "line": 0.55,
+      "directness": 0.5,
+      "attackTransition": 0.75,
+      "defTransition": 0.75,
+      "crossStyle": 0.75,
+      "longShots": 0.4,
+      "dribbleStyle": 0.55,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.25,
+      "defLineBehavior": 0.5,
+      "passStyle": 0.75,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.75
+    },
+    "awayTactics": {
+      "mentality": 0,
+      "pressing": 0.6,
+      "tempo": 0.65,
+      "width": 0.25,
+      "line": 0.75,
+      "directness": 0.25,
+      "attackTransition": 0.75,
+      "defTransition": 0.75,
+      "crossStyle": 0.75,
+      "longShots": 0.5,
+      "dribbleStyle": 0.75,
+      "gkDistribution": 0.75,
+      "pressingTrap": 0.25,
+      "defLineBehavior": 0.75,
+      "passStyle": 0.75,
+      "progChannel": 0.75,
+      "patience": 0.75,
+      "overlap": 0.25
+    },
+    "homeFormation": "4-2-3-1",
+    "homeFormationOff": "4-4-1-1",
+    "awayFormation": "4-3-3",
+    "awayFormationOff": "4-1-4-1",
+    "homePlayers": {
+      "name": "海门珂缔缘",
+      "short": "KDY",
+      "formation": "4-2-3-1",
+      "formationOff": "4-4-1-1",
+      "players": [
+        {
+          "name": "Petr Čech",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "João Cancelo",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 2
+        },
+        {
+          "name": "Paolo Maldini",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Vincent Kompany",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Philipp Lahm",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Jude Bellingham",
+          "roleGroup": "DM",
+          "tacticRole": "DM",
+          "duty": "defend",
+          "number": 6
+        },
+        {
+          "name": "Patrick Vieira",
+          "roleGroup": "DM",
+          "tacticRole": "DM",
+          "duty": "defend",
+          "number": 7
+        },
+        {
+          "name": "Khvicha Kvaratskhelia",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 8
+        },
+        {
+          "name": "Johan Cruyff",
+          "roleGroup": "AM",
+          "tacticRole": "AM",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Luís Figo",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Kylian Mbappé",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "awayPlayers": {
+      "name": "TEAM OF B",
+      "short": "FCB",
+      "formation": "4-3-3",
+      "formationOff": "4-1-4-1",
+      "players": [
+        {
+          "name": "Casillas",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Marcelo",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "attack",
+          "number": 2
+        },
+        {
+          "name": "Pepe",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Míchel Salgado",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Gianluca Zambrotta",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Bastian Schweinsteiger",
+          "roleGroup": "DM",
+          "tacticRole": "DM",
+          "duty": "defend",
+          "number": 6
+        },
+        {
+          "name": "Luka Modrić",
+          "roleGroup": "CM",
+          "tacticRole": "B2B",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "Lothar Matthäus",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 8
+        },
+        {
+          "name": "Ronaldinho",
+          "roleGroup": "WIDE",
+          "tacticRole": "IF",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Bobby Charlton",
+          "roleGroup": "ST",
+          "tacticRole": "TM",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Raphinha",
+          "roleGroup": "WIDE",
+          "tacticRole": "IF",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "eventTypes": {
+      "kickoff": 7,
+      "tactic": 2,
+      "interception": 226,
+      "receptionDuel": 75,
+      "foul": 16,
+      "card": 1,
+      "freekick": 23,
+      "throwin": 34,
+      "shot": 25,
+      "save": 8,
+      "block": 4,
+      "corner": 11,
+      "goal": 5,
+      "miss": 8,
+      "goalkick": 6,
+      "clearance": 7,
+      "offside": 7,
+      "half": 1,
+      "sub": 5,
+      "full": 1
+    },
+    "totalEvents": 472
+  },
+  {
+    "id": 3,
+    "home": "T3",
+    "away": "T6",
+    "homeName": "蠕动者",
+    "awayName": "法外狂徒",
+    "score": [
+      1,
+      7
+    ],
+    "stats": {
+      "home": {
+        "goals": 1,
+        "shots": 7,
+        "onTarget": 3,
+        "xg": 0.87
+      },
+      "away": {
+        "goals": 7,
+        "shots": 21,
+        "onTarget": 12,
+        "xg": 2.56
+      }
+    },
+    "goalList": [
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "13′",
+        "player": "Wayne Rooney",
+        "assist": "Francesco Totti",
+        "xg": 0.051,
+        "detail": "Wayne Rooney 破门（Francesco Totti 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "19′",
+        "player": "Wayne Rooney",
+        "assist": "George Best",
+        "xg": 0.101,
+        "detail": "Wayne Rooney 破门（George Best 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "20′",
+        "player": "Wayne Rooney",
+        "assist": "Yaya Touré",
+        "xg": 0.088,
+        "detail": "Wayne Rooney 破门（Yaya Touré 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "25′",
+        "player": "Wayne Rooney",
+        "assist": "George Best",
+        "xg": 0.182,
+        "detail": "Wayne Rooney 破门（George Best 助攻）"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "37′",
+        "player": "Diego Armando Maradona",
+        "assist": "Eusébio",
+        "xg": 0.152,
+        "detail": "Diego Armando Maradona 破门（Eusébio 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "39′",
+        "player": "Wayne Rooney",
+        "assist": "",
+        "xg": 0.203,
+        "detail": "Wayne Rooney 破门"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "53′",
+        "player": "Francesco Totti",
+        "assist": "Wayne Rooney",
+        "xg": 0.181,
+        "detail": "Francesco Totti 破门（Wayne Rooney 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "65′",
+        "player": "Marek Hamšík",
+        "assist": "",
+        "xg": 0.064,
+        "detail": "Marek Hamšík 破门"
+      }
+    ],
+    "goalsBySide": [
+      1,
+      7
+    ],
+    "shotsBySide": [
+      8,
+      28
+    ],
+    "savesBySide": [
+      5,
+      2
+    ],
+    "cards": [
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "22′",
+        "player": "Kolo Touré",
+        "card": "yellow",
+        "detail": "Kolo Touré 黄牌"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "45′",
+        "player": "Maicon",
+        "card": "yellow",
+        "detail": "Maicon 黄牌"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "81′",
+        "player": "Gabriel Batistuta",
+        "card": "yellow",
+        "detail": "Gabriel Batistuta 黄牌"
+      }
+    ],
+    "subs": [
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "64′",
+        "player": "Luka Vušković",
+        "on": "Kolo Touré",
+        "detail": "Luka Vušković 换下 Kolo Touré（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "65′",
+        "player": "Gabriel Batistuta",
+        "on": "Erling Haaland",
+        "detail": "Gabriel Batistuta 换下 Erling Haaland（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "73′",
+        "player": "Vladimír Coufal",
+        "on": "Maicon",
+        "detail": "Vladimír Coufal 换下 Maicon（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "77′",
+        "player": "Javier Zanetti",
+        "on": "Zé Roberto",
+        "detail": "Javier Zanetti 换下 Zé Roberto（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "81′",
+        "player": "Antonio Di Natale",
+        "on": "George Best",
+        "detail": "Antonio Di Natale 换下 George Best（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "86′",
+        "player": "David Ginola",
+        "on": "Xabi Alonso",
+        "detail": "David Ginola 换下 Xabi Alonso（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "90′",
+        "player": "Sócrates",
+        "on": "Francesco Totti",
+        "detail": "Sócrates 换下 Francesco Totti（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "90+4′",
+        "player": "Michael Olise",
+        "on": "Eusébio",
+        "detail": "Michael Olise 换下 Eusébio（补充体能）"
+      }
+    ],
+    "injuries": [],
+    "tactics": [
+      {
+        "side": 0,
+        "team": "RDZ",
+        "minute": "1′",
+        "player": "",
+        "detail": "蠕动者 无球阵型 4-2-3-1"
+      },
+      {
+        "side": 1,
+        "team": "老王",
+        "minute": "1′",
+        "player": "",
+        "detail": "法外狂徒 无球阵型 4-3-3"
+      }
+    ],
+    "bigChances": [],
+    "byHalf": [
+      [
+        {
+          "half": 1,
+          "goals": 1,
+          "shots": 5,
+          "xg": 0.64
+        },
+        {
+          "half": 2,
+          "goals": 0,
+          "shots": 3,
+          "xg": 0.39
+        }
+      ],
+      [
+        {
+          "half": 1,
+          "goals": 5,
+          "shots": 20,
+          "xg": 2.41
+        },
+        {
+          "half": 2,
+          "goals": 2,
+          "shots": 8,
+          "xg": 1.02
+        }
+      ]
+    ],
+    "homeTactics": {
+      "mentality": 1,
+      "pressing": 0.8,
+      "tempo": 0.65,
+      "width": 0.75,
+      "line": 0.5,
+      "directness": 0.75,
+      "attackTransition": 0.75,
+      "defTransition": 0.5,
+      "crossStyle": 0.5,
+      "longShots": 0.5,
+      "dribbleStyle": 0.5,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.5,
+      "defLineBehavior": 0.5,
+      "passStyle": 0.5,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.5
+    },
+    "awayTactics": {
+      "mentality": 1,
+      "pressing": 0.8,
+      "tempo": 0.65,
+      "width": 0.6,
+      "line": 0.65,
+      "directness": 0.55,
+      "attackTransition": 0.7,
+      "defTransition": 0.65,
+      "crossStyle": 0.5,
+      "longShots": 0.4,
+      "dribbleStyle": 0.6,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.6,
+      "defLineBehavior": 0.6,
+      "passStyle": 0.55,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.6
+    },
+    "homeFormation": "3-4-3",
+    "homeFormationOff": "4-2-3-1",
+    "awayFormation": "4-3-3",
+    "awayFormationOff": "4-3-3",
+    "homePlayers": {
+      "name": "蠕动者",
+      "short": "RDZ",
+      "formation": "3-4-3",
+      "formationOff": "4-2-3-1",
+      "players": [
+        {
+          "name": "David Raya",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Carlos Alberto",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 2
+        },
+        {
+          "name": "Franco Baresi",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Cafu",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Zé Roberto",
+          "roleGroup": "WB",
+          "tacticRole": "WB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Xabi Alonso",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 6
+        },
+        {
+          "name": "Claudio Marchisio",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "Diego Armando Maradona",
+          "roleGroup": "AM",
+          "tacticRole": "AM",
+          "duty": "attack",
+          "number": 8
+        },
+        {
+          "name": "Eusébio",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Erling Haaland",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Lamine Yamal",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "awayPlayers": {
+      "name": "法外狂徒",
+      "short": "老王",
+      "formation": "4-3-3",
+      "formationOff": "4-3-3",
+      "players": [
+        {
+          "name": "Oliver Kahn",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Maicon",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 2
+        },
+        {
+          "name": "Giorgio Chiellini",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Carles Puyol",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Kolo Touré",
+          "roleGroup": "FB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Yaya Touré",
+          "roleGroup": "DM",
+          "tacticRole": "DM",
+          "duty": "defend",
+          "number": 6
+        },
+        {
+          "name": "Marek Hamšík",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "Juan Sebastián Verón",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "support",
+          "number": 8
+        },
+        {
+          "name": "Francesco Totti",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Wayne Rooney",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "George Best",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "eventTypes": {
+      "kickoff": 10,
+      "tactic": 2,
+      "interception": 171,
+      "receptionDuel": 116,
+      "throwin": 33,
+      "clearance": 12,
+      "corner": 10,
+      "foul": 26,
+      "advantage": 2,
+      "shot": 28,
+      "save": 7,
+      "freekick": 26,
+      "goal": 8,
+      "miss": 8,
+      "goalkick": 5,
+      "card": 3,
+      "block": 4,
+      "offside": 2,
+      "half": 1,
+      "sub": 8,
+      "post": 1,
+      "full": 1
+    },
+    "totalEvents": 484
+  },
+  {
+    "id": 4,
+    "home": "T5",
+    "away": "T4",
+    "homeName": "护林员",
+    "awayName": "韩红老师",
+    "score": [
+      0,
+      2
+    ],
+    "stats": {
+      "home": {
+        "goals": 0,
+        "shots": 4,
+        "onTarget": 2,
+        "xg": 0.15
+      },
+      "away": {
+        "goals": 2,
+        "shots": 8,
+        "onTarget": 5,
+        "xg": 1.09
+      }
+    },
+    "goalList": [
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "17′",
+        "player": "Zlatan Ibrahimović",
+        "assist": "Andrea Pirlo",
+        "xg": 0.131,
+        "detail": "Zlatan Ibrahimović 破门（Andrea Pirlo 助攻）"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "28′",
+        "player": "Zlatan Ibrahimović",
+        "assist": "Jairzinho",
+        "xg": 0.162,
+        "detail": "Zlatan Ibrahimović 破门（Jairzinho 助攻）"
+      }
+    ],
+    "goalsBySide": [
+      0,
+      2
+    ],
+    "shotsBySide": [
+      4,
+      10
+    ],
+    "savesBySide": [
+      3,
+      2
+    ],
+    "cards": [
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "6′",
+        "player": "Xavi",
+        "card": "yellow",
+        "detail": "Xavi 黄牌"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "17′",
+        "player": "Roberto Carlos",
+        "card": "yellow",
+        "detail": "Roberto Carlos 黄牌"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "53′",
+        "player": "Marcel Desailly",
+        "card": "yellow",
+        "detail": "Marcel Desailly 黄牌"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "61′",
+        "player": "Bobby Moore",
+        "card": "yellow",
+        "detail": "Bobby Moore 黄牌"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "69′",
+        "player": "Kaká",
+        "card": "yellow",
+        "detail": "Kaká 黄牌"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "73′",
+        "player": "David Silva",
+        "card": "yellow",
+        "detail": "David Silva 黄牌"
+      }
+    ],
+    "subs": [
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "53′",
+        "player": "Kaká",
+        "on": "Jairzinho",
+        "detail": "Kaká 换下 Jairzinho（保护伤员）"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "65′",
+        "player": "Paulo Futre",
+        "on": "Sergio Agüero",
+        "detail": "Paulo Futre 换下 Sergio Agüero（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "73′",
+        "player": "Tugay Kerimoğlu",
+        "on": "Roberto Carlos",
+        "detail": "Tugay Kerimoğlu 换下 Roberto Carlos（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "75′",
+        "player": "Blaise Matuidi",
+        "on": "Zlatan Ibrahimović",
+        "detail": "Blaise Matuidi 换下 Zlatan Ibrahimović（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "85′",
+        "player": "Capdevila",
+        "on": "Xavi",
+        "detail": "Capdevila 换下 Xavi（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "85′",
+        "player": "Javier Mascherano",
+        "on": "Morten Gamst Pedersen",
+        "detail": "Javier Mascherano 换下 Morten Gamst Pedersen（补充体能）"
+      },
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "90+3′",
+        "player": "Gianfranco Zola",
+        "on": "Ousmane Dembélé",
+        "detail": "Gianfranco Zola 换下 Ousmane Dembélé（补充体能）"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "90+3′",
+        "player": "Ledley King",
+        "on": "Andrea Pirlo",
+        "detail": "Ledley King 换下 Andrea Pirlo（补充体能）"
+      }
+    ],
+    "injuries": [
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "32′",
+        "player": "Sergio Agüero",
+        "detail": "Sergio Agüero 受伤，简单处理后继续比赛"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "53′",
+        "player": "Jairzinho",
+        "detail": "Jairzinho 受伤，简单处理后继续比赛"
+      }
+    ],
+    "tactics": [
+      {
+        "side": 0,
+        "team": "HLY",
+        "minute": "1′",
+        "player": "",
+        "detail": "护林员 无球阵型 5-4-1"
+      },
+      {
+        "side": 1,
+        "team": "RED",
+        "minute": "1′",
+        "player": "",
+        "detail": "韩红老师 无球阵型 5-4-1"
+      }
+    ],
+    "bigChances": [],
+    "byHalf": [
+      [
+        {
+          "half": 1,
+          "goals": 0,
+          "shots": 1,
+          "xg": 0.09
+        },
+        {
+          "half": 2,
+          "goals": 0,
+          "shots": 3,
+          "xg": 0.06
+        }
+      ],
+      [
+        {
+          "half": 1,
+          "goals": 2,
+          "shots": 6,
+          "xg": 0.87
+        },
+        {
+          "half": 2,
+          "goals": 0,
+          "shots": 4,
+          "xg": 0.52
+        }
+      ]
+    ],
+    "homeTactics": {
+      "mentality": 1,
+      "pressing": 0.5,
+      "tempo": 0.5,
+      "width": 0.75,
+      "line": 0.75,
+      "directness": 0.5,
+      "attackTransition": 0.75,
+      "defTransition": 0.5,
+      "crossStyle": 0.5,
+      "longShots": 0.75,
+      "dribbleStyle": 0.5,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.75,
+      "defLineBehavior": 0.75,
+      "passStyle": 0.25,
+      "progChannel": 0.75,
+      "patience": 0.75,
+      "overlap": 0.75
+    },
+    "awayTactics": {
+      "mentality": 0,
+      "pressing": 0.75,
+      "tempo": 0.5,
+      "width": 0.75,
+      "line": 0.75,
+      "directness": 0.5,
+      "attackTransition": 0.75,
+      "defTransition": 0.5,
+      "crossStyle": 0.5,
+      "longShots": 0.5,
+      "dribbleStyle": 0.5,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.75,
+      "defLineBehavior": 0.75,
+      "passStyle": 0.75,
+      "progChannel": 0.5,
+      "patience": 0.75,
+      "overlap": 0.75
+    },
+    "homeFormation": "3-4-2-1",
+    "homeFormationOff": "5-4-1",
+    "awayFormation": "3-4-3",
+    "awayFormationOff": "5-4-1",
+    "homePlayers": {
+      "name": "护林员",
+      "short": "HLY",
+      "formation": "3-4-2-1",
+      "formationOff": "5-4-1",
+      "players": [
+        {
+          "name": "Tim Howard",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Marcel Desailly",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 2
+        },
+        {
+          "name": "Bobby Moore",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Lilian Thuram",
+          "roleGroup": "CB",
+          "tacticRole": "CB_BALL",
+          "duty": "support",
+          "number": 4
+        },
+        {
+          "name": "Roberto Carlos",
+          "roleGroup": "WB",
+          "tacticRole": "FB",
+          "duty": "support",
+          "number": 5
+        },
+        {
+          "name": "Xavi",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "defend",
+          "number": 6
+        },
+        {
+          "name": "Ruud Gullit",
+          "roleGroup": "CM",
+          "tacticRole": "B2B",
+          "duty": "support",
+          "number": 7
+        },
+        {
+          "name": "Ousmane Dembélé",
+          "roleGroup": "WB",
+          "tacticRole": "WB",
+          "duty": "attack",
+          "number": 8
+        },
+        {
+          "name": "Sergio Agüero",
+          "roleGroup": "AM",
+          "tacticRole": "AM",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "David Silva",
+          "roleGroup": "AM",
+          "tacticRole": "AM",
+          "duty": "support",
+          "number": 10
+        },
+        {
+          "name": "Thierry Henry",
+          "roleGroup": "ST",
+          "tacticRole": "ST",
+          "duty": "support",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "awayPlayers": {
+      "name": "韩红老师",
+      "short": "RED",
+      "formation": "3-4-3",
+      "formationOff": "5-4-1",
+      "players": [
+        {
+          "name": "Thibaut Courtois",
+          "roleGroup": "GK",
+          "tacticRole": "GK",
+          "duty": "defend",
+          "number": 1
+        },
+        {
+          "name": "Franz Beckenbauer",
+          "roleGroup": "CB",
+          "tacticRole": "CB_BALL",
+          "duty": "support",
+          "number": 2
+        },
+        {
+          "name": "Leighton Baines",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 3
+        },
+        {
+          "name": "Fernando Hierro",
+          "roleGroup": "CB",
+          "tacticRole": "CB",
+          "duty": "defend",
+          "number": 4
+        },
+        {
+          "name": "Zico",
+          "roleGroup": "WB",
+          "tacticRole": "IF",
+          "duty": "attack",
+          "number": 5
+        },
+        {
+          "name": "Andrea Pirlo",
+          "roleGroup": "CM",
+          "tacticRole": "B2B",
+          "duty": "support",
+          "number": 6
+        },
+        {
+          "name": "Dunga",
+          "roleGroup": "CM",
+          "tacticRole": "CM",
+          "duty": "defend",
+          "number": 7
+        },
+        {
+          "name": "Morten Gamst Pedersen",
+          "roleGroup": "WB",
+          "tacticRole": "WB",
+          "duty": "support",
+          "number": 8
+        },
+        {
+          "name": "Gareth Bale",
+          "roleGroup": "WIDE",
+          "tacticRole": "W",
+          "duty": "attack",
+          "number": 9
+        },
+        {
+          "name": "Zlatan Ibrahimović",
+          "roleGroup": "ST",
+          "tacticRole": "TM",
+          "duty": "attack",
+          "number": 10
+        },
+        {
+          "name": "Jairzinho",
+          "roleGroup": "WIDE",
+          "tacticRole": "IF",
+          "duty": "support",
+          "number": 11
+        }
+      ],
+      "tactics": null
+    },
+    "eventTypes": {
+      "kickoff": 4,
+      "tactic": 2,
+      "throwin": 34,
+      "interception": 210,
+      "receptionDuel": 87,
+      "offside": 8,
+      "freekick": 32,
+      "foul": 25,
+      "card": 6,
+      "clearance": 14,
+      "shot": 12,
+      "miss": 2,
+      "corner": 7,
+      "goal": 2,
+      "save": 5,
+      "post": 1,
+      "injury": 2,
+      "advantage": 1,
+      "half": 1,
+      "sub": 8,
+      "block": 2,
+      "goalkick": 1,
+      "full": 1
+    },
+    "totalEvents": 467
+  }
+]
