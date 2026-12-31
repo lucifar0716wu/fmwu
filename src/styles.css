@@ -4099,3 +4099,26 @@ body::after {
   .league8-live-banner { width: calc(100% - 20px); padding: 10px 12px; }
   .league8-live-sub { white-space: normal; }
 }
+
+/* 选人列表的具体位置与放大镜 */
+.league8-pos-label {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 220, 120, 0.15);
+  color: #ffe9a8;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.league8-player .league8-look {
+  flex: none;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  margin-left: 4px;
+  font-size: 13px;
+  line-height: 1;
+}

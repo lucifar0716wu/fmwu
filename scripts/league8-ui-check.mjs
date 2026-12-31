@@ -110,6 +110,16 @@ try {
   const firstRowText = await evaluate(`document.querySelector('.league8-roster .league8-player')?.innerText || ''`);
   if (!firstRowText.includes('最佳')) throw Error('draft row missing best position');
   if (!firstRowText.includes('能力')) throw Error('draft row missing ability');
+  const posChip = await evaluate(`document.querySelector('.league8-roster .league8-player .league8-pos-label')?.innerText || ''`);
+  if (!posChip.trim()) throw Error('draft row missing specific position label');
+  const look = await evaluate(`document.querySelectorAll('.league8-roster .league8-player .league8-look').length`);
+  if (look < 20) throw Error('draft rows missing magnifier buttons');
+  await evaluate(`document.querySelector('.league8-roster .league8-player .league8-look')?.click()`);
+  await waitFor('!!document.querySelector(".modal .sheet")', 'draft magnifier detail');
+  const magnifierDetail = await evaluate(`document.querySelector('.modal .sheet')?.innerText || ''`);
+  if (!magnifierDetail.includes('最佳位置')) throw Error('draft magnifier detail missing best position');
+  await evaluate(`document.querySelector('.sheet-x')?.click()`);
+  await waitFor('!document.querySelector(".modal .sheet")', 'draft magnifier detail closed');
   const first = await evaluate(`(()=>{const b=[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择'); return b?.textContent.trim();})()`);
   await evaluate(`[...document.querySelectorAll('.league8-roster .league8-player button')].find(b=>b.textContent.trim()==='选择').click()`);
   await waitFor('document.body.innerText.includes("已选中") || document.body.innerText.includes("该位置") || document.body.innerText.includes("最多选")', 'pick player');
@@ -221,6 +231,7 @@ try {
   const savedState = await (await fetch(origin + '/api/state')).json();
   const savedTeam = savedState.teams.find((t) => t.ownerAccountId === 'A1');
   if (!savedTeam?.lineup?.zones?.some(Boolean)) throw Error('dragged zone was not persisted');
+  if (savedTeam?.formationOff !== '4-4-2') throw Error('off-ball formation not saved');
   if (savedTeam?.lineup?.offStarters?.length !== 11) throw Error('off-ball starters not saved');
   if (!savedTeam?.lineup?.offZones?.some(Boolean)) throw Error('drag on off-ball pitch was not persisted');
   if (savedTeam?.lineup?.offRoles?.length !== 11) throw Error('off-ball roles not saved');

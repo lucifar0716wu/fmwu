@@ -685,10 +685,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         const full = myTeam.picks.length >= maxSquad;
                         const posFull = (pickPos[pos] ?? 0) >= (maxPos[pos] ?? 8);
                         const stars = abilityStars(toAttributes(p), posToRole(p.pos));
+                        const bestLabel = bestPosition(toAttributes(p)).label;
                         return <div key={p.id} className="league8-player" data-ability={ability} data-pos={pos}>
-                          <b>{p.name}</b>
+                          <b>{p.name} <span className="league8-pos-label" title="按 16 项能力计算的最佳具体位置">{bestLabel}</span></b>
                           <span>{pos} · {p.source === 'fc27-icon' || p.source === 'fc27-hero' ? (p.source === 'fc27-icon' ? '传奇' : '英雄') : p.team}</span>
-                          <span>能力 {ability} · {stars}/5 · 最佳 {bestPosition(toAttributes(p)).label}</span>
+                          <span>能力 {ability} · {stars}/5 · 最佳 {bestLabel}</span>
                           <span>{marketValue(price)}</span>
                           {mine ? (
                             <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>
@@ -697,6 +698,13 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                           ) : (
                             <button className="btn primary" disabled={full || posFull} onClick={() => void act(() => api('/api/pick', { playerId: p.id }), `已选中 ${p.name}`)}>选择</button>
                           )}
+                          <button
+                            type="button"
+                            className="btn ghost league8-look"
+                            title={`查看 ${p.name} 的 16 项能力值`}
+                            aria-label={`查看 ${p.name} 的能力值`}
+                            onClick={() => setDetailPlayerId(p.id)}
+                          >🔍</button>
                         </div>;
                       })}
                     </div>

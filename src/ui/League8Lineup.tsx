@@ -10,6 +10,8 @@ import { DUTY_LABEL, ROLE_GROUP_INFO, ROLE_LABEL } from '../engine/roles';
 import { zoneCenter } from '../engine/zones';
 import { roleGroupForZone } from '../engine/lineupGroups';
 import type { Duty, TacticRoleId, Tactics } from '../engine/types';
+import { toAttributes } from '../data/sofascore';
+import { bestPosition } from './playerRating';
 import { FormationPitch, type FormationPlayer } from './FormationPitch';
 
 export interface League8LineupTeam {
@@ -494,7 +496,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
           offRoles: formationOff ? normalizedOffRoles : [],
         } : undefined,
       });
-      setSaved(complete ? '首发与战术已保存' : '战术已保存；选满 11 人后可保存首发');
+      setSaved(complete ? `首发与战术已保存${formationOff ? `（无球 ${formationOff}）` : ''}` : '战术已保存；选满 11 人后可保存首发');
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -578,7 +580,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
               >
                 <span className="league8-lineup-slot">{info.label}</span>
                 <b className="league8-lineup-player">{p?.name ?? '未选'}</b>
-                <span className="league8-lineup-meta">{p ? `${p.pos} · 能力 ${abilityOf(p)}` : ''}</span>
+                <span className="league8-lineup-meta">{p ? `${bestPosition(toAttributes(p)).label} · 能力 ${abilityOf(p)}` : ''}</span>
               </div>;
             })}
           </div>
@@ -602,7 +604,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
                   title="点击选中后点首发换上，或直接拖动到首发"
                 >
                   <b>{p.name}</b>
-                  <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                  <span>{bestPosition(toAttributes(p)).label} · 能力 {abilityOf(p)}</span>
                 </button>
               ))
               : <span>暂无替补</span>}
@@ -702,6 +704,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
                     </p>
                     <div className="league8-actions">
                       <button className="btn ghost" onClick={() => { setOffZones(offSlots.map(() => null)); setSelectedOffSlot(null); setSaved(''); }}>重置无球站位</button>
+                      <button className="btn primary" disabled={saving} onClick={() => void save()}>{saving ? '保存中…' : '保存无球设定'}</button>
                     </div>
                     <div className="league8-role-list">
                       {offSlots.map((slot, i) => {
