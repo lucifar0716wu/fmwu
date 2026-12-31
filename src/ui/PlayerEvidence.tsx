@@ -1,8 +1,10 @@
+import {useState} from 'react';
 import {useGame} from '../game/store';
 import {posToRole} from '../data/sofascore';
 import {atlasBackground,marketValue,portraitOf} from '../data/market';
 import {ROLE_LABEL,radarSourceLabel} from './format';
 import type {PlayerDef} from '../engine/types';
+import type {RadarProfile} from '../data/radar';
 
 export function PlayerPortrait({player}:{player:PlayerDef}) {
   const source=useGame(g=>g.source);
@@ -15,6 +17,18 @@ export function PlayerPortrait({player}:{player:PlayerDef}) {
   const url=p&&portraitOf(p,market);
   if(!url)return <span className="player-portrait placeholder">{player.name.slice(0,1)}</span>;
   return <img className="player-portrait" src={url} alt={player.name} onError={e=>{e.currentTarget.style.display='none';}} />;
+}
+
+/** 卡包等只拿到雷达球员、还没有 PlayerDef 的场景。 */
+export function RadarPortrait({player}:{player:RadarProfile}) {
+  const market=useGame(g=>g.market);
+  const atlas=useGame(g=>g.portraitAtlas);
+  const [failed,setFailed]=useState(false);
+  const bg=atlasBackground(player,atlas);
+  if(bg)return <span className="player-portrait" style={{background:bg}} title={player.name} role="img" aria-label={player.name} />;
+  const url=portraitOf(player,market);
+  if(!url||failed)return <span className="player-portrait placeholder" title={player.name} role="img" aria-label={player.name}>{player.name.slice(0,1)}</span>;
+  return <img className="player-portrait" src={url} alt={player.name} onError={()=>setFailed(true)} />;
 }
 
 export function PlayerEvidence({player}:{player:PlayerDef}) {

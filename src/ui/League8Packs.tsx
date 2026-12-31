@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { RadarProfile } from '../data/radar';
 import { marketValue } from '../data/market';
 import { PACK_DEFS, type PackTypeId } from '../data/league8Packs';
+import { RadarPortrait } from './PlayerEvidence';
 
 type PackOption = { playerId: string; priceEur: number; ability: number; tier: string };
 type PendingPack = {
@@ -36,6 +37,7 @@ function PlayerCard({ option, byId, onPick, index, disabled }: {
   return (
     <div className={`pack-reveal-card ${tierColor[option.tier] || ''}`} style={{ animationDelay: `${index * 90}ms` }}>
       <span className="pack-reveal-tier">{option.tier}</span>
+      {player ? <RadarPortrait player={player} /> : <span className="player-portrait placeholder">{option.playerId.slice(0, 1)}</span>}
       <strong>{player?.name ?? option.playerId}</strong>
       <small>{player?.pos ?? '—'} · 能力 {option.ability}</small>
       <small className="dim">{marketValue(option.priceEur)}</small>

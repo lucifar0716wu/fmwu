@@ -6,6 +6,7 @@ import {
 } from '../data/league8Packs';
 import { toAttributes } from '../data/sofascore';
 import { ATTR_KEYS } from './labels';
+import { RadarPortrait } from './PlayerEvidence';
 
 type Props = { onBack: () => void };
 
@@ -151,6 +152,7 @@ export function PacksPage({ onBack }: Props) {
                   <div key={option.playerId} className={`pack-reveal-card ${tierColor[option.tier] || ''}`}
                     style={{ animationDelay: `${i * 90}ms` }}>
                     <span className="pack-reveal-tier">{option.tier}</span>
+                    {p ? <RadarPortrait player={p} /> : <span className="player-portrait placeholder">{option.playerId.slice(0, 1)}</span>}
                     <strong>{p?.name ?? option.playerId}</strong>
                     <small>{p?.pos ?? '—'} · 能力 {option.ability}</small>
                     <small className="dim">{p?.team ?? ''}</small>
