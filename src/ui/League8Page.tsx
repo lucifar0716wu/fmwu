@@ -6,6 +6,7 @@ import { buildSquad, toAttributes, posToRole } from '../data/sofascore';
 import { abilityStars, bestPosition } from './playerRating';
 import { ATTR_KEYS } from './labels';
 import { League8Lineup } from './League8Lineup';
+import { League8Packs } from './League8Packs';
 import { PrePlayerDetail } from './PrePlayerDetail';
 import { buildLeagueMatchTeam, leagueOffSetupOf } from '../data/league8Match';
 import { defaultRoleFieldsForLine } from '../engine/roles';
@@ -29,6 +30,11 @@ type DbTeam = {
     offRoles?: Array<{ role: string; duty: string }>;
   };
   picks: Array<{ playerId: string; priceEur: number }>;
+  cards?: Array<{ playerId: string; priceEur: number; source: string; acquiredAt: string }>;
+  packs?: Array<{
+    id: number; packType: string; options: Array<{ playerId: string; priceEur: number; ability: number; tier: string }>;
+    sourceFixtureId: number | null; sourceResult: string | null;
+  }>;
 };
 type LeaderRow = {
   playerId?: string; playerName: string;
@@ -41,7 +47,7 @@ type LiveState = {
   lastEvent?: { text?: string; type?: string; side?: number } | null;
 };
 type StoredMatchEvent = {
-  id: number; minute: string; type: string; side: number;
+  id: number; t: number; minute: string; type: string; side: number;
   teamId: string; teamName: string; teamShort: string; teamColor: string;
   player: string; second: string; detail: string; xg: number; card: string;
   score: [number, number]; shotKind?: string; result?: string;
@@ -173,7 +179,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [pass, setPass] = useState('');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'room' | 'league'>('team');
+  const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'packs' | 'room' | 'league'>('team');
   const [groups, setGroups] = useState<DraftGroupsData | null>(null);
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
@@ -482,10 +488,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     });
   };
 
-  const watchReplay = async (fixtureId: number) => {
+  const watchReplay = async (fixtureId: number, seekClock?: number) => {
     setMsg(''); setErr('');
     try {
       await startOfficial(fixtureId, 'replay');
+      if (seekClock !== undefined) useGame.getState().seekOfficial(seekClock);
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -656,7 +663,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           <section className="league8-card league8-main-card">
             {(msg || err) && <p className={`note league8-toast ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
             <div className="league8-tabs">
-              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
+              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['packs', '卡包'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => { setTab(k); setMsg(''); setErr(''); }}>{label}</button>
               ))}
             </div>
@@ -752,6 +759,15 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 opponents={opponentOptions}
                 opponentKey={testOpponentKey}
                 onOpponentChange={setTestOpponentKey}
+              />
+            )}
+
+            {tab === 'packs' && (
+              <League8Packs
+                team={myTeam}
+                byId={byId}
+                abilityOf={abilityOf}
+                api={api}
               />
             )}
 
@@ -879,7 +895,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                             {played ? (
                               <span className="league8-fixture-actions">
                                 <button type="button" className="btn ghost" title="逐事件存档，不受后续引擎升级影响" onClick={() => void openEventReplay(f.id)}>事件回放</button>
-                                <button type="button" className="btn ghost" title="按当场阵容、战术和 seed 用当前引擎重演" onClick={() => void watchReplay(f.id)}>动画重演</button>
+                                <button type="button" className="btn ghost" title="播放服务器记录的官方逐帧画面（不是本地重算）" onClick={() => void watchReplay(f.id)}>动画重演</button>
                               </span>
                             ) : live ? (
                               <button type="button" className="btn primary" onClick={() => void enterLive(f.id)}>进入直播</button>
@@ -979,7 +995,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
               <div className="league8-modal-head">
                 <div>
                   <h2>事件回放 · 第 {eventReplay.matchday} 轮</h2>
-                  <p className="note">逐事件存档，不受后续引擎升级影响</p>
+                  <p className="note">逐事件文字存档，不受后续引擎升级影响；点“看动画”会跳到官方动画中的对应分钟。</p>
                 </div>
                 <button className="btn ghost" onClick={() => setEventReplay(null)}>关闭</button>
               </div>
@@ -1007,6 +1023,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     <span className="league8-event-player">{e.player}{e.second && e.type === 'goal' ? `（${e.second} 助攻）` : ''}</span>
                     <span className="league8-event-score">{e.score[0]} : {e.score[1]}</span>
                     <span className="league8-event-detail">{e.detail}</span>
+                    <button type="button" className="btn ghost league8-event-jump" onClick={() => {
+                      const id = eventReplay.fixtureId;
+                      setEventReplay(null);
+                      void watchReplay(id, e.t);
+                    }}>看动画</button>
                   </div>
                 ))}
               </div>

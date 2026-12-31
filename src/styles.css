@@ -4058,9 +4058,10 @@ body::after {
   padding-right: 4px;
 }
 
+.league8-event-jump { margin-left: auto; padding: 3px 8px; font-size: 11px; white-space: nowrap; }
 .league8-event-row {
   display: grid;
-  grid-template-columns: 48px 40px 56px minmax(100px, 1fr) 42px minmax(0, 1.2fr);
+  grid-template-columns: 48px 40px 56px minmax(100px, 1fr) 42px minmax(0, 1.2fr) auto;
   align-items: center;
   gap: 7px;
   padding: 6px 2px;
@@ -4149,4 +4150,61 @@ body::after {
   accent-color: #f4c95d;
   width: 15px;
   height: 15px;
+}
+.league8-packs { display: flex; flex-direction: column; gap: 10px; }
+.league8-packs .pack-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  background: rgba(255,255,255,.03);
+}
+.league8-packs .pack-card-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
+  background: rgba(255,255,255,.025);
+}
+.league8-packs .pack-card-info { min-width: 0; }
+.league8-packs .pack-card-info b { display: block; }
+.league8-packs .pack-card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pack-overlay {
+  position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(4,8,16,.76); backdrop-filter: blur(5px);
+}
+.pack-reveal-modal {
+  width: min(980px, 96vw); max-height: 92vh; overflow: auto;
+  padding: 18px; border: 1px solid rgba(255,255,255,.18); border-radius: 16px;
+  background: linear-gradient(160deg, #172235, #0c1320); box-shadow: 0 24px 80px rgba(0,0,0,.55);
+}
+.pack-reveal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.pack-reveal-head b { font-size: 18px; color: #ffe4a0; }
+.pack-reveal-head .btn { margin-left: auto; }
+.pack-reveal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pack-reveal-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 160px;
+  padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
+  color: #f4f7ff; text-align: center; opacity: 0; transform: translateY(18px) rotate(-2deg);
+  animation: packCardIn .42s cubic-bezier(.2,.8,.2,1) forwards;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset;
+}
+.pack-reveal-card strong { font-size: 13px; line-height: 1.25; }
+.pack-reveal-card small { font-size: 11px; color: #b9c5d8; }
+.pack-reveal-tier {
+  align-self: flex-end; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+  background: rgba(0,0,0,.35); color: #fff;
+}
+.pack-reveal-pick { margin-top: auto; width: 100%; }
+.pack-reveal-card.pack-tier-s { border-color: #ffd45c; box-shadow: 0 0 24px rgba(255,212,92,.25); }
+.pack-reveal-card.pack-tier-a { border-color: #c78cff; box-shadow: 0 0 18px rgba(199,140,255,.2); }
+.pack-reveal-card.pack-tier-b { border-color: #67b7ff; }
+.pack-reveal-card.pack-tier-c { border-color: #65d6a4; }
+.pack-reveal-card.pack-tier-d { border-color: #a7b2c5; }
+.pack-reveal-card.pack-tier-e { border-color: #566175; }
+.pack-reveal-foot { display: flex; justify-content: center; margin-top: 14px; }
+@keyframes packCardIn {
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@media (max-width: 720px) {
+  .pack-reveal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .league8-packs .pack-row, .league8-packs .pack-card-row { align-items: flex-start; flex-direction: column; }
+  .league8-packs .pack-card-actions { justify-content: flex-start; }
 }

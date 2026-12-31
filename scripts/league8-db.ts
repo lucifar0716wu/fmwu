@@ -156,6 +156,29 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       player_id TEXT NOT NULL, from_team_id TEXT NOT NULL, to_team_id TEXT NOT NULL,
       fee_eur INTEGER NOT NULL CHECK (fee_eur >= 0)
     );
+    CREATE TABLE IF NOT EXISTS team_cards (
+      team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      player_id TEXT NOT NULL UNIQUE,
+      price_eur INTEGER NOT NULL CHECK (price_eur >= 0),
+      source TEXT NOT NULL DEFAULT 'draft',
+      acquired_at TEXT NOT NULL,
+      PRIMARY KEY (team_id, player_id)
+    );
+    CREATE TABLE IF NOT EXISTS packs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      pack_type TEXT NOT NULL,
+      options_json TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      source_key TEXT NOT NULL,
+      source_fixture_id INTEGER,
+      source_result TEXT,
+      guarantee_min INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      opened_at TEXT,
+      pick_index INTEGER,
+      UNIQUE (team_id, source_key)
+    );
   `);
   // 旧库升级：补 lineup_json 列（赛前首发/角色配置）。
   const columns = db.prepare('PRAGMA table_info(teams)').all() as Array<{ name: string }>;
@@ -221,6 +244,9 @@ export function initDb(db: DatabaseSync, passcodes: Record<string, string>): voi
   for (let round = 1; round <= 14; round++) {
     setSchedule.run(new Date(firstRoundAt + (round - 1) * 86400_000).toISOString(), round);
   }
+  // 抽卡系统：已有选秀球员先同步进卡片库，之后卡包/换人都在卡片库里管理。
+  db.exec(`INSERT OR IGNORE INTO team_cards(team_id,player_id,price_eur,source,acquired_at)
+    SELECT team_id,player_id,price_eur,'draft',picked_at FROM picks`);
 }
 
 export function standings(db: DatabaseSync) {
@@ -266,6 +292,17 @@ export function snapshot(db: DatabaseSync) {
       lineup: JSON.parse(t.lineup_json || '{}') as { starters?: string[]; roles?: Array<{ role: string; duty: string }> },
       picks: (db.prepare('SELECT player_id,price_eur FROM picks WHERE team_id=? ORDER BY picked_at').all(t.id) as Array<{ player_id: string; price_eur: number }>)
         .map((p) => ({ playerId: p.player_id, priceEur: p.price_eur })),
+      cards: (db.prepare('SELECT player_id,price_eur,source,acquired_at FROM team_cards WHERE team_id=? ORDER BY acquired_at,player_id').all(t.id) as Array<{
+        player_id: string; price_eur: number; source: string; acquired_at: string;
+      }>).map((p) => ({ playerId: p.player_id, priceEur: p.price_eur, source: p.source, acquiredAt: p.acquired_at })),
+      packs: (db.prepare("SELECT id,pack_type,options_json,source_fixture_id,source_result,created_at,opened_at,pick_index FROM packs WHERE team_id=? AND status='pending' ORDER BY id").all(t.id) as Array<{
+        id: number; pack_type: string; options_json: string; source_fixture_id: number | null;
+        source_result: string | null; created_at: string; opened_at: string | null; pick_index: number | null;
+      }>).map((p) => ({
+        id: p.id, packType: p.pack_type, options: JSON.parse(p.options_json) as unknown,
+        sourceFixtureId: p.source_fixture_id, sourceResult: p.source_result,
+        createdAt: p.created_at, openedAt: p.opened_at, pickIndex: p.pick_index,
+      })),
     })),
     fixtures,
     transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),

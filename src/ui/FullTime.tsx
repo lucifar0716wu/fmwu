@@ -8,7 +8,12 @@ import { ranked } from '../engine/ratings';
 import { MatchAnalysis } from './MatchAnalysis';
 import { shortName } from './format';
 
-function Scorers({ s, side, replays, openMatchReplay }: { s: MatchState; side: 0 | 1; replays: ReturnType<typeof useGame.getState>['matchReplays']; openMatchReplay: (id: number) => void }) {
+function Scorers({ s, side, replays, openMatchReplay, officialMode, seekOfficial }: {
+  s: MatchState; side: 0 | 1; replays: ReturnType<typeof useGame.getState>['matchReplays'];
+  openMatchReplay: (id: number) => void;
+  officialMode: ReturnType<typeof useGame.getState>['officialMode'];
+  seekOfficial: (clock: number) => void;
+}) {
   const goals = useMemo(
     () => s.events.filter((e) => e.type === 'goal' && e.side === side),
     [s, side],
@@ -25,7 +30,11 @@ function Scorers({ s, side, replays, openMatchReplay }: { s: MatchState; side: 0
             <span>
               {fmtMatchMinute(e.clock, e.half)}
               {as ? ` · ${shortName(as.name)} 助攻` : ''} · xG {e.xg.toFixed(2)}
-              {replays.some((r) => r.id === e.id) && (
+              {officialMode === 'replay' ? (
+                <button type="button" className="ft-replay" onClick={() => seekOfficial(e.clock)}>
+                  看动画
+                </button>
+              ) : replays.some((r) => r.id === e.id) && (
                 <button type="button" className="ft-replay" onClick={() => openMatchReplay(e.id)}>
                   看回放
                 </button>
@@ -49,6 +58,8 @@ export function FullTime() {
   const roomMatch = useGame((g) => g.roomMatch);
   const replays = useGame((g) => g.matchReplays);
   const openMatchReplay = useGame((g) => g.openMatchReplay);
+  const officialMode = useGame((g) => g.officialMode);
+  const seekOfficial = useGame((g) => g.seekOfficial);
 
   if (!s || !open || !s.done) return null;
   const [h, a] = s.teams;
@@ -135,11 +146,11 @@ export function FullTime() {
         <div className="ft-grid">
           <div>
             <h3 className="sec">进球</h3>
-            <Scorers s={s} side={0} replays={replays} openMatchReplay={openMatchReplay} />
+            <Scorers s={s} side={0} replays={replays} openMatchReplay={openMatchReplay} officialMode={officialMode} seekOfficial={seekOfficial} />
           </div>
           <div>
             <h3 className="sec">进球</h3>
-            <Scorers s={s} side={1} replays={replays} openMatchReplay={openMatchReplay} />
+            <Scorers s={s} side={1} replays={replays} openMatchReplay={openMatchReplay} officialMode={officialMode} seekOfficial={seekOfficial} />
           </div>
         </div>
 

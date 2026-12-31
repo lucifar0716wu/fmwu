@@ -7,6 +7,7 @@ import type { RadarProfile } from '../src/data/radar';
 import type { LeagueTeamForMatch } from '../src/data/league8Match';
 import { snapshot, type DbFixture } from './league8-db';
 import { matchSnapshot, prepareFixtureMatch, saveFinishedFixture, simulateFixture, storedEvents } from './league8-runner';
+import { awardFixturePacks } from './league8-packs';
 import {
   advance, applyTeamTalk, clearOppositionInstructions, setDualFormation, setFormation, setOppositionInstruction,
   setPlayerZone, setSetPieceRoutine, setSetPieceTaker, setTacticRole, setTactics, substitute, swapPositions,
@@ -164,6 +165,8 @@ export function tickLiveFixtures(
     }
     if (live.s.done) {
       const r = saveFinishedFixture(db, live.fixture, live.s, live.home, live.away, live.homeTeam, live.awayTeam, live.frames);
+      try { awardFixturePacks(db, { ...live.fixture, home_goals: r.homeGoals, away_goals: r.awayGoals }); }
+      catch (e) { log(`pack award failed ${id}: ${(e as Error).message}`); }
       log(`live finished ${id}: ${live.home.short} ${r.homeGoals}-${r.awayGoals} ${live.away.short}`);
       liveMatches.delete(id);
       continue;

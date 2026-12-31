@@ -16,6 +16,7 @@ import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db
 import { loadLeagueMatchProfiles } from './league8-runner';
 import { applyLiveAction, applyMatchAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
 import { prepareFixtureMatch, storedEvents } from './league8-runner';
+import { activateCard, discardCard, openPack } from './league8-packs';
 import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
 import { advance, DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
@@ -273,9 +274,16 @@ const server = createServer(async (req, res) => {
         if (b.remove) {
           const del = db.prepare('DELETE FROM picks WHERE team_id=? AND player_id=?').run(s.teamId, playerId);
           if (!del.changes) return send(res, 400, { error: '该球员不属于本队' });
+          db.prepare('DELETE FROM team_cards WHERE team_id=? AND player_id=?').run(s.teamId, playerId);
         } else {
+          const reserved = db.prepare("SELECT options_json FROM packs WHERE status='pending'").all() as Array<{ options_json: string }>;
+          if (reserved.some((r) => (JSON.parse(r.options_json || '[]') as Array<{ playerId: string }>).some((o) => o.playerId === playerId))) {
+            return send(res, 409, { error: '该球员正在某个待开卡包中，先开包后再选' });
+          }
           const exists = db.prepare('SELECT team_id FROM picks WHERE player_id=?').get(playerId) as { team_id: string } | undefined;
           if (exists) return send(res, 409, { error: exists.team_id === s.teamId ? '已在本队名单中' : '该球员已被其他球队选走' });
+          const cardExists = db.prepare('SELECT team_id FROM team_cards WHERE player_id=?').get(playerId) as { team_id: string } | undefined;
+          if (cardExists) return send(res, 409, { error: cardExists.team_id === s.teamId ? '已在你的卡片库中' : '该球员已被其他球队选走' });
           const picked = db.prepare('SELECT player_id FROM picks WHERE team_id=?').all(s.teamId) as Array<{ player_id: string }>;
           if (picked.length >= draftMaxSquad) return send(res, 400, { error: `最多选 ${draftMaxSquad} 人` });
           const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
@@ -294,6 +302,8 @@ const server = createServer(async (req, res) => {
             return send(res, 400, { error: `位置不均衡：剩余 ${remainingSlots} 个名额不足以补齐最低人数` });
           }
           db.prepare('INSERT INTO picks (team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)').run(s.teamId, playerId, price, now);
+          db.prepare('INSERT OR IGNORE INTO team_cards(team_id,player_id,price_eur,source,acquired_at) VALUES (?,?,?,?,?)')
+            .run(s.teamId, playerId, price, 'draft', now);
         }
         db.prepare('UPDATE teams SET updated_at=? WHERE id=?').run(now, s.teamId);
         return send(res, 200, { ok: true, state: snapshot(db) });
@@ -444,6 +454,24 @@ const server = createServer(async (req, res) => {
           roomMatches.delete(code);
         }
         return send(res, 200, { ok: true });
+      }
+      if (path === '/api/packs/open' && req.method === 'POST') {
+        const b = await body(req);
+        const r = openPack(db, s.teamId, Number(b.packId || 0), b.pickIndex === undefined ? undefined : Number(b.pickIndex));
+        if (!r.ok) return send(res, 400, { error: r.error || '无法打开卡包' });
+        return send(res, 200, { ok: true, cards: r.cards, state: snapshot(db) });
+      }
+      if (path === '/api/cards/activate' && req.method === 'POST') {
+        const b = await body(req);
+        const r = activateCard(db, s.teamId, String(b.playerId || ''), b.replacePlayerId ? String(b.replacePlayerId) : undefined);
+        if (!r.ok) return send(res, 400, { error: r.error || '无法上场' });
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/cards/discard' && req.method === 'POST') {
+        const b = await body(req);
+        const r = discardCard(db, s.teamId, String(b.playerId || ''));
+        if (!r.ok) return send(res, 400, { error: r.error || '无法丢弃' });
+        return send(res, 200, { ok: true, state: snapshot(db) });
       }
       if (path === '/api/room/frames' && req.method === 'GET') {
         const code = String(url.searchParams.get('code') || '').trim().toUpperCase();

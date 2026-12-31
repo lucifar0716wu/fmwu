@@ -268,6 +268,8 @@ interface GameState {
   league8Export: () => string;
   /** 终场后从回放集手动打开某一段回放 */
   openMatchReplay: (id: number) => void;
+  /** 官方动画模式下跳到某个比赛时间（秒），用于从事件/进球直接看对应画面 */
+  seekOfficial: (clock: number) => void;
 
   load: () => Promise<void>;
   pick: (side: Side, key: string) => void;
@@ -617,6 +619,23 @@ export const useGame = create<GameState>()((set, get) => ({
   openMatchReplay: (id) => {
     const r = matchReplays.find((x) => x.id === id);
     if (r) set({ replay: r, replayPaused: false });
+  },
+  seekOfficial: (clock) => {
+    const st = get();
+    const s = st.match;
+    if (!s || !st.officialMode || !officialFrames.length) return;
+    if (officialLive) return;
+    const target = Math.max(0, Math.min(clock, officialFrames[officialFrames.length - 1].t));
+    let idx = 0;
+    for (let i = 0; i < officialFrames.length; i++) {
+      if (officialFrames[i].t <= target + 1e-6) idx = i;
+      else break;
+    }
+    s.done = false;
+    officialTime = officialFrames[idx].t;
+    officialLastFrame = idx;
+    set({ fullOpen: false, speed: 16, skipping: false });
+    applyOfficialFrame(s, officialFrames[idx]);
   },
 
   load: async () => {
