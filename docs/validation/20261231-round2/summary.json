@@ -1,0 +1,197 @@
+{
+  "round": 2,
+  "matches": [
+    {
+      "id": 5,
+      "home": "T2",
+      "away": "T1",
+      "score": [
+        0,
+        0
+      ],
+      "frames": 3429,
+      "events": 510,
+      "stats": {
+        "home": {
+          "goals": 0,
+          "shots": 7,
+          "onTarget": 0,
+          "xg": 0.83
+        },
+        "away": {
+          "goals": 0,
+          "shots": 2,
+          "onTarget": 1,
+          "xg": 0.21
+        }
+      }
+    },
+    {
+      "id": 6,
+      "home": "T3",
+      "away": "T8",
+      "score": [
+        1,
+        0
+      ],
+      "frames": 3402,
+      "events": 455,
+      "stats": {
+        "home": {
+          "goals": 1,
+          "shots": 12,
+          "onTarget": 3,
+          "xg": 1.28
+        },
+        "away": {
+          "goals": 0,
+          "shots": 8,
+          "onTarget": 3,
+          "xg": 0.65
+        }
+      }
+    },
+    {
+      "id": 7,
+      "home": "T7",
+      "away": "T4",
+      "score": [
+        1,
+        3
+      ],
+      "frames": 3495,
+      "events": 532,
+      "stats": {
+        "home": {
+          "goals": 1,
+          "shots": 9,
+          "onTarget": 3,
+          "xg": 1
+        },
+        "away": {
+          "goals": 3,
+          "shots": 20,
+          "onTarget": 8,
+          "xg": 2.21
+        }
+      }
+    },
+    {
+      "id": 8,
+      "home": "T5",
+      "away": "T6",
+      "score": [
+        3,
+        0
+      ],
+      "frames": 3395,
+      "events": 404,
+      "stats": {
+        "home": {
+          "goals": 3,
+          "shots": 8,
+          "onTarget": 3,
+          "xg": 0.96
+        },
+        "away": {
+          "goals": 0,
+          "shots": 11,
+          "onTarget": 3,
+          "xg": 1.08
+        }
+      }
+    }
+  ],
+  "standings": [
+    {
+      "id": "T5",
+      "p": 1,
+      "gf": 3,
+      "ga": 0,
+      "gd": 3,
+      "pts": 3
+    },
+    {
+      "id": "T4",
+      "p": 1,
+      "gf": 3,
+      "ga": 1,
+      "gd": 2,
+      "pts": 3
+    },
+    {
+      "id": "T3",
+      "p": 1,
+      "gf": 1,
+      "ga": 0,
+      "gd": 1,
+      "pts": 3
+    },
+    {
+      "id": "T1",
+      "p": 1,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 1
+    },
+    {
+      "id": "T2",
+      "p": 1,
+      "gf": 0,
+      "ga": 0,
+      "gd": 0,
+      "pts": 1
+    },
+    {
+      "id": "T8",
+      "p": 1,
+      "gf": 0,
+      "ga": 1,
+      "gd": -1,
+      "pts": 0
+    },
+    {
+      "id": "T7",
+      "p": 1,
+      "gf": 1,
+      "ga": 3,
+      "gd": -2,
+      "pts": 0
+    },
+    {
+      "id": "T6",
+      "p": 1,
+      "gf": 0,
+      "ga": 3,
+      "gd": -3,
+      "pts": 0
+    }
+  ],
+  "topScorers": [
+    {
+      "player": "Thierry Henry",
+      "goals": 3
+    },
+    {
+      "player": "Eusébio",
+      "goals": 1
+    },
+    {
+      "player": "Kylian Mbappé",
+      "goals": 1
+    },
+    {
+      "player": "Morten Gamst Pedersen",
+      "goals": 1
+    },
+    {
+      "player": "Zico",
+      "goals": 1
+    },
+    {
+      "player": "Zlatan Ibrahimović",
+      "goals": 1
+    }
+  ]
+}
