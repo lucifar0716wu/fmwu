@@ -269,6 +269,8 @@ interface GameState {
       roles: Array<{ role: TacticRoleId; duty: Duty }>;
     };
     elapsedSec?: number;
+    /** 联赛直播/重演：AI 只换人，不改变玩家设置的阵型和战术 */
+    aiTactics?: boolean;
   }) => void;
   again: () => void;
   backToSetup: () => void;
@@ -857,6 +859,7 @@ export const useGame = create<GameState>()((set, get) => ({
     clearShotSequence();
     lastClipEnd = -Infinity;
     s.aiSides = [true, true];
+    s.aiTactics = opts?.aiTactics ?? true;
     if (opts?.homeTactics) s.tactics[0] = { ...s.tactics[0], ...opts.homeTactics };
     if (opts?.awayTactics) s.tactics[1] = { ...s.tactics[1], ...opts.awayTactics };
     startMatch(s);

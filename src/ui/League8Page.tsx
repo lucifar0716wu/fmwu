@@ -446,6 +446,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         homeOff: r.homeOff,
         awayOff: r.awayOff,
         replay: true,
+        aiTactics: false,
       });
     } catch (e) {
       setErr((e as Error).message);
@@ -465,6 +466,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         awayOff: r.awayOff,
         elapsedSec: Number(r.live?.t ?? 0),
         live: true,
+        aiTactics: false,
       });
     } catch (e) {
       setErr((e as Error).message);
