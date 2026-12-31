@@ -211,6 +211,8 @@ export type LiveAction =
 /** 把玩家临场动作应用到服务器权威比赛状态；返回是否被接受。 */
 export function applyMatchAction(s: MatchState, side: Side, action: LiveAction): { ok: boolean; error?: string } {
   if (s.done) return { ok: false, error: '比赛已结束' };
+  const own = (id: number) => s.players[id]?.side === side;
+  const opponent = (id: number) => s.players[id] && s.players[id].side !== side;
   try {
     let ok = false;
     switch (action.type) {
@@ -224,25 +226,39 @@ export function applyMatchAction(s: MatchState, side: Side, action: LiveAction):
         setTactics(s, side, action.patch || {}, '玩家临场调整');
         ok = true;
         break;
-      case 'sub':
-        ok = substitute(s, Number(action.offId), Number(action.onId), action.reason || '玩家临场换人');
+      case 'sub': {
+        const off = Number(action.offId), on = Number(action.onId);
+        if (!own(off) || !own(on)) return { ok: false, error: '只能换自己的球员' };
+        ok = substitute(s, off, on, action.reason || '玩家临场换人');
         break;
-      case 'swapPos':
-        ok = swapPositions(s, Number(action.aId), Number(action.bId));
+      }
+      case 'swapPos': {
+        const a = Number(action.aId), b = Number(action.bId);
+        if (!own(a) || !own(b)) return { ok: false, error: '只能调整自己的球员' };
+        ok = swapPositions(s, a, b);
         break;
+      }
       case 'role':
+        if (!own(Number(action.playerId))) return { ok: false, error: '只能调整自己的球员' };
         ok = setTacticRole(s, Number(action.playerId), action.role, action.duty);
         break;
       case 'zone':
+        if (!own(Number(action.playerId))) return { ok: false, error: '只能调整自己的球员' };
         ok = setPlayerZone(s, Number(action.playerId), Number(action.col), Number(action.row));
         break;
-      case 'opposition':
-        ok = setOppositionInstruction(s, side, Number(action.defenderId), Number(action.targetId), action.patch || {});
+      case 'opposition': {
+        const defender = Number(action.defenderId), target = Number(action.targetId);
+        if (!own(defender) || !opponent(target)) return { ok: false, error: '只能调整自己的防守球员盯防对方球员' };
+        ok = setOppositionInstruction(s, side, defender, target, action.patch || {});
         break;
-      case 'clearOpposition':
-        clearOppositionInstructions(s, side, action.defenderId === undefined ? -1 : Number(action.defenderId));
+      }
+      case 'clearOpposition': {
+        const defender = action.defenderId === undefined ? -1 : Number(action.defenderId);
+        if (defender >= 0 && !own(defender)) return { ok: false, error: '只能清除自己球员的指令' };
+        clearOppositionInstructions(s, side, defender);
         ok = true;
         break;
+      }
       case 'taker':
         ok = setSetPieceTaker(s, side, action.kind, Number(action.playerId));
         break;

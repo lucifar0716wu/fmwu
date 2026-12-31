@@ -1146,8 +1146,16 @@ export const useGame = create<GameState>()((set, get) => ({
   },
 
   setTab: (tab) => set({ tab, hint: '' }),
-  setSquadSide: (squadSide) => set({ squadSide, selOff: -1, hint: '' }),
-  setTacticSide: (tacticSide) => set({ tacticSide, hint: '' }),
+  setSquadSide: (squadSide) => {
+    const st = get();
+    if (st.officialMode === 'live' && squadSide !== st.controlledSide) return;
+    set({ squadSide, selOff: -1, hint: '' });
+  },
+  setTacticSide: (tacticSide) => {
+    const st = get();
+    if (st.officialMode === 'live' && tacticSide !== st.controlledSide) return;
+    set({ tacticSide, hint: '' });
+  },
   selectOff: (id) => set((s) => ({ selOff: s.selOff === id ? -1 : id, hint: '' })),
   openDetail: (detailId) => set({ detailId }),
   closeDetail: () => set({ detailId: -1 }),

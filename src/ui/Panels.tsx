@@ -167,6 +167,8 @@ export function PlayersPanel() {
   const s = useMatch();
   const side = useGame((g) => g.squadSide);
   const setSquadSide = useGame((g) => g.setSquadSide);
+  const officialMode = useGame((g) => g.officialMode);
+  const controlledSide = useGame((g) => g.controlledSide);
   const selOff = useGame((g) => g.selOff);
   const selectOff = useGame((g) => g.selectOff);
   const sub = useGame((g) => g.sub);
@@ -225,7 +227,9 @@ export function PlayersPanel() {
     <div className="players">
       <div className="side-switch">
         {([0, 1] as Side[]).map((sd) => (
-          <button key={sd} className={side === sd ? 'on' : ''} onClick={() => setSquadSide(sd)}>
+          <button key={sd} className={side === sd ? 'on' : ''}
+            disabled={officialMode === 'live' && sd !== controlledSide}
+            onClick={() => setSquadSide(sd)}>
             <i className="dot" style={{ background: s.teams[sd].color }} />
             {s.teams[sd].name}
           </button>
@@ -442,6 +446,8 @@ export function TacticsPanel() {
   const s = useMatch();
   const side = useGame((g) => g.tacticSide);
   const setTacticSide = useGame((g) => g.setTacticSide);
+  const officialMode = useGame((g) => g.officialMode);
+  const controlledSide = useGame((g) => g.controlledSide);
   const formation = useGame((g) => g.formation);
   const dualFormation = useGame((g) => g.dualFormation);
   const tactics = useGame((g) => g.tactics);
@@ -523,7 +529,9 @@ export function TacticsPanel() {
     <div className="tactics">
       <div className="side-switch">
         {([0, 1] as Side[]).map((sd) => (
-          <button key={sd} className={side === sd ? 'on' : ''} onClick={() => setTacticSide(sd)}>
+          <button key={sd} className={side === sd ? 'on' : ''}
+            disabled={officialMode === 'live' && sd !== controlledSide}
+            onClick={() => setTacticSide(sd)}>
             <i className="dot" style={{ background: s.teams[sd].color }} />
             {s.teams[sd].name}
           </button>
