@@ -368,6 +368,7 @@ function setLineupReplacements(db: DatabaseSync, teamId: string, replacements: s
 export function openPack(
   db: DatabaseSync, teamId: string, packId: number,
   pickIndex: number | undefined, replacePlayerIds: string[] = [],
+  takeNone = false,
 ): { ok: boolean; error?: string; cards?: PackOption[] } {
   const pack = db.prepare("SELECT id,team_id,pack_type,options_json,status FROM packs WHERE id=? AND team_id=? AND status='pending'").get(packId, teamId) as
     { id: number; team_id: string; pack_type: string; options_json: string; status: string } | undefined;
@@ -376,6 +377,12 @@ export function openPack(
   const def = PACK_DEFS[type];
   if (!def) return { ok: false, error: '未知卡包类型' };
   const options = JSON.parse(pack.options_json) as PackOption[];
+  if (takeNone) {
+    if (replacePlayerIds.length) return { ok: false, error: '不要球员时不能同时解雇' };
+    const now = new Date().toISOString();
+    db.prepare("UPDATE packs SET status='opened', opened_at=?, pick_index=-1 WHERE id=? AND status='pending'").run(now, packId);
+    return { ok: true, cards: [] };
+  }
   const active = activePlayerIds(db, teamId);
   let chosen: PackOption[];
   if (def.take < def.size) {

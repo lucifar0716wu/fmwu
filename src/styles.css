@@ -4377,6 +4377,11 @@ body::after {
 .pack-reveal-card.pack-tier-c { border-color: #65d6a4; }
 .pack-reveal-card.pack-tier-d { border-color: #a7b2c5; }
 .pack-reveal-card.pack-tier-e { border-color: #566175; }
+.league8-pack-lock {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #e8bd68;
+  padding: 4px 8px; border: 1px solid rgba(232,189,104,.35); border-radius: 7px;
+  background: rgba(232,189,104,.08); white-space: nowrap;
+}
 .pack-opened-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 9px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px;
@@ -4391,13 +4396,29 @@ body::after {
 .pack-release-overlay { z-index: 90; }
 .pack-release-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .pack-release-row {
-  display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "check name" "check meta";
+  align-items: center; column-gap: 8px; row-gap: 1px; padding: 6px 8px; border-radius: 7px;
   border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03);
   color: #e9eef8; font-size: 12px; cursor: pointer;
 }
 .pack-release-row.on { border-color: #ffb84d; background: rgba(255,184,77,.12); }
-.pack-release-row input { accent-color: #ffb84d; }
-.pack-release-name { flex: 1; min-width: 0; font-weight: 600; }
+.pack-release-row input { grid-area: check; width: 18px; height: 18px; margin: 0; accent-color: #ffb84d; }
+.pack-release-name { grid-area: name; min-width: 0; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.pack-release-meta { grid-area: meta; min-width: 0; color: #9fb0c5; font-size: 11px; line-height: 1.15; white-space: nowrap; }
+@media (max-width: 720px) {
+  .pack-release-overlay { padding: 8px; align-items: flex-start; }
+  .pack-release-modal { width: 100%; max-height: 94vh; padding: 12px; border-radius: 12px; }
+  .pack-release-modal .pack-reveal-head {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px;
+  }
+  .pack-release-modal .pack-reveal-head > span { grid-column: 1; grid-row: 1; font-size: 14px; }
+  .pack-release-modal .pack-reveal-head > b { grid-column: 1 / -1; grid-row: 2; font-size: 15px; line-height: 1.25; }
+  .pack-release-modal .pack-reveal-head > button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .pack-release-modal > .note { font-size: 12px; line-height: 1.45; }
+  .pack-release-list { grid-template-columns: 1fr; gap: 5px; }
+  .pack-release-row { padding: 8px; }
+  .pack-release-modal .pack-reveal-foot .btn { width: 100%; }
+}
 @keyframes packCardIn {
   0% { opacity: 0; transform: translateY(34px) rotateY(86deg) scale(.72); }
   58% { opacity: 1; transform: translateY(-8px) rotateY(-9deg) scale(1.07); }

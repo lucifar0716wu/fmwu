@@ -23,7 +23,7 @@ db.close();
 
 const port = 4188;
 const proc = spawn(process.execPath, ['--import', 'tsx', 'scripts/league8-server.ts', String(port)], {
-  env: { ...process.env, LEAGUE8_DB: dbPath, LEAGUE8_HOST: '127.0.0.1', LEAGUE8_MARKET: 'dist/data/market-values.json' },
+  env: { ...process.env, LEAGUE8_DB: dbPath, LEAGUE8_HOST: '127.0.0.1', LEAGUE8_MARKET: 'dist/data/market-values.json', LEAGUE8_DRAFT: '1' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 const base = `http://127.0.0.1:${port}`;

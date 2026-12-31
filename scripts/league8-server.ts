@@ -264,6 +264,9 @@ const server = createServer(async (req, res) => {
         return send(res, 200, { ok: true, state: snapshot(db) });
       }
       if (path === '/api/pick' && req.method === 'POST') {
+        if (process.env.LEAGUE8_DRAFT !== '1') {
+          return send(res, 403, { error: '选球员已关闭；球员现在只通过卡包获得' });
+        }
         const b = await body(req);
         const playerId = String(b.playerId || '');
         const price = market.get(playerId);
@@ -518,7 +521,7 @@ const server = createServer(async (req, res) => {
       if (path === '/api/packs/open' && req.method === 'POST') {
         const b = await body(req);
         const replaces = Array.isArray(b.replacePlayerIds) ? b.replacePlayerIds.map(String) : [];
-        const r = openPack(db, s.teamId, Number(b.packId || 0), b.pickIndex === undefined ? undefined : Number(b.pickIndex), replaces);
+        const r = openPack(db, s.teamId, Number(b.packId || 0), b.pickIndex === undefined ? undefined : Number(b.pickIndex), replaces, b.takeNone === true);
         if (!r.ok) return send(res, 400, { error: r.error || '无法打开卡包' });
         return send(res, 200, { ok: true, cards: r.cards, state: snapshot(db) });
       }

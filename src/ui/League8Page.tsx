@@ -302,6 +302,17 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     if (state) for (const t of state.teams) for (const p of t.picks) m.set(p.playerId, t.id);
     return m;
   }, [state]);
+  const packLocked = useMemo(() => {
+    const m = new Map<string, string>();
+    if (state) {
+      for (const t of state.teams) {
+        for (const pack of t.packs ?? []) {
+          for (const o of pack.options) m.set(o.playerId, t.id === myTeam?.id ? '你的待开卡包候选' : `${t.id} 的待开卡包候选`);
+        }
+      }
+    }
+    return m;
+  }, [state, myTeam?.id]);
   const pickPos = useMemo(() => {
     const counts: Record<string, number> = { G: 0, D: 0, M: 0, F: 0 };
     if (myTeam) for (const pk of myTeam.picks) {
@@ -668,7 +679,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           <section className="league8-card league8-main-card">
             {(msg || err) && <p className={`note league8-toast ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
             <div className="league8-tabs">
-              {([['team', '队名与口令'], ['draft', '选球员'], ['tactics', '阵型战术'], ['packs', '卡包'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
+              {([['team', '队名与口令'], ['tactics', '阵型战术'], ['packs', '卡包'], ['room', '实时对战'], ['league', '联赛']] as const).map(([k, label]) => (
                 <button key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => { setTab(k); setMsg(''); setErr(''); }}>{label}</button>
               ))}
             </div>
@@ -722,6 +733,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                       {filtered.map(({ p, ability, pos }) => {
                         const price = market?.get(p.id)?.marketValueEur ?? 0;
                         const owner = owned.get(p.id);
+                        const packed = packLocked.get(p.id);
                         const mine = owner === myTeam.id;
                         const full = myTeam.picks.length >= maxSquad;
                         const posFull = (pickPos[pos] ?? 0) >= (maxPos[pos] ?? 8);
@@ -736,6 +748,8 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                             <button className="btn ghost" onClick={() => void act(() => api('/api/pick', { playerId: p.id, remove: true }), `已移出 ${p.name}`)}>移出</button>
                           ) : owner ? (
                             <span className="dim">已归属 {state?.teams.find((t) => t.id === owner)?.short}</span>
+                          ) : packed ? (
+                            <span className="league8-pack-lock" title={`${packed}；开包时如果没选他，才会回到可选池`}>🔒 卡包锁定</span>
                           ) : (
                             <button className="btn primary" disabled={full || posFull} onClick={() => void act(() => api('/api/pick', { playerId: p.id }), `已选中 ${p.name}`)}>选择</button>
                           )}

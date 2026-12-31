@@ -75,22 +75,29 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
-  const submitOpen = async (pack: PendingPack, pickIndex: number | undefined, replacePlayerIds: string[]) => {
+  const submitOpen = async (pack: PendingPack, pickIndex: number | undefined, replacePlayerIds: string[], takeNone = false) => {
     if (busy) return;
     setBusy(true); setErr(''); setMsg('');
     try {
-      const r = await api('/api/packs/open', { packId: pack.id, pickIndex, replacePlayerIds });
+      const r = await api('/api/packs/open', { packId: pack.id, pickIndex, replacePlayerIds, takeNone });
       if (r?.error) throw Error(String(r.error));
       setReveal(null);
       setClaim(null);
-      setMsg(replacePlayerIds.length
-        ? `已开包；解雇 ${replacePlayerIds.length} 人，新球员已加入阵容`
-        : '已开包；新球员已加入阵容');
+      setMsg(takeNone
+        ? '已放弃这个卡包（没有加入任何球员）'
+        : replacePlayerIds.length
+          ? `已开包；解雇 ${replacePlayerIds.length} 人，新球员已加入阵容`
+          : '已开包；新球员已加入阵容');
     } catch (e) {
       setErr((e as Error).message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const skipPack = (pack: PendingPack) => {
+    if (!window.confirm('不要这个卡包里的任何球员？卡包会直接结束，不加入、不解雇。')) return;
+    void submitOpen(pack, undefined, [], true);
   };
 
   const chooseCards = (pack: PendingPack, cards: PackOption[], pickIndex?: number) => {
@@ -160,9 +167,11 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
       {!openedPacks.length && <p className="note">还没有开过的卡包。开包后会在这里留下已开记录和拿到的球员。</p>}
       {openedPacks.map((pack) => {
         const def = PACK_DEFS[pack.packType as PackTypeId];
-        const taken = def && def.take < pack.options.length
-          ? (pack.pickIndex != null && pack.options[pack.pickIndex] ? [pack.options[pack.pickIndex]] : [])
-          : pack.options;
+        const taken = pack.pickIndex === -1
+          ? []
+          : def && def.take < pack.options.length
+            ? (pack.pickIndex != null && pack.options[pack.pickIndex] ? [pack.options[pack.pickIndex]] : [])
+            : pack.options;
         return (
           <div key={pack.id} className="pack-opened-row">
             <div className="pack-opened-head">
@@ -173,6 +182,7 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
               </span>
             </div>
             <div className="pack-opened-taken">
+              {!taken.length && <span className="note">未选任何球员</span>}
               {taken.map((option) => {
                 const p = byId.get(option.playerId);
                 return (
@@ -211,14 +221,17 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
                 />
               ))}
             </div>
-            {(PACK_DEFS[reveal.packType as PackTypeId]?.take ?? 1) >= reveal.options.length && (
-              <div className="pack-reveal-foot">
+            <div className="pack-reveal-foot">
+              {(PACK_DEFS[reveal.packType as PackTypeId]?.take ?? 1) >= reveal.options.length && (
                 <button type="button" className="btn primary" disabled={busy}
                   onClick={() => chooseCards(reveal, reveal.options, undefined)}>
                   全部领取
                 </button>
-              </div>
-            )}
+              )}
+              <button type="button" className="btn ghost" disabled={busy} onClick={() => skipPack(reveal)}>
+                全部不要
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -239,7 +252,7 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
                   <label key={p.id} className={`pack-release-row ${checked ? 'on' : ''}`}>
                     <input type="checkbox" checked={checked} disabled={busy} onChange={() => toggleRelease(p.id)} />
                     <span className="pack-release-name">{p.name}</span>
-                    <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                    <span className="pack-release-meta">{p.pos} · 能力 {abilityOf(p)}</span>
                   </label>
                 );
               })}
