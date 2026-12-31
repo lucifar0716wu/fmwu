@@ -7,7 +7,8 @@ export type PackTypeId =
   | 'epl' | 'laliga' | 'seriea' | 'bundesliga' | 'ligue1' | 'icon'
   | 'epl185' | 'epl200' | 'laliga185' | 'laliga200'
   | 'seriea185' | 'bundesliga185' | 'ligue1_175'
-  | 'icon220' | 'icon230' | 'icon220three';
+  | 'icon220' | 'icon230' | 'icon220three'
+  | 'strong';
 
 export type PackDef = {
   id: PackTypeId;
@@ -22,6 +23,8 @@ export type PackDef = {
   league?: string;
   /** 限定来源（fc27-icon / fc27-hero） */
   source?: string;
+  /** 可选：按档位覆盖权重，用于败者强援包 */
+  weights?: Record<string, number>;
 };
 
 export const PACK_DEFS: Record<PackTypeId, PackDef> = {
@@ -44,13 +47,17 @@ export const PACK_DEFS: Record<PackTypeId, PackDef> = {
   icon230: { id: 'icon230', name: '传奇230+保证包', size: 5, take: 1, guaranteeMinAbility: 230, league: 'ICON' },
   ligue1_175: { id: 'ligue1_175', name: '法甲175+保证包', size: 5, take: 1, guaranteeMinAbility: 175, league: 'LIGUE1' },
   icon220three: { id: 'icon220three', name: '传奇220+保证包（三选一）', size: 3, take: 1, guaranteeMinAbility: 220, league: 'ICON' },
+  strong: {
+    id: 'strong', name: '败者强援包', size: 5, take: 1, guaranteeMinAbility: 0,
+    weights: { S: 0.012, A: 0.06, B: 0.12, C: 0.21, D: 0.25, E: 0.348 },
+  },
 };
 
 /** 1、2 轮已补发普通包；第 3 轮起改为当轮联赛主题包。 */
 export const REWARD_PACKS: Record<'win' | 'draw' | 'loss', PackTypeId[]> = {
   win: ['choice5', 'triple3'],
   draw: ['choice5'],
-  loss: ['triple3'],
+  loss: ['strong', 'triple3'],
 };
 
 export const ROUND_THEME_PACKS: Record<number, PackTypeId> = {
@@ -62,7 +69,7 @@ export const ROUND_THEME_PACKS: Record<number, PackTypeId> = {
 export function rewardPacksForRound(round: number, result: 'win' | 'draw' | 'loss'): PackTypeId[] {
   if (round <= 2) return REWARD_PACKS[result];
   const theme = ROUND_THEME_PACKS[round] ?? 'epl';
-  return result === 'win' ? [theme, 'triple3'] : result === 'draw' ? [theme] : ['triple3'];
+  return result === 'win' ? [theme, 'triple3'] : result === 'draw' ? [theme] : ['strong', 'triple3'];
 }
 
 export type PackTier = {

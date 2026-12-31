@@ -258,12 +258,17 @@ export function initDb(db: DatabaseSync, passcodes: Record<string, string>): voi
       }
     }
   }
-  // 每天上午 11:00（Asia/Shanghai）一轮；第一轮是 2026-12-31 11:00。
+  // 第一届：12-31 已踢 11:00/14:00 两轮；1-1 起连续三天 11:00/14:00/17:00/20:00 四轮/天，正好补完 3–14 轮。
   // 只补空值，不覆盖已经手动改过的开赛时间。
   const firstRoundAt = Date.parse('2026-12-31T03:00:00.000Z');
+  const secondRoundAt = Date.parse('2026-12-31T06:00:00.000Z');
+  const threeDayStart = Date.parse('2027-01-01T03:00:00.000Z');
   const setSchedule = db.prepare('UPDATE fixtures SET scheduled_at=? WHERE matchday=? AND scheduled_at IS NULL');
   for (let round = 1; round <= 14; round++) {
-    setSchedule.run(new Date(firstRoundAt + (round - 1) * 86400_000).toISOString(), round);
+    const at = round === 1 ? firstRoundAt
+      : round === 2 ? secondRoundAt
+        : threeDayStart + Math.floor((round - 3) / 4) * 86400_000 + ((round - 3) % 4) * 3 * 3600_000;
+    setSchedule.run(new Date(at).toISOString(), round);
   }
   // 抽卡系统：已有选秀球员先同步进卡片库，之后卡包/换人都在卡片库里管理。
   db.exec(`INSERT OR IGNORE INTO team_cards(team_id,player_id,price_eur,source,acquired_at)

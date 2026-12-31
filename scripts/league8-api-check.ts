@@ -18,7 +18,7 @@ assert.equal(snapshot(db).fixtures.length, 56);
 const initSnap = snapshot(db);
 assert.ok(initSnap.fixtures.every((f) => typeof f.scheduled_at === 'string'), 'every fixture must have a kickoff time');
 assert.equal(initSnap.fixtures.find((f) => f.matchday === 1)?.scheduled_at, '2026-12-31T03:00:00.000Z', 'round 1 is 2026-12-31 11:00 Asia/Shanghai');
-assert.equal(initSnap.fixtures.find((f) => f.matchday === 14)?.scheduled_at, '2027-01-13T03:00:00.000Z', 'round 14 is 13 days later');
+assert.equal(initSnap.fixtures.find((f) => f.matchday === 14)?.scheduled_at, '2027-01-03T12:00:00.000Z', 'round 14 is 2027-01-03 20:00 Asia/Shanghai');
 db.close();
 
 const port = 4188;

@@ -113,11 +113,12 @@ function generateOptions(
   while (options.length < def.size) {
     const tiers = availableTiers(pool, used);
     if (!tiers.length) throw Error('未选球员池不足');
-    const totalWeight = tiers.reduce((sum, x) => sum + x.tier.weight, 0);
+    const weightOf = (item: (typeof tiers)[number]) => def.weights?.[item.tier.id] ?? item.tier.weight;
+    const totalWeight = tiers.reduce((sum, x) => sum + weightOf(x), 0);
     let roll = Math.random() * totalWeight;
     let chosen = tiers[tiers.length - 1];
     for (const item of tiers) {
-      roll -= item.tier.weight;
+      roll -= weightOf(item);
       if (roll <= 0) { chosen = item; break; }
     }
     const p = pickFromTier(pool, chosen.tier.id, used);
