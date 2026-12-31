@@ -15,5 +15,6 @@ export function roleGroupForZone(
   if (col <= 1) return row === 0 || row === 4 ? 'FB' : 'CB';
   if (col === 2) return row === 0 || row === 4 ? 'WIDE' : 'CM';
   if (col === 3) return row === 2 ? 'AM' : (row === 0 || row === 4 ? 'WIDE' : 'AM');
-  return row === 2 ? 'ST' : 'WIDE';
+  // 最前线中间三格都算前锋：中路是单箭头，左右两格可以组成双前锋；最外侧两格仍是边锋。
+  return row === 0 || row === 4 ? 'WIDE' : 'ST';
 }

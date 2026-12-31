@@ -202,7 +202,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
   }, [team.id]);
 
   useEffect(() => {
-    if (!formationOff) return;
+    if (!formationOff || starters.length === 0) return;
     const offSlots = FORMATIONS[formationOff] ?? [];
     const currentSet = starters.filter(Boolean);
     const same = offStarters.length === offSlots.length && offStarters.length === currentSet.length &&
