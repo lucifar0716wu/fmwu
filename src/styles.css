@@ -4164,6 +4164,22 @@ body::after {
   width: 15px;
   height: 15px;
 }
+.packs-home { min-height: 100vh; padding: 0 0 40px; }
+.packs-home-main { max-width: 1040px; margin: 0 auto; padding: 18px 20px; }
+.packs-home-group { margin-bottom: 20px; }
+.packs-home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.packs-home-type {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  min-height: 78px; padding: 12px 14px; border: 1px solid rgba(255,255,255,.13);
+  border-radius: 11px; background: rgba(255,255,255,.035); color: #edf2fb;
+  text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .15s;
+}
+.packs-home-type:hover { border-color: #f4c95d; background: rgba(244,201,93,.08); transform: translateY(-1px); }
+.packs-home-type.on { border-color: #f4c95d; }
+.packs-home-type b { font-size: 14px; }
+.packs-home-type span { font-size: 11px; color: #aeb8c8; }
+.packs-home-type em { font-style: normal; margin-top: auto; font-size: 11px; color: #f4c95d; }
+@media (max-width: 720px) { .packs-home-grid { grid-template-columns: 1fr; } }
 .league8-packs { display: flex; flex-direction: column; gap: 10px; }
 .league8-packs .pack-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

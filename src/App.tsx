@@ -11,6 +11,7 @@ import { PlayerDetail } from './ui/PlayerDetail';
 import { Scoreboard } from './ui/Scoreboard';
 import { SetupPage } from './ui/SetupPage';
 import { League8Page } from './ui/League8Page';
+import { PacksPage } from './ui/PacksPage';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'match', label: '比赛' },
@@ -73,15 +74,17 @@ export default function App() {
   const guideOpen = useGame((s) => s.guideOpen);
   const load = useGame((s) => s.load);
   const [league8View, setLeague8View] = useState(false);
+  const [packsView, setPacksView] = useState(false);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  if (!match && packsView) return <PacksPage onBack={() => setPacksView(false)} />;
   if (!match && league8View) return <League8Page onBack={() => setLeague8View(false)} />;
   return (
     <>
-      {match ? <MatchPage /> : <SetupPage onLeague8={() => setLeague8View(true)} />}
+      {match ? <MatchPage /> : <SetupPage onLeague8={() => setLeague8View(true)} onPacks={() => setPacksView(true)} />}
       {guideOpen && <AttributeGuide />}
     </>
   );
