@@ -4267,6 +4267,16 @@ body::after {
 .pack-reveal-card.pack-tier-c { border-color: #65d6a4; }
 .pack-reveal-card.pack-tier-d { border-color: #a7b2c5; }
 .pack-reveal-card.pack-tier-e { border-color: #566175; }
+.pack-opened-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px;
+  background: rgba(255,255,255,.025);
+}
+.pack-opened-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px; }
+.pack-opened-taken { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.pack-opened-player { display: inline-flex; align-items: center; gap: 6px; }
+.pack-opened-player .player-portrait { width: 34px; height: 34px; border-radius: 50%; }
+.pack-opened-player small { display: block; color: #9aa7bb; font-size: 10px; }
 .pack-reveal-foot { display: flex; justify-content: center; margin-top: 14px; }
 .pack-release-overlay { z-index: 90; }
 .pack-release-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }

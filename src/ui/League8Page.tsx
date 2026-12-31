@@ -35,6 +35,10 @@ type DbTeam = {
     id: number; packType: string; options: Array<{ playerId: string; priceEur: number; ability: number; tier: string }>;
     sourceFixtureId: number | null; sourceResult: string | null;
   }>;
+  openedPacks?: Array<{
+    id: number; packType: string; options: Array<{ playerId: string; priceEur: number; ability: number; tier: string }>;
+    sourceFixtureId: number | null; sourceResult: string | null; openedAt: string | null; pickIndex: number | null;
+  }>;
   presets?: Array<{ id: number; name: string; formation: string; formationOff: string; active: boolean; updatedAt: string }>;
 };
 type LeaderRow = {

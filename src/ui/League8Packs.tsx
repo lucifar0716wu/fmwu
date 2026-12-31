@@ -9,10 +9,12 @@ type PendingPack = {
   id: number; packType: string; options: PackOption[];
   sourceFixtureId: number | null; sourceResult: string | null;
 };
+type OpenedPack = PendingPack & { openedAt: string | null; pickIndex: number | null };
 type PackTeam = {
   id: string; name: string;
   picks: Array<{ playerId: string; priceEur: number }>;
   packs?: PendingPack[];
+  openedPacks?: OpenedPack[];
 };
 type Api = (path: string, body?: unknown) => Promise<any>;
 
@@ -52,6 +54,7 @@ function PlayerCard({ option, byId, onPick, index, disabled }: {
 
 export function League8Packs({ team, byId, abilityOf, api }: Props) {
   const packs = team.packs ?? [];
+  const openedPacks = team.openedPacks ?? [];
   const activePlayers = useMemo(() => team.picks
     .map((p) => byId.get(p.playerId))
     .filter((p): p is RadarProfile => !!p)
@@ -143,6 +146,37 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
             <button type="button" className="btn primary" disabled={busy} onClick={() => openReveal(pack)}>
               开包
             </button>
+          </div>
+        );
+      })}
+
+      <h3 className="sec">已开卡包（{openedPacks.length}）</h3>
+      {!openedPacks.length && <p className="note">还没有开过的卡包。开包后会在这里留下已开记录和拿到的球员。</p>}
+      {openedPacks.map((pack) => {
+        const def = PACK_DEFS[pack.packType as PackTypeId];
+        const taken = def && def.take < pack.options.length
+          ? (pack.pickIndex != null && pack.options[pack.pickIndex] ? [pack.options[pack.pickIndex]] : [])
+          : pack.options;
+        return (
+          <div key={pack.id} className="pack-opened-row">
+            <div className="pack-opened-head">
+              <b>{def?.name ?? pack.packType}</b>
+              <span className="note">
+                {' '}· 已开 · {RESULT_LABEL[pack.sourceResult || ''] || pack.sourceResult || '奖励'}
+                {pack.openedAt ? ` · ${new Date(pack.openedAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
+              </span>
+            </div>
+            <div className="pack-opened-taken">
+              {taken.map((option) => {
+                const p = byId.get(option.playerId);
+                return (
+                  <span key={option.playerId} className="pack-opened-player">
+                    {p ? <RadarPortrait player={p} /> : null}
+                    <span>{p?.name ?? option.playerId}<small>能力 {option.ability}</small></span>
+                  </span>
+                );
+              })}
+            </div>
           </div>
         );
       })}

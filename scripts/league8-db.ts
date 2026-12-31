@@ -332,6 +332,14 @@ export function snapshot(db: DatabaseSync) {
         sourceFixtureId: p.source_fixture_id, sourceResult: p.source_result,
         createdAt: p.created_at, openedAt: p.opened_at, pickIndex: p.pick_index,
       })),
+      openedPacks: (db.prepare("SELECT id,pack_type,options_json,source_fixture_id,source_result,created_at,opened_at,pick_index FROM packs WHERE team_id=? AND status='opened' ORDER BY opened_at DESC, id DESC LIMIT 30").all(t.id) as Array<{
+        id: number; pack_type: string; options_json: string; source_fixture_id: number | null;
+        source_result: string | null; created_at: string; opened_at: string | null; pick_index: number | null;
+      }>).map((p) => ({
+        id: p.id, packType: p.pack_type, options: JSON.parse(p.options_json) as unknown,
+        sourceFixtureId: p.source_fixture_id, sourceResult: p.source_result,
+        openedAt: p.opened_at, pickIndex: p.pick_index,
+      })),
     })),
     fixtures,
     transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),
