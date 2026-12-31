@@ -12,6 +12,7 @@ import { Scoreboard } from './ui/Scoreboard';
 import { SetupPage } from './ui/SetupPage';
 import { League8Page } from './ui/League8Page';
 import { PacksPage } from './ui/PacksPage';
+import { CareerPage } from './ui/CareerPage';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'match', label: '比赛' },
@@ -75,6 +76,7 @@ export default function App() {
   const load = useGame((s) => s.load);
   const [league8View, setLeague8View] = useState(false);
   const [packsView, setPacksView] = useState(false);
+  const [careerView, setCareerView] = useState(false);
 
   useEffect(() => {
     void load();
@@ -82,9 +84,10 @@ export default function App() {
 
   if (!match && packsView) return <PacksPage onBack={() => setPacksView(false)} />;
   if (!match && league8View) return <League8Page onBack={() => setLeague8View(false)} />;
+  if (!match && careerView) return <CareerPage onBack={() => setCareerView(false)} />;
   return (
     <>
-      {match ? <MatchPage /> : <SetupPage onLeague8={() => setLeague8View(true)} onPacks={() => setPacksView(true)} />}
+      {match ? <MatchPage /> : <SetupPage onLeague8={() => setLeague8View(true)} onPacks={() => setPacksView(true)} onCareer={() => setCareerView(true)} />}
       {guideOpen && <AttributeGuide />}
     </>
   );

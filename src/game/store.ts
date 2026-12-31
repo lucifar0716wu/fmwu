@@ -223,6 +223,7 @@ interface GameState {
   watchMode: WatchMode;
   /** 当前是否是 8 队联赛的 AI 试阵（不计联赛成绩）。 */
   testMatch: boolean;
+  careerMatch: boolean;
   /** 当前是否是房间实时对战（不计联赛成绩）。 */
   roomMatch: boolean;
   /** 当前是联赛历史比赛的重放；不写入任何赛果。 */
@@ -281,7 +282,7 @@ interface GameState {
     starters: string[];
     zones: Array<{ col: number; row: number } | null>;
     roles: Array<{ role: TacticRoleId; duty: Duty }>;
-  }) => void;
+  }, career?: boolean, careerSide?: Side) => void;
   /** 房间实时对战：双方阵容/战术先由服务器锁定，客户端对齐同一 seed 与开始时间。 */
   startRoomMatch: (home: Team, away: Team, seed: number, opts?: {
     replay?: boolean;
@@ -556,6 +557,7 @@ export const useGame = create<GameState>()((set, get) => ({
   speed: 1,
   watchMode: 'full',
   testMatch: false,
+  careerMatch: false,
   roomMatch: false,
   replayMatch: false,
   liveMatch: false,
@@ -829,14 +831,14 @@ export const useGame = create<GameState>()((set, get) => ({
     ensureLoop();
   },
 
-  startTestMatch: (home, away, homeTactics, homeOff) => {
+  startTestMatch: (home, away, homeTactics, homeOff, career, careerSide = 0) => {
     lastTestMatch = { home, away, homeTactics, homeOff };
     const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
     const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
     watchUntil = replacementUntil = 0;
     clearShotSequence();
     lastClipEnd = -Infinity;
-    s.aiSides = [false, true];
+    s.aiSides = careerSide === 1 ? [true, false] : [false, true];
     if (homeTactics) s.tactics[0] = { ...s.tactics[0], ...homeTactics };
     startMatch(s);
     for (const side of [0, 1] as Side[]) {
@@ -885,7 +887,8 @@ export const useGame = create<GameState>()((set, get) => ({
     set((prev) => ({
       match: s,
       warnings: [],
-      testMatch: true,
+      testMatch: !career,
+      careerMatch: !!career,
       roomMatch: false,
       replayMatch: false,
       liveMatch: false,
@@ -902,9 +905,9 @@ export const useGame = create<GameState>()((set, get) => ({
       selOff: -1,
       detailId: -1,
       replay: null,
-      controlledSide: 0,
-      squadSide: 0,
-      tacticSide: 0,
+      controlledSide: careerSide,
+      squadSide: careerSide,
+      tacticSide: careerSide,
       hint: '',
       frame: prev.frame + 1,
     }));
@@ -1012,6 +1015,7 @@ export const useGame = create<GameState>()((set, get) => ({
       match: s,
       warnings: [],
       testMatch: false,
+      careerMatch: false,
       roomMatch: official ? official.kind === 'room' : true,
       replayMatch: !!opts?.replay || !!official,
       liveMatch: !!opts?.live || !!official,
@@ -1740,7 +1744,7 @@ function finish(s: MatchState): void {
     frame: prev.frame + 1,
   }));
   const state = useGame.getState();
-  if ((state.testMatch || state.roomMatch) && !state.replayMatch && !state.liveMatch && !savedTestMatches.has(s)) {
+  if ((state.testMatch || state.roomMatch) && !state.careerMatch && !state.replayMatch && !state.liveMatch && !savedTestMatches.has(s)) {
     savedTestMatches.add(s);
     const scorers = s.events
       .filter((e) => e.type === 'goal')
