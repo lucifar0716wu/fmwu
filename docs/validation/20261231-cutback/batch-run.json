@@ -1,0 +1,164 @@
+{
+  "stage": "batch",
+  "tag": "20261231-cutback",
+  "state": "failed",
+  "revision": {
+    "engine": "840beb2ea9390099f327580f05315b311b9bb6d79f9c936abba81042fdc77f63",
+    "roster": "400599bb93a4e5aa9c6e83fe35344bf858c712999849da156e8a4560005999c2",
+    "project": "5d5d0526fa58b9c1aa967446b628f99355b51a3829a29cfe252ac761a97846fd"
+  },
+  "node": "v24.14.0",
+  "workers": 18,
+  "results": [
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "2026",
+        "docs\\validation\\20261231-cutback\\demo-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 99.41
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "2026",
+        "docs\\validation\\20261231-cutback\\real-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 145.91
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "2026",
+        "docs\\validation\\20261231-cutback\\ui-2026-500.json"
+      ],
+      "ok": true,
+      "seconds": 152.34
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "demo",
+        "8675309",
+        "docs\\validation\\20261231-cutback\\demo-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 102.13
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "real",
+        "8675309",
+        "docs\\validation\\20261231-cutback\\real-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 154.03
+    },
+    {
+      "command": "batch",
+      "args": [
+        "500",
+        "ui",
+        "8675309",
+        "docs\\validation\\20261231-cutback\\ui-8675309-500.json"
+      ],
+      "ok": true,
+      "seconds": 158.72
+    },
+    {
+      "command": "distribution-check",
+      "args": [
+        "docs\\validation\\20261231-cutback\\distribution.json",
+        "docs\\validation\\20261231-cutback\\demo-2026-500.json",
+        "docs\\validation\\20261231-cutback\\real-2026-500.json",
+        "docs\\validation\\20261231-cutback\\ui-2026-500.json",
+        "docs\\validation\\20261231-cutback\\demo-8675309-500.json",
+        "docs\\validation\\20261231-cutback\\real-8675309-500.json",
+        "docs\\validation\\20261231-cutback\\ui-8675309-500.json"
+      ],
+      "ok": false,
+      "seconds": 0.26,
+      "detail": "docs\\validation\\20261231-cutback\\batch-7-distribution-check.log"
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\20261231-cutback\\keeper-demo.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 26.34
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "demo",
+        "550033",
+        "docs\\validation\\20261231-cutback\\coverage-demo.json"
+      ],
+      "ok": true,
+      "seconds": 25.35
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\20261231-cutback\\keeper-real.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 32.07
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "real",
+        "550033",
+        "docs\\validation\\20261231-cutback\\coverage-real.json"
+      ],
+      "ok": true,
+      "seconds": 31.73
+    },
+    {
+      "command": "save-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\20261231-cutback\\keeper-ui.json",
+        "--verify"
+      ],
+      "ok": true,
+      "seconds": 36.02
+    },
+    {
+      "command": "keeper-exposure-study",
+      "args": [
+        "64",
+        "ui",
+        "550033",
+        "docs\\validation\\20261231-cutback\\coverage-ui.json"
+      ],
+      "ok": true,
+      "seconds": 35.35
+    }
+  ]
+}

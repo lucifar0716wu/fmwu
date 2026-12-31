@@ -50,6 +50,7 @@ export function Scoreboard() {
   const toggleMute = useGame((g) => g.toggleMute);
   const backToSetup = useGame((g) => g.backToSetup);
   const openGuide = useGame((g) => g.openGuide);
+  const liveMatch = useGame((g) => g.liveMatch);
 
   if (!s) return null;
 
@@ -76,13 +77,14 @@ export function Scoreboard() {
         <span className="sb-time">
           {fmtPeriodClock(s.clock, s.half)}
         </span>
+        {liveMatch && <span className="sb-forced">联赛直播</span>}
         {goalPhase && speed > 0 && <span className="sb-forced">庆祝 1×</span>}
         {added > 0 && <span className="sb-added" aria-label={`补时 ${added} 分钟`} title={`补时 ${added} 分钟`}>补 {added}′</span>}
       </div>
 
       <div className="sb-row sb-ctrl">
         <div className="sb-actions">
-          <select className="watch-picker" aria-label="观看模式" value={watchMode} disabled={!live}
+          <select className="watch-picker" aria-label="观看模式" value={watchMode} disabled={!live || liveMatch}
             onChange={event=>{
               const choice=WATCH_MODES.find(mode=>mode.key===event.currentTarget.value);
               if(choice)setWatchMode(choice.key);
@@ -92,7 +94,7 @@ export function Scoreboard() {
           <div className="watch-modes" role="group" aria-label="观看模式">
             {WATCH_MODES.map((mode) => (
               <button key={mode.key} className={`watch-btn ${watchMode === mode.key ? 'on' : ''}`} aria-pressed={watchMode === mode.key}
-                disabled={!live} onClick={() => setWatchMode(mode.key)}>
+                disabled={!live || liveMatch} onClick={() => setWatchMode(mode.key)}>
                 {mode.label}
               </button>
             ))}
@@ -104,7 +106,7 @@ export function Scoreboard() {
                 className={`seg-btn ${!skipping && speed === o.v ? 'on' : ''}`}
                 aria-pressed={!skipping && speed === o.v}
                 onClick={() => setSpeed(o.v)}
-                disabled={!live}
+                disabled={!live || liveMatch}
               >
                 {o.v === 1 && speed === 0 && watchMode !== 'full' ? '继续' : o.label}
               </button>
@@ -113,12 +115,12 @@ export function Scoreboard() {
           <button
             className={`btn ${skipping ? 'on' : ''}`}
             onClick={skipToKey}
-            disabled={!live || skipping || goalPhase}
+            disabled={!live || liveMatch || skipping || goalPhase}
             title={goalPhase ? '进球庆祝固定 1×' : '快进到下一次射门、进球、得牌、点球、换人或半场/终场，然后回到 1×'}
           >
             {skipping ? '快进中…' : '下一镜头'}
           </button>
-          <button className="btn" onClick={skipToEnd} disabled={!live}>
+          <button className="btn" onClick={skipToEnd} disabled={!live || liveMatch}>
             {simBusy ? '模拟中…' : '跳过到终场'}
           </button>
         </div>

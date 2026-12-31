@@ -1,0 +1,93 @@
+{
+  "optimizedRes": {
+    "pts": 132,
+    "gd": 97,
+    "xgd": 79.76,
+    "played": 56
+  },
+  "currentRes": {
+    "pts": 132,
+    "gd": 97,
+    "xgd": 79.76,
+    "played": 56
+  },
+  "starters": [
+    {
+      "name": "Oliver Kahn",
+      "role": "GK",
+      "slotRole": "GK",
+      "tacticRole": "GK",
+      "duty": "defend"
+    },
+    {
+      "name": "Maicon",
+      "role": "DEF",
+      "slotRole": "DEF",
+      "tacticRole": "FB",
+      "duty": "support"
+    },
+    {
+      "name": "Giorgio Chiellini",
+      "role": "DEF",
+      "slotRole": "DEF",
+      "tacticRole": "CB",
+      "duty": "defend"
+    },
+    {
+      "name": "Carles Puyol",
+      "role": "DEF",
+      "slotRole": "DEF",
+      "tacticRole": "CB",
+      "duty": "defend"
+    },
+    {
+      "name": "Kolo Touré",
+      "role": "DEF",
+      "slotRole": "DEF",
+      "tacticRole": "FB",
+      "duty": "support"
+    },
+    {
+      "name": "Yaya Touré",
+      "role": "MID",
+      "slotRole": "MID",
+      "tacticRole": "DM",
+      "duty": "defend"
+    },
+    {
+      "name": "Marek Hamšík",
+      "role": "MID",
+      "slotRole": "MID",
+      "tacticRole": "CM",
+      "duty": "support"
+    },
+    {
+      "name": "Juan Sebastián Verón",
+      "role": "MID",
+      "slotRole": "MID",
+      "tacticRole": "CM",
+      "duty": "support"
+    },
+    {
+      "name": "Francesco Totti",
+      "role": "FWD",
+      "slotRole": "FWD",
+      "tacticRole": "W",
+      "duty": "attack"
+    },
+    {
+      "name": "Wayne Rooney",
+      "role": "FWD",
+      "slotRole": "FWD",
+      "tacticRole": "ST",
+      "duty": "attack"
+    },
+    {
+      "name": "George Best",
+      "role": "FWD",
+      "slotRole": "FWD",
+      "tacticRole": "W",
+      "duty": "attack"
+    }
+  ]
+}

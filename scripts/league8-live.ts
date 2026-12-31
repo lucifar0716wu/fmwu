@@ -1,0 +1,168 @@
+/**
+ * 8 队联赛现场直播：到点后在服务端按 16× 逐 tick 推进比赛，供客户端按服务器 t 进入观看。
+ * 客户端只读初始快照 + 当前 t，之后本地继续同一引擎；服务端是权威赛果来源。
+ */
+import type { DatabaseSync } from 'node:sqlite';
+import type { RadarProfile } from '../src/data/radar';
+import type { LeagueTeamForMatch } from '../src/data/league8Match';
+import { snapshot, type DbFixture } from './league8-db';
+import { matchSnapshot, prepareFixtureMatch, saveFinishedFixture, simulateFixture } from './league8-runner';
+import { advance } from '../src/engine/engine';
+import { fmtMatchMinute } from '../src/ui/format';
+import type { EventType, MatchState, Side, Team } from '../src/engine/types';
+
+const LIVE_SPEED = Math.max(1, Number(process.env.LEAGUE8_LIVE_SPEED) || 16);
+const LIVE_GRACE_MS = 15 * 60_000;
+const LIVE_STATE_INTERVAL_MS = 500;
+
+type LiveMatch = {
+  fixture: DbFixture;
+  home: LeagueTeamForMatch;
+  away: LeagueTeamForMatch;
+  homeTeam: Team;
+  awayTeam: Team;
+  s: MatchState;
+  lastWall: number;
+  lastWrite: number;
+};
+
+const liveMatches = new Map<number, LiveMatch>();
+
+const LIVE_EVENT_LABEL: Partial<Record<EventType, string>> = {
+  goal: '进球', shot: '射门', save: '扑救', post: '击中门框', penalty: '点球',
+  card: '得牌', sub: '换人', injury: '伤退', var: 'VAR', half: '半场', full: '全场',
+};
+
+function lastLiveEvent(s: MatchState, home: LeagueTeamForMatch, away: LeagueTeamForMatch) {
+  for (let i = s.events.length - 1; i >= 0; i--) {
+    const e = s.events[i];
+    const label = LIVE_EVENT_LABEL[e.type];
+    if (!label) continue;
+    const team = e.side === 0 ? home : away;
+    const player = e.player >= 0 ? s.players[e.player]?.name ?? '' : '';
+    return {
+      type: e.type, side: e.side,
+      minute: fmtMatchMinute(e.clock, e.half),
+      teamShort: team.short,
+      player,
+      text: `${fmtMatchMinute(e.clock, e.half)} ${team.short} ${label}${player ? ` ${player}` : ''}`,
+    };
+  }
+  return null;
+}
+
+function liveState(live: Pick<LiveMatch, 's' | 'home' | 'away'>, nowIso: string) {
+  const { s, home, away } = live;
+  return {
+    status: 'live' as const,
+    t: s.t, clock: s.clock, half: s.half, phase: s.phase,
+    minute: fmtMatchMinute(s.clock, s.half),
+    homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals,
+    lastEvent: lastLiveEvent(s, home, away),
+    updatedAt: nowIso,
+  };
+}
+
+function teamPicks(state: ReturnType<typeof snapshot>, teamId: string, profiles: Map<string, RadarProfile>) {
+  const team = state.teams.find((t) => t.id === teamId);
+  if (!team) return null;
+  const picked = team.picks.map((p) => profiles.get(p.playerId)).filter((p): p is RadarProfile => !!p);
+  return { team, profiles: picked };
+}
+
+function startLive(
+  db: DatabaseSync, fixture: DbFixture,
+  home: LeagueTeamForMatch, away: LeagueTeamForMatch,
+  homeProfiles: RadarProfile[], awayProfiles: RadarProfile[],
+  nowIso: string, log: (msg: string) => void,
+): void {
+  if (liveMatches.has(fixture.id)) return;
+  const { s, homeTeam, awayTeam } = prepareFixtureMatch(home, away, homeProfiles, awayProfiles, fixture.seed);
+  const snapshotData = matchSnapshot(s, fixture, home, away, homeTeam, awayTeam, false);
+  const live: LiveMatch = {
+    fixture, home, away, homeTeam, awayTeam, s,
+    lastWall: Date.now(), lastWrite: Date.now(),
+  };
+  const changed = db.prepare(`UPDATE fixtures SET live_started_at=?, live_json=?, live_state_json=?,
+    home_goals=NULL, away_goals=NULL, events_json='[]', scorers_json='[]', stats_json='{}', replay_json=NULL
+    WHERE id=? AND played=0 AND live_started_at IS NULL`).run(
+    nowIso, JSON.stringify(snapshotData), JSON.stringify(liveState(live, nowIso)), fixture.id,
+  );
+  if (!changed.changes) return;
+  liveMatches.set(fixture.id, live);
+  log(`live matchday ${fixture.matchday}: ${home.short} vs ${away.short}`);
+}
+
+function finishOrphan(db: DatabaseSync, fixture: DbFixture, home: LeagueTeamForMatch, away: LeagueTeamForMatch,
+  homeProfiles: RadarProfile[], awayProfiles: RadarProfile[], log: (msg: string) => void): void {
+  if (liveMatches.has(fixture.id)) return;
+  const r = simulateFixture(db, fixture, home, away, homeProfiles, awayProfiles);
+  log(`recovered live fixture ${fixture.id}: ${r.homeGoals}-${r.awayGoals}`);
+}
+
+/** 到点开球：正常的 11:00 档进入直播；服务重启时遗留的直播直接补完，超时未开赛的也直接模拟。 */
+export function startDueLiveFixtures(
+  db: DatabaseSync, profiles: Map<string, RadarProfile>, now = new Date(),
+  log: (msg: string) => void = console.log,
+): number {
+  const state = snapshot(db);
+  const nowIso = now.toISOString();
+  const nowMs = now.getTime();
+  let started = 0;
+  for (const f of state.fixtures) {
+    if (f.played) continue;
+    const homeData = teamPicks(state, f.home_id, profiles);
+    const awayData = teamPicks(state, f.away_id, profiles);
+    if (!homeData || !awayData || homeData.profiles.length < 11 || awayData.profiles.length < 11) continue;
+    if (f.live_started_at) {
+      // 服务端重启时内存中的直播状态丢失；用现有阵容补完，避免永远卡在“直播中”。
+      if (!liveMatches.has(f.id)) {
+        finishOrphan(db, f, homeData.team as LeagueTeamForMatch, awayData.team as LeagueTeamForMatch,
+          homeData.profiles, awayData.profiles, log);
+      }
+      continue;
+    }
+    if (!f.scheduled_at || f.scheduled_at > nowIso) continue;
+    const scheduledMs = Date.parse(f.scheduled_at);
+    if (!Number.isFinite(scheduledMs) || nowMs - scheduledMs > LIVE_GRACE_MS) {
+      const r = simulateFixture(db, f, homeData.team as LeagueTeamForMatch, awayData.team as LeagueTeamForMatch,
+        homeData.profiles, awayData.profiles);
+      log(`late fixture ${f.id}: ${homeData.team.short} ${r.homeGoals}-${r.awayGoals} ${awayData.team.short}`);
+      continue;
+    }
+    startLive(db, f, homeData.team as LeagueTeamForMatch, awayData.team as LeagueTeamForMatch,
+      homeData.profiles, awayData.profiles, nowIso, log);
+    started++;
+  }
+  return started;
+}
+
+/** 按真实时间推进所有正在直播的比赛；客户端按相同 16× 和进球庆祝 1× 步进。 */
+export function tickLiveFixtures(
+  db: DatabaseSync, nowMs = Date.now(), log: (msg: string) => void = console.log,
+): void {
+  const nowIso = new Date(nowMs).toISOString();
+  for (const [id, live] of liveMatches) {
+    const dt = Math.min(0.2, Math.max(0, (nowMs - live.lastWall) / 1000));
+    live.lastWall = nowMs;
+    if (dt > 0) {
+      // 和客户端观赛循环一致：进球庆祝阶段按 1×，其余 16×。
+      advance(live.s, dt * (live.s.phase === 'goal' ? 1 : LIVE_SPEED));
+    }
+    if (live.s.done) {
+      const r = saveFinishedFixture(db, live.fixture, live.s, live.home, live.away, live.homeTeam, live.awayTeam);
+      log(`live finished ${id}: ${live.home.short} ${r.homeGoals}-${r.awayGoals} ${live.away.short}`);
+      liveMatches.delete(id);
+      continue;
+    }
+    if (nowMs - live.lastWrite >= LIVE_STATE_INTERVAL_MS) {
+      db.prepare('UPDATE fixtures SET live_state_json=? WHERE id=? AND played=0')
+        .run(JSON.stringify(liveState(live, nowIso)), id);
+      live.lastWrite = nowMs;
+    }
+  }
+}
+
+export function liveMatchCount(): number {
+  return liveMatches.size;
+}

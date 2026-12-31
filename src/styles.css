@@ -3880,3 +3880,222 @@ body::after {
   font-size: 11px;
   line-height: 1.35;
 }
+
+/* 联赛直播、射手榜/助攻榜与事件回放 */
+.league8-live-banner {
+  width: min(1180px, calc(100% - 32px));
+  margin: 12px auto 0;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border: 1px solid rgba(255, 220, 120, 0.35);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(72, 54, 8, 0.88), rgba(8, 36, 20, 0.88));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.league8-live-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.league8-live-dot {
+  color: #ff6a5b;
+  font-size: 12px;
+  font-weight: 700;
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.league8-live-score {
+  padding: 2px 11px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff4c9;
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-live-clock {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.league8-live-sub {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: #dcefdc;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league8-leaders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.league8-leader-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(188, 235, 195, 0.14);
+  border-radius: 12px;
+  background: rgba(4, 22, 12, 0.32);
+}
+
+.league8-leader-card h4 {
+  margin: 0 0 7px;
+  color: #ffe9a8;
+  font-size: 13px;
+}
+
+.league8-leader-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+
+.league8-leader-row b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league8-leader-rank {
+  width: 18px;
+  color: var(--dim);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-leader-stat {
+  color: #ffe9a8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.league8-fixture-actions {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.league8-fixture-actions .btn {
+  margin-left: 0;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.league8-fixture-live {
+  display: block;
+  margin-top: 2px;
+  color: #ffb3aa;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.league8-event-card {
+  width: min(900px, calc(100% - 28px));
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.league8-event-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.league8-event-score strong {
+  color: #fff3c4;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.league8-event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.league8-event-list {
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.league8-event-row {
+  display: grid;
+  grid-template-columns: 48px 40px 56px minmax(100px, 1fr) 42px minmax(0, 1.2fr);
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+}
+
+.league8-event-row.is-goal {
+  color: #ffe9a8;
+  background: rgba(255, 210, 90, 0.06);
+}
+
+.league8-event-minute,
+.league8-event-score,
+.league8-event-detail {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.league8-event-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league8-event-type {
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .league8-leaders { grid-template-columns: 1fr; }
+  .league8-event-row {
+    grid-template-columns: 42px 38px 50px minmax(0, 1fr) 36px;
+  }
+  .league8-event-detail { display: none; }
+  .league8-live-banner { width: calc(100% - 20px); padding: 10px 12px; }
+  .league8-live-sub { white-space: normal; }
+}

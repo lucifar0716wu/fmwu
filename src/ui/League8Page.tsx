@@ -29,6 +29,29 @@ type DbTeam = {
   };
   picks: Array<{ playerId: string; priceEur: number }>;
 };
+type LeaderRow = {
+  playerId?: string; playerName: string;
+  teamId: string; teamName: string; teamShort: string; teamColor: string;
+  goals: number; assists: number;
+};
+type LiveState = {
+  status?: string; t?: number; clock?: number; half?: number; phase?: string;
+  minute?: string; homeGoals?: number; awayGoals?: number;
+  lastEvent?: { text?: string; type?: string; side?: number } | null;
+};
+type StoredMatchEvent = {
+  id: number; minute: string; type: string; side: number;
+  teamId: string; teamName: string; teamShort: string; teamColor: string;
+  player: string; second: string; detail: string; xg: number; card: string;
+  score: [number, number]; shotKind?: string; result?: string;
+};
+type EventReplayData = {
+  fixtureId: number; matchday: number; homeId: string; awayId: string;
+  homeGoals: number; awayGoals: number; playedAt: string | null;
+  events: StoredMatchEvent[];
+  scorers: Array<{ side: number; minute: string; player: string; assist?: string; xg?: number }>;
+  stats: { home?: { shots?: number; xg?: number }; away?: { shots?: number; xg?: number } };
+};
 type DbState = {
   accounts: Array<{ id: string; name: string; teamId: string }>;
   teams: DbTeam[];
@@ -37,8 +60,11 @@ type DbState = {
     home_goals: number | null; away_goals: number | null;
     scheduled_at?: string | null; played_at?: string | null;
     scorers_json?: string; stats_json?: string;
+    live_started_at?: string | null; live_state_json?: string;
   }>;
   standings: Array<{ teamId: string; played: number; won: number; drawn: number; lost: number; goalsFor: number; goalsAgainst: number; points: number }>;
+  topScorers?: LeaderRow[];
+  topAssists?: LeaderRow[];
   transfers: unknown[];
   testMatches?: Array<{
     id: number; at: string;
@@ -74,6 +100,30 @@ function clearLeague8Session(): void {
 function parseFixtureJson<T>(raw: string | undefined, fallback: T): T {
   if (!raw) return fallback;
   try { return JSON.parse(raw) as T; } catch { return fallback; }
+}
+
+function fixtureLiveState(f: DbState['fixtures'][number]): LiveState | null {
+  if (f.played || !f.live_started_at) return null;
+  const s = parseFixtureJson<LiveState>(f.live_state_json, {});
+  return s.status === 'live' ? s : { status: 'live' };
+}
+
+const KEY_EVENT_TYPES = new Set([
+  'goal', 'shot', 'save', 'post', 'card', 'penalty', 'sub', 'injury', 'var', 'half', 'full', 'offside',
+]);
+function eventLabel(e: StoredMatchEvent): string {
+  const map: Record<string, string> = {
+    kickoff: '开球', pass: '传球', shot: '射门', goal: '进球', save: '扑救', post: '击中门框',
+    miss: '偏出', block: '封堵', corner: '角球', throwin: '界外球', goalkick: '球门球',
+    freekick: '任意球', penalty: '点球', foul: '犯规', card: e.card === 'red' ? '红牌' : '黄牌',
+    offside: '越位', interception: '拦截', receptionDuel: '争抢', recovery: '反抢',
+    clearance: '解围', sub: '换人', tactic: '调整', injury: '伤退', var: 'VAR',
+    advantage: '有利', half: '半场', full: '全场',
+  };
+  return map[e.type] ?? e.type;
+}
+function isKeyEvent(e: StoredMatchEvent): boolean {
+  return KEY_EVENT_TYPES.has(e.type);
 }
 
 function formatKickoff(iso?: string | null): string {
@@ -138,6 +188,9 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [testOpponentKey, setTestOpponentKey] = useState('');
   const [roomMsg, setRoomMsg] = useState('');
   const [roomErr, setRoomErr] = useState('');
+  const [eventReplay, setEventReplay] = useState<EventReplayData | null>(null);
+  const [eventFilter, setEventFilter] = useState<'key' | 'all'>('key');
+  const [liveBusy, setLiveBusy] = useState(false);
   const startedRoomRef = useRef('');
   const lastTeamRef = useRef<string | null>(null);
 
@@ -161,15 +214,15 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   useEffect(() => { void refresh(); }, []);
   // 赛程由服务端到点自动模拟；留在联赛页时静默刷新，避免必须手动点“刷新”。
   useEffect(() => {
-    if (tab !== 'league' || !token) return;
+    if (!token) return;
     const timer = setInterval(() => {
       void api('/api/state')
         .then((s) => { setState(s as unknown as DbState); setOnline(true); })
         .catch(() => { /* 后台轮询失败不打断当前页面 */ });
-    }, 15_000);
+    }, 2_000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, token]);
+  }, [token]);
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -200,6 +253,12 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   }, []);
 
   const myTeam = useMemo(() => state?.teams.find((t) => t.ownerAccountId === accountId) ?? null, [state, accountId]);
+  const myLive = useMemo(() => {
+    if (!state || !myTeam) return null;
+    return state.fixtures.find((f) => !f.played && f.live_started_at &&
+      (f.home_id === myTeam.id || f.away_id === myTeam.id)) ?? null;
+  }, [state, myTeam]);
+  const myLiveState = myLive ? fixtureLiveState(myLive) : null;
   useEffect(() => {
     if (!myTeam || lastTeamRef.current === myTeam.id) return;
     lastTeamRef.current = myTeam.id;
@@ -393,6 +452,39 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     }
   };
 
+  const enterLive = async (fixtureId: number) => {
+    setMsg(''); setErr(''); setLiveBusy(true);
+    try {
+      const r = await api(`/api/fixture/live?id=${fixtureId}`) as any;
+      if (!r?.home || !r?.away || !Number.isFinite(Number(r.seed))) throw Error('直播数据不完整');
+      if (r.live?.status !== 'live') throw Error('直播已经结束，请刷新');
+      startRoomMatch(r.home, r.away, Number(r.seed), {
+        homeTactics: r.homeTactics,
+        awayTactics: r.awayTactics,
+        homeOff: r.homeOff,
+        awayOff: r.awayOff,
+        elapsedSec: Number(r.live?.t ?? 0),
+        live: true,
+      });
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setLiveBusy(false);
+    }
+  };
+
+  const openEventReplay = async (fixtureId: number) => {
+    setMsg(''); setErr('');
+    try {
+      const r = await api(`/api/fixture/events?id=${fixtureId}`) as unknown as EventReplayData;
+      setEventReplay(r);
+      setEventFilter('key');
+      setModal(null);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
   useEffect(() => {
     if (!room || !token) return;
     let cancelled = false;
@@ -461,6 +553,24 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           <button className="btn ghost" onClick={onBack}>返回</button>
         </div>
       </header>
+
+      {token && myLive && (
+        <section className="league8-live-banner">
+          <div className="league8-live-main">
+            <span className="league8-live-dot">● 直播中</span>
+            <b>{state?.teams.find((t) => t.id === myLive.home_id)?.name ?? myLive.home_id}</b>
+            <span className="league8-live-score">{myLiveState?.homeGoals ?? 0} : {myLiveState?.awayGoals ?? 0}</span>
+            <b>{state?.teams.find((t) => t.id === myLive.away_id)?.name ?? myLive.away_id}</b>
+            <span className="league8-live-clock">{myLiveState?.minute ?? '0′'}</span>
+          </div>
+          <div className="league8-live-sub">
+            {myLiveState?.lastEvent?.text || '比赛进行中，点击进入直播画面'}
+          </div>
+          <button type="button" className="btn primary" disabled={liveBusy} onClick={() => void enterLive(myLive.id)}>
+            {liveBusy ? '连接直播…' : '进入直播'}
+          </button>
+        </section>
+      )}
 
       <div className={`league8-grid ${token ? (modal ? 'with-modal' : 'signed-in') : 'login-only'}`}>
         {(!token || modal === 'roster') && (
@@ -667,9 +777,37 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     <span>{s.points} 分</span>
                   </div>;
                 })}
+                <h3 className="sec">射手榜 / 助攻榜</h3>
+                <p className="note">按已结束的联赛比赛统计；正在直播的进球会在终场后入榜。</p>
+                <div className="league8-leaders">
+                  <div className="league8-leader-card">
+                    <h4>射手榜</h4>
+                    {(state?.topScorers ?? []).length === 0 && <p className="note">还没有进球。</p>}
+                    {(state?.topScorers ?? []).slice(0, 10).map((r, i) => (
+                      <div key={`s-${r.playerId ?? r.playerName}-${r.teamId}`} className="league8-leader-row">
+                        <span className="league8-leader-rank">{i + 1}</span>
+                        <span className="chip" style={{ background: r.teamColor, color: textOn(r.teamColor || '#fff') }}>{r.teamShort}</span>
+                        <b>{r.playerName}</b>
+                        <span className="league8-leader-stat">{r.goals} 球</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="league8-leader-card">
+                    <h4>助攻榜</h4>
+                    {(state?.topAssists ?? []).length === 0 && <p className="note">还没有助攻。</p>}
+                    {(state?.topAssists ?? []).slice(0, 10).map((r, i) => (
+                      <div key={`a-${r.playerId ?? r.playerName}-${r.teamId}`} className="league8-leader-row">
+                        <span className="league8-leader-rank">{i + 1}</span>
+                        <span className="chip" style={{ background: r.teamColor, color: textOn(r.teamColor || '#fff') }}>{r.teamShort}</span>
+                        <b>{r.playerName}</b>
+                        <span className="league8-leader-stat">{r.assists} 助</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
                 <h3 className="sec">赛程与赛果（14轮 · 主客双循环）</h3>
                 <p className="note">
-                  每天北京时间 11:00 一轮，第 1 轮是 2026-12-31 11:00。到点后服务器自动比赛并保存比分、进球者、统计和录像；留在本页会每 15 秒自动刷新，已结束的比赛可点“看录像”回看。
+                  每天北京时间 11:00 一轮，第 1 轮是 2026-12-31 11:00。到点后服务器会以 16× 直播比赛；留在本页每 2 秒刷新直播进度，结束后保存逐事件回放，可点“事件回放”或“动画重演”查看。
                 </p>
                 <div className="league8-fixtures">
                   {Array.from({ length: 14 }, (_, i) => i + 1).map((matchday) => {
@@ -685,6 +823,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                         const home = state?.teams.find((t) => t.id === f.home_id);
                         const away = state?.teams.find((t) => t.id === f.away_id);
                         const played = !!f.played;
+                        const live = fixtureLiveState(f);
                         const scorers = parseFixtureJson<Array<{ side: number; minute: string; player: string; assist?: string }>>(f.scorers_json, []);
                         const stats = parseFixtureJson<{
                           home?: { shots?: number; xg?: number };
@@ -694,11 +833,27 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                           <div className="league8-fixture-row">
                             <span className="chip" style={{ background: home?.color, color: textOn(home?.color || '#fff') }}>{home?.short ?? f.home_id}</span>
                             <b>{home?.name ?? f.home_id}</b>
-                            <span className="league8-fixture-score">{played ? `${f.home_goals} : ${f.away_goals}` : '未赛'}</span>
+                            <span className="league8-fixture-score">
+                              {played ? `${f.home_goals} : ${f.away_goals}` : live ? `${live.homeGoals ?? 0} : ${live.awayGoals ?? 0}` : '未赛'}
+                            </span>
                             <b>{away?.name ?? f.away_id}</b>
                             <span className="chip" style={{ background: away?.color, color: textOn(away?.color || '#fff') }}>{away?.short ?? f.away_id}</span>
-                            {played ? <button type="button" className="btn ghost" title="按当场阵容、战术和 seed 重放；引擎升级后重放过程可能与当时不同" onClick={() => void watchReplay(f.id)}>看录像</button> : <span className="league8-fixture-wait">等开赛</span>}
+                            {played ? (
+                              <span className="league8-fixture-actions">
+                                <button type="button" className="btn ghost" title="逐事件存档，不受后续引擎升级影响" onClick={() => void openEventReplay(f.id)}>事件回放</button>
+                                <button type="button" className="btn ghost" title="按当场阵容、战术和 seed 用当前引擎重演" onClick={() => void watchReplay(f.id)}>动画重演</button>
+                              </span>
+                            ) : live ? (
+                              <button type="button" className="btn primary" onClick={() => void enterLive(f.id)}>进入直播</button>
+                            ) : (
+                              <span className="league8-fixture-wait">等开赛</span>
+                            )}
                           </div>
+                          {live && (
+                            <span className="league8-fixture-live">
+                              ● 直播中 · {live.minute ?? '0′'}{live.lastEvent?.text ? ` · ${live.lastEvent.text}` : ''}
+                            </span>
+                          )}
                           {played && (
                             <span className="league8-fixture-scorers">
                               {scorers.length
@@ -775,6 +930,48 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 <button className="btn ghost" onClick={() => void doLogout()}>退出登录</button>
               </div>
               {(msg || err) && <p className={`note ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
+            </section>
+          </>
+        )}
+
+        {eventReplay && (
+          <>
+            <div className="league8-modal-backdrop" onClick={() => setEventReplay(null)} />
+            <section className="league8-card league8-modal-card league8-event-card">
+              <div className="league8-modal-head">
+                <div>
+                  <h2>事件回放 · 第 {eventReplay.matchday} 轮</h2>
+                  <p className="note">逐事件存档，不受后续引擎升级影响</p>
+                </div>
+                <button className="btn ghost" onClick={() => setEventReplay(null)}>关闭</button>
+              </div>
+              <div className="league8-event-score">
+                <b>{state?.teams.find((t) => t.id === eventReplay.homeId)?.name ?? eventReplay.homeId}</b>
+                <strong>{eventReplay.homeGoals} : {eventReplay.awayGoals}</strong>
+                <b>{state?.teams.find((t) => t.id === eventReplay.awayId)?.name ?? eventReplay.awayId}</b>
+              </div>
+              <div className="league8-event-meta">
+                <span>射门 {eventReplay.stats.home?.shots ?? '—'} vs {eventReplay.stats.away?.shots ?? '—'}</span>
+                <span>xG {eventReplay.stats.home?.xg ?? '—'} vs {eventReplay.stats.away?.xg ?? '—'}</span>
+                <span>共 {eventReplay.events.length} 条事件</span>
+              </div>
+              <div className="league8-event-filters">
+                <button type="button" className={`btn ${eventFilter === 'key' ? 'primary' : 'ghost'}`} onClick={() => setEventFilter('key')}>关键事件</button>
+                <button type="button" className={`btn ${eventFilter === 'all' ? 'primary' : 'ghost'}`} onClick={() => setEventFilter('all')}>全部事件</button>
+                <button type="button" className="btn ghost" onClick={() => { const id = eventReplay.fixtureId; setEventReplay(null); void watchReplay(id); }}>动画重演</button>
+              </div>
+              <div className="league8-event-list">
+                {eventReplay.events.filter((e) => eventFilter === 'all' || isKeyEvent(e)).map((e) => (
+                  <div key={e.id} className={`league8-event-row ${e.type === 'goal' ? 'is-goal' : ''}`}>
+                    <span className="league8-event-minute">{e.minute}</span>
+                    <span className="chip" style={{ background: e.teamColor, color: textOn(e.teamColor || '#fff') }}>{e.teamShort}</span>
+                    <span className="league8-event-type">{eventLabel(e)}</span>
+                    <span className="league8-event-player">{e.player}{e.second && e.type === 'goal' ? `（${e.second} 助攻）` : ''}</span>
+                    <span className="league8-event-score">{e.score[0]} : {e.score[1]}</span>
+                    <span className="league8-event-detail">{e.detail}</span>
+                  </div>
+                ))}
+              </div>
             </section>
           </>
         )}

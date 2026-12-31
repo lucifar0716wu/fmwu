@@ -1,0 +1,237 @@
+{
+  "initialFormationScan28": [
+    {
+      "formation": "3-5-2",
+      "strength": 0.95,
+      "pts": 62,
+      "gd": 30,
+      "gf": 57,
+      "xgd": 14.842619104380935,
+      "played": 28
+    },
+    {
+      "formation": "4-3-3",
+      "strength": 0.95,
+      "pts": 59,
+      "gd": 32,
+      "gf": 64,
+      "xgd": 32.015769407122875,
+      "played": 28
+    },
+    {
+      "formation": "4-2-3-1",
+      "strength": 0.95,
+      "pts": 56,
+      "gd": 25,
+      "gf": 47,
+      "xgd": 7.109577771501979,
+      "played": 28
+    },
+    {
+      "formation": "4-2-4",
+      "strength": 0.95,
+      "pts": 56,
+      "gd": 25,
+      "gf": 54,
+      "xgd": 21.18716370534354,
+      "played": 28
+    },
+    {
+      "formation": "4-4-2",
+      "strength": 0.95,
+      "pts": 54,
+      "gd": 17,
+      "gf": 46,
+      "xgd": 10.795670722422548,
+      "played": 28
+    },
+    {
+      "formation": "4-4-1-1",
+      "strength": 0.95,
+      "pts": 49,
+      "gd": 8,
+      "gf": 48,
+      "xgd": 6.6407560703273125,
+      "played": 28
+    }
+  ],
+  "initialTacticScan28_3_5_2": [
+    {
+      "name": "a1",
+      "pts": 62,
+      "gd": 30,
+      "gf": 57,
+      "xgd": 14.842619104380935,
+      "played": 28
+    },
+    {
+      "name": "directPress",
+      "pts": 45,
+      "gd": 6,
+      "gf": 44,
+      "xgd": 15.6624077905726,
+      "played": 28
+    },
+    {
+      "name": "balancedPress",
+      "pts": 39,
+      "gd": -3,
+      "gf": 42,
+      "xgd": 0.6252956577245861,
+      "played": 28
+    },
+    {
+      "name": "possession",
+      "pts": 27,
+      "gd": -13,
+      "gf": 35,
+      "xgd": 2.0711383070902203,
+      "played": 28
+    },
+    {
+      "name": "current",
+      "pts": 25,
+      "gd": -16,
+      "gf": 58,
+      "xgd": -4.4527695899181765,
+      "played": 28
+    }
+  ],
+  "confirmation56": {
+    "4-3-3": {
+      "pts": 132,
+      "gd": 97,
+      "xgd": 79.76,
+      "played": 56
+    },
+    "3-5-2": {
+      "pts": 103,
+      "gd": 18,
+      "xgd": 30.33,
+      "played": 56
+    },
+    "4-2-3-1": {
+      "pts": 107,
+      "gd": 23,
+      "xgd": 23.05,
+      "played": 56
+    }
+  },
+  "lineupCompare56": {
+    "optimizedRes": {
+      "pts": 132,
+      "gd": 97,
+      "xgd": 79.76,
+      "played": 56
+    },
+    "currentRes": {
+      "pts": 132,
+      "gd": 97,
+      "xgd": 79.76,
+      "played": 56
+    },
+    "starters": [
+      {
+        "name": "Oliver Kahn",
+        "role": "GK",
+        "slotRole": "GK",
+        "tacticRole": "GK",
+        "duty": "defend"
+      },
+      {
+        "name": "Maicon",
+        "role": "DEF",
+        "slotRole": "DEF",
+        "tacticRole": "FB",
+        "duty": "support"
+      },
+      {
+        "name": "Giorgio Chiellini",
+        "role": "DEF",
+        "slotRole": "DEF",
+        "tacticRole": "CB",
+        "duty": "defend"
+      },
+      {
+        "name": "Carles Puyol",
+        "role": "DEF",
+        "slotRole": "DEF",
+        "tacticRole": "CB",
+        "duty": "defend"
+      },
+      {
+        "name": "Kolo Touré",
+        "role": "DEF",
+        "slotRole": "DEF",
+        "tacticRole": "FB",
+        "duty": "support"
+      },
+      {
+        "name": "Yaya Touré",
+        "role": "MID",
+        "slotRole": "MID",
+        "tacticRole": "DM",
+        "duty": "defend"
+      },
+      {
+        "name": "Marek Hamšík",
+        "role": "MID",
+        "slotRole": "MID",
+        "tacticRole": "CM",
+        "duty": "support"
+      },
+      {
+        "name": "Juan Sebastián Verón",
+        "role": "MID",
+        "slotRole": "MID",
+        "tacticRole": "CM",
+        "duty": "support"
+      },
+      {
+        "name": "Francesco Totti",
+        "role": "FWD",
+        "slotRole": "FWD",
+        "tacticRole": "W",
+        "duty": "attack"
+      },
+      {
+        "name": "Wayne Rooney",
+        "role": "FWD",
+        "slotRole": "FWD",
+        "tacticRole": "ST",
+        "duty": "attack"
+      },
+      {
+        "name": "George Best",
+        "role": "FWD",
+        "slotRole": "FWD",
+        "tacticRole": "W",
+        "duty": "attack"
+      }
+    ]
+  },
+  "final": {
+    "formation": "4-3-3",
+    "formationOff": "4-3-3",
+    "tactics": {
+      "mentality": 1,
+      "pressing": 0.8,
+      "tempo": 0.65,
+      "width": 0.6,
+      "line": 0.65,
+      "directness": 0.55,
+      "attackTransition": 0.7,
+      "defTransition": 0.65,
+      "crossStyle": 0.5,
+      "longShots": 0.4,
+      "dribbleStyle": 0.6,
+      "gkDistribution": 0.5,
+      "pressingTrap": 0.6,
+      "defLineBehavior": 0.6,
+      "passStyle": 0.55,
+      "progChannel": 0.5,
+      "patience": 0.5,
+      "overlap": 0.6
+    }
+  }
+}

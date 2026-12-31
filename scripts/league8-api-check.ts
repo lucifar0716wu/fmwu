@@ -221,8 +221,21 @@ try {
   const raw = new DatabaseSync(dbPath);
   const acc = raw.prepare('SELECT passcode_hash FROM accounts WHERE id=?').get('A1') as { passcode_hash: string };
   assert.equal(acc.passcode_hash, hashPass('new-secret-1'));
-  raw.prepare('UPDATE fixtures SET played=1, home_goals=1, away_goals=0, replay_json=? WHERE id=1')
-    .run(JSON.stringify({ version: 1, seed: 7, home: { name: 'H' }, away: { name: 'A' } }));
+  const fixture = raw.prepare('SELECT home_id, away_id FROM fixtures WHERE id=1').get() as { home_id: string; away_id: string };
+  const scorer = {
+    side: 0, minute: '10′', player: 'Event Scorer', playerId: 'event-scorer',
+    assist: 'Event Assist', assistId: 'event-assist', teamId: fixture.home_id, xg: 0.4,
+  };
+  const events = [
+    { id: 1, minute: '1′', type: 'kickoff', side: 0, teamId: fixture.home_id, teamName: 'H', teamShort: 'H', teamColor: '#fff', player: '', second: '', detail: '开球', xg: 0, card: '', score: [0, 0] },
+    { id: 2, minute: '10′', type: 'goal', side: 0, teamId: fixture.home_id, teamName: 'H', teamShort: 'H', teamColor: '#fff', player: 'Event Scorer', second: 'Event Assist', detail: '进球', xg: 0.4, card: '', score: [2, 0] },
+  ];
+  raw.prepare(`UPDATE fixtures SET played=1, home_goals=2, away_goals=0, replay_json=?, scorers_json=?,
+    stats_json=?, events_json=?, live_state_json='{}' WHERE id=1`).run(
+    JSON.stringify({ version: 1, seed: 7, home: { name: 'H' }, away: { name: 'A' } }),
+    JSON.stringify([scorer, { ...scorer, minute: '30′' }]), JSON.stringify({ home: { shots: 2, xg: 0.8 } }),
+    JSON.stringify(events),
+  );
   raw.close();
   const replayRes = await fetch(base + '/api/fixture/replay?id=1', { headers: { Authorization: `Bearer ${token}` } });
   assert.equal(replayRes.status, 200);
@@ -230,6 +243,21 @@ try {
   assert.equal(replay.version, 1);
   assert.equal(replay.seed, 7);
   assert.equal((await fetch(base + '/api/fixture/replay?id=2', { headers: { Authorization: `Bearer ${token}` } })).status, 404);
+  const eventsRes = await fetch(base + '/api/fixture/events?id=1', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(eventsRes.status, 200);
+  const eventData = await eventsRes.json() as { events: Array<{ type: string }>; homeGoals: number };
+  assert.equal(eventData.homeGoals, 2);
+  assert.equal(eventData.events.length, 2);
+  assert.equal(eventData.events[1].type, 'goal');
+  const liveStateRes = await fetch(base + '/api/state');
+  const liveState = await liveStateRes.json() as {
+    topScorers: Array<{ playerName: string; goals: number }>;
+    topAssists: Array<{ playerName: string; assists: number }>;
+  };
+  assert.equal(liveState.topScorers[0].playerName, 'Event Scorer');
+  assert.equal(liveState.topScorers[0].goals, 2);
+  assert.equal(liveState.topAssists[0].playerName, 'Event Assist');
+  assert.equal(liveState.topAssists[0].assists, 2);
   console.log('league8-api-check: 登录/改密/改队名/分组选人(18人、门将3、位置上限)/唯一归属/阵型首发战术/持久化全部通过');
 } finally {
   proc.kill();

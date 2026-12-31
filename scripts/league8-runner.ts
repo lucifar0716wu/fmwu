@@ -1,5 +1,5 @@
 /**
- * 8 队联赛：服务端模拟已到开赛时间的轮次，保存赛果、进球者、统计与可重放的比赛快照。
+ * 8 队联赛：服务端模拟已到开赛时间的轮次，保存赛果、进球者、统计、逐事件录像和可重放的比赛快照。
  * 由 league8-server.ts 定时调用；也可直接运行 scripts/league8-sim-due.ts。
  */
 import { readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { zoneCenter } from '../src/engine/zones';
 import { roleGroupForZone } from '../src/engine/lineupGroups';
 import { effectiveRoleMods } from '../src/engine/roles';
 import { fmtMatchMinute } from '../src/ui/format';
-import type { Duty, MatchState, Side, TacticRoleId, Tactics, Team } from '../src/engine/types';
+import type { Duty, EventType, MatchState, Side, TacticRoleId, Tactics, Team } from '../src/engine/types';
 
 export function loadLeagueMatchProfiles(): Map<string, RadarProfile> {
   const active = sourceFromBundle(JSON.parse(readFileSync('public/data/radar.json', 'utf8')));
@@ -47,18 +47,15 @@ function applyOffSetup(s: MatchState, side: Side, off?: ReturnType<typeof league
   });
 }
 
-function simulateFixture(
-  db: DatabaseSync,
-  fixture: DbFixture,
-  home: LeagueTeamForMatch,
-  away: LeagueTeamForMatch,
-  homeProfiles: RadarProfile[],
-  awayProfiles: RadarProfile[],
-): { homeGoals: number; awayGoals: number } {
+/** 构造一场联赛比赛的引擎状态；联赛自动比赛和现场直播共用，保证两者输入一致。 */
+export function prepareFixtureMatch(
+  home: LeagueTeamForMatch, away: LeagueTeamForMatch,
+  homeProfiles: RadarProfile[], awayProfiles: RadarProfile[], seed: number,
+): { s: MatchState; homeTeam: Team; awayTeam: Team } {
   const homeTeam: Team | null = buildLeagueMatchTeam(home, homeProfiles);
   const awayTeam: Team | null = buildLeagueMatchTeam(away, awayProfiles);
-  if (!homeTeam || !awayTeam) throw Error(`incomplete lineup for fixture ${fixture.id}`);
-  const s = createMatch([homeTeam, awayTeam], fixture.seed, DEFAULT_PARAMS, 0);
+  if (!homeTeam || !awayTeam) throw Error('incomplete lineup');
+  const s = createMatch([homeTeam, awayTeam], seed, DEFAULT_PARAMS, 0);
   s.aiSides = [true, true];
   s.tactics[0] = { ...s.tactics[0], ...(home.tactics as Partial<Tactics>) };
   s.tactics[1] = { ...s.tactics[1], ...(away.tactics as Partial<Tactics>) };
@@ -68,23 +65,18 @@ function simulateFixture(
   }
   applyOffSetup(s, 0, leagueOffSetupOf(home));
   applyOffSetup(s, 1, leagueOffSetupOf(away));
-  runToEnd(s);
+  return { s, homeTeam, awayTeam };
+}
 
-  const scorers = s.events
-    .filter((e) => e.type === 'goal')
-    .map((e) => ({
-      side: e.side,
-      minute: fmtMatchMinute(e.clock, e.half),
-      player: s.players[e.player]?.name ?? '',
-      assist: e.second >= 0 ? (s.players[e.second]?.name ?? '') : '',
-      xg: Number(e.xg.toFixed(2)),
-    }));
-  const stats = {
-    home: { goals: s.stats[0].goals, shots: s.stats[0].shots, onTarget: s.stats[0].onTarget, xg: Number(s.stats[0].xg.toFixed(2)) },
-    away: { goals: s.stats[1].goals, shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
-  };
-  const replay = {
+/** 当场局面快照：用于现场直播/动画重演；不含最终比分时也可作为直播初始快照。 */
+export function matchSnapshot(
+  s: MatchState, fixture: Pick<DbFixture, 'id' | 'matchday' | 'seed'>,
+  home: LeagueTeamForMatch, away: LeagueTeamForMatch, homeTeam: Team, awayTeam: Team,
+  includeResult = true,
+) {
+  return {
     version: 1,
+    fixtureId: fixture.id,
     matchday: fixture.matchday,
     seed: fixture.seed,
     kickoffSide: 0,
@@ -94,16 +86,96 @@ function simulateFixture(
     awayTactics: away.tactics,
     homeOff: leagueOffSetupOf(home),
     awayOff: leagueOffSetupOf(away),
-    result: { homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals },
+    ...(includeResult ? { result: { homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals } } : {}),
   };
-  const now = new Date().toISOString();
+}
+
+export type StoredScorer = {
+  side: Side; minute: string; player: string; playerId?: string;
+  assist: string; assistId?: string; teamId: string; xg: number;
+};
+
+export function storedScorers(
+  s: MatchState, fixture: Pick<DbFixture, 'home_id' | 'away_id'>,
+): StoredScorer[] {
+  return s.events.filter((e) => e.type === 'goal').map((e) => {
+    const player = s.players[e.player];
+    const second = e.second >= 0 ? s.players[e.second] : undefined;
+    return {
+      side: e.side,
+      minute: fmtMatchMinute(e.clock, e.half),
+      player: player?.name ?? '',
+      playerId: player?.meta?.radarId,
+      assist: second?.name ?? '',
+      assistId: second?.meta?.radarId,
+      teamId: e.side === 0 ? fixture.home_id : fixture.away_id,
+      xg: Number(e.xg.toFixed(2)),
+    };
+  });
+}
+
+export type StoredMatchEvent = {
+  id: number; t: number; clock: number; half: 1 | 2; minute: string;
+  type: EventType; side: Side;
+  teamId: string; teamName: string; teamShort: string; teamColor: string;
+  player: string; playerId?: string; second: string; secondId?: string;
+  detail: string; xg: number; card: string; score: [number, number];
+  shotKind?: string; result?: string; oneOnOne?: boolean;
+};
+
+/** 逐事件录像：保存全部比赛事件的展示字段和当时比分，不依赖未来引擎重演。 */
+export function storedEvents(
+  s: MatchState, fixture: Pick<DbFixture, 'home_id' | 'away_id'>, homeTeam: Team, awayTeam: Team,
+): StoredMatchEvent[] {
+  const score: [number, number] = [0, 0];
+  return s.events.map((e) => {
+    if (e.type === 'goal') score[e.side]++;
+    const player = e.player >= 0 ? s.players[e.player] : undefined;
+    const second = e.second >= 0 ? s.players[e.second] : undefined;
+    const team = e.side === 0 ? homeTeam : awayTeam;
+    return {
+      id: e.id, t: e.t, clock: e.clock, half: e.half,
+      minute: fmtMatchMinute(e.clock, e.half),
+      type: e.type, side: e.side,
+      teamId: e.side === 0 ? fixture.home_id : fixture.away_id,
+      teamName: team.name, teamShort: team.short, teamColor: team.color,
+      player: player?.name ?? '', playerId: player?.meta?.radarId,
+      second: second?.name ?? '', secondId: second?.meta?.radarId,
+      detail: e.detail, xg: Number(e.xg.toFixed(3)), card: e.card,
+      score: [score[0], score[1]],
+      shotKind: e.shotKind, result: e.result, oneOnOne: e.oneOnOne,
+    };
+  });
+}
+
+export function saveFinishedFixture(
+  db: DatabaseSync, fixture: Pick<DbFixture, 'id' | 'home_id' | 'away_id' | 'matchday' | 'seed'>,
+  s: MatchState, home: LeagueTeamForMatch, away: LeagueTeamForMatch, homeTeam: Team, awayTeam: Team,
+): { homeGoals: number; awayGoals: number } {
+  const scorers = storedScorers(s, fixture);
+  const events = storedEvents(s, fixture, homeTeam, awayTeam);
+  const replay = matchSnapshot(s, fixture, home, away, homeTeam, awayTeam, true);
+  const stats = {
+    home: { goals: s.stats[0].goals, shots: s.stats[0].shots, onTarget: s.stats[0].onTarget, xg: Number(s.stats[0].xg.toFixed(2)) },
+    away: { goals: s.stats[1].goals, shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
+  };
   const updated = db.prepare(`UPDATE fixtures SET played=1, home_goals=?, away_goals=?, played_at=?,
-    scorers_json=?, stats_json=?, replay_json=? WHERE id=? AND played=0`).run(
-    s.stats[0].goals, s.stats[1].goals, now,
-    JSON.stringify(scorers), JSON.stringify(stats), JSON.stringify(replay), fixture.id,
+    scorers_json=?, stats_json=?, replay_json=?, events_json=?, live_state_json='{}' WHERE id=? AND played=0`).run(
+    s.stats[0].goals, s.stats[1].goals, new Date().toISOString(),
+    JSON.stringify(scorers), JSON.stringify(stats), JSON.stringify(replay), JSON.stringify(events), fixture.id,
   );
   if (!updated.changes) throw Error('fixture already played ' + fixture.id);
   return { homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals };
+}
+
+export function simulateFixture(
+  db: DatabaseSync, fixture: DbFixture,
+  home: LeagueTeamForMatch, away: LeagueTeamForMatch,
+  homeProfiles: RadarProfile[], awayProfiles: RadarProfile[],
+): { homeGoals: number; awayGoals: number } {
+  const { s, homeTeam, awayTeam } = prepareFixtureMatch(home, away, homeProfiles, awayProfiles, fixture.seed);
+  runToEnd(s);
+  return saveFinishedFixture(db, fixture, s, home, away, homeTeam, awayTeam);
 }
 
 /** 模拟所有已到 scheduled_at 且未完成的比赛。返回完成场数。 */
@@ -115,7 +187,7 @@ export function simulateDueFixtures(
 ): number {
   const state = snapshot(db);
   const nowIso = now.toISOString();
-  const due = state.fixtures.filter((f) => !f.played && f.scheduled_at && f.scheduled_at <= nowIso);
+  const due = state.fixtures.filter((f) => !f.played && f.scheduled_at && f.scheduled_at <= nowIso && !f.live_started_at);
   let done = 0;
   for (const f of due) {
     const home = state.teams.find((t) => t.id === f.home_id);

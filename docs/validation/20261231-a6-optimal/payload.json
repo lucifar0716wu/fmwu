@@ -1,0 +1,171 @@
+{
+  "teamId": "T6",
+  "formation": "4-3-3",
+  "formationOff": "4-3-3",
+  "tactics": {
+    "mentality": 1,
+    "pressing": 0.8,
+    "tempo": 0.65,
+    "width": 0.6,
+    "line": 0.65,
+    "directness": 0.55,
+    "attackTransition": 0.7,
+    "defTransition": 0.65,
+    "crossStyle": 0.5,
+    "longShots": 0.4,
+    "dribbleStyle": 0.6,
+    "gkDistribution": 0.5,
+    "pressingTrap": 0.6,
+    "defLineBehavior": 0.6,
+    "passStyle": 0.55,
+    "progChannel": 0.5,
+    "patience": 0.5,
+    "overlap": 0.6
+  },
+  "lineup": {
+    "starters": [
+      "fc27-legend:488",
+      "fc27-legend:135455",
+      "fc27-legend:138956",
+      "fc27-legend:238384",
+      "fc27-legend:119152",
+      "fc27-legend:20289",
+      "fc27-legend:171877",
+      "fc27-legend:243027",
+      "fc27-legend:1238",
+      "fc27-legend:54050",
+      "fc27-legend:226764"
+    ],
+    "roles": [
+      {
+        "role": "GK",
+        "duty": "defend"
+      },
+      {
+        "role": "FB",
+        "duty": "support"
+      },
+      {
+        "role": "CB",
+        "duty": "defend"
+      },
+      {
+        "role": "CB",
+        "duty": "defend"
+      },
+      {
+        "role": "FB",
+        "duty": "support"
+      },
+      {
+        "role": "DM",
+        "duty": "defend"
+      },
+      {
+        "role": "CM",
+        "duty": "support"
+      },
+      {
+        "role": "CM",
+        "duty": "support"
+      },
+      {
+        "role": "W",
+        "duty": "attack"
+      },
+      {
+        "role": "ST",
+        "duty": "attack"
+      },
+      {
+        "role": "W",
+        "duty": "attack"
+      }
+    ],
+    "zones": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "offStarters": [
+      "fc27-legend:488",
+      "fc27-legend:135455",
+      "fc27-legend:138956",
+      "fc27-legend:238384",
+      "fc27-legend:119152",
+      "fc27-legend:20289",
+      "fc27-legend:171877",
+      "fc27-legend:243027",
+      "fc27-legend:1238",
+      "fc27-legend:54050",
+      "fc27-legend:226764"
+    ],
+    "offZones": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "offRoles": [
+      {
+        "role": "GK",
+        "duty": "defend"
+      },
+      {
+        "role": "FB",
+        "duty": "support"
+      },
+      {
+        "role": "CB",
+        "duty": "defend"
+      },
+      {
+        "role": "CB",
+        "duty": "defend"
+      },
+      {
+        "role": "FB",
+        "duty": "support"
+      },
+      {
+        "role": "DM",
+        "duty": "defend"
+      },
+      {
+        "role": "CM",
+        "duty": "support"
+      },
+      {
+        "role": "CM",
+        "duty": "support"
+      },
+      {
+        "role": "W",
+        "duty": "attack"
+      },
+      {
+        "role": "ST",
+        "duty": "attack"
+      },
+      {
+        "role": "W",
+        "duty": "attack"
+      }
+    ]
+  }
+}

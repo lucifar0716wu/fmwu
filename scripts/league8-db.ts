@@ -35,6 +35,68 @@ export interface DbFixture {
   played: number; home_goals: number | null; away_goals: number | null;
   scheduled_at: string | null; played_at: string | null;
   scorers_json: string; stats_json: string; replay_json: string | null;
+  events_json: string; live_json: string | null; live_state_json: string;
+  live_started_at: string | null;
+}
+
+export type LeaderRow = {
+  playerId?: string;
+  playerName: string;
+  teamId: string;
+  teamName: string;
+  teamShort: string;
+  teamColor: string;
+  goals: number;
+  assists: number;
+};
+
+type StoredScorer = {
+  side?: number; minute?: string; player?: string; playerId?: string;
+  assist?: string; assistId?: string; teamId?: string; xg?: number;
+};
+
+/** 从已结束比赛的 scorers_json 汇总射手/助攻；旧数据没有 teamId/playerId 时按场次和姓名兜底。 */
+export function computeLeaders(fixtures: DbFixture[], teams: Array<{ id: string; name: string; short: string; color: string }>) {
+  const teamById = new Map(teams.map((t) => [t.id, t]));
+  const rows = new Map<string, LeaderRow>();
+  const ensure = (teamId: string, name: string, playerId?: string): LeaderRow | undefined => {
+    const team = teamById.get(teamId);
+    if (!team || !name) return undefined;
+    const key = playerId ? `${teamId}|${playerId}` : `${teamId}|${name}`;
+    let row = rows.get(key);
+    if (!row) {
+      row = {
+        playerId, playerName: name, teamId, teamName: team.name, teamShort: team.short,
+        teamColor: team.color, goals: 0, assists: 0,
+      };
+      rows.set(key, row);
+    }
+    return row;
+  };
+  for (const f of fixtures) {
+    if (!f.played) continue;
+    const entries = (() => {
+      try { return JSON.parse(f.scorers_json || '[]') as StoredScorer[]; } catch { return []; }
+    })();
+    for (const entry of entries) {
+      if (!entry || typeof entry.player !== 'string') continue;
+      const scorerTeam = entry.teamId ?? (entry.side === 1 ? f.away_id : f.home_id);
+      const scorer = ensure(scorerTeam, entry.player, entry.playerId);
+      if (scorer) scorer.goals++;
+      if (entry.assist && entry.assist.trim()) {
+        const assistTeam = entry.teamId ?? scorerTeam;
+        const assist = ensure(assistTeam, entry.assist, entry.assistId);
+        if (assist) assist.assists++;
+      }
+    }
+  }
+  const all = [...rows.values()];
+  return {
+    topScorers: all.filter((r) => r.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists ||
+      a.playerName.localeCompare(b.playerName)).slice(0, 20),
+    topAssists: all.filter((r) => r.assists > 0).sort((a, b) => b.assists - a.assists || b.goals - a.goals ||
+      a.playerName.localeCompare(b.playerName)).slice(0, 20),
+  };
 }
 
 export function openDb(path = DEFAULT_DB): DatabaseSync {
@@ -81,6 +143,8 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       scheduled_at TEXT, played_at TEXT,
       scorers_json TEXT NOT NULL DEFAULT '[]', stats_json TEXT NOT NULL DEFAULT '{}',
       replay_json TEXT,
+      events_json TEXT NOT NULL DEFAULT '[]',
+      live_json TEXT, live_state_json TEXT NOT NULL DEFAULT '{}', live_started_at TEXT,
       UNIQUE (matchday, home_id, away_id)
     );
     CREATE TABLE IF NOT EXISTS transfers (
@@ -101,6 +165,10 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
     ['scorers_json', "TEXT NOT NULL DEFAULT '[]'"],
     ['stats_json', "TEXT NOT NULL DEFAULT '{}'"],
     ['replay_json', 'TEXT'],
+    ['events_json', "TEXT NOT NULL DEFAULT '[]'"],
+    ['live_json', 'TEXT'],
+    ['live_state_json', "TEXT NOT NULL DEFAULT '{}'"],
+    ['live_started_at', 'TEXT'],
   ];
   for (const [name, ddl] of fixtureAdds) {
     if (!fixtureColumns.some((c) => c.name === name)) {
@@ -163,6 +231,13 @@ export function standings(db: DatabaseSync) {
 }
 
 export function snapshot(db: DatabaseSync) {
+  const fixtures = db.prepare(`SELECT id, matchday, home_id, away_id, seed, played, home_goals, away_goals,
+    scheduled_at, played_at, scorers_json, stats_json, live_started_at, live_state_json
+    FROM fixtures ORDER BY matchday,id`).all() as unknown as DbFixture[];
+  const leaders = computeLeaders(
+    fixtures,
+    db.prepare('SELECT id,name,short,color FROM teams ORDER BY id').all() as Array<{ id: string; name: string; short: string; color: string }>,
+  );
   return {
     schemaVersion: 1 as const,
     season: '2026/27',
@@ -180,11 +255,11 @@ export function snapshot(db: DatabaseSync) {
       picks: (db.prepare('SELECT player_id,price_eur FROM picks WHERE team_id=? ORDER BY picked_at').all(t.id) as Array<{ player_id: string; price_eur: number }>)
         .map((p) => ({ playerId: p.player_id, priceEur: p.price_eur })),
     })),
-    fixtures: (db.prepare(`SELECT id, matchday, home_id, away_id, seed, played, home_goals, away_goals,
-      scheduled_at, played_at, scorers_json, stats_json
-      FROM fixtures ORDER BY matchday,id`).all() as unknown as DbFixture[]),
+    fixtures,
     transfers: db.prepare('SELECT * FROM transfers ORDER BY id').all(),
     standings: standings(db),
+    topScorers: leaders.topScorers,
+    topAssists: leaders.topAssists,
     testMatches: (db.prepare('SELECT * FROM test_matches ORDER BY id DESC LIMIT 12').all() as Array<{
       id: number; at: string; home_name: string; away_name: string;
       home_short: string; away_short: string; home_color: string; away_color: string;

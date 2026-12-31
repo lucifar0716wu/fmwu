@@ -13,7 +13,8 @@ import { extname, join, normalize, sep } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
-import { loadLeagueMatchProfiles, simulateDueFixtures } from './league8-runner';
+import { loadLeagueMatchProfiles } from './league8-runner';
+import { startDueLiveFixtures, tickLiveFixtures } from './league8-live';
 import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
 import { roleGroupForZone } from '../src/engine/lineupGroups';
@@ -403,6 +404,36 @@ const server = createServer(async (req, res) => {
         if (!row?.replay_json) return send(res, 404, { error: '录像不存在' });
         return send(res, 200, JSON.parse(row.replay_json));
       }
+      if (path === '/api/fixture/live' && req.method === 'GET') {
+        const id = Number(url.searchParams.get('id') || 0);
+        const row = db.prepare(`SELECT live_json, live_state_json, played FROM fixtures WHERE id=?`).get(id) as
+          { live_json: string | null; live_state_json: string | null; played: number } | undefined;
+        if (!row?.live_json) return send(res, 404, { error: '直播不存在' });
+        if (row.played) return send(res, 409, { error: '直播已经结束，请刷新赛程看录像' });
+        return send(res, 200, {
+          ...JSON.parse(row.live_json),
+          fixtureId: id,
+          live: row.live_state_json ? JSON.parse(row.live_state_json) : {},
+        });
+      }
+      if (path === '/api/fixture/events' && req.method === 'GET') {
+        const id = Number(url.searchParams.get('id') || 0);
+        const row = db.prepare(`SELECT id, matchday, home_id, away_id, home_goals, away_goals, played, played_at,
+          scorers_json, stats_json, events_json FROM fixtures WHERE id=?`).get(id) as {
+            id: number; matchday: number; home_id: string; away_id: string;
+            home_goals: number | null; away_goals: number | null; played: number; played_at: string | null;
+            scorers_json: string; stats_json: string; events_json: string;
+          } | undefined;
+        if (!row) return send(res, 404, { error: '比赛不存在' });
+        if (!row.played) return send(res, 409, { error: '比赛还没结束' });
+        return send(res, 200, {
+          fixtureId: row.id, matchday: row.matchday, homeId: row.home_id, awayId: row.away_id,
+          homeGoals: row.home_goals, awayGoals: row.away_goals, playedAt: row.played_at,
+          events: JSON.parse(row.events_json || '[]'),
+          scorers: JSON.parse(row.scorers_json || '[]'),
+          stats: JSON.parse(row.stats_json || '{}'),
+        });
+      }
       return send(res, 404, { error: 'no api route' });
     }
     const rel = normalize(path).replace(/^([/\\])+/, '').replace(/^(\.\.[/\\])+/, '') || 'index.html';
@@ -428,18 +459,24 @@ const server = createServer(async (req, res) => {
 });
 server.listen(port, host, () => console.log(`league8-server listening http://${host}:${port} (db=${process.env.LEAGUE8_DB || 'data/league8.db'}, adminToken=${!!adminToken})`));
 
-let simRunning = false;
-function runDueFixtures(): void {
-  if (simRunning) return;
-  simRunning = true;
+function logLeague(msg: string): void {
+  console.log('[league8]', msg);
+}
+function startDue(): void {
   try {
-    const done = simulateDueFixtures(db, matchProfiles, new Date(), (msg) => console.log('[league8]', msg));
-    if (done) console.log(`[league8] simulated ${done} due fixtures`);
+    const started = startDueLiveFixtures(db, matchProfiles, new Date(), logLeague);
+    if (started) console.log(`[league8] started ${started} live fixtures`);
   } catch (e) {
-    console.error('[league8] simulate error', e);
-  } finally {
-    simRunning = false;
+    console.error('[league8] start due error', e);
   }
 }
-setInterval(runDueFixtures, 15_000).unref?.();
-setTimeout(runDueFixtures, 1500).unref?.();
+function tickLive(): void {
+  try {
+    tickLiveFixtures(db, Date.now(), logLeague);
+  } catch (e) {
+    console.error('[league8] live tick error', e);
+  }
+}
+setInterval(tickLive, 100).unref?.();
+setInterval(startDue, 2_000).unref?.();
+setTimeout(startDue, 1_500).unref?.();

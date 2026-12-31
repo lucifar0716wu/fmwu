@@ -203,6 +203,8 @@ interface GameState {
   roomMatch: boolean;
   /** 当前是联赛历史比赛的重放；不写入任何赛果。 */
   replayMatch: boolean;
+  /** 当前是联赛现场直播：锁定 16× 完整观赛，不写入任何赛果。 */
+  liveMatch: boolean;
   replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
@@ -255,6 +257,7 @@ interface GameState {
   /** 房间实时对战：双方阵容/战术先由服务器锁定，客户端对齐同一 seed 与开始时间。 */
   startRoomMatch: (home: Team, away: Team, seed: number, opts?: {
     replay?: boolean;
+    live?: boolean;
     homeTactics?: Partial<Tactics>;
     awayTactics?: Partial<Tactics>;
     homeOff?: {
@@ -512,6 +515,7 @@ export const useGame = create<GameState>()((set, get) => ({
   testMatch: false,
   roomMatch: false,
   replayMatch: false,
+  liveMatch: false,
   replayPaused: false,
   skipping: false,
   simBusy: false,
@@ -740,6 +744,7 @@ export const useGame = create<GameState>()((set, get) => ({
       testMatch: false,
       roomMatch: false,
       replayMatch: false,
+      liveMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -821,6 +826,7 @@ export const useGame = create<GameState>()((set, get) => ({
       testMatch: true,
       roomMatch: false,
       replayMatch: false,
+      liveMatch: false,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -892,8 +898,8 @@ export const useGame = create<GameState>()((set, get) => ({
     while (!s.done && s.t < elapsed) advance(s, TICK);
     reset(s);
     s.cut = false;
-    readPos = 0;
-    lastEventPos = 0;
+    readPos = opts?.live ? s.events.length : 0;
+    lastEventPos = opts?.live ? s.events.length : 0;
     feedBuf = [];
     poseHistory = [];
     pendingReplay = null;
@@ -911,6 +917,7 @@ export const useGame = create<GameState>()((set, get) => ({
       testMatch: false,
       roomMatch: true,
       replayMatch: !!opts?.replay,
+      liveMatch: !!opts?.live,
       seed,
       speed: 16,
       watchMode: 'full',
@@ -965,7 +972,7 @@ export const useGame = create<GameState>()((set, get) => ({
   setSpeed: (v) => {
     const st = get();
     const s = st.match;
-    if (!s || s.done || st.simBusy) return;
+    if (!s || s.done || st.simBusy || st.liveMatch) return;
     if (v === 0) {
       set({ speed:0, skipping:false });
       return;
@@ -981,7 +988,7 @@ export const useGame = create<GameState>()((set, get) => ({
 
   setWatchMode: (mode) => {
     const st = get();
-    if (!st.match || st.match.done || st.simBusy) return;
+    if (!st.match || st.match.done || st.simBusy || st.liveMatch) return;
     clearShotSequence();
     if (pendingReplay?.kind === 'event') pendingReplay = null;
     // 玩家队刚刚伤退时，切换模式也要保留现场处理时间。
@@ -1004,7 +1011,7 @@ export const useGame = create<GameState>()((set, get) => ({
 
   skipToKey: () => {
     const st = get();
-    if (!st.match || st.match.done || st.simBusy) return;
+    if (!st.match || st.match.done || st.simBusy || st.liveMatch) return;
     // 庆祝/回放期间不允许快进，保证进球后的画面固定 1×
     if (st.match.phase === 'goal' || st.replay || pendingReplay || st.match.t<replacementUntil) return;
     clearShotSequence();
@@ -1015,7 +1022,7 @@ export const useGame = create<GameState>()((set, get) => ({
   skipToEnd: () => {
     const st = get();
     const s = st.match;
-    if (!s || s.done || st.simBusy || s.t<replacementUntil) return;
+    if (!s || s.done || st.simBusy || st.liveMatch || s.t<replacementUntil) return;
     pendingReplay = null;
     poseHistory = [];
     clearShotSequence();
@@ -1531,7 +1538,7 @@ function drain(s: MatchState, quiet: boolean): MatchEvent | null {
     if (outcome && (shot || targetEvent)) rebound = null;
     if (targetEvent || shot) hit = e;
     if (e.type === 'goal') {
-      if (gs.watchMode !== 'instant') {
+      if (gs.watchMode !== 'instant' && !gs.liveMatch) {
         const replay = captureGoalReplay(s, e);
         if (replay) pendingReplay = replay;
       }
@@ -1593,7 +1600,7 @@ function finish(s: MatchState): void {
     frame: prev.frame + 1,
   }));
   const state = useGame.getState();
-  if ((state.testMatch || state.roomMatch) && !state.replayMatch && !savedTestMatches.has(s)) {
+  if ((state.testMatch || state.roomMatch) && !state.replayMatch && !state.liveMatch && !savedTestMatches.has(s)) {
     savedTestMatches.add(s);
     const scorers = s.events
       .filter((e) => e.type === 'goal')
