@@ -7,6 +7,8 @@ import {
 import { toAttributes } from '../data/sofascore';
 import { ATTR_KEYS } from './labels';
 import { RadarPortrait } from './PlayerEvidence';
+import { RadarPlayerDetail } from './RadarPlayerDetail';
+import { PackFx } from './PackFx';
 
 type Props = { onBack: () => void };
 
@@ -40,6 +42,7 @@ export function PacksPage({ onBack }: Props) {
   const [reveal, setReveal] = useState<{ def: PackDef; options: PackOption[] } | null>(null);
   const [fx, setFx] = useState<'low' | 'high' | ''>('');
   const [selected, setSelected] = useState<PackTypeId>('choice5');
+  const [detail, setDetail] = useState<RadarProfile | null>(null);
 
   const generate = (def: PackDef): PackOption[] => {
     const used = new Set<string>();
@@ -92,10 +95,10 @@ export function PacksPage({ onBack }: Props) {
     setFx(high ? 'high' : 'low');
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(high ? [45, 35, 85] : [22, 20, 35]);
+        navigator.vibrate(high ? [60, 40, 100, 40, 160] : [30, 25, 60]);
       }
     } catch { /* ignore */ }
-    window.setTimeout(() => setFx(''), high ? 1000 : 700);
+    window.setTimeout(() => setFx(''), high ? 1700 : 1050);
   };
 
   return (
@@ -135,7 +138,7 @@ export function PacksPage({ onBack }: Props) {
       {reveal && (
         <div className="pack-overlay" role="dialog" aria-modal="true" aria-label="试开卡包">
           <div className={`pack-reveal-modal ${fx ? `pack-shake pack-${fx}` : ''}`}>
-            {fx && <div className={`pack-burst pack-burst-${fx}`} aria-hidden="true" />}
+            {fx && <PackFx high={fx === 'high'} />}
             <div className="pack-reveal-head">
               <span>试开</span>
               <b>{reveal.def.name}</b>
@@ -152,6 +155,10 @@ export function PacksPage({ onBack }: Props) {
                   <div key={option.playerId} className={`pack-reveal-card ${tierColor[option.tier] || ''}`}
                     style={{ animationDelay: `${i * 90}ms` }}>
                     <span className="pack-reveal-tier">{option.tier}</span>
+                    {p && (
+                      <button type="button" className="pack-zoom" onClick={() => setDetail(p)}
+                        aria-label={`查看 ${p.name} 的详细数据`} title="查看详细数据">🔍</button>
+                    )}
                     {p ? <RadarPortrait player={p} /> : <span className="player-portrait placeholder">{option.playerId.slice(0, 1)}</span>}
                     <strong>{p?.name ?? option.playerId}</strong>
                     <small>{p?.pos ?? '—'} · 能力 {option.ability}</small>
@@ -166,6 +173,8 @@ export function PacksPage({ onBack }: Props) {
           </div>
         </div>
       )}
+
+      {detail && <RadarPlayerDetail player={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }

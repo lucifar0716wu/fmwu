@@ -4232,20 +4232,94 @@ body::after {
   22% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.25); }
 }
+.pack-fx {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 16px;
+  z-index: 0;
+}
+.pack-fx.is-high { z-index: 0; }
+.pack-reveal-modal > .pack-fx { z-index: 0; }
+.pack-fx > span, .pack-fx > i { position: absolute; display: block; }
+.pack-fx-rays {
+  left: 50%; top: 45%; width: 190%; height: 190%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 219, 130, .48) 0deg 5deg, rgba(255, 219, 130, 0) 5deg 17deg);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, rgba(0,0,0,.72) 34%, transparent 68%);
+  mask-image: radial-gradient(circle at center, #000 0%, rgba(0,0,0,.72) 34%, transparent 68%);
+  animation: packRays 8s linear infinite;
+  opacity: .75;
+}
+.pack-fx.is-low .pack-fx-rays { background: repeating-conic-gradient(from 0deg, rgba(150, 204, 255, .32) 0deg 5deg, rgba(150, 204, 255, 0) 5deg 17deg); opacity: .55; }
+.pack-fx-ring {
+  left: 50%; top: 45%; width: 40px; height: 40px; margin: -20px 0 0 -20px;
+  border: 2px solid #ffe29a; border-radius: 50%;
+  box-shadow: 0 0 24px 8px rgba(255, 206, 92, .55);
+  animation: packRing 1.05s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.pack-fx-sweep {
+  top: -30%; left: -60%; width: 60%; height: 160%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.33), transparent);
+  transform: rotate(18deg);
+  animation: packSweep .95s ease-out forwards;
+}
+.pack-fx-flash {
+  inset: 0;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 239, 174, .82), rgba(255, 196, 72, .18) 36%, transparent 70%);
+  animation: packFlash .9s ease-out forwards;
+}
+.pack-fx.is-low .pack-fx-flash { background: radial-gradient(circle at 50% 44%, rgba(190, 225, 255, .62), rgba(120, 175, 255, .12) 40%, transparent 72%); }
+.pack-fx-spark {
+  left: 50%; top: 45%; width: 5px; height: 5px; margin: -2px;
+  border-radius: 50%; background: #fff3bd;
+  box-shadow: 0 0 8px 2px rgba(255, 218, 112, .85);
+  animation: packSpark 1.25s cubic-bezier(.15,.7,.25,1) forwards;
+  animation-delay: calc(var(--i) * 16ms);
+}
+.pack-fx.is-high .pack-fx-spark { width: 6px; height: 6px; background: #fff9dd; box-shadow: 0 0 12px 3px rgba(255, 204, 70, .9); }
+.pack-fx-banner {
+  position: absolute; z-index: 8; top: 50px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  padding: 4px 18px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px;
+  background: linear-gradient(100deg, #ff9f1c, #ffe27a, #ffb238);
+  color: #2a1800; font-size: 20px; font-weight: 900; letter-spacing: 3px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+  box-shadow: 0 0 30px rgba(255, 196, 72, .75);
+  animation: packBanner .7s cubic-bezier(.2,1.4,.4,1) both, packBannerPulse 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes packRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes packRing {
+  0% { opacity: 1; transform: scale(.35); }
+  70% { opacity: .8; transform: scale(9); }
+  100% { opacity: 0; transform: scale(13); }
+}
+@keyframes packSweep { 0% { left: -70%; opacity: 0; } 25% { opacity: 1; } 100% { left: 120%; opacity: 0; } }
+@keyframes packFlash { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes packSpark {
+  0% { opacity: 0; transform: rotate(calc(var(--i) * 11.25deg)) translateY(0) scale(.3); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 11.25deg)) translateY(calc(-150px - var(--i) * 3px)) scale(1.15); }
+}
+@keyframes packBanner {
+  0% { opacity: 0; transform: translateX(-50%) scale(.4) rotate(-10deg); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-3deg); }
+}
+@keyframes packBannerPulse {
+  50% { filter: brightness(1.18); box-shadow: 0 0 44px rgba(255, 196, 72, .95); }
+}
 @media (prefers-reduced-motion: reduce) {
   .pack-reveal-modal.pack-shake { animation: none; }
-  .pack-burst { display: none; }
+  .pack-burst, .pack-fx, .pack-fx-banner { display: none; }
 }
 .pack-reveal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .pack-reveal-head b { font-size: 18px; color: #ffe4a0; }
 .pack-reveal-head .btn { margin-left: auto; }
-.pack-reveal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.pack-reveal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; perspective: 900px; }
 .pack-reveal-card {
+  position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 160px;
   padding: 12px 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
   background: linear-gradient(160deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
   color: #f4f7ff; text-align: center; opacity: 0; transform: translateY(18px) rotate(-2deg);
-  animation: packCardIn .42s cubic-bezier(.2,.8,.2,1) forwards;
+  animation: packCardIn .62s cubic-bezier(.2,.8,.2,1) forwards;
   box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset;
 }
 .pack-reveal-card strong { font-size: 13px; line-height: 1.25; }
@@ -4260,6 +4334,42 @@ body::after {
   align-self: flex-end; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
   background: rgba(0,0,0,.35); color: #fff;
 }
+.pack-zoom {
+  position: absolute; top: 9px; left: 9px; width: 28px; height: 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.24); border-radius: 50%;
+  background: rgba(8,14,26,.72); color: #ffd36a; font-size: 14px; line-height: 1;
+  cursor: pointer; z-index: 2;
+}
+.pack-zoom:hover { background: rgba(255,211,106,.2); border-color: #ffd36a; }
+.pack-detail-overlay {
+  position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(4,8,16,.78); backdrop-filter: blur(4px);
+}
+.pack-detail-modal {
+  position: relative; width: min(520px, 94vw); max-height: 90vh; overflow: auto;
+  padding: 18px; border: 1px solid rgba(255,211,106,.35); border-radius: 16px;
+  background: linear-gradient(160deg, #182539, #0c1320); color: #f3f6fd;
+  box-shadow: 0 24px 80px rgba(0,0,0,.65);
+}
+.pack-detail-close {
+  position: absolute; top: 10px; right: 12px; width: 30px; height: 30px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff;
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.pack-detail-head { display: flex; align-items: center; gap: 14px; padding-right: 28px; }
+.pack-detail-head .player-portrait { width: 82px; height: 82px; border-radius: 50%; flex: none; }
+.pack-detail-head h2 { margin: 0 0 4px; font-size: 22px; }
+.pack-detail-head p { margin: 2px 0; color: #aeb9ca; font-size: 12px; }
+.pack-detail-total { color: #f4c95d !important; }
+.pack-detail-total b { font-size: 19px; }
+.pack-detail-attrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; margin-top: 16px; }
+.pack-detail-attr { display: grid; grid-template-columns: 68px 28px 1fr; align-items: center; gap: 6px; font-size: 12px; }
+.pack-detail-attr span { color: #aeb9ca; }
+.pack-detail-attr b { color: #fff; text-align: right; }
+.pack-detail-attr i { display: block; height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.pack-detail-attr em { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #d6a53c, #ffe18a); }
+@media (max-width: 520px) { .pack-detail-attrs { grid-template-columns: 1fr; } }
 .pack-reveal-pick { margin-top: auto; width: 100%; }
 .pack-reveal-card.pack-tier-s { border-color: #ffd45c; box-shadow: 0 0 24px rgba(255,212,92,.25); }
 .pack-reveal-card.pack-tier-a { border-color: #c78cff; box-shadow: 0 0 18px rgba(199,140,255,.2); }
@@ -4289,7 +4399,9 @@ body::after {
 .pack-release-row input { accent-color: #ffb84d; }
 .pack-release-name { flex: 1; min-width: 0; font-weight: 600; }
 @keyframes packCardIn {
-  to { opacity: 1; transform: translateY(0) rotate(0); }
+  0% { opacity: 0; transform: translateY(34px) rotateY(86deg) scale(.72); }
+  58% { opacity: 1; transform: translateY(-8px) rotateY(-9deg) scale(1.07); }
+  100% { opacity: 1; transform: translateY(0) rotateY(0) scale(1); }
 }
 @media (max-width: 720px) {
   .pack-reveal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

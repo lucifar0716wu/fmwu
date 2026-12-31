@@ -3,6 +3,8 @@ import type { RadarProfile } from '../data/radar';
 import { marketValue } from '../data/market';
 import { PACK_DEFS, type PackTypeId } from '../data/league8Packs';
 import { RadarPortrait } from './PlayerEvidence';
+import { RadarPlayerDetail } from './RadarPlayerDetail';
+import { PackFx } from './PackFx';
 
 type PackOption = { playerId: string; priceEur: number; ability: number; tier: string };
 type PendingPack = {
@@ -28,9 +30,9 @@ type Props = {
 const RESULT_LABEL: Record<string, string> = { win: '胜', draw: '平', loss: '负', launch: '启动', season: '赛季', reserve: '待处理', admin: '奖励' };
 const MAX_SQUAD = 18;
 
-function PlayerCard({ option, byId, onPick, index, disabled }: {
+function PlayerCard({ option, byId, onPick, onInspect, index, disabled }: {
   option: PackOption; byId: Map<string, RadarProfile>;
-  onPick?: () => void; index: number; disabled?: boolean;
+  onPick?: () => void; onInspect?: () => void; index: number; disabled?: boolean;
 }) {
   const player = byId.get(option.playerId);
   const tierColor: Record<string, string> = {
@@ -39,6 +41,9 @@ function PlayerCard({ option, byId, onPick, index, disabled }: {
   return (
     <div className={`pack-reveal-card ${tierColor[option.tier] || ''}`} style={{ animationDelay: `${index * 90}ms` }}>
       <span className="pack-reveal-tier">{option.tier}</span>
+      {player && onInspect && (
+        <button type="button" className="pack-zoom" onClick={onInspect} aria-label={`查看 ${player.name} 的详细数据`} title="查看详细数据">🔍</button>
+      )}
       {player ? <RadarPortrait player={player} /> : <span className="player-portrait placeholder">{option.playerId.slice(0, 1)}</span>}
       <strong>{player?.name ?? option.playerId}</strong>
       <small>{player?.pos ?? '—'} · 能力 {option.ability}</small>
@@ -66,6 +71,7 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
     needed: number; selected: string[];
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [detail, setDetail] = useState<RadarProfile | null>(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -102,10 +108,10 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
     setFx(high ? 'high' : 'low');
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(high ? [45, 35, 85] : [22, 20, 35]);
+        navigator.vibrate(high ? [60, 40, 100, 40, 160] : [30, 25, 60]);
       }
     } catch { /* 不支持震动时忽略 */ }
-    window.setTimeout(() => setFx(''), high ? 1000 : 700);
+    window.setTimeout(() => setFx(''), high ? 1700 : 1050);
   };
 
   const toggleRelease = (playerId: string) => {
@@ -184,7 +190,7 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
       {reveal && (
         <div className="pack-overlay" role="dialog" aria-modal="true" aria-label="开卡包">
           <div className={`pack-reveal-modal ${fx ? `pack-shake pack-${fx}` : ''}`}>
-            {fx && <div className={`pack-burst pack-burst-${fx}`} aria-hidden="true" />}
+            {fx && <PackFx high={fx === 'high'} />}
             <div className="pack-reveal-head">
               <span>开包</span>
               <b>{PACK_DEFS[reveal.packType as PackTypeId]?.name ?? reveal.packType}</b>
@@ -198,6 +204,7 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
                   index={i}
                   byId={byId}
                   disabled={busy}
+                  onInspect={byId.get(option.playerId) ? () => setDetail(byId.get(option.playerId)!) : undefined}
                   onPick={(PACK_DEFS[reveal.packType as PackTypeId]?.take ?? 1) < reveal.options.length
                     ? () => chooseCards(reveal, [option], i)
                     : undefined}
@@ -246,6 +253,8 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
           </div>
         </div>
       )}
+
+      {detail && <RadarPlayerDetail player={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 }
