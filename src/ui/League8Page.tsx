@@ -35,6 +35,7 @@ type DbTeam = {
     id: number; packType: string; options: Array<{ playerId: string; priceEur: number; ability: number; tier: string }>;
     sourceFixtureId: number | null; sourceResult: string | null;
   }>;
+  presets?: Array<{ id: number; name: string; formation: string; formationOff: string; active: boolean; updatedAt: string }>;
 };
 type LeaderRow = {
   playerId?: string; playerName: string;
@@ -751,6 +752,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
 
             {tab === 'tactics' && (
               <League8Lineup
+                key={`${myTeam.id}:${myTeam.presets?.find((p) => p.active)?.id ?? 'default'}`}
                 team={myTeam}
                 byId={byId}
                 abilityOf={abilityOf}
@@ -759,6 +761,11 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                 opponents={opponentOptions}
                 opponentKey={testOpponentKey}
                 onOpponentChange={setTestOpponentKey}
+                presets={myTeam.presets}
+                activePresetId={myTeam.presets?.find((p) => p.active)?.id}
+                onActivatePreset={async (id) => { await api('/api/presets/activate', { id }); }}
+                onSaveAsPreset={async (name) => { await api('/api/presets/save', { name }); }}
+                onDeletePreset={async (id) => { await api('/api/presets/delete', { id }); }}
               />
             )}
 

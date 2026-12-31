@@ -3,12 +3,12 @@ import { randomInt } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { sourceFromBundle, type RadarProfile } from '../src/data/radar';
 import {
-  PACK_DEFS, PACK_TIERS, REWARD_PACKS, packAbility,
+  PACK_DEFS, PACK_TIERS, packAbility, rewardPacksForRound,
   type PackOption, type PackTypeId,
 } from '../src/data/league8Packs';
+import { standings } from './league8-db';
 
 export const MAX_ACTIVE_SQUAD = 18;
-export const MAX_RESERVE_CARDS = 12;
 export const SQUAD_VALUE_CAP_EUR = 1_800_000_000;
 
 const profiles = new Map<string, RadarProfile>();
@@ -25,19 +25,37 @@ if (existsSync('public/data/market-values.json')) {
   for (const e of file.entries) market.set(e.id, e.marketValueEur);
 }
 
-type PackFixture = { id: number; home_id: string; away_id: string; home_goals: number; away_goals: number };
+type PackFixture = {
+  id: number; matchday: number; home_id: string; away_id: string;
+  home_goals: number; away_goals: number;
+};
 
-function pendingReservedIds(db: DatabaseSync): Set<string> {
-  const reserved = new Set<string>();
-  const rows = db.prepare("SELECT options_json FROM packs WHERE status='pending'").all() as Array<{ options_json: string }>;
-  for (const row of rows) {
-    for (const o of JSON.parse(row.options_json || '[]') as PackOption[]) reserved.add(o.playerId);
+function tierOf(ability: number) {
+  return PACK_TIERS.find((t) => ability >= t.min && ability <= t.max) ?? PACK_TIERS.at(-1)!;
+}
+
+function optionOf(p: RadarProfile): PackOption {
+  const ability = packAbility(p);
+  return {
+    playerId: p.id, priceEur: market.get(p.id) ?? 5_000_000,
+    ability, tier: tierOf(ability).id,
+  };
+}
+
+function pendingIds(db: DatabaseSync): Set<string> {
+  const out = new Set<string>();
+  for (const row of db.prepare("SELECT options_json FROM packs WHERE status='pending'").all() as Array<{ options_json: string }>) {
+    for (const o of JSON.parse(row.options_json || '[]') as PackOption[]) out.add(o.playerId);
   }
-  return reserved;
+  return out;
 }
 
 function ownedIds(db: DatabaseSync): Set<string> {
   return new Set((db.prepare('SELECT player_id FROM team_cards').all() as Array<{ player_id: string }>).map((r) => r.player_id));
+}
+
+function reservedIds(db: DatabaseSync): Set<string> {
+  return new Set((db.prepare('SELECT player_id FROM pack_reserved').all() as Array<{ player_id: string }>).map((r) => r.player_id));
 }
 
 function pickFromTier(pool: RadarProfile[], tierId: string, used: Set<string>): RadarProfile | undefined {
@@ -65,21 +83,30 @@ function availableTiers(pool: RadarProfile[], used: Set<string>) {
     .filter((x) => x.players.length > 0);
 }
 
-function generateOptions(db: DatabaseSync, teamId: string, type: PackTypeId): PackOption[] {
+function generateOptions(
+  db: DatabaseSync, teamId: string, type: PackTypeId, forcedPlayerIds: string[] = [],
+): PackOption[] {
   const def = PACK_DEFS[type];
-  const exclusive = new Set([...ownedIds(db), ...pendingReservedIds(db)]);
-  // 同一个队自己的高价值球员也不能再抽到。
-  const pool = [...profiles.values()].filter((p) => !exclusive.has(p.id));
+  const forbidden = new Set([...ownedIds(db), ...pendingIds(db), ...reservedIds(db)]);
+  for (const id of forcedPlayerIds) forbidden.delete(id);
+  const pool = [...profiles.values()].filter((p) => {
+    if (forbidden.has(p.id)) return false;
+    return !def.league || p.league === def.league;
+  });
   const options: PackOption[] = [];
   const used = new Set<string>();
   const add = (p: RadarProfile) => {
-    const ability = packAbility(p);
-    const tier = PACK_TIERS.find((t) => ability >= t.min && ability <= t.max) ?? PACK_TIERS.at(-1)!;
-    options.push({ playerId: p.id, priceEur: market.get(p.id) ?? 5_000_000, ability, tier: tier.id });
+    options.push(optionOf(p));
     used.add(p.id);
   };
-  if (def.guaranteeMinAbility > 0) {
-    const guaranteePool = pool.filter((p) => packAbility(p) >= def.guaranteeMinAbility && !used.has(p.id));
+  for (const id of forcedPlayerIds) {
+    const p = profiles.get(id);
+    if (!p) continue;
+    if (ownedIds(db).has(id) || pendingIds(db).has(id)) continue;
+    add(p);
+  }
+  if (def.guaranteeMinAbility > 0 && !options.some((o) => o.ability >= def.guaranteeMinAbility)) {
+    const guaranteePool = pool.filter((p) => !used.has(p.id) && packAbility(p) >= def.guaranteeMinAbility);
     if (!guaranteePool.length) throw Error('没有满足保证能力的未选球员');
     add(guaranteePool[randomInt(guaranteePool.length)]);
   }
@@ -103,11 +130,12 @@ function generateOptions(db: DatabaseSync, teamId: string, type: PackTypeId): Pa
 function awardPack(
   db: DatabaseSync, teamId: string, type: PackTypeId,
   sourceKey: string, sourceFixtureId: number | null, sourceResult: string | null,
+  forcedPlayerIds: string[] = [],
 ): number | null {
   const existing = db.prepare('SELECT id FROM packs WHERE team_id=? AND source_key=?').get(teamId, sourceKey) as { id: number } | undefined;
   if (existing) return existing.id;
   const def = PACK_DEFS[type];
-  const options = generateOptions(db, teamId, type);
+  const options = generateOptions(db, teamId, type, forcedPlayerIds);
   const result = db.prepare(`INSERT INTO packs
     (team_id,pack_type,options_json,status,source_key,source_fixture_id,source_result,guarantee_min,created_at)
     VALUES (?,?,?,'pending',?,?,?,?,?)`).run(
@@ -125,17 +153,16 @@ export function awardFixturePacks(db: DatabaseSync, fixture: PackFixture): numbe
     { teamId: fixture.away_id, result: resultFor(fixture.away_goals, fixture.home_goals) },
   ];
   for (const side of sides) {
-    for (const type of REWARD_PACKS[side.result]) {
+    for (const type of rewardPacksForRound(fixture.matchday, side.result)) {
       const key = `fixture:${fixture.id}:${side.teamId}:${type}`;
-      const id = awardPack(db, side.teamId, type, key, fixture.id, side.result);
-      if (id) awarded++;
+      awarded += awardPack(db, side.teamId, type, key, fixture.id, side.result) ? 1 : 0;
     }
   }
   return awarded;
 }
 
 export function backfillPacks(db: DatabaseSync): number {
-  const rows = db.prepare('SELECT id,home_id,away_id,home_goals,away_goals FROM fixtures WHERE played=1 ORDER BY matchday,id').all() as unknown as PackFixture[];
+  const rows = db.prepare('SELECT id,matchday,home_id,away_id,home_goals,away_goals FROM fixtures WHERE played=1 ORDER BY matchday,id').all() as unknown as PackFixture[];
   let awarded = 0;
   for (const f of rows) awarded += awardFixturePacks(db, f);
   return awarded;
@@ -147,17 +174,131 @@ export function grantPack(db: DatabaseSync, teamId: string, type: PackTypeId, so
   return awardPack(db, teamId, type, sourceKey || `admin:${teamId}:${type}:${Date.now()}`, null, 'admin') || 0;
 }
 
+/** 旧的 18+12 仓库：把不在 18 人阵容里的卡转成待处理单卡包，不自动解雇。 */
+export function migrateLegacyReserve(db: DatabaseSync): number {
+  let migrated = 0;
+  const rows = db.prepare(`SELECT c.team_id,c.player_id,c.price_eur FROM team_cards c
+    LEFT JOIN picks p ON p.team_id=c.team_id AND p.player_id=c.player_id
+    WHERE p.player_id IS NULL`).all() as Array<{ team_id: string; player_id: string; price_eur: number }>;
+  for (const row of rows) {
+    const key = `legacy:reserve:${row.team_id}:${row.player_id}`;
+    const existing = db.prepare('SELECT 1 FROM packs WHERE team_id=? AND source_key=?').get(row.team_id, key);
+    if (!existing) {
+      const p = profiles.get(row.player_id);
+      const ability = p ? packAbility(p) : 0;
+      const option: PackOption = {
+        playerId: row.player_id, priceEur: row.price_eur, ability, tier: tierOf(ability).id,
+      };
+      db.prepare(`INSERT INTO packs
+        (team_id,pack_type,options_json,status,source_key,source_fixture_id,source_result,guarantee_min,created_at)
+        VALUES (?,?,?,'pending',?,NULL,'reserve',0,?)`).run(
+        row.team_id, 'single', JSON.stringify([option]), key, new Date().toISOString(),
+      );
+      migrated++;
+    }
+    db.prepare('DELETE FROM team_cards WHERE team_id=? AND player_id=?').run(row.team_id, row.player_id);
+  }
+  return migrated;
+}
+
+/**
+ * 赛季末保证包先保留：1-3 名传奇220+（3张）、第4名英超200+（1张）、5-8名英超185+（4张）。
+ * 保留后普通包不能抽到这些牌，避免赛季末发不出来。
+ */
+export function reserveSeasonCards(db: DatabaseSync): number {
+  const existing = (db.prepare('SELECT COUNT(*) AS n FROM pack_reserved').get() as { n: number }).n;
+  if (existing > 0) return 0;
+  const forbidden = new Set([...ownedIds(db), ...pendingIds(db), ...reservedIds(db)]);
+  let reserved = 0;
+  const reserve = (p: RadarProfile, reason: string) => {
+    db.prepare('INSERT OR IGNORE INTO pack_reserved(player_id,reason,team_id,reserved_at) VALUES (?,?,NULL,?)')
+      .run(p.id, reason, new Date().toISOString());
+    forbidden.add(p.id);
+    reserved++;
+  };
+  const select = (predicate: (p: RadarProfile) => boolean, count: number, reason: string) => {
+    const candidates = [...profiles.values()]
+      .filter((p) => !forbidden.has(p.id) && predicate(p))
+      .sort((a, b) => packAbility(b) - packAbility(a) || a.id.localeCompare(b.id))
+      .slice(0, count);
+    for (const p of candidates) reserve(p, reason);
+    return candidates.length;
+  };
+  if (select((p) => p.league === 'EPL' && packAbility(p) >= 200, 1, 'season:epl200') < 1) throw Error('英超200+保留牌不足');
+  if (select((p) => p.league === 'EPL' && packAbility(p) >= 185, 4, 'season:epl185') < 4) throw Error('英超185+保留牌不足');
+  if (select((p) => p.league === 'ICON' && packAbility(p) >= 220, 3, 'season:icon220') < 3) throw Error('传奇220+保留牌不足');
+  return reserved;
+}
+
+/** 8 队统一启动包：各 1 个传奇英雄包、英超包、西甲包。 */
+export function grantLaunchPacks(db: DatabaseSync): number {
+  let awarded = 0;
+  for (const row of db.prepare('SELECT id FROM teams ORDER BY id').all() as Array<{ id: string }>) {
+    for (const type of ['icon', 'epl', 'laliga'] as PackTypeId[]) {
+      const key = `launch:${row.id}:${type}`;
+      awarded += awardPack(db, row.id, type, key, null, 'launch') ? 1 : 0;
+    }
+  }
+  return awarded;
+}
+
+/** 赛季结束后按最终排名发保证包。只应在 14 轮全部结束后执行。 */
+export function awardSeasonPacks(db: DatabaseSync): number {
+  const total = (db.prepare('SELECT COUNT(*) AS n FROM fixtures WHERE played=1').get() as { n: number }).n;
+  if (total < 56) throw Error('赛季还没结束，不能发赛季保证包');
+  const table = standings(db);
+  let awarded = 0;
+  for (let i = 0; i < Math.min(8, table.length); i++) {
+    const rank = i + 1;
+    const type: PackTypeId = rank <= 3 ? 'icon220' : rank === 4 ? 'epl200' : 'epl185';
+    const reason = rank <= 3 ? 'season:icon220' : rank === 4 ? 'season:epl200' : 'season:epl185';
+    const reserved = db.prepare('SELECT player_id FROM pack_reserved WHERE reason=? LIMIT 1').get(reason) as { player_id: string } | undefined;
+    if (!reserved) continue;
+    const key = `season:${table[i].teamId}:${type}`;
+    const id = awardPack(db, table[i].teamId, type, key, null, 'season', [reserved.player_id]);
+    if (id) {
+      db.prepare('DELETE FROM pack_reserved WHERE player_id=?').run(reserved.player_id);
+      awarded++;
+    }
+  }
+  return awarded;
+}
+
 function activePlayerIds(db: DatabaseSync, teamId: string): Set<string> {
   return new Set((db.prepare('SELECT player_id FROM picks WHERE team_id=?').all(teamId) as Array<{ player_id: string }>).map((r) => r.player_id));
 }
 
-function reserveCount(db: DatabaseSync, teamId: string, active: Set<string>): number {
-  const all = db.prepare('SELECT player_id FROM team_cards WHERE team_id=?').all(teamId) as Array<{ player_id: string }>;
-  return all.filter((r) => !active.has(r.player_id)).length;
+function setLineupReplacements(db: DatabaseSync, teamId: string, replacements: string[], incoming: string[]) {
+  const team = db.prepare('SELECT lineup_json FROM teams WHERE id=?').get(teamId) as { lineup_json: string } | undefined;
+  if (!team) return;
+  const lineup = JSON.parse(team.lineup_json || '{}') as {
+    starters?: string[]; offStarters?: string[];
+  };
+  const map = new Map<string, string>();
+  for (let i = 0; i < replacements.length; i++) {
+    if (incoming[i]) map.set(replacements[i], incoming[i]);
+  }
+  let changed = false;
+  for (const key of ['starters', 'offStarters'] as const) {
+    if (!Array.isArray(lineup[key])) continue;
+    lineup[key] = lineup[key]!.map((id) => {
+      const next = map.get(id);
+      if (next) { changed = true; return next; }
+      return id;
+    });
+  }
+  if (changed) {
+    const now = new Date().toISOString();
+    const json = JSON.stringify(lineup);
+    db.prepare('UPDATE teams SET lineup_json=?, updated_at=? WHERE id=?').run(json, now, teamId);
+    db.prepare('UPDATE lineup_presets SET lineup_json=?, updated_at=? WHERE team_id=? AND active=1')
+      .run(json, now, teamId);
+  }
 }
 
 export function openPack(
-  db: DatabaseSync, teamId: string, packId: number, pickIndex: number | undefined,
+  db: DatabaseSync, teamId: string, packId: number,
+  pickIndex: number | undefined, replacePlayerIds: string[] = [],
 ): { ok: boolean; error?: string; cards?: PackOption[] } {
   const pack = db.prepare("SELECT id,team_id,pack_type,options_json,status FROM packs WHERE id=? AND team_id=? AND status='pending'").get(packId, teamId) as
     { id: number; team_id: string; pack_type: string; options_json: string; status: string } | undefined;
@@ -167,11 +308,8 @@ export function openPack(
   if (!def) return { ok: false, error: '未知卡包类型' };
   const options = JSON.parse(pack.options_json) as PackOption[];
   const active = activePlayerIds(db, teamId);
-  const reserve = reserveCount(db, teamId, active);
-  const take = def.take;
-  if (reserve + take > MAX_RESERVE_CARDS) return { ok: false, error: `仓库已满（${MAX_RESERVE_CARDS} 人），请先调整或丢弃` };
   let chosen: PackOption[];
-  if (take < def.size) {
+  if (def.take < def.size) {
     if (!Number.isInteger(pickIndex) || pickIndex === undefined || pickIndex < 0 || pickIndex >= options.length) {
       return { ok: false, error: '请选择要拿走的球员' };
     }
@@ -179,71 +317,44 @@ export function openPack(
   } else {
     chosen = options;
   }
+  const needed = Math.max(0, active.size + chosen.length - MAX_ACTIVE_SQUAD);
+  if (replacePlayerIds.length !== needed) {
+    return { ok: false, error: needed > 0 ? `18 人上限，需要先解雇 ${needed} 名球员` : '当前不需要解雇球员' };
+  }
+  if (new Set(replacePlayerIds).size !== replacePlayerIds.length) return { ok: false, error: '解雇名单重复' };
+  for (const id of replacePlayerIds) {
+    if (!active.has(id)) return { ok: false, error: '只能解雇当前阵容里的球员' };
+  }
   for (const c of chosen) {
     const owned = db.prepare('SELECT 1 FROM team_cards WHERE player_id=?').get(c.playerId);
     if (owned) return { ok: false, error: '该球员已经被其他球队选走' };
   }
+  const total = (db.prepare('SELECT COALESCE(SUM(price_eur),0) AS total FROM picks WHERE team_id=?').get(teamId) as { total: number }).total;
+  const outgoing = (db.prepare(`SELECT COALESCE(SUM(price_eur),0) AS total FROM picks WHERE team_id=? AND player_id IN (${replacePlayerIds.map(() => '?').join(',') || "''"})`).get(teamId, ...replacePlayerIds) as { total: number }).total;
+  const incoming = chosen.reduce((sum, c) => sum + c.priceEur, 0);
+  if (total - outgoing + incoming > SQUAD_VALUE_CAP_EUR) return { ok: false, error: '超过球队总身价上限 1.8B' };
   const now = new Date().toISOString();
-  const insert = db.prepare('INSERT INTO team_cards(team_id,player_id,price_eur,source,acquired_at) VALUES (?,?,?,?,?)');
-  for (const c of chosen) insert.run(teamId, c.playerId, c.priceEur, `pack:${packId}`, now);
-  db.prepare("UPDATE packs SET status='opened', opened_at=?, pick_index=? WHERE id=? AND status='pending'")
-    .run(now, take < def.size ? pickIndex! : null, packId);
-  return { ok: true, cards: chosen };
-}
-
-export function activateCard(
-  db: DatabaseSync, teamId: string, playerId: string, replacePlayerId?: string,
-): { ok: boolean; error?: string } {
-  const card = db.prepare('SELECT price_eur FROM team_cards WHERE team_id=? AND player_id=?').get(teamId, playerId) as { price_eur: number } | undefined;
-  if (!card) return { ok: false, error: '该球员不在你的卡片库' };
-  const active = activePlayerIds(db, teamId);
-  if (active.has(playerId)) return { ok: false, error: '该球员已经在阵容中' };
-  const team = db.prepare('SELECT lineup_json FROM teams WHERE id=?').get(teamId) as { lineup_json: string } | undefined;
-  if (!team) return { ok: false, error: '球队不存在' };
-  if (!replacePlayerId) {
-    if (active.size >= MAX_ACTIVE_SQUAD) return { ok: false, error: '阵容已满 18 人，请选择要替换的球员' };
-    db.prepare('INSERT INTO picks(team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)')
-      .run(teamId, playerId, card.price_eur, new Date().toISOString());
-    return { ok: true };
-  }
-  if (!active.has(replacePlayerId)) return { ok: false, error: '要替换的球员不在当前阵容中' };
-  const outgoing = db.prepare('SELECT price_eur FROM picks WHERE team_id=? AND player_id=?').get(teamId, replacePlayerId) as { price_eur: number } | undefined;
-  if (!outgoing) return { ok: false, error: '要替换的球员不存在' };
-  const total = db.prepare('SELECT COALESCE(SUM(price_eur),0) AS total FROM picks WHERE team_id=?').get(teamId) as { total: number };
-  if (total.total - outgoing.price_eur + card.price_eur > SQUAD_VALUE_CAP_EUR) {
-    return { ok: false, error: '超过球队总身价上限 1.8B' };
-  }
   db.exec('BEGIN');
   try {
-    db.prepare('DELETE FROM picks WHERE team_id=? AND player_id=?').run(teamId, replacePlayerId);
-    db.prepare('INSERT INTO picks(team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)')
-      .run(teamId, playerId, card.price_eur, new Date().toISOString());
-    const lineup = JSON.parse(team.lineup_json || '{}') as {
-      starters?: string[]; offStarters?: string[]; roles?: unknown; offRoles?: unknown; zones?: unknown; offZones?: unknown;
-    };
-    let changed = false;
-    for (const key of ['starters', 'offStarters'] as const) {
-      if (!Array.isArray(lineup[key])) continue;
-      lineup[key] = lineup[key]!.map((id) => {
-        if (id === replacePlayerId) { changed = true; return playerId; }
-        return id;
-      });
+    const delPick = db.prepare('DELETE FROM picks WHERE team_id=? AND player_id=?');
+    const delCard = db.prepare('DELETE FROM team_cards WHERE team_id=? AND player_id=?');
+    for (const id of replacePlayerIds) {
+      delPick.run(teamId, id);
+      delCard.run(teamId, id);
     }
-    if (changed) {
-      db.prepare('UPDATE teams SET lineup_json=?, updated_at=? WHERE id=?')
-        .run(JSON.stringify(lineup), new Date().toISOString(), teamId);
+    const insPick = db.prepare('INSERT INTO picks(team_id,player_id,price_eur,picked_at) VALUES (?,?,?,?)');
+    const insCard = db.prepare('INSERT INTO team_cards(team_id,player_id,price_eur,source,acquired_at) VALUES (?,?,?,?,?)');
+    for (const c of chosen) {
+      insPick.run(teamId, c.playerId, c.priceEur, now);
+      insCard.run(teamId, c.playerId, c.priceEur, `pack:${packId}`, now);
     }
+    setLineupReplacements(db, teamId, replacePlayerIds, chosen.map((c) => c.playerId));
+    db.prepare("UPDATE packs SET status='opened', opened_at=?, pick_index=? WHERE id=? AND status='pending'")
+      .run(now, def.take < def.size ? pickIndex! : null, packId);
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');
     return { ok: false, error: (e as Error).message };
   }
-  return { ok: true };
-}
-
-export function discardCard(db: DatabaseSync, teamId: string, playerId: string): { ok: boolean; error?: string } {
-  if (activePlayerIds(db, teamId).has(playerId)) return { ok: false, error: '在阵容中的球员不能丢弃，请先替换' };
-  const result = db.prepare('DELETE FROM team_cards WHERE team_id=? AND player_id=?').run(teamId, playerId);
-  if (!result.changes) return { ok: false, error: '该球员不在你的卡片库' };
-  return { ok: true };
+  return { ok: true, cards: chosen };
 }

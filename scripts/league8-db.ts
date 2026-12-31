@@ -156,6 +156,21 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       player_id TEXT NOT NULL, from_team_id TEXT NOT NULL, to_team_id TEXT NOT NULL,
       fee_eur INTEGER NOT NULL CHECK (fee_eur >= 0)
     );
+    CREATE TABLE IF NOT EXISTS lineup_presets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      formation TEXT NOT NULL,
+      formation_off TEXT NOT NULL DEFAULT '',
+      tactics_json TEXT NOT NULL DEFAULT '{}',
+      lineup_json TEXT NOT NULL DEFAULT '{}',
+      ai_tactics INTEGER NOT NULL DEFAULT 0,
+      ai_subs INTEGER NOT NULL DEFAULT 1,
+      active INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (team_id, name)
+    );
     CREATE TABLE IF NOT EXISTS team_cards (
       team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
       player_id TEXT NOT NULL UNIQUE,
@@ -163,6 +178,12 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       source TEXT NOT NULL DEFAULT 'draft',
       acquired_at TEXT NOT NULL,
       PRIMARY KEY (team_id, player_id)
+    );
+    CREATE TABLE IF NOT EXISTS pack_reserved (
+      player_id TEXT PRIMARY KEY,
+      reason TEXT NOT NULL,
+      team_id TEXT,
+      reserved_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS packs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -247,6 +268,11 @@ export function initDb(db: DatabaseSync, passcodes: Record<string, string>): voi
   // 抽卡系统：已有选秀球员先同步进卡片库，之后卡包/换人都在卡片库里管理。
   db.exec(`INSERT OR IGNORE INTO team_cards(team_id,player_id,price_eur,source,acquired_at)
     SELECT team_id,player_id,price_eur,'draft',picked_at FROM picks`);
+  // 旧队伍第一次升级时，把当前首发/阵型/战术/有球无球保存为“默认阵容”。
+  db.prepare(`INSERT INTO lineup_presets
+    (team_id,name,formation,formation_off,tactics_json,lineup_json,ai_tactics,ai_subs,active,created_at,updated_at)
+    SELECT t.id,'默认阵容',t.formation,t.formation_off,t.tactics_json,t.lineup_json,t.ai_tactics,t.ai_subs,1,?,?
+    FROM teams t WHERE NOT EXISTS (SELECT 1 FROM lineup_presets p WHERE p.team_id=t.id)`).run(now, now);
 }
 
 export function standings(db: DatabaseSync) {
@@ -295,6 +321,9 @@ export function snapshot(db: DatabaseSync) {
       cards: (db.prepare('SELECT player_id,price_eur,source,acquired_at FROM team_cards WHERE team_id=? ORDER BY acquired_at,player_id').all(t.id) as Array<{
         player_id: string; price_eur: number; source: string; acquired_at: string;
       }>).map((p) => ({ playerId: p.player_id, priceEur: p.price_eur, source: p.source, acquiredAt: p.acquired_at })),
+      presets: (db.prepare('SELECT id,name,formation,formation_off,active,updated_at FROM lineup_presets WHERE team_id=? ORDER BY id').all(t.id) as Array<{
+        id: number; name: string; formation: string; formation_off: string; active: number; updated_at: string;
+      }>).map((p) => ({ id: p.id, name: p.name, formation: p.formation, formationOff: p.formation_off, active: !!p.active, updatedAt: p.updated_at })),
       packs: (db.prepare("SELECT id,pack_type,options_json,source_fixture_id,source_result,created_at,opened_at,pick_index FROM packs WHERE team_id=? AND status='pending' ORDER BY id").all(t.id) as Array<{
         id: number; pack_type: string; options_json: string; source_fixture_id: number | null;
         source_result: string | null; created_at: string; opened_at: string | null; pick_index: number | null;

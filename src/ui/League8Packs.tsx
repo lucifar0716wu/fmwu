@@ -11,7 +11,6 @@ type PendingPack = {
 type PackTeam = {
   id: string; name: string;
   picks: Array<{ playerId: string; priceEur: number }>;
-  cards?: Array<{ playerId: string; priceEur: number; source: string; acquiredAt: string }>;
   packs?: PendingPack[];
 };
 type Api = (path: string, body?: unknown) => Promise<any>;
@@ -23,7 +22,8 @@ type Props = {
   api: Api;
 };
 
-const RESULT_LABEL: Record<string, string> = { win: '胜', draw: '平', loss: '负' };
+const RESULT_LABEL: Record<string, string> = { win: '胜', draw: '平', loss: '负', launch: '启动', season: '赛季', reserve: '待处理', admin: '奖励' };
+const MAX_SQUAD = 18;
 
 function PlayerCard({ option, byId, onPick, index, disabled }: {
   option: PackOption; byId: Map<string, RadarProfile>;
@@ -50,32 +50,31 @@ function PlayerCard({ option, byId, onPick, index, disabled }: {
 
 export function League8Packs({ team, byId, abilityOf, api }: Props) {
   const packs = team.packs ?? [];
-  const cards = team.cards ?? [];
-  const activeIds = useMemo(() => new Set(team.picks.map((p) => p.playerId)), [team.picks]);
   const activePlayers = useMemo(() => team.picks
     .map((p) => byId.get(p.playerId))
-    .filter((p): p is RadarProfile => !!p), [team.picks, byId]);
-  const reserveCards = useMemo(() => cards
-    .filter((c) => !activeIds.has(c.playerId))
-    .sort((a, b) => {
-      const pa = byId.get(a.playerId), pb = byId.get(b.playerId);
-      return (pb ? abilityOf(pb) : 0) - (pa ? abilityOf(pa) : 0);
-    }), [cards, activeIds, byId, abilityOf]);
+    .filter((p): p is RadarProfile => !!p)
+    .sort((a, b) => abilityOf(b) - abilityOf(a)), [team.picks, byId, abilityOf]);
   const [reveal, setReveal] = useState<PendingPack | null>(null);
+  const [fx, setFx] = useState<'low' | 'high' | ''>('');
+  const [claim, setClaim] = useState<{
+    pack: PendingPack; pickIndex?: number; cards: PackOption[];
+    needed: number; selected: string[];
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
-  const [replaceTarget, setReplaceTarget] = useState<Record<string, string>>({});
-  const reserveLimit = 12;
 
-  const openPack = async (pack: PendingPack, pickIndex?: number) => {
+  const submitOpen = async (pack: PendingPack, pickIndex: number | undefined, replacePlayerIds: string[]) => {
     if (busy) return;
     setBusy(true); setErr(''); setMsg('');
     try {
-      const r = await api('/api/packs/open', { packId: pack.id, pickIndex });
+      const r = await api('/api/packs/open', { packId: pack.id, pickIndex, replacePlayerIds });
       if (r?.error) throw Error(String(r.error));
       setReveal(null);
-      setMsg(pickIndex === undefined ? '已领取卡包' : '已选择球员并放入卡片库');
+      setClaim(null);
+      setMsg(replacePlayerIds.length
+        ? `已开包；解雇 ${replacePlayerIds.length} 人，新球员已加入阵容`
+        : '已开包；新球员已加入阵容');
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -83,48 +82,51 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
     }
   };
 
-  const activate = async (playerId: string) => {
-    if (busy) return;
-    setBusy(true); setErr(''); setMsg('');
-    try {
-      const replacePlayerId = activeIds.size >= 18 ? replaceTarget[playerId] : undefined;
-      if (activeIds.size >= 18 && !replacePlayerId) throw Error('请选择要替换的在场球员');
-      const r = await api('/api/cards/activate', { playerId, replacePlayerId });
-      if (r?.error) throw Error(String(r.error));
-      setMsg('已上场；可在“阵型战术”里调整首发和角色');
-      setReplaceTarget((prev) => ({ ...prev, [playerId]: '' }));
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
+  const chooseCards = (pack: PendingPack, cards: PackOption[], pickIndex?: number) => {
+    const needed = Math.max(0, activePlayers.length + cards.length - MAX_SQUAD);
+    if (needed === 0) {
+      void submitOpen(pack, pickIndex, []);
+      return;
     }
+    setClaim({ pack, pickIndex, cards, needed, selected: [] });
   };
 
-  const discard = async (playerId: string) => {
-    if (busy) return;
-    if (!window.confirm('确定丢弃这张卡？丢弃后不可恢复。')) return;
-    setBusy(true); setErr(''); setMsg('');
+  const openReveal = (pack: PendingPack) => {
+    const high = pack.options.some((o) => o.tier === 'S' || o.tier === 'A');
+    setReveal(pack);
+    setFx(high ? 'high' : 'low');
     try {
-      const r = await api('/api/cards/discard', { playerId });
-      if (r?.error) throw Error(String(r.error));
-      setMsg('已丢弃');
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(high ? [45, 35, 85] : [22, 20, 35]);
+      }
+    } catch { /* 不支持震动时忽略 */ }
+    window.setTimeout(() => setFx(''), high ? 1000 : 700);
+  };
+
+  const toggleRelease = (playerId: string) => {
+    setClaim((prev) => {
+      if (!prev) return prev;
+      if (prev.selected.includes(playerId)) {
+        return { ...prev, selected: prev.selected.filter((id) => id !== playerId) };
+      }
+      if (prev.selected.length >= prev.needed) return prev;
+      return { ...prev, selected: [...prev.selected, playerId] };
+    });
   };
 
   return (
     <div className="league8-packs">
-      <h2>卡包与卡片库</h2>
+      <h2>卡包</h2>
       <p className="note">
-        每场：胜 1 个五选一 + 1 个三连包；平 1 个五选一；负 1 个三连包。卡包里的球员只会从“其他队没有、也不在任何待开卡包里”的球员中产生；高能力档概率更低。
+        每场：胜 1 个当轮主题包 + 1 个三连包；平 1 个当轮主题包；负 1 个三连包。卡包内容在发放时就锁定，且会排除所有已选、待开卡包候选和赛季保留牌，所以不会重复。
+      </p>
+      <p className="note">
+        当前阵容 <b>{activePlayers.length}/18</b>。开包时如果满 18 人，必须由你自己选择解雇谁；系统不会自动推荐或自动解雇。三连包一次加入 3 人，满员时需要选择解雇 3 人。
       </p>
       {(msg || err) && <p className={`note ${err ? 'warn-note' : ''}`}>{err || msg}</p>}
 
       <h3 className="sec">待开卡包（{packs.length}）</h3>
-      {!packs.length && <p className="note">暂时没有待开卡包。联赛每场结束后会发到这里。</p>}
+      {!packs.length && <p className="note">暂时没有待开卡包。联赛每场结束后会发到这里，赛季初的启动包和赛季保证包也会出现在这里。</p>}
       {packs.map((pack) => {
         const def = PACK_DEFS[pack.packType as PackTypeId];
         return (
@@ -133,55 +135,20 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
               <b>{def?.name ?? pack.packType}</b>
               <span className="note">
                 {' '}· {RESULT_LABEL[pack.sourceResult || ''] || pack.sourceResult || '奖励'} · 候选 {pack.options.length} 张
-                {def?.take && def.take < pack.options.length ? ' · 选 1 张' : ' · 全部拿走'}
+                {def?.take && def.take < pack.options.length ? ' · 选 1 张' : def?.take === 1 ? ' · 领取 1 张' : ' · 全部拿走'}
               </span>
             </div>
-            <button type="button" className="btn primary" disabled={busy} onClick={() => setReveal(pack)}>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => openReveal(pack)}>
               开包
             </button>
           </div>
         );
       })}
 
-      <h3 className="sec">卡片库</h3>
-      <p className="note">
-        当前阵容 {team.picks.length}/18 人，仓库 {reserveCards.length}/{reserveLimit} 人。开出的球员先进入仓库；要用就替换一名在上场阵容里的球员，再去“阵型战术”调整首发。
-      </p>
-      {!reserveCards.length && <p className="note">仓库里还没有多余的卡。开卡包后可以在这里替换上场。</p>}
-      {reserveCards.map((card) => {
-        const p = byId.get(card.playerId);
-        return (
-          <div key={card.playerId} className="pack-card-row">
-            <div className="pack-card-info">
-              <b>{p?.name ?? card.playerId}</b>
-              <span className="note"> {p?.pos ?? ''} · 能力 {p ? abilityOf(p) : '—'} · {marketValue(card.priceEur)}</span>
-            </div>
-            <div className="pack-card-actions">
-              {activeIds.size >= 18 && (
-                <select
-                  value={replaceTarget[card.playerId] || ''}
-                  onChange={(e) => setReplaceTarget((prev) => ({ ...prev, [card.playerId]: e.target.value }))}
-                >
-                  <option value="">替换谁？</option>
-                  {activePlayers.map((ap) => (
-                    <option key={ap.id} value={ap.id}>{ap.name}</option>
-                  ))}
-                </select>
-              )}
-              <button type="button" className="btn primary" disabled={busy} onClick={() => void activate(card.playerId)}>
-                {activeIds.size >= 18 ? '替换上场' : '上场'}
-              </button>
-              <button type="button" className="btn ghost" disabled={busy} onClick={() => void discard(card.playerId)}>
-                丢弃
-              </button>
-            </div>
-          </div>
-        );
-      })}
-
       {reveal && (
         <div className="pack-overlay" role="dialog" aria-modal="true" aria-label="开卡包">
-          <div className="pack-reveal-modal">
+          <div className={`pack-reveal-modal ${fx ? `pack-shake pack-${fx}` : ''}`}>
+            {fx && <div className={`pack-burst pack-burst-${fx}`} aria-hidden="true" />}
             <div className="pack-reveal-head">
               <span>开包</span>
               <b>{PACK_DEFS[reveal.packType as PackTypeId]?.name ?? reveal.packType}</b>
@@ -196,18 +163,50 @@ export function League8Packs({ team, byId, abilityOf, api }: Props) {
                   byId={byId}
                   disabled={busy}
                   onPick={(PACK_DEFS[reveal.packType as PackTypeId]?.take ?? 1) < reveal.options.length
-                    ? () => void openPack(reveal, i)
+                    ? () => chooseCards(reveal, [option], i)
                     : undefined}
                 />
               ))}
             </div>
             {(PACK_DEFS[reveal.packType as PackTypeId]?.take ?? 1) >= reveal.options.length && (
               <div className="pack-reveal-foot">
-                <button type="button" className="btn primary" disabled={busy} onClick={() => void openPack(reveal)}>
+                <button type="button" className="btn primary" disabled={busy}
+                  onClick={() => chooseCards(reveal, reveal.options, undefined)}>
                   全部领取
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {claim && (
+        <div className="pack-overlay pack-release-overlay" role="dialog" aria-modal="true" aria-label="选择解雇球员">
+          <div className="pack-reveal-modal pack-release-modal">
+            <div className="pack-reveal-head">
+              <span>解雇球员</span>
+              <b>需要解雇 {claim.needed} 人（已选 {claim.selected.length}/{claim.needed}）</b>
+              <button type="button" className="btn ghost" disabled={busy} onClick={() => setClaim(null)}>返回</button>
+            </div>
+            <p className="note">开包会加入 {claim.cards.length} 名球员，当前阵容 {activePlayers.length} 人，必须手动选择 {claim.needed} 人解雇，才能保持 18 人上限。</p>
+            <div className="pack-release-list">
+              {activePlayers.map((p) => {
+                const checked = claim.selected.includes(p.id);
+                return (
+                  <label key={p.id} className={`pack-release-row ${checked ? 'on' : ''}`}>
+                    <input type="checkbox" checked={checked} disabled={busy} onChange={() => toggleRelease(p.id)} />
+                    <span className="pack-release-name">{p.name}</span>
+                    <span>{p.pos} · 能力 {abilityOf(p)}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="pack-reveal-foot">
+              <button type="button" className="btn primary" disabled={busy || claim.selected.length !== claim.needed}
+                onClick={() => void submitOpen(claim.pack, claim.pickIndex, claim.selected)}>
+                确认解雇并开包
+              </button>
+            </div>
           </div>
         </div>
       )}

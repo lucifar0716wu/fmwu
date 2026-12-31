@@ -16,7 +16,7 @@ import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db
 import { loadLeagueMatchProfiles } from './league8-runner';
 import { applyLiveAction, applyMatchAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
 import { prepareFixtureMatch, storedEvents } from './league8-runner';
-import { activateCard, discardCard, openPack } from './league8-packs';
+import { grantLaunchPacks, migrateLegacyReserve, openPack, reserveSeasonCards } from './league8-packs';
 import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
 import { advance, DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
@@ -33,6 +33,12 @@ const passcardsPath = 'docs/validation/league8-passcards.local.json';
 if (existsSync(passcardsPath)) {
   const cards = JSON.parse(readFileSync(passcardsPath, 'utf8')) as { accounts: Record<string, string> };
   initDb(db, cards.accounts);
+}
+migrateLegacyReserve(db);
+const hasPlayedFixtures = (db.prepare('SELECT COUNT(*) AS n FROM fixtures WHERE played=1').get() as { n: number }).n > 0;
+if (hasPlayedFixtures) {
+  reserveSeasonCards(db);
+  grantLaunchPacks(db);
 }
 const matchProfiles = loadLeagueMatchProfiles();
 
@@ -384,8 +390,67 @@ const server = createServer(async (req, res) => {
           }
           lineup = { starters, roles, zones, offStarters, offZones, offRoles };
         }
+        const nowIso = new Date().toISOString();
         db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, ai_tactics=?, ai_subs=?, updated_at=? WHERE id=?')
-          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), aiTactics ? 1 : 0, aiSubs ? 1 : 0, new Date().toISOString(), s.teamId);
+          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), aiTactics ? 1 : 0, aiSubs ? 1 : 0, nowIso, s.teamId);
+        db.prepare(`UPDATE lineup_presets SET formation=?, formation_off=?, tactics_json=?, lineup_json=?,
+          ai_tactics=?, ai_subs=?, updated_at=? WHERE team_id=? AND active=1`)
+          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), aiTactics ? 1 : 0, aiSubs ? 1 : 0, nowIso, s.teamId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/presets/save' && req.method === 'POST') {
+        const b = await body(req);
+        const name = String(b.name || '').trim();
+        if (!name || name.length > 30) return send(res, 400, { error: '方案名需为 1–30 字' });
+        const dup = db.prepare('SELECT 1 FROM lineup_presets WHERE team_id=? AND name=?').get(s.teamId, name);
+        if (dup) return send(res, 409, { error: '已有同名方案' });
+        const t = teamOf(db, s)!;
+        const nowIso = new Date().toISOString();
+        const r = db.prepare(`INSERT INTO lineup_presets
+          (team_id,name,formation,formation_off,tactics_json,lineup_json,ai_tactics,ai_subs,active,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,1,?,?)`).run(
+          s.teamId, name, t.formation, t.formation_off, t.tactics_json, t.lineup_json,
+          t.ai_tactics, t.ai_subs, nowIso, nowIso,
+        );
+        db.prepare('UPDATE lineup_presets SET active=0 WHERE team_id=? AND id<>?').run(s.teamId, Number(r.lastInsertRowid));
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/presets/activate' && req.method === 'POST') {
+        const b = await body(req);
+        const id = Number(b.id || 0);
+        const preset = db.prepare('SELECT * FROM lineup_presets WHERE id=? AND team_id=?').get(id, s.teamId) as
+          { id: number; formation: string; formation_off: string; tactics_json: string; lineup_json: string; ai_tactics: number; ai_subs: number } | undefined;
+        if (!preset) return send(res, 404, { error: '阵容方案不存在' });
+        const nowIso = new Date().toISOString();
+        db.prepare(`UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?,
+          ai_tactics=?, ai_subs=?, updated_at=? WHERE id=?`).run(
+          preset.formation, preset.formation_off, preset.tactics_json, preset.lineup_json,
+          preset.ai_tactics, preset.ai_subs, nowIso, s.teamId,
+        );
+        db.prepare('UPDATE lineup_presets SET active=CASE WHEN id=? THEN 1 ELSE 0 END WHERE team_id=?').run(id, s.teamId);
+        return send(res, 200, { ok: true, state: snapshot(db) });
+      }
+      if (path === '/api/presets/delete' && req.method === 'POST') {
+        const b = await body(req);
+        const id = Number(b.id || 0);
+        const preset = db.prepare('SELECT id,active FROM lineup_presets WHERE id=? AND team_id=?').get(id, s.teamId) as
+          { id: number; active: number } | undefined;
+        if (!preset) return send(res, 404, { error: '阵容方案不存在' });
+        if (preset.active) {
+          const total = (db.prepare('SELECT COUNT(*) AS n FROM lineup_presets WHERE team_id=?').get(s.teamId) as { n: number }).n;
+          if (total <= 1) return send(res, 400, { error: '至少保留一套阵容方案' });
+          const other = db.prepare('SELECT * FROM lineup_presets WHERE team_id=? AND id<>? ORDER BY id LIMIT 1').get(s.teamId, id) as
+            { id: number; formation: string; formation_off: string; tactics_json: string; lineup_json: string; ai_tactics: number; ai_subs: number } | undefined;
+          if (!other) return send(res, 400, { error: '没有可切换的方案' });
+          const nowIso = new Date().toISOString();
+          db.prepare(`UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?,
+            ai_tactics=?, ai_subs=?, updated_at=? WHERE id=?`).run(
+            other.formation, other.formation_off, other.tactics_json, other.lineup_json,
+            other.ai_tactics, other.ai_subs, nowIso, s.teamId,
+          );
+          db.prepare('UPDATE lineup_presets SET active=CASE WHEN id=? THEN 1 ELSE 0 END WHERE team_id=?').run(other.id, s.teamId);
+        }
+        db.prepare('DELETE FROM lineup_presets WHERE id=? AND team_id=?').run(id, s.teamId);
         return send(res, 200, { ok: true, state: snapshot(db) });
       }
       if (path === '/api/room/create' && req.method === 'POST') {
@@ -457,21 +522,10 @@ const server = createServer(async (req, res) => {
       }
       if (path === '/api/packs/open' && req.method === 'POST') {
         const b = await body(req);
-        const r = openPack(db, s.teamId, Number(b.packId || 0), b.pickIndex === undefined ? undefined : Number(b.pickIndex));
+        const replaces = Array.isArray(b.replacePlayerIds) ? b.replacePlayerIds.map(String) : [];
+        const r = openPack(db, s.teamId, Number(b.packId || 0), b.pickIndex === undefined ? undefined : Number(b.pickIndex), replaces);
         if (!r.ok) return send(res, 400, { error: r.error || '无法打开卡包' });
         return send(res, 200, { ok: true, cards: r.cards, state: snapshot(db) });
-      }
-      if (path === '/api/cards/activate' && req.method === 'POST') {
-        const b = await body(req);
-        const r = activateCard(db, s.teamId, String(b.playerId || ''), b.replacePlayerId ? String(b.replacePlayerId) : undefined);
-        if (!r.ok) return send(res, 400, { error: r.error || '无法上场' });
-        return send(res, 200, { ok: true, state: snapshot(db) });
-      }
-      if (path === '/api/cards/discard' && req.method === 'POST') {
-        const b = await body(req);
-        const r = discardCard(db, s.teamId, String(b.playerId || ''));
-        if (!r.ok) return send(res, 400, { error: r.error || '无法丢弃' });
-        return send(res, 200, { ok: true, state: snapshot(db) });
       }
       if (path === '/api/room/frames' && req.method === 'GET') {
         const code = String(url.searchParams.get('code') || '').trim().toUpperCase();

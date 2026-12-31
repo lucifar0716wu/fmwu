@@ -56,6 +56,11 @@ interface Props {
   opponents?: Array<{ key: string; name: string }>;
   opponentKey?: string;
   onOpponentChange?: (key: string) => void;
+  presets?: Array<{ id: number; name: string; formation: string; formationOff: string; active: boolean; updatedAt: string }>;
+  activePresetId?: number;
+  onActivatePreset?: (id: number) => Promise<void>;
+  onSaveAsPreset?: (name: string) => Promise<void>;
+  onDeletePreset?: (id: number) => Promise<void>;
 }
 
 function TacSlider({
@@ -94,7 +99,8 @@ function five(v: number, names: readonly string[]): string {
 }
 
 /** 8 队梦幻选秀：首发/替补分配 + 全部球队战术参数保存。 */
-export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
+export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange,
+  presets, activePresetId, onActivatePreset, onSaveAsPreset, onDeletePreset }: Props) {
   const [formation, setFormation] = useState(team.formation || '4-3-3');
   const [formationOff, setFormationOff] = useState(team.formationOff || '');
   const [aiTactics, setAiTactics] = useState(!!team.aiTactics);
@@ -476,7 +482,7 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
     setDragging(null);
   };
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     setSaving(true);
     setSaved('');
     setError('');
@@ -507,10 +513,52 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
         } : undefined,
       });
       setSaved(complete ? `首发与战术已保存${formationOff ? `（无球 ${formationOff}）` : ''}` : '战术已保存；选满 11 人后可保存首发');
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      return false;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveAsPreset = async () => {
+    const name = window.prompt('新阵容方案名称', `方案 ${(presets?.length ?? 0) + 1}`)?.trim();
+    if (!name) return;
+    if (!onSaveAsPreset) return;
+    if (!window.confirm(`保存当前首发、阵型、战术和有球/无球设置为“${name}”，并切换到这个方案？`)) return;
+    setSaved('');
+    setError('');
+    try {
+      const ok = await save();
+      if (!ok) return;
+      await onSaveAsPreset(name);
+      setSaved(`已另存为「${name}」`);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const activatePreset = async (id: number) => {
+    if (!onActivatePreset || id === activePresetId) return;
+    setSaved('');
+    setError('');
+    try {
+      await onActivatePreset(id);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const deletePreset = async () => {
+    if (!activePresetId || !onDeletePreset) return;
+    if (!window.confirm('删除当前阵容方案并切换到另一套方案？删除后不可恢复。')) return;
+    setSaved('');
+    setError('');
+    try {
+      await onDeletePreset(activePresetId);
+    } catch (e) {
+      setError((e as Error).message);
     }
   };
 
@@ -526,6 +574,29 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
         <p className="note">
           左侧是首发阵型和替补：点选或拖动球员即可换人，拖动球场上的球员可换位置。右侧三个标签页分别设置战术指示、有球阵型和无球设定。
         </p>
+        <div className="league8-presets">
+          <label className="league8-inline">
+            阵容方案
+            <select
+              value={activePresetId ?? presets?.find((p) => p.active)?.id ?? ''}
+              onChange={(e) => void activatePreset(Number(e.target.value))}
+              disabled={saving || !presets?.length}
+            >
+              {(presets ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}（{p.formation}{p.formationOff ? ` / 无球 ${p.formationOff}` : ''}）
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="btn ghost" disabled={saving || !onSaveAsPreset} onClick={() => void saveAsPreset()}>
+            另存为新方案
+          </button>
+          <button type="button" className="btn ghost" disabled={saving || !onDeletePreset || (presets?.length ?? 0) <= 1} onClick={() => void deletePreset()}>
+            删除当前方案
+          </button>
+          <span className="note">每套方案保存首发、阵型、战术、有球/无球；切换前请先保存当前改动。</span>
+        </div>
         <div className="league8-ai-options">
           <label>
             <input type="checkbox" checked={aiTactics} onChange={(e) => setAiTactics(e.target.checked)} />

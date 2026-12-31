@@ -2,7 +2,10 @@ import type { RadarProfile } from './radar';
 import { toAttributes } from './sofascore';
 import { ATTR_KEYS } from '../ui/labels';
 
-export type PackTypeId = 'choice5' | 'triple3' | 'guarantee220';
+export type PackTypeId =
+  | 'choice5' | 'triple3' | 'single'
+  | 'epl' | 'laliga' | 'seriea' | 'bundesliga' | 'ligue1' | 'icon'
+  | 'epl185' | 'epl200' | 'laliga185' | 'laliga200' | 'icon220' | 'icon230';
 
 export type PackDef = {
   id: PackTypeId;
@@ -13,20 +16,48 @@ export type PackDef = {
   take: number;
   /** 0 表示不保证；220 表示至少一张卡的总能力 >= 220 */
   guaranteeMinAbility: number;
+  /** 限定联赛（EPL/LALIGA/SERIEA/BUNDESLIGA/LIGUE1/ICON） */
+  league?: string;
+  /** 限定来源（fc27-icon / fc27-hero） */
+  source?: string;
 };
 
 export const PACK_DEFS: Record<PackTypeId, PackDef> = {
   choice5: { id: 'choice5', name: '五选一', size: 5, take: 1, guaranteeMinAbility: 0 },
   triple3: { id: 'triple3', name: '三连包', size: 3, take: 3, guaranteeMinAbility: 0 },
-  guarantee220: { id: 'guarantee220', name: '220+ 保证包', size: 5, take: 1, guaranteeMinAbility: 220 },
+  single: { id: 'single', name: '待处理单卡包', size: 1, take: 1, guaranteeMinAbility: 0 },
+  epl: { id: 'epl', name: '英超包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'EPL' },
+  laliga: { id: 'laliga', name: '西甲包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'LALIGA' },
+  seriea: { id: 'seriea', name: '意甲包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'SERIEA' },
+  bundesliga: { id: 'bundesliga', name: '德甲包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'BUNDESLIGA' },
+  ligue1: { id: 'ligue1', name: '法甲包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'LIGUE1' },
+  icon: { id: 'icon', name: '传奇英雄包', size: 5, take: 1, guaranteeMinAbility: 0, league: 'ICON' },
+  epl185: { id: 'epl185', name: '英超185+保证包', size: 5, take: 1, guaranteeMinAbility: 185, league: 'EPL' },
+  epl200: { id: 'epl200', name: '英超200+保证包', size: 5, take: 1, guaranteeMinAbility: 200, league: 'EPL' },
+  laliga185: { id: 'laliga185', name: '西甲185+保证包', size: 5, take: 1, guaranteeMinAbility: 185, league: 'LALIGA' },
+  laliga200: { id: 'laliga200', name: '西甲200+保证包', size: 5, take: 1, guaranteeMinAbility: 200, league: 'LALIGA' },
+  icon220: { id: 'icon220', name: '传奇220+保证包', size: 5, take: 1, guaranteeMinAbility: 220, league: 'ICON' },
+  icon230: { id: 'icon230', name: '传奇230+保证包', size: 5, take: 1, guaranteeMinAbility: 230, league: 'ICON' },
 };
 
-/** 每场结果发什么包。以后加 220+ 保证包时，只需在这里分配来源。 */
+/** 1、2 轮已补发普通包；第 3 轮起改为当轮联赛主题包。 */
 export const REWARD_PACKS: Record<'win' | 'draw' | 'loss', PackTypeId[]> = {
   win: ['choice5', 'triple3'],
   draw: ['choice5'],
   loss: ['triple3'],
 };
+
+export const ROUND_THEME_PACKS: Record<number, PackTypeId> = {
+  3: 'epl', 4: 'laliga', 5: 'seriea', 6: 'bundesliga', 7: 'ligue1',
+  8: 'epl', 9: 'laliga', 10: 'seriea', 11: 'bundesliga', 12: 'ligue1',
+  13: 'epl', 14: 'laliga',
+};
+
+export function rewardPacksForRound(round: number, result: 'win' | 'draw' | 'loss'): PackTypeId[] {
+  if (round <= 2) return REWARD_PACKS[result];
+  const theme = ROUND_THEME_PACKS[round] ?? 'epl';
+  return result === 'win' ? [theme, 'triple3'] : result === 'draw' ? [theme] : ['triple3'];
+}
 
 export type PackTier = {
   id: string;
