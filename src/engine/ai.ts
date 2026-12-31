@@ -61,8 +61,8 @@ export function updateAI(s: MatchState): void {
       if (setFormation(s,side,'4-4-2',true)) s.aiFormationShifted[side] = true;
     }
     c.lastMen = team.length;
-    changes(s,side,team,diff);
-    if (!s.aiTactics) continue;
+    if (s.aiSubs[side]) changes(s,side,team,diff);
+    if (!s.aiTactics[side]) continue;
     const minute = s.clock/60;
     if (!emergency && (s.t < c.nextChange || minute < 25)) continue;
     const tired = team.reduce((sum,q)=>sum+q.stamina,0)/Math.max(1,team.length) < 0.67;

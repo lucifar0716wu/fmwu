@@ -32,6 +32,7 @@ import { DUTY_LABEL, ROLE_LABEL, effectiveRoleMods, validRoleChoice } from '../e
 import { FORMATIONS } from '../engine/formations';
 import { roleGroupForZone } from '../engine/lineupGroups';
 import type { CornerRoutine, Duty, EventType, MatchEvent, MatchState, RoleSelection, SetPieceKind, Side, TacticRoleId, Tactics, Team, TeamTalkTone } from '../engine/types';
+import type { OfficialFrame } from '../engine/official';
 import { resolveKits } from '../ui/kit';
 import { fmtMatchMinute } from '../ui/format';
 import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectReserve, roleSlotKey, swapStarterSlots, teamInfos } from '../ui/squads';
@@ -46,6 +47,15 @@ export interface FeedItem {
   id: number;
   e: MatchEvent;
 }
+
+export type OfficialStoredEvent = {
+  id: number;
+  t: number; clock: number; half: 1 | 2; minute?: string;
+  type: EventType; side: Side;
+  teamId?: string; teamName?: string; teamShort?: string; teamColor?: string;
+  player?: string; playerId?: string; second?: string; secondId?: string;
+  detail?: string; xg?: number; card?: string; score?: [number, number];
+};
 
 /** 回放的一帧：所有球员位置、球位置和持球人（球员 id，-1 表示无主） */
 export interface ReplayFrame {
@@ -172,6 +182,17 @@ let danger = 0;
 let lastSig = '';
 let feedDirty = false;
 
+// 服务器权威的官方比赛：客户端只播放官方帧。
+let officialFrames: OfficialFrame[] = [];
+let officialStoredEvents: OfficialStoredEvent[] = [];
+let officialEventPos = 0;
+let officialTime = 0;
+let officialLastFrame = -1;
+let officialLastPoll = 0;
+let officialFixtureId = 0;
+let officialToken = '';
+let officialLive = false;
+
 interface GameState {
   dataStatus: 'idle' | 'loading' | 'ok' | 'failed';
   source: RadarSource | null;
@@ -205,6 +226,8 @@ interface GameState {
   replayMatch: boolean;
   /** 当前是联赛现场直播：锁定 16× 完整观赛，不写入任何赛果。 */
   liveMatch: boolean;
+  /** 服务器权威的官方直播/录像；本地只播放服务器帧 */
+  officialMode: 'live' | 'replay' | null;
   replayPaused: boolean;
   skipping: boolean;
   simBusy: boolean;
@@ -271,6 +294,15 @@ interface GameState {
     elapsedSec?: number;
     /** 联赛直播/重演：AI 只换人，不改变玩家设置的阵型和战术 */
     aiTactics?: boolean;
+    /** 服务器权威直播/录像：客户端只播放服务器帧 */
+    official?: {
+      fixtureId: number;
+      frames: OfficialFrame[];
+      events: OfficialStoredEvent[];
+      live: boolean;
+      token: string;
+    };
+    controlledSide?: Side;
   }) => void;
   again: () => void;
   backToSetup: () => void;
@@ -518,6 +550,7 @@ export const useGame = create<GameState>()((set, get) => ({
   roomMatch: false,
   replayMatch: false,
   liveMatch: false,
+  officialMode: null,
   replayPaused: false,
   skipping: false,
   simBusy: false,
@@ -747,6 +780,7 @@ export const useGame = create<GameState>()((set, get) => ({
       roomMatch: false,
       replayMatch: false,
       liveMatch: false,
+      officialMode: null,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -829,6 +863,7 @@ export const useGame = create<GameState>()((set, get) => ({
       roomMatch: false,
       replayMatch: false,
       liveMatch: false,
+      officialMode: null,
       seed,
       speed: 1,
       watchMode: 'full',
@@ -859,7 +894,8 @@ export const useGame = create<GameState>()((set, get) => ({
     clearShotSequence();
     lastClipEnd = -Infinity;
     s.aiSides = [true, true];
-    s.aiTactics = opts?.aiTactics ?? true;
+    s.aiTactics = [opts?.aiTactics ?? true, opts?.aiTactics ?? true];
+    s.aiSubs = [true, true];
     if (opts?.homeTactics) s.tactics[0] = { ...s.tactics[0], ...opts.homeTactics };
     if (opts?.awayTactics) s.tactics[1] = { ...s.tactics[1], ...opts.awayTactics };
     startMatch(s);
@@ -896,13 +932,39 @@ export const useGame = create<GameState>()((set, get) => ({
     };
     applyOff(0, opts?.homeOff);
     applyOff(1, opts?.awayOff);
-    // 让后加入/较慢的客户端追到服务器统一的开赛时间。
-    const elapsed = Math.max(0, Math.min(HALF_SEC * 2 - 1, opts?.elapsedSec ?? 0));
-    while (!s.done && s.t < elapsed) advance(s, TICK);
-    reset(s);
+    const official = opts?.official;
+    if (official) {
+      officialFrames = official.frames.slice();
+      officialStoredEvents = official.events.slice();
+      officialEventPos = 0;
+      officialTime = officialFrames[0]?.t ?? 0;
+      officialLastFrame = -1;
+      officialLastPoll = 0;
+      officialFixtureId = official.fixtureId;
+      officialToken = official.token;
+      officialLive = official.live;
+      s.aiSides = [false, false];
+      s.aiTactics = [false, false];
+      s.aiSubs = [false, false];
+      s.events = [];
+      reset(s);
+    } else {
+      officialFrames = [];
+      officialStoredEvents = [];
+      officialEventPos = 0;
+      officialTime = 0;
+      officialLastFrame = -1;
+      officialFixtureId = 0;
+      officialToken = '';
+      officialLive = false;
+      // 让后加入/较慢的客户端追到服务器统一的开赛时间。
+      const elapsed = Math.max(0, Math.min(HALF_SEC * 2 - 1, opts?.elapsedSec ?? 0));
+      while (!s.done && s.t < elapsed) advance(s, TICK);
+      reset(s);
+    }
     s.cut = false;
-    readPos = opts?.live ? s.events.length : 0;
-    lastEventPos = opts?.live ? s.events.length : 0;
+    readPos = official ? 0 : (opts?.live ? s.events.length : 0);
+    lastEventPos = official ? 0 : (opts?.live ? s.events.length : 0);
     feedBuf = [];
     poseHistory = [];
     pendingReplay = null;
@@ -918,9 +980,10 @@ export const useGame = create<GameState>()((set, get) => ({
       match: s,
       warnings: [],
       testMatch: false,
-      roomMatch: true,
-      replayMatch: !!opts?.replay,
-      liveMatch: !!opts?.live,
+      roomMatch: !official,
+      replayMatch: !!opts?.replay || !!official,
+      liveMatch: !!opts?.live || !!official,
+      officialMode: official ? (official.live ? 'live' : 'replay') : null,
       seed,
       speed: 16,
       watchMode: 'full',
@@ -933,13 +996,13 @@ export const useGame = create<GameState>()((set, get) => ({
       selOff: -1,
       detailId: -1,
       replay: null,
-      controlledSide: 0,
-      squadSide: 0,
-      tacticSide: 0,
-      hint: '',
+      controlledSide: opts?.controlledSide ?? 0,
+      squadSide: opts?.controlledSide ?? 0,
+      tacticSide: opts?.controlledSide ?? 0,
+      hint: official ? '官方比赛画面' : '',
       frame: prev.frame + 1,
     }));
-    drain(s, false);
+    if (!official) drain(s, false);
     set({ feed: feedBuf.slice() });
     ensureLoop();
   },
@@ -1107,14 +1170,17 @@ export const useGame = create<GameState>()((set, get) => ({
     const on = s.players[onId];
     if(!off||!on)return false;
     const injury=!!off?.needsReplacement;
+    const evLen = s.events.length;
     if (!substitute(s, offId, onId,injury?'伤退':'')) return false;
+    if (officialLive) s.events.length = evLen;
     if (injury && !replacementOptions(s,off.side).length) {
       replacementUntil=0;
       watchUntil=s.t;
     }
     // 换人发生在渲染循环之外，场上名单变了，直接对齐一次
     resync(s);
-    drain(s, false);
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'sub', offId, onId, reason: injury ? '伤退' : '玩家临场换人' });
     set((prev) => ({
       selOff: -1,
       feed: feedBuf.slice(),
@@ -1129,9 +1195,12 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!s || s.done) return false;
     const a = s.players[aId];
     const b = s.players[bId];
+    const evLen = s.events.length;
     if (!a || !b || !swapPositions(s, aId, bId)) return false;
+    if (officialLive) s.events.length = evLen;
     resync(s);
-    drain(s, false);
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'swapPos', aId, bId });
     set((prev) => ({
       selOff: -1,
       feed: feedBuf.slice(),
@@ -1183,11 +1252,14 @@ export const useGame = create<GameState>()((set, get) => ({
     if (!s || s.done) return false;
     const p = s.players[playerId];
     if (!p || !p.onPitch) return false;
+    const evLen = s.events.length;
     if (!setTacticRole(s, playerId, choice.role, choice.duty)) {
       set({ hint: '角色切换失败：该位置不支持这个角色或职责' });
       return false;
     }
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'role', playerId, role: choice.role, duty: choice.duty });
     set((prev) => ({
       feed: feedBuf.slice(),
       hint: `${p.name}：${ROLE_LABEL[choice.role]} / ${DUTY_LABEL[choice.duty]} 已更新`,
@@ -1287,6 +1359,7 @@ export const useGame = create<GameState>()((set, get) => ({
       set({ hint: p.role === 'GK' ? '门将不能调整负责区域' : '该球员现在不在场上，不能调整负责区域' });
       return false;
     }
+    sendOfficialAction({ type: 'zone', playerId, col, row });
     set((prev) => ({
       hint: `${p.name} 负责区域：${zoneLabel(col, row)}（${zoneCode(col, row)}）`,
       frame: prev.frame + 1,
@@ -1377,8 +1450,11 @@ export const useGame = create<GameState>()((set, get) => ({
   formation: (side, name) => {
     const s = get().match;
     if (!s || s.done) return false;
+    const evLen = s.events.length;
     const ok = setFormation(s, side, name);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    if (ok) sendOfficialAction({ type: 'formation', name });
     set((prev) => ({
       feed: feedBuf.slice(),
       hint: ok ? '' : '无法变阵：门将已被罚下，或场上人数与阵型槽位对不上',
@@ -1390,8 +1466,11 @@ export const useGame = create<GameState>()((set, get) => ({
   dualFormation: (side, offName) => {
     const s = get().match;
     if (!s || s.done) return false;
+    const evLen = s.events.length;
     const ok = setDualFormation(s, side, offName);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    if (ok) sendOfficialAction({ type: 'dualFormation', name: offName });
     set((prev) => ({
       feed: feedBuf.slice(),
       hint: ok ? '' : '无法设置无球阵型：场上人数与阵型槽位对不上',
@@ -1403,8 +1482,11 @@ export const useGame = create<GameState>()((set, get) => ({
   tactics: (side, patch) => {
     const s = get().match;
     if (!s || s.done) return;
+    const evLen = s.events.length;
     setTactics(s, side, patch);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'tactics', patch });
     set((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
   },
 
@@ -1634,6 +1716,134 @@ function finish(s: MatchState): void {
   }
 }
 
+function officialToRawEvent(s: MatchState, e: OfficialStoredEvent): MatchEvent {
+  const idx = (id: string | undefined, name: string | undefined): number => {
+    if (id) {
+      const byId = s.players.findIndex((p) => p.meta?.radarId === id);
+      if (byId >= 0) return byId;
+    }
+    if (name) {
+      const byName = s.players.findIndex((p) => p.name === name);
+      if (byName >= 0) return byName;
+    }
+    return -1;
+  };
+  return {
+    id: e.id, t: e.t, clock: e.clock, half: e.half, type: e.type, side: e.side,
+    player: idx(e.playerId, e.player), second: idx(e.secondId, e.second),
+    x: 0, y: 0, xg: e.xg ?? 0, card: (e.card as MatchEvent['card']) || '',
+    detail: e.detail ?? '',
+  };
+}
+
+function sendOfficialAction(action: Record<string, unknown>): void {
+  if (!officialLive || !officialFixtureId || !officialToken) return;
+  void fetch('/api/fixture/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${officialToken}` },
+    body: JSON.stringify({ fixtureId: officialFixtureId, action }),
+  }).then((r) => r.ok ? null : r.json().catch(() => null)).then((data) => {
+    if (data && typeof data.error === 'string') {
+      useGame.setState({ hint: `服务器未接受：${data.error}` });
+    }
+  }).catch(() => { /* 网络中断时等待下一帧官方状态 */ });
+}
+
+function officialPoll(): void {
+  if (!officialLive || !officialFixtureId || !officialToken) return;
+  const now = performance.now();
+  if (now - officialLastPoll < 500) return;
+  officialLastPoll = now;
+  void fetch(`/api/fixture/frames?id=${officialFixtureId}&from=${officialFrames.length}`, {
+    headers: { Authorization: `Bearer ${officialToken}` },
+  }).then((r) => r.ok ? r.json() : null).then((data) => {
+    if (!data) return;
+    if (Array.isArray(data.frames) && data.frames.length) officialFrames.push(...(data.frames as OfficialFrame[]));
+    if (Array.isArray(data.events)) officialStoredEvents = data.events as OfficialStoredEvent[];
+    if (!data.live) officialLive = false;
+  }).catch(() => { /* 离线时保持最后官方帧 */ });
+}
+
+function applyOfficialFrame(s: MatchState, frame: OfficialFrame): void {
+  s.t = frame.t;
+  s.clock = frame.clock;
+  s.half = frame.half;
+  s.phase = frame.phase;
+  s.added = [frame.added[0], frame.added[1]];
+  s.dir = [frame.dir[0], frame.dir[1]];
+  s.possSide = frame.possSide;
+  s.formation = [frame.formation[0], frame.formation[1]];
+  s.tactics = [structuredClone(frame.tactics[0]), structuredClone(frame.tactics[1])];
+  if (frame.subs) s.subsUsed = [frame.subs[0], frame.subs[1]];
+  if (frame.fullStats) {
+    s.stats = structuredClone(frame.fullStats) as MatchState['stats'];
+  } else {
+    for (const side of [0, 1] as const) {
+      const key = frame.stats[side];
+      s.stats[side].goals = key[0] ?? 0;
+      s.stats[side].shots = key[1] ?? 0;
+      s.stats[side].onTarget = key[2] ?? 0;
+      s.stats[side].xg = key[3] ?? 0;
+      s.stats[side].reds = key[4] ?? 0;
+    }
+  }
+  for (let i = 0; i < s.players.length; i++) {
+    const p = s.players[i];
+    const base = i * 4;
+    if (base + 3 >= frame.players.length) break;
+    p.x = frame.players[base];
+    p.y = frame.players[base + 1];
+    p.onPitch = !!frame.players[base + 2];
+    p.sentOff = !!frame.players[base + 3];
+    p.vx = 0; p.vy = 0;
+  }
+  s.ball.x = frame.ball[0];
+  s.ball.y = frame.ball[1];
+  s.ball.z = frame.ball[2];
+  s.ball.owner = frame.ball[3];
+  s.ball.mode = frame.ball[4] as MatchState['ball']['mode'];
+  s.ball.flight = null;
+  while (officialEventPos < officialStoredEvents.length &&
+    (frame.phase === 'full' || officialStoredEvents[officialEventPos].t <= frame.t + 1e-6)) {
+    s.events.push(officialToRawEvent(s, officialStoredEvents[officialEventPos]));
+    officialEventPos++;
+  }
+  drain(s, true);
+  loop.alpha = 1;
+  resync(s);
+  if (frame.phase === 'full' && !s.done) {
+    s.done = true;
+    finish(s);
+  }
+  useGame.setState((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
+}
+
+function officialTick(s: MatchState, st: ReturnType<typeof useGame.getState>, dt: number): void {
+  if (!officialFrames.length) return;
+  if (officialLive) {
+    officialPoll();
+    const idx = officialFrames.length - 1;
+    if (idx !== officialLastFrame) {
+      officialLastFrame = idx;
+      applyOfficialFrame(s, officialFrames[idx]);
+    }
+    return;
+  }
+  if (st.speed <= 0) return;
+  const last = officialFrames[officialFrames.length - 1];
+  officialTime = Math.min(last.t, officialTime + dt * st.speed);
+  let idx = officialLastFrame;
+  for (let i = Math.max(0, officialLastFrame); i < officialFrames.length; i++) {
+    if (officialFrames[i].t <= officialTime + 1e-6) idx = i;
+    else break;
+  }
+  if (idx < 0) idx = 0;
+  if (idx !== officialLastFrame) {
+    officialLastFrame = idx;
+    applyOfficialFrame(s, officialFrames[idx]);
+  }
+}
+
 /** 在定位球准备结束前切回现场。即使直接任意球未达到射门筛选阈值，也能看到主罚。 */
 function watchRestart(s: MatchState, mode: WatchMode): boolean {
   const r = s.restart;
@@ -1688,6 +1898,7 @@ function frame(now: number): void {
   }
   if (st.simBusy || st.speed === 0 || st.guideOpen) return;
   if (st.replay) return;
+  if (st.officialMode) { officialTick(s, st, dt); return; }
   // 自动镜头保留进球后的第一段庆祝，其余时间沿用同一 10 Hz 步进到开球前。
   if (s.phase === 'goal' && st.watchMode !== 'full' && s.phaseUntil - s.t <= s.p.goalPause - 1.8) {
     const start = performance.now();

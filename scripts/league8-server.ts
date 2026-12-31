@@ -14,7 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
 import { loadLeagueMatchProfiles } from './league8-runner';
-import { startDueLiveFixtures, tickLiveFixtures } from './league8-live';
+import { applyLiveAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
 import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
 import { roleGroupForZone } from '../src/engine/lineupGroups';
@@ -111,7 +111,8 @@ function teamOf(db: DatabaseSync, session: Session) {
   return db.prepare('SELECT * FROM teams WHERE id=?').get(session.teamId) as unknown as {
     id: string; name: string; short: string; color: string; color2: string;
     owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
-    roles_json: string; tactics_json: string; lineup_json: string; updated_at: string;
+    roles_json: string; tactics_json: string; lineup_json: string;
+    ai_tactics: number; ai_subs: number; updated_at: string;
   } | undefined;
 }
 type TeamSnapshot = ReturnType<typeof snapshot>['teams'][number];
@@ -267,6 +268,8 @@ const server = createServer(async (req, res) => {
           return send(res, 400, { error: '阵型无效' });
         }
         const t = teamOf(db, s)!;
+        const aiTactics = b.aiTactics === undefined ? !!t.ai_tactics : !!b.aiTactics;
+        const aiSubs = b.aiSubs === undefined ? !!t.ai_subs : !!b.aiSubs;
         const prevTactics = JSON.parse(t.tactics_json || '{}') as Partial<Tactics>;
         const sentTactics = (b.tactics && typeof b.tactics === 'object' ? b.tactics : {}) as Partial<Tactics>;
         const tactics = clampTactics(sentTactics, { ...DEFAULT_TACTICS, ...prevTactics });
@@ -333,8 +336,8 @@ const server = createServer(async (req, res) => {
           }
           lineup = { starters, roles, zones, offStarters, offZones, offRoles };
         }
-        db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, updated_at=? WHERE id=?')
-          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), new Date().toISOString(), s.teamId);
+        db.prepare('UPDATE teams SET formation=?, formation_off=?, tactics_json=?, lineup_json=?, ai_tactics=?, ai_subs=?, updated_at=? WHERE id=?')
+          .run(formation, formationOff, JSON.stringify(tactics), JSON.stringify(lineup), aiTactics ? 1 : 0, aiSubs ? 1 : 0, new Date().toISOString(), s.teamId);
         return send(res, 200, { ok: true, state: snapshot(db) });
       }
       if (path === '/api/room/create' && req.method === 'POST') {
@@ -396,6 +399,38 @@ const server = createServer(async (req, res) => {
           room.startedAt = undefined;
           room.status = 'waiting';
         }
+        return send(res, 200, { ok: true });
+      }
+      if (path === '/api/fixture/frames' && req.method === 'GET') {
+        const id = Number(url.searchParams.get('id') || 0);
+        const from = Math.max(0, Math.trunc(Number(url.searchParams.get('from') || 0)));
+        const row = db.prepare('SELECT live_json, replay_json, frames_json, events_json, played FROM fixtures WHERE id=?').get(id) as
+          { live_json: string | null; replay_json: string | null; frames_json: string; events_json: string; played: number } | undefined;
+        if (!row) return send(res, 404, { error: '比赛不存在' });
+        const live = liveFrameData(id, from);
+        if (live) {
+          return send(res, 200, {
+            fixtureId: id, snapshot: row.live_json ? JSON.parse(row.live_json) : null,
+            frames: live.frames, totalFrames: live.totalFrames, events: live.events, live: live.live,
+          });
+        }
+        const allFrames = JSON.parse(row.frames_json || '[]') as unknown[];
+        return send(res, 200, {
+          fixtureId: id, snapshot: row.replay_json ? JSON.parse(row.replay_json) : null,
+          frames: allFrames.slice(from), totalFrames: allFrames.length,
+          events: JSON.parse(row.events_json || '[]'), live: null,
+        });
+      }
+      if (path === '/api/fixture/action' && req.method === 'POST') {
+        const b = await body(req);
+        const id = Number(b.fixtureId || 0);
+        const row = db.prepare('SELECT home_id, away_id, played FROM fixtures WHERE id=?').get(id) as
+          { home_id: string; away_id: string; played: number } | undefined;
+        if (!row) return send(res, 404, { error: '比赛不存在' });
+        const side = row.home_id === s.teamId ? 0 : row.away_id === s.teamId ? 1 : -1;
+        if (side < 0) return send(res, 403, { error: '只能调整自己的球队' });
+        const result = applyLiveAction(id, side as 0 | 1, b.action as LiveAction);
+        if (!result.ok) return send(res, 400, { error: result.error || '动作未被接受' });
         return send(res, 200, { ok: true });
       }
       if (path === '/api/fixture/replay' && req.method === 'GET') {

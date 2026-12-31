@@ -22,7 +22,9 @@ const TABS: { key: Tab; label: string }[] = [
 function MatchPage() {
   const tab = useGame((s) => s.tab);
   const setTab = useGame((s) => s.setTab);
+  const officialMode = useGame((s) => s.officialMode);
   const warnings = useGame((s) => s.warnings);
+  const visibleTabs = officialMode === 'replay' ? TABS.filter((t) => t.key === 'match' || t.key === 'stats') : TABS;
 
   return (
     <div className="app">
@@ -44,7 +46,7 @@ function MatchPage() {
         </section>
         <aside className="side">
           <nav className="tabs">
-            {TABS.map((t) => (
+            {visibleTabs.map((t) => (
               <button key={t.key} className={`tab ${tab === t.key ? 'on' : ''}`} onClick={() => setTab(t.key)}>
                 {t.label}
               </button>

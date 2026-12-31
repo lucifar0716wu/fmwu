@@ -18,6 +18,8 @@ export type LeagueTeamForMatch = {
   color2: string;
   formation: string;
   formationOff: string;
+  aiTactics: boolean;
+  aiSubs: boolean;
   tactics: Record<string, number>;
   lineup: {
     starters?: string[];

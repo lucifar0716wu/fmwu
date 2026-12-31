@@ -6,14 +6,18 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { RadarProfile } from '../src/data/radar';
 import type { LeagueTeamForMatch } from '../src/data/league8Match';
 import { snapshot, type DbFixture } from './league8-db';
-import { matchSnapshot, prepareFixtureMatch, saveFinishedFixture, simulateFixture } from './league8-runner';
-import { advance } from '../src/engine/engine';
+import { matchSnapshot, prepareFixtureMatch, saveFinishedFixture, simulateFixture, storedEvents } from './league8-runner';
+import {
+  advance, setDualFormation, setFormation, setPlayerZone, setTacticRole, setTactics, substitute, swapPositions,
+} from '../src/engine/engine';
+import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
 import { fmtMatchMinute } from '../src/ui/format';
-import type { EventType, MatchState, Side, Team } from '../src/engine/types';
+import type { Duty, EventType, MatchState, Side, TacticRoleId, Tactics, Team } from '../src/engine/types';
 
 const LIVE_SPEED = Math.max(1, Number(process.env.LEAGUE8_LIVE_SPEED) || 16);
 const LIVE_GRACE_MS = 15 * 60_000;
 const LIVE_STATE_INTERVAL_MS = 500;
+const LIVE_FRAME_INTERVAL_GAME = 1.6;
 
 type LiveMatch = {
   fixture: DbFixture;
@@ -24,6 +28,8 @@ type LiveMatch = {
   s: MatchState;
   lastWall: number;
   lastWrite: number;
+  frames: OfficialFrame[];
+  lastFrameT: number;
 };
 
 const liveMatches = new Map<number, LiveMatch>();
@@ -82,6 +88,7 @@ function startLive(
   const live: LiveMatch = {
     fixture, home, away, homeTeam, awayTeam, s,
     lastWall: Date.now(), lastWrite: Date.now(),
+    frames: [captureOfficialFrame(s, true)], lastFrameT: s.t,
   };
   const changed = db.prepare(`UPDATE fixtures SET live_started_at=?, live_json=?, live_state_json=?,
     home_goals=NULL, away_goals=NULL, events_json='[]', scorers_json='[]', stats_json='{}', replay_json=NULL
@@ -149,8 +156,12 @@ export function tickLiveFixtures(
       // 和客户端观赛循环一致：进球庆祝阶段按 1×，其余 16×。
       advance(live.s, dt * (live.s.phase === 'goal' ? 1 : LIVE_SPEED));
     }
+    if (live.s.t - live.lastFrameT >= LIVE_FRAME_INTERVAL_GAME || live.s.done) {
+      live.frames.push(captureOfficialFrame(live.s, live.frames.length % 10 === 0));
+      live.lastFrameT = live.s.t;
+    }
     if (live.s.done) {
-      const r = saveFinishedFixture(db, live.fixture, live.s, live.home, live.away, live.homeTeam, live.awayTeam);
+      const r = saveFinishedFixture(db, live.fixture, live.s, live.home, live.away, live.homeTeam, live.awayTeam, live.frames);
       log(`live finished ${id}: ${live.home.short} ${r.homeGoals}-${r.awayGoals} ${live.away.short}`);
       liveMatches.delete(id);
       continue;
@@ -165,4 +176,68 @@ export function tickLiveFixtures(
 
 export function liveMatchCount(): number {
   return liveMatches.size;
+}
+
+/** 服务器权威视觉帧与当前事件；客户端只用于渲染。 */
+export function liveFrameData(id: number, from = 0) {
+  const live = liveMatches.get(id);
+  if (!live) return null;
+  const nowIso = new Date().toISOString();
+  const events = storedEvents(live.s, live.fixture, live.homeTeam, live.awayTeam);
+  return {
+    frames: live.frames.slice(Math.max(0, from)),
+    totalFrames: live.frames.length,
+    events,
+    live: liveState(live, nowIso),
+  };
+}
+
+export type LiveAction =
+  | { type: 'formation'; name: string }
+  | { type: 'dualFormation'; name: string }
+  | { type: 'tactics'; patch: Partial<Tactics> }
+  | { type: 'sub'; offId: number; onId: number; reason?: string }
+  | { type: 'swapPos'; aId: number; bId: number }
+  | { type: 'role'; playerId: number; role: TacticRoleId; duty: Duty }
+  | { type: 'zone'; playerId: number; col: number; row: number };
+
+/** 把玩家临场动作应用到服务器权威比赛状态；返回是否被接受。 */
+export function applyLiveAction(id: number, side: Side, action: LiveAction): { ok: boolean; error?: string } {
+  const live = liveMatches.get(id);
+  if (!live) return { ok: false, error: '比赛不在直播中' };
+  if (live.s.done) return { ok: false, error: '比赛已结束' };
+  const s = live.s;
+  try {
+    let ok = false;
+    switch (action.type) {
+      case 'formation':
+        ok = setFormation(s, side, String(action.name || ''));
+        break;
+      case 'dualFormation':
+        ok = setDualFormation(s, side, String(action.name || ''));
+        break;
+      case 'tactics':
+        setTactics(s, side, action.patch || {}, '玩家临场调整');
+        ok = true;
+        break;
+      case 'sub':
+        ok = substitute(s, Number(action.offId), Number(action.onId), action.reason || '玩家临场换人');
+        break;
+      case 'swapPos':
+        ok = swapPositions(s, Number(action.aId), Number(action.bId));
+        break;
+      case 'role':
+        ok = setTacticRole(s, Number(action.playerId), action.role, action.duty);
+        break;
+      case 'zone':
+        ok = setPlayerZone(s, Number(action.playerId), Number(action.col), Number(action.row));
+        break;
+      default:
+        return { ok: false, error: '未知动作' };
+    }
+    if (!ok) return { ok: false, error: '当前状态不允许该动作' };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
 }

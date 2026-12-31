@@ -57,7 +57,8 @@ export function prepareFixtureMatch(
   if (!homeTeam || !awayTeam) throw Error('incomplete lineup');
   const s = createMatch([homeTeam, awayTeam], seed, DEFAULT_PARAMS, 0);
   s.aiSides = [true, true];
-  s.aiTactics = false;
+  s.aiTactics = [!!home.aiTactics, !!away.aiTactics];
+  s.aiSubs = [!!home.aiSubs, !!away.aiSubs];
   s.tactics[0] = { ...s.tactics[0], ...(home.tactics as Partial<Tactics>) };
   s.tactics[1] = { ...s.tactics[1], ...(away.tactics as Partial<Tactics>) };
   startMatch(s);
@@ -152,6 +153,7 @@ export function storedEvents(
 export function saveFinishedFixture(
   db: DatabaseSync, fixture: Pick<DbFixture, 'id' | 'home_id' | 'away_id' | 'matchday' | 'seed'>,
   s: MatchState, home: LeagueTeamForMatch, away: LeagueTeamForMatch, homeTeam: Team, awayTeam: Team,
+  frames: unknown[] = [],
 ): { homeGoals: number; awayGoals: number } {
   const scorers = storedScorers(s, fixture);
   const events = storedEvents(s, fixture, homeTeam, awayTeam);
@@ -161,9 +163,10 @@ export function saveFinishedFixture(
     away: { goals: s.stats[1].goals, shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
   };
   const updated = db.prepare(`UPDATE fixtures SET played=1, home_goals=?, away_goals=?, played_at=?,
-    scorers_json=?, stats_json=?, replay_json=?, events_json=?, live_state_json='{}' WHERE id=? AND played=0`).run(
+    scorers_json=?, stats_json=?, replay_json=?, events_json=?, frames_json=?, live_state_json='{}' WHERE id=? AND played=0`).run(
     s.stats[0].goals, s.stats[1].goals, new Date().toISOString(),
-    JSON.stringify(scorers), JSON.stringify(stats), JSON.stringify(replay), JSON.stringify(events), fixture.id,
+    JSON.stringify(scorers), JSON.stringify(stats), JSON.stringify(replay), JSON.stringify(events),
+    JSON.stringify(frames), fixture.id,
   );
   if (!updated.changes) throw Error('fixture already played ' + fixture.id);
   return { homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals };

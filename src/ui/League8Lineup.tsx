@@ -19,6 +19,8 @@ export interface League8LineupTeam {
   color: string;
   formation: string;
   formationOff: string;
+  aiTactics: boolean;
+  aiSubs: boolean;
   tactics: Record<string, number>;
   lineup: {
     starters?: string[];
@@ -38,6 +40,8 @@ interface Props {
   onSave: (payload: {
     formation: string;
     formationOff: string;
+    aiTactics: boolean;
+    aiSubs: boolean;
     tactics: Tactics;
     lineup?: {
       starters: string[];
@@ -93,6 +97,8 @@ function five(v: number, names: readonly string[]): string {
 export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, opponents, opponentKey, onOpponentChange }: Props) {
   const [formation, setFormation] = useState(team.formation || '4-3-3');
   const [formationOff, setFormationOff] = useState(team.formationOff || '');
+  const [aiTactics, setAiTactics] = useState(!!team.aiTactics);
+  const [aiSubs, setAiSubs] = useState(team.aiSubs !== false);
   const [starters, setStarters] = useState<string[]>([]);
   const [slotRoles, setSlotRoles] = useState<Array<{ role: TacticRoleId; duty: Duty }>>([]);
   const [zones, setZones] = useState<Array<{ col: number; row: number } | null>>([]);
@@ -138,6 +144,8 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
     const f = team.formation || '4-3-3';
     setFormation(f);
     setFormationOff(team.formationOff || '');
+    setAiTactics(!!team.aiTactics);
+    setAiSubs(team.aiSubs !== false);
     const roleSlots = FORMATIONS[f] ?? FORMATIONS['4-3-3'];
     const picked = team.picks
       .map((p) => byId.get(p.playerId))
@@ -488,6 +496,8 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
       await onSave({
         formation,
         formationOff,
+        aiTactics,
+        aiSubs,
         tactics,
         lineup: complete ? {
           starters, roles: normalizedRoles, zones,
@@ -516,6 +526,18 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
         <p className="note">
           左侧是首发阵型和替补：点选或拖动球员即可换人，拖动球场上的球员可换位置。右侧三个标签页分别设置战术指示、有球阵型和无球设定。
         </p>
+        <div className="league8-ai-options">
+          <label>
+            <input type="checkbox" checked={aiTactics} onChange={(e) => setAiTactics(e.target.checked)} />
+            AI 可自行调整阵型/战术
+            <span className="note">不勾选就按你保存的阵型和战术执行，AI 不自行变阵。</span>
+          </label>
+          <label>
+            <input type="checkbox" checked={aiSubs} onChange={(e) => setAiSubs(e.target.checked)} />
+            AI 可自行换人
+            <span className="note">不勾选则 AI 不会主动换人；伤员替补由你手动处理。</span>
+          </label>
+        </div>
         <div className="league8-actions">
           <button className="btn ghost" onClick={() => { setStarters(assignSlots(formation, pickedPlayers)); setSlotRoles(defaultRoles(formation)); setZones(slots.map(() => null)); setSelectedSlot(null); setSelectedBenchId(null); setSaved(''); }}>自动排首发</button>
           <button className="btn ghost" onClick={() => { setZones(slots.map(() => null)); setSelectedSlot(null); setSelectedBenchId(null); setSaved(''); }}>重置站位</button>

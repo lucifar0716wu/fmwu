@@ -226,12 +226,16 @@ try {
   }
   await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: offDrag.zx, y: offDrag.zy, button: 'left', clickCount: 1 });
   await new Promise(r => setTimeout(r, 200));
+  const aiToggles = await evaluate(`document.querySelectorAll('.league8-ai-options input[type="checkbox"]').length`);
+  if (aiToggles !== 2) throw Error('expected two AI autonomy checkboxes, got ' + aiToggles);
+  await evaluate(`document.querySelector('.league8-ai-options input[type="checkbox"]')?.click()`);
   await click(`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='保存首发与战术')`);
   await waitFor('document.body.innerText.includes("首发与战术已保存")', 'save lineup');
   const savedState = await (await fetch(origin + '/api/state')).json();
   const savedTeam = savedState.teams.find((t) => t.ownerAccountId === 'A1');
   if (!savedTeam?.lineup?.zones?.some(Boolean)) throw Error('dragged zone was not persisted');
   if (savedTeam?.formationOff !== '4-4-2') throw Error('off-ball formation not saved');
+  if (savedTeam?.aiTactics !== true) throw Error('AI tactics checkbox was not saved');
   if (savedTeam?.lineup?.offStarters?.length !== 11) throw Error('off-ball starters not saved');
   if (!savedTeam?.lineup?.offZones?.some(Boolean)) throw Error('drag on off-ball pitch was not persisted');
   if (savedTeam?.lineup?.offRoles?.length !== 11) throw Error('off-ball roles not saved');

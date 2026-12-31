@@ -25,7 +25,8 @@ export interface DbAccount {
 export interface DbTeam {
   id: string; name: string; short: string; color: string; color2: string;
   owner_account_id: string; budget_eur: number; formation: string; formation_off: string;
-  roles_json: string; tactics_json: string; lineup_json: string; updated_at: string;
+  roles_json: string; tactics_json: string; lineup_json: string;
+  ai_tactics: number; ai_subs: number; updated_at: string;
 }
 export interface DbPick {
   team_id: string; player_id: string; price_eur: number; picked_at: string;
@@ -36,7 +37,7 @@ export interface DbFixture {
   scheduled_at: string | null; played_at: string | null;
   scorers_json: string; stats_json: string; replay_json: string | null;
   events_json: string; live_json: string | null; live_state_json: string;
-  live_started_at: string | null;
+  live_started_at: string | null; frames_json: string;
 }
 
 export type LeaderRow = {
@@ -116,6 +117,8 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       formation TEXT NOT NULL DEFAULT '4-3-3', formation_off TEXT NOT NULL DEFAULT '',
       roles_json TEXT NOT NULL DEFAULT '{}', tactics_json TEXT NOT NULL DEFAULT '{}',
       lineup_json TEXT NOT NULL DEFAULT '{}',
+      ai_tactics INTEGER NOT NULL DEFAULT 0,
+      ai_subs INTEGER NOT NULL DEFAULT 1,
       updated_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS picks (
@@ -145,6 +148,7 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       replay_json TEXT,
       events_json TEXT NOT NULL DEFAULT '[]',
       live_json TEXT, live_state_json TEXT NOT NULL DEFAULT '{}', live_started_at TEXT,
+      frames_json TEXT NOT NULL DEFAULT '[]',
       UNIQUE (matchday, home_id, away_id)
     );
     CREATE TABLE IF NOT EXISTS transfers (
@@ -158,6 +162,12 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
   if (!columns.some((c) => c.name === 'lineup_json')) {
     db.exec("ALTER TABLE teams ADD COLUMN lineup_json TEXT NOT NULL DEFAULT '{}'");
   }
+  if (!columns.some((c) => c.name === 'ai_tactics')) {
+    db.exec('ALTER TABLE teams ADD COLUMN ai_tactics INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!columns.some((c) => c.name === 'ai_subs')) {
+    db.exec('ALTER TABLE teams ADD COLUMN ai_subs INTEGER NOT NULL DEFAULT 1');
+  }
   const fixtureColumns = db.prepare('PRAGMA table_info(fixtures)').all() as Array<{ name: string }>;
   const fixtureAdds: Array<[string, string]> = [
     ['scheduled_at', 'TEXT'],
@@ -169,6 +179,7 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
     ['live_json', 'TEXT'],
     ['live_state_json', "TEXT NOT NULL DEFAULT '{}'"],
     ['live_started_at', 'TEXT'],
+    ['frames_json', "TEXT NOT NULL DEFAULT '[]'"],
   ];
   for (const [name, ddl] of fixtureAdds) {
     if (!fixtureColumns.some((c) => c.name === name)) {
@@ -249,6 +260,7 @@ export function snapshot(db: DatabaseSync) {
       id: t.id, name: t.name, short: t.short, color: t.color, color2: t.color2,
       ownerAccountId: t.owner_account_id, budgetEur: t.budget_eur,
       formation: t.formation, formationOff: t.formation_off,
+      aiTactics: !!t.ai_tactics, aiSubs: !!t.ai_subs,
       roles: JSON.parse(t.roles_json) as Record<string, string>,
       tactics: JSON.parse(t.tactics_json) as Record<string, number>,
       lineup: JSON.parse(t.lineup_json || '{}') as { starters?: string[]; roles?: Array<{ role: string; duty: string }> },

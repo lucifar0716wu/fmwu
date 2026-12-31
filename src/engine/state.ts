@@ -214,7 +214,8 @@ export function createMatch(
     subsUsed: [0, 0],
     maxSubs: 5,
     aiSides: [true, true],
-    aiTactics: true,
+    aiTactics: [true, true],
+    aiSubs: [true, true],
     aiFormationShifted: [false, false],
     aiMentalityShifted: [false, false],
     coach: [

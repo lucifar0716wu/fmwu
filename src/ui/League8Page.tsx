@@ -18,6 +18,7 @@ import { textOn } from './kit';
 type DbTeam = {
   id: string; name: string; short: string; color: string; color2: string;
   ownerAccountId: string; budgetEur: number; formation: string; formationOff: string;
+  aiTactics: boolean; aiSubs: boolean;
   roles: Record<string, string>; tactics: Record<string, number>;
   lineup: {
     starters?: string[];
@@ -435,19 +436,37 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     });
   };
 
+  const startOfficial = async (fixtureId: number, mode: 'live' | 'replay') => {
+    const r = await api(`/api/fixture/frames?id=${fixtureId}`) as any;
+    const snapshot = r?.snapshot;
+    if (!snapshot?.home || !snapshot?.away || !Number.isFinite(Number(snapshot.seed))) {
+      throw Error('官方比赛数据不完整');
+    }
+    if (mode === 'live' && !r?.live) throw Error('直播已经结束，请刷新');
+    const fixture = state?.fixtures.find((f) => f.id === fixtureId);
+    const mySide: 0 | 1 = fixture && myTeam
+      ? (fixture.home_id === myTeam.id ? 0 : fixture.away_id === myTeam.id ? 1 : 0)
+      : 0;
+    startRoomMatch(snapshot.home, snapshot.away, Number(snapshot.seed), {
+      homeTactics: snapshot.homeTactics,
+      awayTactics: snapshot.awayTactics,
+      homeOff: snapshot.homeOff,
+      awayOff: snapshot.awayOff,
+      official: {
+        fixtureId,
+        frames: Array.isArray(r.frames) ? r.frames : [],
+        events: Array.isArray(r.events) ? r.events : [],
+        live: mode === 'live',
+        token,
+      },
+      controlledSide: mySide,
+    });
+  };
+
   const watchReplay = async (fixtureId: number) => {
     setMsg(''); setErr('');
     try {
-      const r = await api(`/api/fixture/replay?id=${fixtureId}`) as any;
-      if (!r?.home || !r?.away || !Number.isFinite(Number(r.seed))) throw Error('录像数据不完整');
-      startRoomMatch(r.home, r.away, Number(r.seed), {
-        homeTactics: r.homeTactics,
-        awayTactics: r.awayTactics,
-        homeOff: r.homeOff,
-        awayOff: r.awayOff,
-        replay: true,
-        aiTactics: false,
-      });
+      await startOfficial(fixtureId, 'replay');
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -456,18 +475,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const enterLive = async (fixtureId: number) => {
     setMsg(''); setErr(''); setLiveBusy(true);
     try {
-      const r = await api(`/api/fixture/live?id=${fixtureId}`) as any;
-      if (!r?.home || !r?.away || !Number.isFinite(Number(r.seed))) throw Error('直播数据不完整');
-      if (r.live?.status !== 'live') throw Error('直播已经结束，请刷新');
-      startRoomMatch(r.home, r.away, Number(r.seed), {
-        homeTactics: r.homeTactics,
-        awayTactics: r.awayTactics,
-        homeOff: r.homeOff,
-        awayOff: r.awayOff,
-        elapsedSec: Number(r.live?.t ?? 0),
-        live: true,
-        aiTactics: false,
-      });
+      await startOfficial(fixtureId, 'live');
     } catch (e) {
       setErr((e as Error).message);
     } finally {
