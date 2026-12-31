@@ -16,7 +16,7 @@ import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db
 import { loadLeagueMatchProfiles } from './league8-runner';
 import { applyLiveAction, applyMatchAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
 import { prepareFixtureMatch, storedEvents } from './league8-runner';
-import { grantLaunchPacks, migrateLegacyReserve, openPack, reserveSeasonCards } from './league8-packs';
+import { migrateLegacyReserve, openPack } from './league8-packs';
 import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
 import { advance, DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
@@ -35,11 +35,6 @@ if (existsSync(passcardsPath)) {
   initDb(db, cards.accounts);
 }
 migrateLegacyReserve(db);
-const hasPlayedFixtures = (db.prepare('SELECT COUNT(*) AS n FROM fixtures WHERE played=1').get() as { n: number }).n > 0;
-if (hasPlayedFixtures) {
-  reserveSeasonCards(db);
-  grantLaunchPacks(db);
-}
 const matchProfiles = loadLeagueMatchProfiles();
 
 const MIME: Record<string, string> = {

@@ -16,7 +16,7 @@ const GROUPS: Array<{ title: string; ids: PackTypeId[] }> = [
   { title: '普通包', ids: ['choice5', 'triple3'] },
   { title: '联赛主题包', ids: ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1'] },
   { title: '传奇包', ids: ['icon'] },
-  { title: '保证包', ids: ['epl185', 'epl200', 'laliga185', 'laliga200', 'icon220', 'icon230'] },
+  { title: '保证包', ids: ['epl185', 'epl200', 'laliga185', 'laliga200', 'seriea185', 'bundesliga185', 'ligue1_175', 'icon220', 'icon230', 'icon220three'] },
   { title: '其他', ids: ['single'] },
 ];
 

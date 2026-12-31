@@ -5,7 +5,9 @@ import { ATTR_KEYS } from '../ui/labels';
 export type PackTypeId =
   | 'choice5' | 'triple3' | 'single'
   | 'epl' | 'laliga' | 'seriea' | 'bundesliga' | 'ligue1' | 'icon'
-  | 'epl185' | 'epl200' | 'laliga185' | 'laliga200' | 'icon220' | 'icon230';
+  | 'epl185' | 'epl200' | 'laliga185' | 'laliga200'
+  | 'seriea185' | 'bundesliga185' | 'ligue1_175'
+  | 'icon220' | 'icon230' | 'icon220three';
 
 export type PackDef = {
   id: PackTypeId;
@@ -36,8 +38,12 @@ export const PACK_DEFS: Record<PackTypeId, PackDef> = {
   epl200: { id: 'epl200', name: '英超200+保证包', size: 5, take: 1, guaranteeMinAbility: 200, league: 'EPL' },
   laliga185: { id: 'laliga185', name: '西甲185+保证包', size: 5, take: 1, guaranteeMinAbility: 185, league: 'LALIGA' },
   laliga200: { id: 'laliga200', name: '西甲200+保证包', size: 5, take: 1, guaranteeMinAbility: 200, league: 'LALIGA' },
+  seriea185: { id: 'seriea185', name: '意甲185+保证包', size: 5, take: 1, guaranteeMinAbility: 185, league: 'SERIEA' },
+  bundesliga185: { id: 'bundesliga185', name: '德甲185+保证包', size: 5, take: 1, guaranteeMinAbility: 185, league: 'BUNDESLIGA' },
   icon220: { id: 'icon220', name: '传奇220+保证包', size: 5, take: 1, guaranteeMinAbility: 220, league: 'ICON' },
   icon230: { id: 'icon230', name: '传奇230+保证包', size: 5, take: 1, guaranteeMinAbility: 230, league: 'ICON' },
+  ligue1_175: { id: 'ligue1_175', name: '法甲175+保证包', size: 5, take: 1, guaranteeMinAbility: 175, league: 'LIGUE1' },
+  icon220three: { id: 'icon220three', name: '传奇220+保证包（三选一）', size: 3, take: 1, guaranteeMinAbility: 220, league: 'ICON' },
 };
 
 /** 1、2 轮已补发普通包；第 3 轮起改为当轮联赛主题包。 */

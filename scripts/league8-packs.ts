@@ -242,6 +242,75 @@ export function grantLaunchPacks(db: DatabaseSync): number {
   return awarded;
 }
 
+/** 收回当前尚未打开的启动包和第 1、2 轮结果包；已开的记录保留。 */
+export function recallPendingRewardPacks(db: DatabaseSync): number {
+  const result = db.prepare("DELETE FROM packs WHERE status='pending' AND source_result IN ('launch','win','draw','loss')").run();
+  return Number(result.changes);
+}
+
+/**
+ * 按“现在积分榜”立即发放：
+ * 1-3 名：四大联赛185+ + 法甲175+ + 传奇220+三选一
+ * 第4名：英超200+
+ * 5-8 名：四大联赛185+ + 法甲175+
+ */
+export function awardStandingsPacksNow(db: DatabaseSync): number {
+  const needs: Array<{ type: PackTypeId; count: number; reason: string; allowed: (p: RadarProfile) => boolean }> = [
+    { type: 'epl200', count: 1, reason: 'now:epl200', allowed: (p) => p.league === 'EPL' && packAbility(p) >= 200 },
+    { type: 'epl185', count: 7, reason: 'now:epl185', allowed: (p) => p.league === 'EPL' && packAbility(p) >= 185 },
+    { type: 'laliga185', count: 7, reason: 'now:laliga185', allowed: (p) => p.league === 'LALIGA' && packAbility(p) >= 185 },
+    { type: 'seriea185', count: 7, reason: 'now:seriea185', allowed: (p) => p.league === 'SERIEA' && packAbility(p) >= 185 },
+    { type: 'bundesliga185', count: 7, reason: 'now:bundesliga185', allowed: (p) => p.league === 'BUNDESLIGA' && packAbility(p) >= 185 },
+    { type: 'ligue1_175', count: 7, reason: 'now:ligue1_175', allowed: (p) => p.league === 'LIGUE1' && packAbility(p) >= 175 },
+    { type: 'icon220three', count: 3, reason: 'now:icon220three', allowed: (p) => p.league === 'ICON' && packAbility(p) >= 220 },
+  ];
+  const owned = ownedIds(db);
+  const pending = pendingIds(db);
+  const used = new Set<string>();
+  const chosen = new Map<PackTypeId, string[]>();
+  const reserved: Array<{ id: string; reason: string }> = [];
+  for (const need of needs) {
+    const cards = [...profiles.values()]
+      .filter((p) => !owned.has(p.id) && !pending.has(p.id) && !used.has(p.id) && need.allowed(p))
+      .sort((a, b) => packAbility(b) - packAbility(a) || a.id.localeCompare(b.id))
+      .slice(0, need.count);
+    if (cards.length < need.count) throw Error(`${need.type} 可用牌不足：需要 ${need.count}，只有 ${cards.length}`);
+    for (const p of cards) {
+      used.add(p.id);
+      reserved.push({ id: p.id, reason: need.reason });
+    }
+    chosen.set(need.type, cards.map((p) => p.id));
+  }
+  db.exec('BEGIN');
+  try {
+    db.prepare('DELETE FROM pack_reserved').run();
+    const ins = db.prepare('INSERT INTO pack_reserved(player_id,reason,team_id,reserved_at) VALUES (?,?,NULL,?)');
+    const now = new Date().toISOString();
+    for (const r of reserved) ins.run(r.id, r.reason, now);
+    const table = standings(db);
+    const five = ['epl185', 'laliga185', 'seriea185', 'bundesliga185', 'ligue1_175'] as PackTypeId[];
+    let awarded = 0;
+    for (let i = 0; i < Math.min(8, table.length); i++) {
+      const rank = i + 1;
+      const teamId = table[i].teamId;
+      const types = rank <= 3 ? [...five, 'icon220three' as PackTypeId] : rank === 4 ? ['epl200' as PackTypeId] : five;
+      for (const type of types) {
+        const cards = chosen.get(type);
+        const playerId = cards?.shift();
+        if (!playerId) throw Error(`${type} 分配牌不足`);
+        const key = `standings:now:${rank}:${teamId}:${type}`;
+        awarded += awardPack(db, teamId, type, key, null, 'standings', [playerId]) ? 1 : 0;
+      }
+    }
+    db.prepare('DELETE FROM pack_reserved').run();
+    db.exec('COMMIT');
+    return awarded;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
+
 /** 赛季结束后按最终排名发保证包。只应在 14 轮全部结束后执行。 */
 export function awardSeasonPacks(db: DatabaseSync): number {
   const total = (db.prepare('SELECT COUNT(*) AS n FROM fixtures WHERE played=1').get() as { n: number }).n;

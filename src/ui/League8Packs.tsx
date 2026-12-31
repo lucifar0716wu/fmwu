@@ -27,7 +27,7 @@ type Props = {
   api: Api;
 };
 
-const RESULT_LABEL: Record<string, string> = { win: '胜', draw: '平', loss: '负', launch: '启动', season: '赛季', reserve: '待处理', admin: '奖励' };
+const RESULT_LABEL: Record<string, string> = { win: '胜', draw: '平', loss: '负', launch: '启动', season: '赛季', reserve: '待处理', admin: '奖励', standings: '积分榜发放' };
 const MAX_SQUAD = 18;
 
 function PlayerCard({ option, byId, onPick, onInspect, index, disabled }: {
