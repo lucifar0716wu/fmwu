@@ -192,6 +192,9 @@ let officialLastPoll = 0;
 let officialFixtureId = 0;
 let officialToken = '';
 let officialLive = false;
+let officialFramesUrl = '';
+let officialActionUrl = '';
+let officialActionMeta: Record<string, unknown> = {};
 
 interface GameState {
   dataStatus: 'idle' | 'loading' | 'ok' | 'failed';
@@ -301,6 +304,10 @@ interface GameState {
       events: OfficialStoredEvent[];
       live: boolean;
       token: string;
+      framesUrl: string;
+      actionUrl: string;
+      actionMeta: Record<string, unknown>;
+      kind?: 'league' | 'room';
     };
     controlledSide?: Side;
   }) => void;
@@ -943,6 +950,9 @@ export const useGame = create<GameState>()((set, get) => ({
       officialFixtureId = official.fixtureId;
       officialToken = official.token;
       officialLive = official.live;
+      officialFramesUrl = official.framesUrl;
+      officialActionUrl = official.actionUrl;
+      officialActionMeta = official.actionMeta || {};
       s.aiSides = [false, false];
       s.aiTactics = [false, false];
       s.aiSubs = [false, false];
@@ -957,6 +967,9 @@ export const useGame = create<GameState>()((set, get) => ({
       officialFixtureId = 0;
       officialToken = '';
       officialLive = false;
+      officialFramesUrl = '';
+      officialActionUrl = '';
+      officialActionMeta = {};
       // 让后加入/较慢的客户端追到服务器统一的开赛时间。
       const elapsed = Math.max(0, Math.min(HALF_SEC * 2 - 1, opts?.elapsedSec ?? 0));
       while (!s.done && s.t < elapsed) advance(s, TICK);
@@ -980,7 +993,7 @@ export const useGame = create<GameState>()((set, get) => ({
       match: s,
       warnings: [],
       testMatch: false,
-      roomMatch: !official,
+      roomMatch: official ? official.kind === 'room' : true,
       replayMatch: !!opts?.replay || !!official,
       liveMatch: !!opts?.live || !!official,
       officialMode: official ? (official.live ? 'live' : 'replay') : null,
@@ -1495,8 +1508,11 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = st.match;
     if (!s || s.done) return false;
     const side = s.players[defenderId]?.side ?? st.controlledSide;
+    const evLen = s.events.length;
     const ok = setOppositionInstruction(s, side, defenderId, targetId, patch);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    if (ok) sendOfficialAction({ type: 'opposition', defenderId, targetId, patch });
     set((prev) => ({
       feed: feedBuf.slice(),
       frame: prev.frame + 1,
@@ -1510,8 +1526,11 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = st.match;
     if (!s || s.done) return;
     const side = (defenderId !== undefined ? s.players[defenderId]?.side : undefined) ?? st.tacticSide ?? st.controlledSide;
+    const evLen = s.events.length;
     clearOppositionInstructions(s, side, defenderId ?? -1);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'clearOpposition', defenderId: defenderId ?? -1 });
     set((prev) => ({
       feed: feedBuf.slice(),
       frame: prev.frame + 1,
@@ -1524,8 +1543,11 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = st.match;
     if (!s || s.done) return false;
     const side = st.tacticSide;
+    const evLen = s.events.length;
     const ok = setSetPieceTaker(s, side, kind, playerId);
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    if (ok) sendOfficialAction({ type: 'taker', kind, playerId });
     set((prev) => ({
       feed: feedBuf.slice(),
       frame: prev.frame + 1,
@@ -1539,8 +1561,11 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = st.match;
     if (!s || s.done) return;
     const side = st.tacticSide;
+    const evLen = s.events.length;
     setSetPieceRoutine(s, side, { cornerRoutine: routine });
-    drain(s, false);
+    if (officialLive) s.events.length = evLen;
+    if (!officialLive) drain(s, false);
+    sendOfficialAction({ type: 'routine', routine });
     set((prev) => ({ feed: feedBuf.slice(), frame: prev.frame + 1 }));
   },
 
@@ -1549,9 +1574,12 @@ export const useGame = create<GameState>()((set, get) => ({
     const s = st.match;
     if (!s || s.done) return false;
     const side = st.controlledSide;
+    const evLen = s.events.length;
     const ok = applyTeamTalk(s, side, tone);
+    if (officialLive) s.events.length = evLen;
     if (ok) {
-      drain(s, false);
+      if (!officialLive) drain(s, false);
+      sendOfficialAction({ type: 'talk', tone });
       set((prev) => ({
         feed: feedBuf.slice(),
         frame: prev.frame + 1,
@@ -1737,11 +1765,11 @@ function officialToRawEvent(s: MatchState, e: OfficialStoredEvent): MatchEvent {
 }
 
 function sendOfficialAction(action: Record<string, unknown>): void {
-  if (!officialLive || !officialFixtureId || !officialToken) return;
-  void fetch('/api/fixture/action', {
+  if (!officialLive || !officialActionUrl || !officialToken) return;
+  void fetch(officialActionUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${officialToken}` },
-    body: JSON.stringify({ fixtureId: officialFixtureId, action }),
+    body: JSON.stringify({ ...officialActionMeta, action }),
   }).then((r) => r.ok ? null : r.json().catch(() => null)).then((data) => {
     if (data && typeof data.error === 'string') {
       useGame.setState({ hint: `服务器未接受：${data.error}` });
@@ -1750,11 +1778,12 @@ function sendOfficialAction(action: Record<string, unknown>): void {
 }
 
 function officialPoll(): void {
-  if (!officialLive || !officialFixtureId || !officialToken) return;
+  if (!officialLive || !officialFramesUrl || !officialToken) return;
   const now = performance.now();
   if (now - officialLastPoll < 500) return;
   officialLastPoll = now;
-  void fetch(`/api/fixture/frames?id=${officialFixtureId}&from=${officialFrames.length}`, {
+  const sep = officialFramesUrl.includes('?') ? '&' : '?';
+  void fetch(`${officialFramesUrl}${sep}from=${officialFrames.length}`, {
     headers: { Authorization: `Bearer ${officialToken}` },
   }).then((r) => r.ok ? r.json() : null).then((data) => {
     if (!data) return;

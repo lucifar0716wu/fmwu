@@ -136,7 +136,7 @@ function formatKickoff(iso?: string | null): string {
 
 type RoomState = {
   code: string;
-  status: 'waiting' | 'playing';
+  status: 'waiting' | 'playing' | 'finished';
   hostAccountId: string;
   guestAccountId?: string;
   hostTeamId: string;
@@ -412,7 +412,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     setRoomErr('');
   };
 
-  const tryStartRoom = (r: RoomState) => {
+  const tryStartRoom = async (r: RoomState) => {
     if (r.status !== 'playing' || !r.startedAt || !r.seed) return;
     if (!r.homeTeam || !r.awayTeam) return;
     const key = `${r.code}:${r.startedAt}`;
@@ -420,20 +420,35 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     const serverOffset = r.now - Date.now();
     const startLocal = r.startedAt - serverOffset;
     if (Date.now() < startLocal) return;
-    const profilesOf = (t: DbTeam) => t.picks
-      .map((p) => byId.get(p.playerId))
-      .filter((p): p is RadarProfile => !!p);
-    const home = buildLeagueMatchTeam(r.homeTeam, profilesOf(r.homeTeam));
-    const away = buildLeagueMatchTeam(r.awayTeam, profilesOf(r.awayTeam));
-    if (!home || !away) { setRoomErr('双方至少需要 11 名已选球员和有效首发'); return; }
     startedRoomRef.current = key;
-    startRoomMatch(home, away, r.seed, {
-      homeTactics: r.homeTeam.tactics as Partial<Tactics>,
-      awayTactics: r.awayTeam.tactics as Partial<Tactics>,
-      homeOff: leagueOffSetupOf(r.homeTeam),
-      awayOff: leagueOffSetupOf(r.awayTeam),
-      elapsedSec: Math.max(0, (Date.now() - startLocal) / 1000 * 16),
-    });
+    try {
+      const data = await api(`/api/room/frames?code=${encodeURIComponent(r.code)}`) as any;
+      const snapshot = data?.snapshot;
+      if (!snapshot?.home || !snapshot?.away || !Number.isFinite(Number(snapshot.seed))) {
+        throw Error('官方房间比赛数据不完整');
+      }
+      startRoomMatch(snapshot.home, snapshot.away, Number(snapshot.seed), {
+        homeTactics: snapshot.homeTactics,
+        awayTactics: snapshot.awayTactics,
+        homeOff: snapshot.homeOff,
+        awayOff: snapshot.awayOff,
+        official: {
+          fixtureId: 0,
+          frames: Array.isArray(data.frames) ? data.frames : [],
+          events: Array.isArray(data.events) ? data.events : [],
+          live: !!data.live,
+          token,
+          framesUrl: `/api/room/frames?code=${encodeURIComponent(r.code)}`,
+          actionUrl: '/api/room/action',
+          actionMeta: { code: r.code },
+          kind: 'room',
+        },
+        controlledSide: r.hostAccountId === accountId ? 0 : 1,
+      });
+    } catch (e) {
+      startedRoomRef.current = '';
+      setRoomErr((e as Error).message);
+    }
   };
 
   const startOfficial = async (fixtureId: number, mode: 'live' | 'replay') => {
@@ -458,6 +473,10 @@ export function League8Page({ onBack }: { onBack: () => void }) {
         events: Array.isArray(r.events) ? r.events : [],
         live: mode === 'live',
         token,
+        framesUrl: `/api/fixture/frames?id=${fixtureId}`,
+        actionUrl: '/api/fixture/action',
+        actionMeta: { fixtureId },
+        kind: 'league',
       },
       controlledSide: mySide,
     });
@@ -766,7 +785,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                       <button className="btn ghost" onClick={() => { void navigator.clipboard?.writeText(room.code); }}>复制</button>
                     </p>
                     <p className="note">
-                      状态：{room.status === 'waiting' ? '等待对手加入' : '已就绪，倒计时后自动开赛'} · 默认 16 倍速
+                      状态：{room.status === 'waiting' ? '等待对手加入' : room.status === 'finished' ? '比赛已结束' : '已就绪，倒计时后自动开赛'} · 默认 16 倍速
                     </p>
                     <div className="league8-room-teams">
                       {room.homeTeam && <div className="league8-player"><b>{room.homeTeam.name}</b><span>房主</span></div>}
@@ -777,6 +796,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                       <button className="btn ghost" onClick={() => void leaveRoom()}>离开房间</button>
                     </div>
                     {room.status === 'playing' && <p className="note">比赛即将开始，请保持页面开启。</p>}
+                    {room.status === 'finished' && <p className="note">服务器权威比赛已结束。</p>}
                   </>
                 )}
                 {(roomErr || roomMsg) && <p className={`note ${roomErr ? 'warn-note' : ''}`}>{roomErr || roomMsg}</p>}

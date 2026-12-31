@@ -530,12 +530,12 @@ export function League8Lineup({ team, byId, abilityOf, onSave, onTestMatch, oppo
           <label>
             <input type="checkbox" checked={aiTactics} onChange={(e) => setAiTactics(e.target.checked)} />
             AI 可自行调整阵型/战术
-            <span className="note">不勾选就按你保存的阵型和战术执行，AI 不自行变阵。</span>
+            <span className="note">勾选后：25 分钟后 AI 会根据比分、体能和对手战术自行变阵/调战术；落后时更积极、领先时收缩。不勾选：全场严格按你保存的阵型战术执行。</span>
           </label>
           <label>
             <input type="checkbox" checked={aiSubs} onChange={(e) => setAiSubs(e.target.checked)} />
             AI 可自行换人
-            <span className="note">不勾选则 AI 不会主动换人；伤员替补由你手动处理。</span>
+            <span className="note">勾选后：50 分钟后 AI 会按体能、评分、黄牌和比分自动换人，每队最多 5 人。不勾选：AI 不主动换人，伤员替补由你手动处理。</span>
           </label>
         </div>
         <div className="league8-actions">

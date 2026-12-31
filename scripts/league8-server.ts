@@ -14,11 +14,15 @@ import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { hashPass, initDb, openDb, snapshot, type DbAccount } from './league8-db';
 import { loadLeagueMatchProfiles } from './league8-runner';
-import { applyLiveAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
-import { DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
+import { applyLiveAction, applyMatchAction, liveFrameData, startDueLiveFixtures, tickLiveFixtures, type LiveAction } from './league8-live';
+import { prepareFixtureMatch, storedEvents } from './league8-runner';
+import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
+import { advance, DEFAULT_TACTICS, FORMATION_NAMES, FORMATIONS, clampTactics } from '../src/engine/engine';
 import { ROLE_GROUP_INFO } from '../src/engine/roles';
 import { roleGroupForZone } from '../src/engine/lineupGroups';
-import type { Duty, TacticRoleId, Tactics } from '../src/engine/types';
+import { leagueOffSetupOf, type LeagueTeamForMatch } from '../src/data/league8Match';
+import { fmtMatchMinute } from '../src/ui/format';
+import type { Duty, MatchState, Side, TacticRoleId, Tactics, Team } from '../src/engine/types';
 
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 const host = process.env.LEAGUE8_HOST || '127.0.0.1';
@@ -119,7 +123,7 @@ type TeamSnapshot = ReturnType<typeof snapshot>['teams'][number];
 type Room = {
   code: string;
   createdAt: number;
-  status: 'waiting' | 'playing';
+  status: 'waiting' | 'playing' | 'finished';
   hostAccountId: string;
   guestAccountId?: string;
   hostTeamId: string;
@@ -130,6 +134,40 @@ type Room = {
   startedAt?: number;
 };
 const rooms = new Map<string, Room>();
+type RoomMatch = {
+  s: MatchState;
+  homeBuilt: Team;
+  awayBuilt: Team;
+  frames: OfficialFrame[];
+  lastWall: number;
+  lastFrameT: number;
+};
+const roomMatches = new Map<string, RoomMatch>();
+
+function buildRoomMatch(room: Room): boolean {
+  if (!room.homeTeam || !room.awayTeam || !room.seed) return false;
+  const home = room.homeTeam as unknown as LeagueTeamForMatch;
+  const away = room.awayTeam as unknown as LeagueTeamForMatch;
+  const homeProfiles = home.picks.map((p) => matchProfiles.get(p.playerId)).filter((p) => !!p);
+  const awayProfiles = away.picks.map((p) => matchProfiles.get(p.playerId)).filter((p) => !!p);
+  if (homeProfiles.length < 11 || awayProfiles.length < 11) return false;
+  const { s, homeTeam, awayTeam } = prepareFixtureMatch(home, away, homeProfiles as never, awayProfiles as never, room.seed);
+  roomMatches.set(room.code, {
+    s, homeBuilt: homeTeam, awayBuilt: awayTeam,
+    frames: [captureOfficialFrame(s, true)], lastWall: 0, lastFrameT: s.t,
+  });
+  return true;
+}
+
+function roomSnapshot(room: Room, m: RoomMatch) {
+  return {
+    version: 1, seed: room.seed,
+    home: m.homeBuilt, away: m.awayBuilt,
+    homeTactics: room.homeTeam?.tactics, awayTactics: room.awayTeam?.tactics,
+    homeOff: room.homeTeam ? leagueOffSetupOf(room.homeTeam as unknown as LeagueTeamForMatch) : undefined,
+    awayOff: room.awayTeam ? leagueOffSetupOf(room.awayTeam as unknown as LeagueTeamForMatch) : undefined,
+  };
+}
 
 function pruneRooms(): void {
   const now = Date.now();
@@ -375,6 +413,10 @@ const server = createServer(async (req, res) => {
         room.seed = Math.floor(Math.random() * 0x7fffffff) || 1;
         room.startedAt = Date.now() + 3000;
         room.status = 'playing';
+        if (!buildRoomMatch(room)) {
+          rooms.delete(code);
+          return send(res, 400, { error: '无法建立服务器权威房间比赛' });
+        }
         return send(res, 200, { room: roomView(room) });
       }
       if (path === '/api/room' && req.method === 'GET') {
@@ -391,6 +433,7 @@ const server = createServer(async (req, res) => {
         if (!room) return send(res, 200, { ok: true });
         if (room.hostAccountId === s.accountId) {
           rooms.delete(code);
+          roomMatches.delete(code);
         } else if (room.guestAccountId === s.accountId) {
           room.guestAccountId = undefined;
           room.guestTeamId = undefined;
@@ -398,7 +441,40 @@ const server = createServer(async (req, res) => {
           room.seed = undefined;
           room.startedAt = undefined;
           room.status = 'waiting';
+          roomMatches.delete(code);
         }
+        return send(res, 200, { ok: true });
+      }
+      if (path === '/api/room/frames' && req.method === 'GET') {
+        const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+        const from = Math.max(0, Math.trunc(Number(url.searchParams.get('from') || 0)));
+        const room = rooms.get(code);
+        const m = roomMatches.get(code);
+        if (!room || !m || !room.startedAt) return send(res, 404, { error: '房间比赛不存在' });
+        return send(res, 200, {
+          code, snapshot: roomSnapshot(room, m),
+          frames: m.frames.slice(from), totalFrames: m.frames.length,
+          events: storedEvents(m.s, { home_id: room.hostTeamId, away_id: room.guestTeamId! },
+            m.homeBuilt, m.awayBuilt),
+          live: m.s.done ? null : {
+            status: 'live', t: m.s.t, clock: m.s.clock, half: m.s.half, phase: m.s.phase,
+            minute: fmtMatchMinute(m.s.clock, m.s.half),
+            homeGoals: m.s.stats[0].goals, awayGoals: m.s.stats[1].goals,
+            lastEvent: null,
+          },
+        });
+      }
+      if (path === '/api/room/action' && req.method === 'POST') {
+        const b = await body(req);
+        const code = String(b.code || '').trim().toUpperCase();
+        const room = rooms.get(code);
+        const m = roomMatches.get(code);
+        if (!room || !m) return send(res, 404, { error: '房间比赛不存在' });
+        const side: Side | -1 = room.hostAccountId === s.accountId ? 0
+          : room.guestAccountId === s.accountId ? 1 : -1;
+        if (side < 0) return send(res, 403, { error: '只能调整自己的球队' });
+        const result = applyMatchAction(m.s, side as Side, b.action as LiveAction);
+        if (!result.ok) return send(res, 400, { error: result.error || '动作未被接受' });
         return send(res, 200, { ok: true });
       }
       if (path === '/api/fixture/frames' && req.method === 'GET') {
@@ -512,6 +588,24 @@ function tickLive(): void {
     console.error('[league8] live tick error', e);
   }
 }
+function tickRooms(): void {
+  const now = Date.now();
+  for (const [code, m] of roomMatches) {
+    const room = rooms.get(code);
+    if (!room) { roomMatches.delete(code); continue; }
+    if (!room.startedAt || now < room.startedAt) { m.lastWall = now; continue; }
+    if (!m.lastWall) m.lastWall = now;
+    const dt = Math.min(0.2, Math.max(0, (now - m.lastWall) / 1000));
+    m.lastWall = now;
+    if (dt > 0) advance(m.s, dt * (m.s.phase === 'goal' ? 1 : 16));
+    if (m.s.t - m.lastFrameT >= 1.6 || m.s.done) {
+      m.frames.push(captureOfficialFrame(m.s, m.frames.length % 10 === 0));
+      m.lastFrameT = m.s.t;
+    }
+    if (m.s.done && room.status !== 'finished') room.status = 'finished';
+  }
+}
 setInterval(tickLive, 100).unref?.();
+setInterval(tickRooms, 100).unref?.();
 setInterval(startDue, 2_000).unref?.();
 setTimeout(startDue, 1_500).unref?.();

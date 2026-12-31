@@ -52,6 +52,7 @@ export function Scoreboard() {
   const openGuide = useGame((g) => g.openGuide);
   const liveMatch = useGame((g) => g.liveMatch);
   const officialMode = useGame((g) => g.officialMode);
+  const roomMatch = useGame((g) => g.roomMatch);
 
   if (!s) return null;
 
@@ -79,7 +80,7 @@ export function Scoreboard() {
           {fmtPeriodClock(s.clock, s.half)}
         </span>
         {officialMode === 'replay' && <span className="sb-forced">官方录像</span>}
-        {liveMatch && officialMode !== 'replay' && <span className="sb-forced">联赛直播</span>}
+        {liveMatch && officialMode !== 'replay' && <span className="sb-forced">{roomMatch ? '房间对战' : '联赛直播'}</span>}
         {goalPhase && speed > 0 && <span className="sb-forced">庆祝 1×</span>}
         {added > 0 && <span className="sb-added" aria-label={`补时 ${added} 分钟`} title={`补时 ${added} 分钟`}>补 {added}′</span>}
       </div>

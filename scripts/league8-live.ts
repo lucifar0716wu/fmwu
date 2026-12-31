@@ -8,11 +8,13 @@ import type { LeagueTeamForMatch } from '../src/data/league8Match';
 import { snapshot, type DbFixture } from './league8-db';
 import { matchSnapshot, prepareFixtureMatch, saveFinishedFixture, simulateFixture, storedEvents } from './league8-runner';
 import {
-  advance, setDualFormation, setFormation, setPlayerZone, setTacticRole, setTactics, substitute, swapPositions,
+  advance, applyTeamTalk, clearOppositionInstructions, setDualFormation, setFormation, setOppositionInstruction,
+  setPlayerZone, setSetPieceRoutine, setSetPieceTaker, setTacticRole, setTactics, substitute, swapPositions,
 } from '../src/engine/engine';
 import { captureOfficialFrame, type OfficialFrame } from '../src/engine/official';
 import { fmtMatchMinute } from '../src/ui/format';
-import type { Duty, EventType, MatchState, Side, TacticRoleId, Tactics, Team } from '../src/engine/types';
+import type { CornerRoutine, Duty, EventType, MatchState, SetPieceKind, Side, TacticRoleId, Tactics, Team, TeamTalkTone } from '../src/engine/types';
+import type { InstructionPatch } from '../src/engine/instructions';
 
 const LIVE_SPEED = Math.max(1, Number(process.env.LEAGUE8_LIVE_SPEED) || 16);
 const LIVE_GRACE_MS = 15 * 60_000;
@@ -199,14 +201,16 @@ export type LiveAction =
   | { type: 'sub'; offId: number; onId: number; reason?: string }
   | { type: 'swapPos'; aId: number; bId: number }
   | { type: 'role'; playerId: number; role: TacticRoleId; duty: Duty }
-  | { type: 'zone'; playerId: number; col: number; row: number };
+  | { type: 'zone'; playerId: number; col: number; row: number }
+  | { type: 'opposition'; defenderId: number; targetId: number; patch: InstructionPatch }
+  | { type: 'clearOpposition'; defenderId?: number }
+  | { type: 'taker'; kind: SetPieceKind; playerId: number }
+  | { type: 'routine'; routine: CornerRoutine }
+  | { type: 'talk'; tone: TeamTalkTone };
 
 /** 把玩家临场动作应用到服务器权威比赛状态；返回是否被接受。 */
-export function applyLiveAction(id: number, side: Side, action: LiveAction): { ok: boolean; error?: string } {
-  const live = liveMatches.get(id);
-  if (!live) return { ok: false, error: '比赛不在直播中' };
-  if (live.s.done) return { ok: false, error: '比赛已结束' };
-  const s = live.s;
+export function applyMatchAction(s: MatchState, side: Side, action: LiveAction): { ok: boolean; error?: string } {
+  if (s.done) return { ok: false, error: '比赛已结束' };
   try {
     let ok = false;
     switch (action.type) {
@@ -232,6 +236,23 @@ export function applyLiveAction(id: number, side: Side, action: LiveAction): { o
       case 'zone':
         ok = setPlayerZone(s, Number(action.playerId), Number(action.col), Number(action.row));
         break;
+      case 'opposition':
+        ok = setOppositionInstruction(s, side, Number(action.defenderId), Number(action.targetId), action.patch || {});
+        break;
+      case 'clearOpposition':
+        clearOppositionInstructions(s, side, action.defenderId === undefined ? -1 : Number(action.defenderId));
+        ok = true;
+        break;
+      case 'taker':
+        ok = setSetPieceTaker(s, side, action.kind, Number(action.playerId));
+        break;
+      case 'routine':
+        setSetPieceRoutine(s, side, { cornerRoutine: action.routine });
+        ok = true;
+        break;
+      case 'talk':
+        ok = applyTeamTalk(s, side, action.tone);
+        break;
       default:
         return { ok: false, error: '未知动作' };
     }
@@ -240,4 +261,10 @@ export function applyLiveAction(id: number, side: Side, action: LiveAction): { o
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
+}
+
+export function applyLiveAction(id: number, side: Side, action: LiveAction): { ok: boolean; error?: string } {
+  const live = liveMatches.get(id);
+  if (!live) return { ok: false, error: '比赛不在直播中' };
+  return applyMatchAction(live.s, side, action);
 }
