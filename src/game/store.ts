@@ -1772,11 +1772,17 @@ function officialToRawEvent(s: MatchState, e: OfficialStoredEvent): MatchEvent {
   };
 }
 
+function officialHeaders(): Record<string, string> {
+  let admin = '';
+  try { admin = localStorage.getItem('fm-league8-admin') || ''; } catch { /* 隐私模式 */ }
+  return { Authorization: `Bearer ${officialToken}`, ...(admin ? { 'X-Admin-Token': admin } : {}) };
+}
+
 function sendOfficialAction(action: Record<string, unknown>): void {
   if (!officialLive || !officialActionUrl || !officialToken) return;
   void fetch(officialActionUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${officialToken}` },
+    headers: { 'Content-Type': 'application/json', ...officialHeaders() },
     body: JSON.stringify({ ...officialActionMeta, action }),
   }).then((r) => r.ok ? null : r.json().catch(() => null)).then((data) => {
     if (data && typeof data.error === 'string') {
@@ -1792,7 +1798,7 @@ function officialPoll(): void {
   officialLastPoll = now;
   const sep = officialFramesUrl.includes('?') ? '&' : '?';
   void fetch(`${officialFramesUrl}${sep}from=${officialFrames.length}`, {
-    headers: { Authorization: `Bearer ${officialToken}` },
+    headers: officialHeaders(),
   }).then((r) => r.ok ? r.json() : null).then((data) => {
     if (!data) return;
     if (Array.isArray(data.frames) && data.frames.length) officialFrames.push(...(data.frames as OfficialFrame[]));
