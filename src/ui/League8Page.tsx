@@ -15,7 +15,7 @@ import type { Duty, PlayerDef, Team, TacticRoleId, Tactics } from '../engine/typ
 import { teamInfos } from './squads';
 import { LEGEND_KEY } from '../data/legends';
 import { textOn } from './kit';
-import { MatchdayOverview, OpponentScout, RoundDigest, PackOdds, type L8Fixture, type L8Team } from './League8Enhance';
+import { MatchdayOverview, OpponentScout, RoundDigest, PackOdds, MatchStatsModal, type L8Fixture, type L8Team, type FixtureStatsData } from './League8Enhance';
 
 type DbTeam = {
   id: string; name: string; short: string; color: string; color2: string;
@@ -203,6 +203,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [roomMsg, setRoomMsg] = useState('');
   const [roomErr, setRoomErr] = useState('');
   const [eventReplay, setEventReplay] = useState<EventReplayData | null>(null);
+  const [matchStats, setMatchStats] = useState<FixtureStatsData | null>(null);
   const [eventFilter, setEventFilter] = useState<'key' | 'all'>('key');
   const [liveBusy, setLiveBusy] = useState(false);
   const startedRoomRef = useRef('');
@@ -525,6 +526,15 @@ export function League8Page({ onBack }: { onBack: () => void }) {
     } finally {
       setLiveBusy(false);
     }
+  };
+
+  const openMatchStats = async (fixtureId: number) => {
+    setMsg(''); setErr('');
+    try {
+      const r = await api(`/api/fixture/events?id=${fixtureId}`) as unknown as FixtureStatsData;
+      setMatchStats(r);
+      setModal(null);
+    } catch (e) { setErr((e as Error).message); }
   };
 
   const openEventReplay = async (fixtureId: number) => {
@@ -880,6 +890,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     teams={state.teams as unknown as L8Team[]}
                     standings={state.standings}
                     round={state.fixtures.filter((f) => f.played).reduce((m, f) => Math.max(m, f.matchday), 1)}
+                    playerName={(id) => byId.get(id)?.name ?? id}
                   />
                 )}
                 {enhanceTab === 'odds' && <PackOdds />}
@@ -958,6 +969,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                               <span className="league8-fixture-actions">
                                 <button type="button" className="btn ghost" title="逐事件存档，不受后续引擎升级影响" onClick={() => void openEventReplay(f.id)}>事件回放</button>
                                 <button type="button" className="btn ghost" title="播放服务器记录的官方逐帧画面（不是本地重算）" onClick={() => void watchReplay(f.id)}>动画重演</button>
+                                <button type="button" className="btn ghost" title="查看本场详细统计与射门明细" onClick={() => void openMatchStats(f.id)}>赛后数据</button>
                               </span>
                             ) : live ? (
                               <button type="button" className="btn primary" onClick={() => void enterLive(f.id)}>进入直播</button>
@@ -1097,6 +1109,14 @@ export function League8Page({ onBack }: { onBack: () => void }) {
           </>
         )}
       </div>
+      {matchStats && (
+        <MatchStatsModal
+          data={matchStats}
+          homeName={state?.teams.find((t) => t.id === matchStats.homeId)?.name ?? matchStats.homeId}
+          awayName={state?.teams.find((t) => t.id === matchStats.awayId)?.name ?? matchStats.awayId}
+          onClose={() => setMatchStats(null)}
+        />
+      )}
       {detailDef && detailTeam && (
         <PrePlayerDetail team={detailTeam} player={detailDef} onClose={() => setDetailPlayerId(null)} />
       )}

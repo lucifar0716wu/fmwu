@@ -37,7 +37,7 @@ export interface DbFixture {
   scheduled_at: string | null; played_at: string | null;
   scorers_json: string; stats_json: string; replay_json: string | null;
   events_json: string; live_json: string | null; live_state_json: string;
-  live_started_at: string | null; frames_json: string;
+  live_started_at: string | null; frames_json: string; ratings_json: string;
 }
 
 export type LeaderRow = {
@@ -149,6 +149,7 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
       events_json TEXT NOT NULL DEFAULT '[]',
       live_json TEXT, live_state_json TEXT NOT NULL DEFAULT '{}', live_started_at TEXT,
       frames_json TEXT NOT NULL DEFAULT '[]',
+      ratings_json TEXT NOT NULL DEFAULT '[]',
       UNIQUE (matchday, home_id, away_id)
     );
     CREATE TABLE IF NOT EXISTS transfers (
@@ -224,6 +225,7 @@ export function openDb(path = DEFAULT_DB): DatabaseSync {
     ['live_state_json', "TEXT NOT NULL DEFAULT '{}'"],
     ['live_started_at', 'TEXT'],
     ['frames_json', "TEXT NOT NULL DEFAULT '[]'"],
+    ['ratings_json', "TEXT NOT NULL DEFAULT '[]'"],
   ];
   for (const [name, ddl] of fixtureAdds) {
     if (!fixtureColumns.some((c) => c.name === name)) {

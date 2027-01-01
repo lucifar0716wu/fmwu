@@ -610,10 +610,10 @@ const server = createServer(async (req, res) => {
       if (path === '/api/fixture/events' && req.method === 'GET') {
         const id = Number(url.searchParams.get('id') || 0);
         const row = db.prepare(`SELECT id, matchday, home_id, away_id, home_goals, away_goals, played, played_at,
-          scorers_json, stats_json, events_json FROM fixtures WHERE id=?`).get(id) as {
+          scorers_json, stats_json, events_json, ratings_json FROM fixtures WHERE id=?`).get(id) as {
             id: number; matchday: number; home_id: string; away_id: string;
             home_goals: number | null; away_goals: number | null; played: number; played_at: string | null;
-            scorers_json: string; stats_json: string; events_json: string;
+            scorers_json: string; stats_json: string; events_json: string; ratings_json?: string;
           } | undefined;
         if (!row) return send(res, 404, { error: '比赛不存在' });
         if (!row.played) return send(res, 409, { error: '比赛还没结束' });
@@ -623,6 +623,7 @@ const server = createServer(async (req, res) => {
           events: JSON.parse(row.events_json || '[]'),
           scorers: JSON.parse(row.scorers_json || '[]'),
           stats: JSON.parse(row.stats_json || '{}'),
+          ratings: JSON.parse(row.ratings_json || '[]'),
         });
       }
       return send(res, 404, { error: 'no api route' });

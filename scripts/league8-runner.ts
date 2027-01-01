@@ -162,11 +162,22 @@ export function saveFinishedFixture(
     home: { goals: s.stats[0].goals, shots: s.stats[0].shots, onTarget: s.stats[0].onTarget, xg: Number(s.stats[0].xg.toFixed(2)) },
     away: { goals: s.stats[1].goals, shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
   };
+  const ratings = s.players
+    .filter((p) => p.st.rating > 0)
+    .map((p) => ({
+      side: p.side, name: p.name, radarId: p.meta?.radarId ?? '',
+      role: p.slotRole, rating: p.st.rating,
+      goals: p.st.goals, assists: p.st.assists, shots: p.st.shots, onTarget: p.st.onTarget,
+      saves: p.st.saves, tackles: p.st.tackles, interceptions: p.st.interceptions,
+      passes: p.st.passes, passesOk: p.st.passesOk, keyPasses: p.st.keyPasses,
+      minutes: Math.round(p.st.seconds / 60), yellows: p.st.yellows, reds: p.st.reds,
+    }))
+    .sort((a, b) => b.rating - a.rating || b.goals - a.goals || b.assists - a.assists);
   const updated = db.prepare(`UPDATE fixtures SET played=1, home_goals=?, away_goals=?, played_at=?,
-    scorers_json=?, stats_json=?, replay_json=?, events_json=?, frames_json=?, live_state_json='{}' WHERE id=? AND played=0`).run(
+    scorers_json=?, stats_json=?, replay_json=?, events_json=?, frames_json=?, ratings_json=?, live_state_json='{}' WHERE id=? AND played=0`).run(
     s.stats[0].goals, s.stats[1].goals, new Date().toISOString(),
     JSON.stringify(scorers), JSON.stringify(stats), JSON.stringify(replay), JSON.stringify(events),
-    JSON.stringify(frames), fixture.id,
+    JSON.stringify(frames), JSON.stringify(ratings), fixture.id,
   );
   if (!updated.changes) throw Error('fixture already played ' + fixture.id);
   return { homeGoals: s.stats[0].goals, awayGoals: s.stats[1].goals };
