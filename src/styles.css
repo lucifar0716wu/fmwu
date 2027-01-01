@@ -4819,8 +4819,14 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
   .league8-brand h1 { font-size: 20px; }
   .league8-top-actions { flex-wrap: wrap; }
   .league8-top-actions .btn { min-height: 34px; font-size: 12px; }
-  .league8-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .league8-tabs .btn { flex: 0 0 auto; padding: 0 14px; height: 38px; }
+  .league8-tabs {
+    flex-wrap: wrap; overflow: visible; gap: 0;
+  }
+  .league8-tabs .btn {
+    flex: 1 1 30%; min-width: 0; padding: 0 6px; height: 36px;
+    font-size: 11px; letter-spacing: .02em; border-right: 1px solid #24282d;
+  }
+  .league8-tabs .btn:nth-child(3n) { border-right: 0; }
   .league8-actions { flex-direction: column; align-items: stretch; }
   .league8-actions input, .league8-actions select { width: 100%; min-height: 38px; }
   .league8-presets { flex-direction: column; align-items: stretch; }
@@ -4874,4 +4880,57 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
   .career-rounds { grid-template-columns: 1fr; }
   .career-transfer-row { flex-wrap: wrap; }
   .career-transfer-row .btn { margin-left: auto; }
+}
+
+/* ───── 联赛增强面板：比赛日总览 / 对手情报 / 战报 / 卡池公示 ───── */
+.l8-enhance-tabs { display: flex; gap: 0; overflow-x: auto; border: 1px solid #2c3035; border-radius: 4px; margin-bottom: 14px; background: #0d1013; }
+.l8-enhance-tabs .btn { flex: 0 0 auto; border: 0; border-right: 1px solid #24282d; border-radius: 0; height: 38px; background: transparent; color: #999386; font-family: var(--font-display); letter-spacing: .05em; }
+.l8-enhance-tabs .btn.primary { background: #252118; color: #ead19c; border-bottom: 2px solid var(--accent); }
+.l8-panel { padding: 16px 18px; border: 1px solid #30343a; border-radius: 6px; background: linear-gradient(155deg, #14181c, #0f1215 72%, #0b0e10); margin-bottom: 14px; }
+.l8-kicker { display: block; font-family: var(--font-display); font-size: 10px; letter-spacing: .18em; color: var(--accent); margin-bottom: 3px; }
+.matchday-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid #2c3035; padding-bottom: 10px; }
+.matchday-head h2 { font-size: 18px; color: #f0ebdf; margin: 0; letter-spacing: .04em; }
+.matchday-time { font-size: 11px; color: #a9a292; }
+.matchday-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.matchday-card { padding: 12px; border: 1px solid #2c3035; border-radius: 4px; background: #101317; display: flex; flex-direction: column; gap: 8px; }
+.matchday-card.live { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(201,166,92,.18); }
+.matchday-card.done { border-color: #3a3e44; }
+.matchday-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.matchday-team { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #ece7dc; min-width: 0; }
+.matchday-team i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.matchday-team.home { justify-content: flex-end; text-align: right; }
+.matchday-team.away { justify-content: flex-start; }
+.matchday-score { font-family: var(--font-display); font-size: 24px; color: var(--accent); white-space: nowrap; }
+.matchday-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid #24282d; padding-top: 8px; }
+.matchday-goals, .matchday-wait { font-size: 11px; color: #a9a292; flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.matchday-live { font-size: 11px; color: #f0d7a5; flex: 1; min-width: 120px; }
+.scout-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scout-box { padding: 10px 12px; border: 1px solid #2c3035; border-radius: 4px; background: #101317; }
+.scout-box h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+.scout-box h3 + h3 { margin-top: 12px; }
+.scout-box p { margin: 3px 0; font-size: 12px; color: #c9c2b2; }
+.scout-box b.up { color: #8ec9a2; } .scout-box b.down { color: #df776d; }
+.digest-text { margin: 0; padding: 12px; border: 1px solid #2c3035; border-radius: 4px; background: #0c0f12; color: #e8e1d2; font-size: 13px; line-height: 1.7; white-space: pre-wrap; font-family: var(--font); }
+.odds-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.odds-pills .btn { min-height: 30px; font-size: 11px; padding: 0 9px; }
+.odds-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #3d372b; border-radius: 4px; background: #111417; }
+.odds-card > b { font-size: 16px; color: #f0ebdf; }
+.odds-card > span { font-size: 11px; color: #a9a292; }
+.odds-table { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.odds-row { display: grid; grid-template-columns: 68px 1fr 48px; gap: 8px; align-items: center; font-size: 11px; }
+.odds-row > span { font-weight: 700; }
+.odds-row > i { height: 6px; background: #22262a; border-radius: 1px; overflow: hidden; }
+.odds-row > i > em { display: block; height: 100%; background: linear-gradient(90deg, #b68e44, #e4c57f); }
+.odds-row > b { text-align: right; color: #e8e1d2; font-family: var(--font-display); }
+@media (max-width: 760px) {
+  .l8-panel { padding: 12px; }
+  .matchday-grid, .scout-grid { grid-template-columns: 1fr; }
+  .matchday-score { font-size: 20px; }
+  .matchday-team { font-size: 11px; }
+  .l8-enhance-tabs { flex-wrap: wrap; overflow: visible; }
+  .l8-enhance-tabs .btn { flex: 1 1 25%; min-width: 0; height: 36px; padding: 0 4px; font-size: 11px; }
+  .odds-pills { gap: 5px; }
+  .odds-pills .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
+  .odds-pills .btn { min-height: 34px; }
+  .matchday-foot .btn { min-height: 32px; }
 }

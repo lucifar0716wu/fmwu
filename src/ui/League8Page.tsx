@@ -15,6 +15,7 @@ import type { Duty, PlayerDef, Team, TacticRoleId, Tactics } from '../engine/typ
 import { teamInfos } from './squads';
 import { LEGEND_KEY } from '../data/legends';
 import { textOn } from './kit';
+import { MatchdayOverview, OpponentScout, RoundDigest, PackOdds, type L8Fixture, type L8Team } from './League8Enhance';
 
 type DbTeam = {
   id: string; name: string; short: string; color: string; color2: string;
@@ -185,6 +186,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [tab, setTab] = useState<'team' | 'draft' | 'tactics' | 'packs' | 'room' | 'league'>('team');
+  const [enhanceTab, setEnhanceTab] = useState<'matchday' | 'scout' | 'digest' | 'odds'>('matchday');
   const [groups, setGroups] = useState<DraftGroupsData | null>(null);
   const [search, setSearch] = useState('');
   const [posFilter, setPosFilter] = useState('ALL');
@@ -846,6 +848,40 @@ export function League8Page({ onBack }: { onBack: () => void }) {
 
             {tab === 'league' && (
               <div>
+                <div className="l8-enhance-tabs">
+                  {([['matchday', '比赛日总览'], ['scout', '对手情报'], ['digest', '每轮战报'], ['odds', '卡池公示']] as const).map(([k, label]) => (
+                    <button key={k} type="button" className={`btn ${enhanceTab === k ? 'primary' : 'ghost'}`}
+                      onClick={() => setEnhanceTab(k)}>{label}</button>
+                  ))}
+                </div>
+                {enhanceTab === 'matchday' && state && (
+                  <MatchdayOverview
+                    fixtures={state.fixtures as unknown as L8Fixture[]}
+                    teams={state.teams as unknown as L8Team[]}
+                    round={state.fixtures.filter((f) => !f.played).reduce((m, f) => Math.min(m, f.matchday), 14)}
+                    onEnterLive={(id) => void enterLive(id)}
+                    onWatchReplay={(id) => void watchReplay(id)}
+                  />
+                )}
+                {enhanceTab === 'scout' && state && myTeam && (
+                  <OpponentScout
+                    fixtures={state.fixtures as unknown as L8Fixture[]}
+                    teams={state.teams as unknown as L8Team[]}
+                    standings={state.standings}
+                    myTeamId={myTeam.id}
+                    round={state.fixtures.filter((f) => !f.played).reduce((m, f) => Math.min(m, f.matchday), 14)}
+                    onActivatePreset={(id) => void act(() => api('/api/presets/activate', { id }), '已切换阵容方案')}
+                  />
+                )}
+                {enhanceTab === 'digest' && state && (
+                  <RoundDigest
+                    fixtures={state.fixtures as unknown as L8Fixture[]}
+                    teams={state.teams as unknown as L8Team[]}
+                    standings={state.standings}
+                    round={state.fixtures.filter((f) => f.played).reduce((m, f) => Math.max(m, f.matchday), 1)}
+                  />
+                )}
+                {enhanceTab === 'odds' && <PackOdds />}
                 <h2>联赛积分榜</h2>
                 {(state?.standings ?? []).map((s) => {
                   const t = state?.teams.find((x) => x.id === s.teamId);
