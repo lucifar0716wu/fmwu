@@ -871,6 +871,7 @@ export function League8Page({ onBack }: { onBack: () => void }) {
                     myTeamId={myTeam.id}
                     round={state.fixtures.filter((f) => !f.played).reduce((m, f) => Math.min(m, f.matchday), 14)}
                     onActivatePreset={(id) => void act(() => api('/api/presets/activate', { id }), '已切换阵容方案')}
+                    playerName={(id) => byId.get(id)?.name ?? id}
                   />
                 )}
                 {enhanceTab === 'digest' && state && (

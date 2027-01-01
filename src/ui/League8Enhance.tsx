@@ -103,10 +103,11 @@ export function MatchdayOverview({
 
 /** 2. 赛前对手情报：下轮对手近况、核心球员、交锋记录、推荐方案。 */
 export function OpponentScout({
-  fixtures, teams, standings, myTeamId, round, onActivatePreset,
+  fixtures, teams, standings, myTeamId, round, onActivatePreset, playerName,
 }: {
   fixtures: L8Fixture[]; teams: L8Team[]; standings: L8Standing[];
   myTeamId: string; round: number; onActivatePreset?: (id: number) => void;
+  playerName?: (id: string) => string;
 }) {
   const next = fixtures.find((f) => f.matchday === round && !f.played && (f.home_id === myTeamId || f.away_id === myTeamId));
   const me = teams.find((t) => t.id === myTeamId);
@@ -143,7 +144,7 @@ export function OpponentScout({
           <p>第 {standings.findIndex((s) => s.teamId === oppId) + 1} 名 · {oppRow?.points ?? 0} 分 · {oppRow?.won}胜{oppRow?.drawn}平{oppRow?.lost}负</p>
           <p>进 {oppRow?.goalsFor ?? 0} / 失 {oppRow?.goalsAgainst ?? 0} · 净胜 {(oppRow?.goalsFor ?? 0) - (oppRow?.goalsAgainst ?? 0) >= 0 ? '+' : ''}{(oppRow?.goalsFor ?? 0) - (oppRow?.goalsAgainst ?? 0)}</p>
           <p>常用阵型 {opp.formation}{opp.formationOff ? ` / 无球 ${opp.formationOff}` : ''} · AI 战术 {opp.aiTactics ? '开' : '关'}</p>
-          <p>核心球员：{topPlayers.map((p) => p.playerId).join('、') || '—'}</p>
+          <p>核心球员：{topPlayers.map((p) => playerName?.(p.playerId) ?? p.playerId).join('、') || '—'}</p>
         </div>
         <div className="scout-box">
           <h3>近 3 场</h3>
@@ -155,7 +156,7 @@ export function OpponentScout({
         </div>
         <div className="scout-box">
           <h3>重点球员</h3>
-          {topPlayers.map((p, i) => <p key={i}>{i + 1}. {p.playerId} · {marketValue(p.priceEur)}</p>)}
+          {topPlayers.map((p, i) => <p key={i}>{i + 1}. {playerName?.(p.playerId) ?? p.playerId} · {marketValue(p.priceEur)}</p>)}
           <h3>战术建议</h3>
           {lowBlock && current?.id !== lowBlock.id && onActivatePreset && (
             <button type="button" className="btn primary" onClick={() => onActivatePreset(lowBlock.id)}>切换「{lowBlock.name}」方案</button>

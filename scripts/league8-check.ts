@@ -6,7 +6,7 @@ import { buildDoubleRoundRobin, hashPasscode, LEAGUE8_CLUBS, LEAGUE8_IDS, type L
 import { sourceFromBundle } from '../src/data/radar';
 import { toAttributes } from '../src/data/sofascore';
 import { ATTR_KEYS } from '../src/ui/labels';
-import { legendMarketValue } from './lib/legendPricing';
+import { pricePlayer } from './lib/marketPricing';
 
 const state = JSON.parse(readFileSync('public/data/league8.json', 'utf8')) as League8State;
 const passcards = JSON.parse(readFileSync('docs/validation/league8-passcards.local.json', 'utf8')) as {
@@ -103,8 +103,11 @@ const legendEntries = mv.entries.filter((e) => e.source === 'fc27-icon' || e.sou
 assert.equal(legendEntries.length, legends.all().length);
 for (const p of legends.all()) {
   const e = legendEntries.find((x) => x.id === p.id);
-  const ability = ATTR_KEYS.reduce((s, k) => s + toAttributes(p)[k], 0);
-  assert.equal(e?.marketValueEur, legendMarketValue(ability, p.source), 'legend price mismatch ' + p.name);
+  assert.equal(
+    e?.marketValueEur,
+    pricePlayer({ overall: e?.overall, pos: p.pos, source: p.source }),
+    'legend price mismatch ' + p.name,
+  );
 }
 const legs = JSON.parse(readFileSync('public/data/portraits/legends/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
 const acts = JSON.parse(readFileSync('public/data/portraits/active/manifest.json', 'utf8')) as { count: number; items: Array<{ id: string; file: string; sha256: string }> };
@@ -127,7 +130,7 @@ for (const item of acts.items) {
 }
 // 传奇/英雄 235 人全部有头像路径；TM 匹配者 500 人全部有头像路径。
 assert.ok(legends.all().every((p) => mv.entries.find((e) => e.id === p.id)?.portrait?.endsWith(`${p.id.split(':')[1]}.webp`)));
-assert.ok(mv.entries.filter((e) => e.valueSource === 'tm').length >= 2200);
+assert.ok(mv.entries.every((e) => (e as { priceModel?: string }).priceModel === 'unified-v2'), 'all prices use unified model v2');
 const legWebp = readdirSync('public/data/portraits/legends-webp').filter((f) => f.endsWith('.webp'));
 const actWebp = readdirSync('public/data/portraits/active-webp').filter((f) => f.endsWith('.webp'));
 assert.equal(legWebp.length, legends.all().length);

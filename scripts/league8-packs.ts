@@ -9,7 +9,7 @@ import {
 import { standings } from './league8-db';
 
 export const MAX_ACTIVE_SQUAD = 18;
-export const SQUAD_VALUE_CAP_EUR = 1_800_000_000;
+export const SQUAD_VALUE_CAP_EUR = 5_000_000_000;
 
 const profiles = new Map<string, RadarProfile>();
 for (const file of ['public/data/radar.json', 'public/data/fc27-legends.json']) {
@@ -409,7 +409,7 @@ export function openPack(
   const total = (db.prepare('SELECT COALESCE(SUM(price_eur),0) AS total FROM picks WHERE team_id=?').get(teamId) as { total: number }).total;
   const outgoing = (db.prepare(`SELECT COALESCE(SUM(price_eur),0) AS total FROM picks WHERE team_id=? AND player_id IN (${replacePlayerIds.map(() => '?').join(',') || "''"})`).get(teamId, ...replacePlayerIds) as { total: number }).total;
   const incoming = chosen.reduce((sum, c) => sum + c.priceEur, 0);
-  if (total - outgoing + incoming > SQUAD_VALUE_CAP_EUR) return { ok: false, error: '超过球队总身价上限 1.8B' };
+  if (total - outgoing + incoming > SQUAD_VALUE_CAP_EUR) return { ok: false, error: '超过球队总身价上限 5B' };
   const now = new Date().toISOString();
   db.exec('BEGIN');
   try {
