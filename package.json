@@ -121,7 +121,8 @@
     "portrait-ui-check": "node scripts/portrait-ui-check.mjs",
     "drag-zone-check": "tsx scripts/drag-zone-check.ts",
     "unified-zone-check": "tsx scripts/unified-zone-check.ts",
-    "watch-camera-check": "tsx scripts/watch-camera-check.ts"
+    "watch-camera-check": "tsx scripts/watch-camera-check.ts",
+    "career-check": "tsx scripts/career-check.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

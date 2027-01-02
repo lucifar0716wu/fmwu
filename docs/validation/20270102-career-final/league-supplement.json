@@ -1,0 +1,96 @@
+{
+  "season": "2026/27",
+  "built": "2026-12-17T06:38:51Z",
+  "source": "league-review-applied.json",
+  "teams": 96,
+  "clubsWithAdditions": 86,
+  "original": 2741,
+  "matched": 2696,
+  "unconfirmed": 45,
+  "added": 327,
+  "total": 3068,
+  "counts": {
+    "M": 96,
+    "G": 55,
+    "D": 97,
+    "F": 79
+  },
+  "comparison": {
+    "all": {
+      "n": 437,
+      "flat": {
+        "mae": 1.1735,
+        "bias": -0.1406
+      },
+      "pooled": {
+        "mae": 0.7995,
+        "bias": -0.0415
+      },
+      "regional": {
+        "mae": 0.7976,
+        "bias": -0.0399
+      }
+    },
+    "G": {
+      "n": 37,
+      "flat": {
+        "mae": 1.299,
+        "bias": -1.0456
+      },
+      "pooled": {
+        "mae": 0.6672,
+        "bias": -0.049
+      },
+      "regional": {
+        "mae": 0.6909,
+        "bias": -0.0389
+      }
+    },
+    "D": {
+      "n": 165,
+      "flat": {
+        "mae": 1.2455,
+        "bias": 0.0008
+      },
+      "pooled": {
+        "mae": 0.8235,
+        "bias": 0.0008
+      },
+      "regional": {
+        "mae": 0.8163,
+        "bias": -0.0511
+      }
+    },
+    "M": {
+      "n": 136,
+      "flat": {
+        "mae": 1.0092,
+        "bias": -0.0699
+      },
+      "pooled": {
+        "mae": 0.8603,
+        "bias": -0.068
+      },
+      "regional": {
+        "mae": 0.8589,
+        "bias": -0.0464
+      }
+    },
+    "F": {
+      "n": 99,
+      "flat": {
+        "mae": 1.2323,
+        "bias": -0.1351
+      },
+      "pooled": {
+        "mae": 0.7254,
+        "bias": -0.0726
+      },
+      "regional": {
+        "mae": 0.7222,
+        "bias": -0.0126
+      }
+    }
+  },
+  "method": "Leave each club out. Compare position medians and league-weighted medians with unknown axes. Only players with one to five appearances and recorded attributes are used. No match counts or ratings are imputed."
+}

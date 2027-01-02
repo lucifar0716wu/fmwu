@@ -6,9 +6,11 @@ import type { RadarProfile } from '../data/radar';
 import type { Market } from '../data/market';
 import type { Attributes, Duty, TacticRoleId, Tactics } from '../engine/types';
 import { DEFAULT_TACTICS, FORMATIONS } from '../engine/engine';
-import { ROLE_GROUP_INFO } from '../engine/roles';
 import { ATTR_KEYS } from '../ui/labels';
 import { toAttributes } from '../data/sofascore';
+import {
+  autoLineupFor, buildInitialSquad, defaultRolesForFormation, lineupAbility,
+} from './careerLineup';
 
 export const CAREER_VERSION = 1;
 export const SAVE_KEY = 'fm-career-saves-v1';
@@ -72,22 +74,48 @@ export type CareerSave = {
   goals: Record<string, number>;
   assists: Record<string, number>;
   ratings: Record<string, number>;
+  /** 本季出场次数（只统计有评分的出场） */
+  apps?: Record<string, number>;
   news: CareerNews[];
   history: CareerSeasonRecord[];
   objective: string;
+  /** 董事会目标名次：赛季结束时 <= 该名次即视为达成 */
+  objectiveTarget?: number;
   updatedAt: string;
 };
+
+/** 合并默认值，兼容旧存档（旧版本缺少 apps/objectiveTarget 等字段）。 */
+export function normalizeCareerSave(raw: CareerSave): CareerSave {
+  return {
+    ...raw,
+    apps: raw.apps ?? {},
+    objectiveTarget: raw.objectiveTarget ?? 4,
+    lineup: {
+      ...raw.lineup,
+      starters: raw.lineup?.starters ?? [],
+      roles: raw.lineup?.roles ?? [],
+      zones: raw.lineup?.zones ?? [],
+      offStarters: raw.lineup?.offStarters ?? [],
+      offRoles: raw.lineup?.offRoles ?? [],
+      offZones: raw.lineup?.offZones ?? [],
+    },
+    injuries: raw.injuries ?? [],
+    transfers: raw.transfers ?? [],
+    news: raw.news ?? [],
+    history: raw.history ?? [],
+    goals: raw.goals ?? {},
+    assists: raw.assists ?? {},
+    ratings: raw.ratings ?? {},
+  };
+}
 
 export function defaultLineup(squad: string[], formation: string): CareerSave['lineup'] {
   const slots = FORMATIONS[formation] ?? FORMATIONS['4-3-3'];
   const starters = slots.map((_, i) => squad[i] ?? '');
-  const roles = slots.map((slot) => {
-    const info = ROLE_GROUP_INFO[slot.group];
-    return { role: info.defaultRole, duty: info.defaultDuty };
-  });
+  const roles = defaultRolesForFormation(formation);
   return {
     starters, roles, zones: slots.map(() => null),
-    offStarters: starters.slice(), offRoles: roles.slice(), offZones: slots.map(() => null),
+    offStarters: [], offRoles: [], offZones: [],
   };
 }
 
@@ -190,7 +218,8 @@ export function createCareer(opts: {
   }
   const myPlayers = (byTeam.get(opts.teamKey) ?? [])
     .slice().sort((a, b) => abilityOf(b) - abilityOf(a));
-  const squad = myPlayers.slice(0, 22).map((p) => p.id);
+  const squad = buildInitialSquad(myPlayers, 22);
+  const squadProfiles = squad.map((id) => opts.profiles.find((p) => p.id === id)).filter((p): p is RadarProfile => !!p);
   const clubIds = new Set(clubs);
   const freeAgents = opts.profiles
     .filter((p) => p.source !== 'league-estimate' && !clubIds.has(p.team) && abilityOf(p) >= 140)
@@ -198,6 +227,10 @@ export function createCareer(opts: {
     .slice(0, 180)
     .map((p) => p.id);
   const formation = '4-3-3';
+  const byId = new Map(opts.profiles.map((p) => [p.id, p]));
+  const lineup = autoLineupFor({ squad, injuries: [] }, byId, formation, '');
+  const wageBudget = Math.max(2_400_000, Math.round(squadProfiles.reduce((s, p) => s + wageOf(p), 0) * 1.6 / 100_000) * 100_000);
+  const wageBill = squadProfiles.reduce((s, p) => s + wageOf(p), 0);
   const budget = 180_000_000;
   const season = 2026;
   const save: CareerSave = {
@@ -209,15 +242,15 @@ export function createCareer(opts: {
     season, round: 1, totalRounds: 2 * (size - 1),
     clubs, squad, freeAgents,
     formation, formationOff: '', tactics: { ...DEFAULT_TACTICS },
-    lineup: defaultLineup(squad, formation),
-    budget, wageBudget: 2_400_000, wageBill: 1_500_000,
+    lineup: { ...lineup, offStarters: [], offRoles: [], offZones: [] },
+    budget, wageBudget, wageBill,
     trainingFocus: 'attack', trainingIntensity: 'normal',
     injuries: [], transfers: [],
     fixtures: buildCareerFixtures(clubs, season),
     standings: buildStandings(clubs),
-    goals: {}, assists: {}, ratings: {},
+    goals: {}, assists: {}, ratings: {}, apps: {},
     news: [{ at: new Date().toISOString(), title: '任命公告', body: `${opts.manager || '新任主帅'} 正式接手 ${opts.teamKey}，董事会目标：赛季结束后进入联赛前四。` }],
-    history: [], objective: '进入联赛前四',
+    history: [], objective: '进入联赛前四', objectiveTarget: 4,
     updatedAt: new Date().toISOString(),
   };
   return save;
@@ -228,7 +261,7 @@ export function loadSaves(): CareerSave[] {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return [];
     const arr = JSON.parse(raw) as CareerSave[];
-    return Array.isArray(arr) ? arr.filter((s) => s && s.version === CAREER_VERSION) : [];
+    return Array.isArray(arr) ? arr.filter((s) => s && s.version === CAREER_VERSION).map(normalizeCareerSave) : [];
   } catch { return []; }
 }
 
@@ -262,8 +295,17 @@ export function transferFee(player: RadarProfile, market: Market | null, ability
   return Math.max(500_000, Math.round((ability - 100) ** 3 / 1000 / 100_000) * 100_000);
 }
 
-export function wageOf(player: RadarProfile, ability: number): number {
-  return Math.round((ability - 90) * 12_000 / 10_000) * 10_000;
+export function wageOf(player: RadarProfile, ability?: number): number {
+  const value = ability ?? abilityOf(player);
+  return Math.round((Math.max(100, value) - 90) * 12_000 / 10_000) * 10_000;
+}
+
+/** 按当前身价和年龄计算续约/转会时的工资要求（周薪，欧元）。 */
+export function wageDemand(player: RadarProfile, marketValue: number | undefined, ability?: number): number {
+  const base = wageOf(player, ability);
+  const value = marketValue ?? 0;
+  const byValue = value > 0 ? Math.round(value / 2_000_000) * 10_000 : 0;
+  return Math.max(base, Math.min(byValue, 3_000_000));
 }
 
 /** 推进伤病恢复，按现实天数折算到每周。 */
@@ -271,6 +313,27 @@ export function advanceInjuries(save: CareerSave, days = 7): void {
   save.injuries = save.injuries
     .map((i) => ({ ...i, daysLeft: i.daysLeft - days }))
     .filter((i) => i.daysLeft > 0);
+}
+
+/** 训练/赛季推进时的随机伤病：高强度训练风险更高；同一球员不会重复受伤。 */
+export function rollTrainingInjuries(save: CareerSave, intensity = save.trainingIntensity): CareerInjury[] {
+  const added: CareerInjury[] = [];
+  for (const id of save.squad) {
+    if (save.injuries.some((i) => i.playerId === id)) continue;
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const roll = Math.abs(h) % 100;
+    const threshold = intensity === 'high' ? 7 : intensity === 'normal' ? 3 : 1;
+    if (roll >= threshold) continue;
+    const days = intensity === 'high' ? 7 + (Math.abs(h >> 3) % 18) : 3 + (Math.abs(h >> 3) % 10);
+    const types = ['肌肉拉伤', '脚踝扭伤', '膝部不适', '腿筋拉伤', '轻伤'];
+    added.push({ playerId: id, daysLeft: days, type: types[Math.abs(h >> 5) % types.length] });
+  }
+  save.injuries.push(...added);
+  return added;
 }
 
 export function isInjured(save: CareerSave, playerId: string): boolean {

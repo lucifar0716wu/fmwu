@@ -39,6 +39,8 @@ import { applyPreRoles, buildTeams, changeTeamFormation, preSubstitute, selectRe
 import { DEFAULT_AWAY, DEFAULT_HOME, DEMO_KEY, type TeamInfo } from '../ui/teamCatalog';
 import { aerialCue, type AerialCue, commit, facingAngle, markPrev, reset, resync } from './view';
 import { replacementOptions } from './replacements';
+import { collectCareerOutcome } from './careerMatch';
+import { savePendingCareerResult } from './careerPending';
 
 export type Tab = 'match' | 'stats' | 'players' | 'tactics';
 export type Speed = 0 | 1 | 2 | 4 | 8 | 16;
@@ -282,7 +284,11 @@ interface GameState {
     starters: string[];
     zones: Array<{ col: number; row: number } | null>;
     roles: Array<{ role: TacticRoleId; duty: Duty }>;
-  }, career?: boolean, careerSide?: Side) => void;
+  }, career?: boolean, careerSide?: Side, awayTactics?: Partial<Tactics>, awayOff?: {
+    starters: string[];
+    zones: Array<{ col: number; row: number } | null>;
+    roles: Array<{ role: TacticRoleId; duty: Duty }>;
+  }) => void;
   /** 房间实时对战：双方阵容/战术先由服务器锁定，客户端对齐同一 seed 与开始时间。 */
   startRoomMatch: (home: Team, away: Team, seed: number, opts?: {
     replay?: boolean;
@@ -380,15 +386,18 @@ let watchUntil = 0;
 // 伤退窗口只在球员首次离场时开启，用户未处理时仍能自动继续比赛。
 let replacementUntil = 0;
 
+type OffSetup = {
+  starters: string[];
+  zones: Array<{ col: number; row: number } | null>;
+  roles: Array<{ role: TacticRoleId; duty: Duty }>;
+};
 type TestMatchArgs = {
   home: Team;
   away: Team;
   homeTactics?: Partial<Tactics>;
-  homeOff?: {
-    starters: string[];
-    zones: Array<{ col: number; row: number } | null>;
-    roles: Array<{ role: TacticRoleId; duty: Duty }>;
-  };
+  homeOff?: OffSetup;
+  awayTactics?: Partial<Tactics>;
+  awayOff?: OffSetup;
 };
 let lastTestMatch: TestMatchArgs | null = null;
 const savedTestMatches = new WeakSet<MatchState>();
@@ -831,44 +840,49 @@ export const useGame = create<GameState>()((set, get) => ({
     ensureLoop();
   },
 
-  startTestMatch: (home, away, homeTactics, homeOff, career, careerSide = 0) => {
-    lastTestMatch = { home, away, homeTactics, homeOff };
+  startTestMatch: (home, away, homeTactics, homeOff, career, careerSide = 0, awayTactics, awayOff) => {
+    lastTestMatch = { home, away, homeTactics, homeOff, awayTactics, awayOff };
     const seed = Math.floor(Math.random() * 0x7fffffff) || 1;
     const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
     watchUntil = replacementUntil = 0;
     clearShotSequence();
     lastClipEnd = -Infinity;
     s.aiSides = careerSide === 1 ? [true, false] : [false, true];
+    // 玩家控制哪一侧，就把存档里的战术同时应用到那一侧（客场也能生效）。
+    s.aiSides = [careerSide !== 0, careerSide !== 1];
     if (homeTactics) s.tactics[0] = { ...s.tactics[0], ...homeTactics };
+    if (awayTactics) s.tactics[1] = { ...s.tactics[1], ...awayTactics };
     startMatch(s);
     for (const side of [0, 1] as Side[]) {
       if (s.formationOff[side]) setDualFormation(s, side, s.formationOff[side]);
     }
-    if (homeOff && s.formationOff[0]) {
-      const offSlots = FORMATIONS[s.formationOff[0]];
-      if (offSlots) {
-        homeOff.starters.forEach((radarId, i) => {
-          const p = s.players.find((q) => q.side === 0 && q.meta?.radarId === radarId);
-          const slot = offSlots[i];
-          if (!p || !slot) return;
-          const snap = s.offSlots[0][p.id];
-          if (!snap) return;
-          const z = homeOff.zones[i];
-          const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
-          const group = roleGroupForZone(slot.role, slot.group, z);
-          const savedRole = homeOff.roles[i];
-          s.offSlots[0][p.id] = {
-            ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
-            slotRole: slot.role, roleGroup: group,
-            ...(savedRole ? {
-              tacticRole: savedRole.role,
-              duty: savedRole.duty,
-              roleMods: effectiveRoleMods(group, savedRole.role, savedRole.duty, slot.role),
-            } : {}),
-          };
-        });
-      }
-    }
+    const applyOff = (side: Side, off?: OffSetup): void => {
+      if (!off || !s.formationOff[side]) return;
+      const offSlots = FORMATIONS[s.formationOff[side]];
+      if (!offSlots) return;
+      off.starters.forEach((radarId, i) => {
+        const p = s.players.find((q) => q.side === side && q.meta?.radarId === radarId);
+        const slot = offSlots[i];
+        if (!p || !slot) return;
+        const snap = s.offSlots[side][p.id];
+        if (!snap) return;
+        const z = off.zones[i];
+        const [u, w] = z ? zoneCenter(z.col, z.row) : [slot.u, slot.w];
+        const group = roleGroupForZone(slot.role, slot.group, z);
+        const savedRole = off.roles[i];
+        s.offSlots[side][p.id] = {
+          ...snap, slotU: u, slotW: w, homeU: slot.u, homeW: slot.w,
+          slotRole: slot.role, roleGroup: group,
+          ...(savedRole ? {
+            tacticRole: savedRole.role,
+            duty: savedRole.duty,
+            roleMods: effectiveRoleMods(group, savedRole.role, savedRole.duty, slot.role),
+          } : {}),
+        };
+      });
+    };
+    applyOff(0, homeOff);
+    applyOff(1, awayOff);
     reset(s);
     s.cut = false;
     readPos = 0;
@@ -917,7 +931,9 @@ export const useGame = create<GameState>()((set, get) => ({
   },
 
   startRoomMatch: (home, away, seed, opts) => {
-    lastTestMatch = null;
+    lastTestMatch = {
+      home, away, homeTactics: opts?.homeTactics, awayTactics: opts?.awayTactics,
+    };
     const s = createMatch([home, away] as [Team, Team], seed, DEFAULT_PARAMS, 0);
     watchUntil = replacementUntil = 0;
     clearShotSequence();
@@ -1046,9 +1062,13 @@ export const useGame = create<GameState>()((set, get) => ({
   again: () => {
     const st = get();
     if (st.testMatch && lastTestMatch) {
-      st.startTestMatch(lastTestMatch.home, lastTestMatch.away, lastTestMatch.homeTactics, lastTestMatch.homeOff);
+      st.startTestMatch(
+        lastTestMatch.home, lastTestMatch.away, lastTestMatch.homeTactics, lastTestMatch.homeOff,
+        false, 0, lastTestMatch.awayTactics, lastTestMatch.awayOff,
+      );
       return;
     }
+    if (st.careerMatch) return;
     st.kickoff();
   },
 
@@ -1060,6 +1080,12 @@ export const useGame = create<GameState>()((set, get) => ({
     poseHistory = [];
     set((prev) => ({
       match: null,
+      testMatch: false,
+      careerMatch: false,
+      roomMatch: false,
+      replayMatch: false,
+      liveMatch: false,
+      officialMode: null,
       skipping: false,
       simBusy: false,
       fullOpen: false,
@@ -1728,6 +1754,28 @@ function stopLoop(): void {
   rafId = 0;
 }
 
+function pendingCareerResult(s: MatchState, side: Side) {
+  const saveId = pendingCareerSaveId;
+  if (!saveId) return null;
+  return {
+    saveId,
+    home: s.teams[0].name,
+    away: s.teams[1].name,
+    homeGoals: s.stats[0].goals,
+    awayGoals: s.stats[1].goals,
+    outcome: collectCareerOutcome(s, side),
+    at: new Date().toISOString(),
+  };
+}
+
+/** 当前生涯比赛的存档 ID（开赛时由生涯页写入） */
+let pendingCareerSaveId: string | null = null;
+
+/** 生涯页在开赛前登记当前存档，比赛结束时据此暂存结果。 */
+export function setCareerMatchContext(saveId: string | null): void {
+  pendingCareerSaveId = saveId;
+}
+
 function finish(s: MatchState): void {
   clearShotSequence();
   loop.alpha = 1;
@@ -1744,6 +1792,12 @@ function finish(s: MatchState): void {
     frame: prev.frame + 1,
   }));
   const state = useGame.getState();
+  if (state.careerMatch && !state.replayMatch && !state.liveMatch) {
+    // 生涯比赛结束：结果先写入 localStorage，生涯页回来时统一结算，
+    // 不依赖页面轮询（比赛画面会把生涯页卸载）。
+    const pending = pendingCareerResult(s, state.controlledSide);
+    if (pending) savePendingCareerResult(pending);
+  }
   if ((state.testMatch || state.roomMatch) && !state.careerMatch && !state.replayMatch && !state.liveMatch && !savedTestMatches.has(s)) {
     savedTestMatches.add(s);
     const scorers = s.events

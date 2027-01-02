@@ -4796,6 +4796,25 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
 .career-modal-card { width: min(400px, 94vw); padding: 18px; border: 1px solid #5c4a2b; border-radius: 8px; background: #14181c; }
 .career-modal-card h3 { margin: 0 0 6px; color: #f0ebdf; }
 .career-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.career-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.latest-note { margin: 8px 0 0; padding: 7px 10px; border-left: 3px solid #d29922; background: rgba(210,153,34,.10); font-size: 12px; color: #e8d8a8; }
+.career-player.injured { border-color: #6b3a3a; opacity: .72; }
+.career-lineup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.career-lineup-head h2 { margin: 0 0 4px; }
+.career-lineup-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.career-lineup-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; }
+.career-lineup-left, .career-lineup-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.career-lineup-formrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.career-lineup-formrow label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--dim); }
+.career-lineup-formrow select { min-height: 36px; }
+.career-bench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.career-bench-btn { display: flex; flex-direction: column; text-align: left; gap: 2px; padding: 8px 10px; border: 1px solid #2c3035; border-radius: 4px; background: #11151a; color: #e8e2d4; font-size: 11px; cursor: pointer; }
+.career-bench-btn b { font-size: 12px; }
+.career-bench-btn span { color: var(--dim); font-size: 10px; }
+.career-bench-btn.selected { border-color: var(--accent); background: rgba(201,166,92,.12); }
+.career-role-list { display: flex; flex-direction: column; gap: 2px; }
+.career-injury-list { display: flex; flex-direction: column; }
+.career-lineup .fv { margin-bottom: 6px; }
 
 /* ───── 手机端整体适配：安全区、触控、单列、弹窗、滚动 ───── */
 @media (max-width: 760px) {
@@ -4880,6 +4899,13 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
   .career-rounds { grid-template-columns: 1fr; }
   .career-transfer-row { flex-wrap: wrap; }
   .career-transfer-row .btn { margin-left: auto; }
+  .career-lineup-grid { grid-template-columns: 1fr; }
+  .career-lineup-formrow { grid-template-columns: 1fr; }
+  .career-lineup-head { flex-direction: column; }
+  .career-lineup-actions { width: 100%; }
+  .career-lineup-actions .btn { flex: 1 1 46%; min-height: 36px; font-size: 11px; }
+  .career-bench-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .career-card-head { align-items: flex-start; }
 }
 
 /* ───── 联赛增强面板：比赛日总览 / 对手情报 / 战报 / 卡池公示 ───── */

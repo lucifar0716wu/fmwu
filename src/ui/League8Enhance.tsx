@@ -17,7 +17,8 @@ export type L8Fixture = {
   id: number; matchday: number; home_id: string; away_id: string; played: number;
   home_goals: number | null; away_goals: number | null;
   scheduled_at?: string | null; played_at?: string | null;
-  scorers_json?: string; stats_json?: string; live_started_at?: string | null; live_state_json?: string;
+  scorers_json?: string; stats_json?: string; events_json?: string;
+  live_started_at?: string | null; live_state_json?: string;
 };
 export type L8Standing = {
   teamId: string; played: number; won: number; drawn: number; lost: number;
@@ -169,7 +170,7 @@ export function OpponentScout({
   );
 }
 
-/** 3. 每轮战报卡片：可复制发群的紧凑战报 + 逐场亮点与调整建议。 */
+/** 3. 每轮战报卡片：可复制发群的紧凑战报 + 逐场亮点与针对性调整建议。 */
 export function RoundDigest({
   fixtures, teams, standings, round, onCopy, playerName,
 }: {
@@ -182,18 +183,79 @@ export function RoundDigest({
   const top = standings.slice().sort((a, b) => b.points - a.points || (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst));
   const detailOf = (f: L8Fixture) => {
     const scorers = readJson<Array<{ side: number; minute: string; player: string; assist?: string }>>(f.scorers_json, []);
+    const events = readJson<Array<{ type: string; card?: string }>>(f.events_json, []);
     const stats = readJson<{ home?: { shots?: number; onTarget?: number; xg?: number }; away?: { shots?: number; onTarget?: number; xg?: number } }>(f.stats_json, {});
     const home = teamOf(f.home_id), away = teamOf(f.away_id);
     const hg = f.home_goals ?? 0, ag = f.away_goals ?? 0;
     const winner = hg > ag ? home : ag > hg ? away : null;
     const bestTeam = winner ?? ((stats.home?.xg ?? 0) >= (stats.away?.xg ?? 0) ? home : away);
-    return { scorers, stats, home, away, hg, ag, bestTeam };
+    const hx = stats.home?.xg ?? 0, ax = stats.away?.xg ?? 0;
+    const dominant = Math.abs(hx - ax) >= 0.5;
+    const xgWin = (hx > ax ? home : away)?.short;
+    const bestNote = dominant
+      ? (winner && winner.short === xgWin
+          ? `${winner.name} 占优且赢下比赛（xG ${hx.toFixed(2)} : ${ax.toFixed(2)}）`
+          : `${xgWin} 创造更多机会（xG ${hx.toFixed(2)} : ${ax.toFixed(2)}），但 ${winner?.name ?? '对手'} 拿下结果`)
+      : '双方 xG 接近，胜负在终结与门将之间';
+    return { scorers, events, stats, home, away, hg, ag, bestTeam, bestNote, hx, ax };
   };
   const highlights = rf.map((f) => {
     const d = detailOf(f);
-    const goals = d.scorers.length ? d.scorers.map((s) => `${s.minute} ${playerName?.(s.player) ?? s.player}`).join('、') : '无进球';
+    const goals = d.scorers.length
+      ? d.scorers.map((s) => `${s.minute} ${playerName?.(s.player) ?? s.player}`).join('、')
+      : '无进球';
     return { f, ...d, goals };
   });
+
+  /** 基于本轮及此前全部已赛场次的事实生成逐队建议，不套用同一段模板。 */
+  const tips = useMemo(() => {
+    const rankOf = (id: string) => top.findIndex((s) => s.teamId === id) + 1;
+    const played = fixtures.filter((f) => f.played);
+    const rows = top.slice(-4).map((s) => {
+      const t = teamOf(s.teamId);
+      const mine = played.filter((f) => f.home_id === s.teamId || f.away_id === s.teamId);
+      const last3 = mine.slice(-3);
+      let shots = 0, onTarget = 0, xg = 0, againstXg = 0, goalsFor = 0, goalsAgainst = 0, cards = 0;
+      for (const f of mine) {
+        const st = readJson<{ home?: { shots?: number; onTarget?: number; xg?: number }; away?: { shots?: number; onTarget?: number; xg?: number } }>(f.stats_json, {});
+        const home = f.home_id === s.teamId;
+        const my = home ? st.home : st.away;
+        const op = home ? st.away : st.home;
+        shots += my?.shots ?? 0; onTarget += my?.onTarget ?? 0; xg += my?.xg ?? 0; againstXg += op?.xg ?? 0;
+        goalsFor += home ? (f.home_goals ?? 0) : (f.away_goals ?? 0);
+        goalsAgainst += home ? (f.away_goals ?? 0) : (f.home_goals ?? 0);
+        cards += readJson<Array<{ type: string; card?: string }>>(f.events_json, []).filter((e) => e.type === 'card').length;
+      }
+      const n = Math.max(1, mine.length);
+      const problems: string[] = [];
+      if (goalsFor === 0 && mine.length >= 2) problems.push('连续多场 0 进球，5-4-1 收缩过度导致反击出口不足，建议至少留两名前锋压上');
+      else if (onTarget / n < 2.5) problems.push(`场均仅 ${(onTarget / n).toFixed(1)} 次射正，建议提高门前最后一传质量、减少禁区外远射`);
+      else if (xg - goalsFor > 3.5) problems.push(`累计 xG ${xg.toFixed(1)} 只进 ${goalsFor} 球，终结偏低，把射门机会集中到禁区内更好`);
+      if (againstXg - goalsAgainst > 5) problems.push(`实际失球 ${goalsAgainst} 远低于对手 xG ${againstXg.toFixed(1)}，门将高扑但防线承压，建议防线回收一档`);
+      else if (againstXg / n > 1.7) problems.push(`场均被对手打出 ${(againstXg / n).toFixed(2)} xG，防守站位需要更紧凑`);
+      if (cards / n > 3.5) problems.push(`场均 ${(cards / n).toFixed(1)} 张牌，回追犯规过多，建议降低逼抢强度`);
+      const thisRound = mine.find((f) => f.matchday === round);
+      if (thisRound) {
+        const st = readJson<{ home?: { xg?: number }; away?: { xg?: number } }>(thisRound.stats_json, {});
+        const home = thisRound.home_id === s.teamId;
+        const myXg = (home ? st.home : st.away)?.xg ?? 0;
+        const opXg = (home ? st.away : st.home)?.xg ?? 0;
+        const myG = home ? (thisRound.home_goals ?? 0) : (thisRound.away_goals ?? 0);
+        const opG = home ? (thisRound.away_goals ?? 0) : (thisRound.home_goals ?? 0);
+        if (myXg >= opXg + 0.5 && myG <= opG) problems.push(`本轮 xG ${myXg.toFixed(2)} 高于对手 ${opXg.toFixed(2)} 却没赢，属于终结/门将波动，不必推翻体系`);
+      }
+      if (problems.length === 0) {
+        problems.push(last3.length && last3.every((f) => (f.home_goals === 0 && f.home_id === s.teamId) || (f.away_goals === 0 && f.away_id === s.teamId))
+          ? '近期进攻端有起伏，保持当前阵型，优先把射正率稳定下来'
+          : `场均 ${(xg / n).toFixed(2)} xG、${(onTarget / n).toFixed(1)} 射正，数据不差，重点在保持纪律与轮换体能`);
+      }
+      return {
+        id: s.teamId, name: t?.name ?? s.teamId, rank: rankOf(s.teamId), points: s.points,
+        formation: t?.formation ?? '', text: problems.slice(0, 2).join('；'),
+      };
+    });
+    return rows;
+  }, [fixtures, standings, teams, top, round]);
   const lines = useMemo(() => {
     const out = [`【8队联赛 第 ${round} 轮战报】`];
     for (const f of rf) {
@@ -215,21 +277,22 @@ export function RoundDigest({
       <pre className="digest-text">{lines}</pre>
       <h3 className="sec">逐场亮点</h3>
       <div className="digest-highlights">
-        {highlights.map(({ f, home, away, hg, ag, goals, stats, bestTeam }) => (
+        {highlights.map(({ f, home, away, hg, ag, goals, stats, bestNote }) => (
           <div key={f.id} className="digest-card">
             <b>{home?.short} {hg}-{ag} {away?.short}</b>
             <span>进球：{goals}</span>
             <span>射门 {stats.home?.shots ?? '—'}({stats.home?.onTarget ?? '—'}) xG {stats.home?.xg ?? '—'} vs {stats.away?.shots ?? '—'}({stats.away?.onTarget ?? '—'}) xG {stats.away?.xg ?? '—'}</span>
-            <span className="digest-best">本场看点：{bestTeam?.name ?? '均势'}</span>
+            <span className="digest-best">本场看点：{bestNote}</span>
           </div>
         ))}
       </div>
       <h3 className="sec">调整建议</h3>
       <ul className="digest-tips">
-        {standings.slice().sort((a, b) => b.points - a.points).slice(-3).map((s) => {
-          const t = teamOf(s.teamId);
-          return <li key={s.teamId}><b>{t?.name ?? s.teamId}</b>（第 {standings.slice().sort((x, y) => y.points - x.points).findIndex((x) => x.teamId === s.teamId) + 1} 名，{s.points} 分）：三轮不胜或排名靠后，建议先固定一套阵型不再轮换，把射正率提上来；用对手情报页核对下一场对手的常用阵型，针对性把「破低位」类方案在赛前切换好；换人别等到 80 分钟后，落后时 60–65 分钟就要上进攻替补。</li>;
-        })}
+        {tips.map((tip) => (
+          <li key={tip.id}>
+            <b>{tip.name}</b>（第 {tip.rank} 名，{tip.points} 分，{tip.formation}）：{tip.text}。
+          </li>
+        ))}
       </ul>
     </section>
   );
