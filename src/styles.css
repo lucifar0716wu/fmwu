@@ -4815,6 +4815,19 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
 .career-role-list { display: flex; flex-direction: column; gap: 2px; }
 .career-injury-list { display: flex; flex-direction: column; }
 .career-lineup .fv { margin-bottom: 6px; }
+.career-three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.career-scout-list { display: flex; flex-direction: column; gap: 4px; }
+.career-scout-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid #2c3035; border-radius: 4px; background: #101317; color: #ece7dc; text-align: left; font-size: 11px; }
+.career-scout-row .player-portrait { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+.career-scout-row b { font-size: 12px; white-space: nowrap; }
+.career-scout-row span { color: var(--dim); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.career-matchlog { display: flex; flex-direction: column; gap: 3px; padding: 8px 0; border-bottom: 1px solid #24282d; font-size: 12px; }
+.career-matchlog .up { color: #7df0b0; }
+.career-matchlog .down { color: #e8a2a0; }
+.objective-pills { margin: 8px 0 0; }
+.objective-pills .btn { min-height: 28px; padding: 0 10px; font-size: 11px; }
+.career-import { position: relative; overflow: hidden; cursor: pointer; }
+.career-import input[type='file'] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
 /* ───── 手机端整体适配：安全区、触控、单列、弹窗、滚动 ───── */
 @media (max-width: 760px) {
@@ -4906,6 +4919,11 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.035em; text-sha
   .career-lineup-actions .btn { flex: 1 1 46%; min-height: 36px; font-size: 11px; }
   .career-bench-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .career-card-head { align-items: flex-start; }
+  .career-three-col { grid-template-columns: 1fr; gap: 8px; }
+  .career-tabs { flex-wrap: wrap; overflow: visible; gap: 0; }
+  .career-tabs .btn { flex: 1 1 calc(33.333% - 1px); border-right: 1px solid #24282d; border-bottom: 1px solid #24282d; padding: 0 6px; font-size: 11px; }
+  .career-tabs .btn:nth-child(3n) { border-right: 0; }
+  .career-scout-row span { white-space: normal; }
 }
 
 /* ───── 联赛增强面板：比赛日总览 / 对手情报 / 战报 / 卡池公示 ───── */

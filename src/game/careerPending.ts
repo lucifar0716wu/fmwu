@@ -14,6 +14,11 @@ export type PendingCareerResult = {
   homeGoals: number;
   awayGoals: number;
   outcome: CareerMatchOutcome;
+  /** 本场射门/射正/xG，用于赛后日志与复盘 */
+  stats?: {
+    home: { shots: number; onTarget: number; xg: number };
+    away: { shots: number; onTarget: number; xg: number };
+  };
   at: string;
 };
 

@@ -55,6 +55,7 @@ export function FullTime() {
   const again = useGame((g) => g.again);
   const backToSetup = useGame((g) => g.backToSetup);
   const testMatch = useGame((g) => g.testMatch);
+  const careerMatch = useGame((g) => g.careerMatch);
   const roomMatch = useGame((g) => g.roomMatch);
   const replays = useGame((g) => g.matchReplays);
   const openMatchReplay = useGame((g) => g.openMatchReplay);
@@ -203,9 +204,9 @@ export function FullTime() {
             查看球场
           </button>
           <button className="btn ghost" onClick={backToSetup}>
-            {testMatch || roomMatch ? '返回联赛' : '重选球队'}
+            {careerMatch ? '返回单机生涯' : testMatch || roomMatch ? '返回联赛' : '重选球队'}
           </button>
-          {!roomMatch && (
+          {!roomMatch && !careerMatch && (
             <button className="btn primary" onClick={again}>
               再来一场
             </button>

@@ -36,6 +36,14 @@ export type CareerSeasonRecord = {
   objectiveMet: boolean;
 };
 export type CareerNews = { at: string; title: string; body: string };
+export type CareerMatchLog = {
+  round: number; home: string; away: string; homeGoals: number; awayGoals: number;
+  userSide?: 0 | 1; scoredBy?: string[]; assistedBy?: string[];
+  stats?: {
+    home: { shots: number; onTarget: number; xg: number };
+    away: { shots: number; onTarget: number; xg: number };
+  };
+};
 
 export type CareerSave = {
   version: number;
@@ -76,6 +84,8 @@ export type CareerSave = {
   ratings: Record<string, number>;
   /** 本季出场次数（只统计有评分的出场） */
   apps?: Record<string, number>;
+  /** 本季逐场赛事记录（最新在前，最多保留 40 场） */
+  matchLog?: CareerMatchLog[];
   news: CareerNews[];
   history: CareerSeasonRecord[];
   objective: string;
@@ -89,6 +99,7 @@ export function normalizeCareerSave(raw: CareerSave): CareerSave {
   return {
     ...raw,
     apps: raw.apps ?? {},
+    matchLog: raw.matchLog ?? [],
     objectiveTarget: raw.objectiveTarget ?? 4,
     lineup: {
       ...raw.lineup,
@@ -248,7 +259,7 @@ export function createCareer(opts: {
     injuries: [], transfers: [],
     fixtures: buildCareerFixtures(clubs, season),
     standings: buildStandings(clubs),
-    goals: {}, assists: {}, ratings: {}, apps: {},
+    goals: {}, assists: {}, ratings: {}, apps: {}, matchLog: [],
     news: [{ at: new Date().toISOString(), title: '任命公告', body: `${opts.manager || '新任主帅'} 正式接手 ${opts.teamKey}，董事会目标：赛季结束后进入联赛前四。` }],
     history: [], objective: '进入联赛前四', objectiveTarget: 4,
     updatedAt: new Date().toISOString(),
@@ -348,24 +359,50 @@ const FOCUS_ATTRS: Record<CareerSave['trainingFocus'], (keyof Attributes)[]> = {
   technical: ['passing', 'firstTouch', 'crossing', 'vision'],
 };
 
-export function applyTraining(save: CareerSave, profiles: Map<string, RadarProfile>): void {
+/** 由存档 ID + 赛季 + 轮次生成的确定性 PRNG，避免训练结果依赖 Math.random。 */
+export function careerRng(save: CareerSave, salt = 0): () => number {
+  let h = 2166136261;
+  const text = `${save.id}:${save.season}:${save.round}:${save.trainingTicks ?? 0}:${salt}`;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return () => {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    return h / 4294967296;
+  };
+}
+
+/** 从市场档案取年龄；无年龄数据时按 ID 稳定映射到 19–35 岁。 */
+export function ageOf(playerId: string, market?: Market | null): number {
+  const entry = market?.get(playerId);
+  if (entry && typeof entry.age === 'number' && entry.age >= 15 && entry.age <= 42) return entry.age;
+  let h = 2166136261;
+  for (let i = 0; i < playerId.length; i++) {
+    h ^= playerId.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 19 + (Math.abs(h) % 17);
+}
+
+export function applyTraining(save: CareerSave, profiles: Map<string, RadarProfile>, market?: Market | null): void {
   const gain = save.trainingIntensity === 'high' ? 0.28 : save.trainingIntensity === 'light' ? 0.08 : 0.16;
   const keys = FOCUS_ATTRS[save.trainingFocus];
+  const rng = careerRng(save, 17);
   const ageBonus = (id: string) => {
-    const e = profiles.get(id);
-    const age = e?.stats?.age ?? 24;
+    const age = ageOf(id, market);
     return age <= 23 ? 1.5 : age <= 29 ? 1 : 0.5;
   };
-  // 用轻量可序列化增量：记录在 ratings/attrsOverride，不改动静态 radar.json
+  // 用轻量可序列化增量：记录在 attrDeltas，不改动静态 radar.json
   save.trainingTicks = (save.trainingTicks ?? 0) + gain;
   if (save.trainingTicks < 1) return;
   const delta = Object.fromEntries(save.squad.map((id) => [id, {} as Partial<Attributes>]));
   for (const id of save.squad) {
     const p = profiles.get(id);
     if (!p) continue;
-    const k = keys[Math.floor(Math.random() * keys.length)];
+    const k = keys[Math.floor(rng() * keys.length)];
     const cur = save.attrDeltas?.[id]?.[k] ?? 0;
-    const next = Math.max(-3, Math.min(3, cur + (Math.random() < 0.72 * ageBonus(id) ? 1 : 0)));
+    const next = Math.max(-3, Math.min(3, cur + (rng() < 0.72 * ageBonus(id) ? 1 : 0)));
     delta[id][k] = next;
   }
   save.attrDeltas = { ...(save.attrDeltas ?? {}), ...delta };

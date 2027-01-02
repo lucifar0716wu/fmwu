@@ -1764,6 +1764,10 @@ function pendingCareerResult(s: MatchState, side: Side) {
     homeGoals: s.stats[0].goals,
     awayGoals: s.stats[1].goals,
     outcome: collectCareerOutcome(s, side),
+    stats: {
+      home: { shots: s.stats[0].shots, onTarget: s.stats[0].onTarget, xg: Number(s.stats[0].xg.toFixed(2)) },
+      away: { shots: s.stats[1].shots, onTarget: s.stats[1].onTarget, xg: Number(s.stats[1].xg.toFixed(2)) },
+    },
     at: new Date().toISOString(),
   };
 }

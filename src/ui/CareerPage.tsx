@@ -6,7 +6,7 @@ import { DEFAULT_PARAMS, FORMATIONS, createMatch, runToEnd, startMatch } from '.
 import { useGame } from '../game/store';
 import { setCareerMatchContext } from '../game/store';
 import {
-  addNews, advanceInjuries, applyTraining, buildCareerFixtures,
+  addNews, advanceInjuries, ageOf, applyTraining, buildCareerFixtures,
   buildStandings, createCareer, deleteSave, isInjured, loadSaves, normalizeCareerSave,
   rollTrainingInjuries, sortedStandings, transferBudgetLabel, transferFee, upsertSave, wageDemand, wageOf,
   type CareerSave,
@@ -25,7 +25,7 @@ import { RadarPortrait } from './PlayerEvidence';
 import { CareerLineupEditor } from './CareerLineupEditor';
 
 type Props = { onBack: () => void };
-type Tab = 'hub' | 'squad' | 'lineup' | 'fixtures' | 'transfers' | 'training' | 'history';
+type Tab = 'hub' | 'squad' | 'lineup' | 'fixtures' | 'scout' | 'transfers' | 'training' | 'stats' | 'history';
 
 const FOCUS_LABEL: Record<CareerSave['trainingFocus'], string> = {
   attack: '进攻终结', defense: '防守预判', fitness: '体能速度', technical: '传控技术',
@@ -98,7 +98,7 @@ export function CareerPage({ onBack }: Props) {
       {
         home: pendingResult.home, away: pendingResult.away,
         homeGoals: pendingResult.homeGoals, awayGoals: pendingResult.awayGoals,
-        outcome: pendingResult.outcome,
+        outcome: pendingResult.outcome, stats: pendingResult.stats,
       },
       profiles, byId,
     );
@@ -234,7 +234,7 @@ export function CareerPage({ onBack }: Props) {
       updatedAt: new Date().toISOString(),
     };
     next.lineup = autoLineupFor({ squad: next.squad, injuries: next.injuries, attrDeltas: next.attrDeltas }, byId, next.formation, next.formationOff);
-    applyTraining(next, byId);
+    applyTraining(next, byId, market);
     persist(next);
     setMsg(`${nextSeason} 赛季已开始`);
   };
@@ -288,7 +288,7 @@ export function CareerPage({ onBack }: Props) {
   const setTraining = (focus: CareerSave['trainingFocus'], intensity: CareerSave['trainingIntensity']) => {
     if (!save) return;
     const next: CareerSave = { ...save, trainingFocus: focus, trainingIntensity: intensity, updatedAt: new Date().toISOString() };
-    applyTraining(next, byId);
+    applyTraining(next, byId, market);
     const injured = rollTrainingInjuries(next, intensity);
     advanceInjuries(next, intensity === 'light' ? 10 : 7);
     next.lineup = normalizeCareerLineup(next, byId);
@@ -387,6 +387,43 @@ export function CareerPage({ onBack }: Props) {
               ))}
             </section>
           )}
+          <section className="career-card">
+            <h2>存档导入 / 导出</h2>
+            <p className="note">可把生涯存档导出为 JSON 备份，或在其他设备/浏览器导入继续。导入会覆盖同名 ID 的存档。</p>
+            <div className="career-pill-row">
+              <button type="button" className="btn ghost" onClick={() => {
+                const blob = new Blob([JSON.stringify(saves, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `fm-career-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click(); URL.revokeObjectURL(url);
+                setMsg(`已导出 ${saves.length} 个生涯存档`);
+              }}>导出全部存档</button>
+              <label className="btn ghost career-import">
+                导入存档
+                <input type="file" accept="application/json,.json" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  try {
+                    const parsed = JSON.parse(await file.text());
+                    const incoming: CareerSave[] = (Array.isArray(parsed) ? parsed : [parsed])
+                      .filter((x) => x && x.version === 1 && x.teamKey && Array.isArray(x.squad))
+                      .map(normalizeCareerSave);
+                    if (!incoming.length) { setMsg('文件里没有有效的生涯存档'); return; }
+                    const all = loadSaves();
+                    for (const s of incoming) {
+                      const i = all.findIndex((x) => x.id === s.id);
+                      if (i >= 0) all[i] = s; else all.unshift(s);
+                    }
+                    setSaves(all);
+                    setActiveId(incoming[0].id);
+                    setMsg(`已导入 ${incoming.length} 个生涯存档`);
+                  } catch { setMsg('导入失败：不是有效的存档 JSON'); }
+                }} />
+              </label>
+            </div>
+          </section>
         </main>
         {confirmDelete && (
           <div className="career-modal" onClick={() => setConfirmDelete(null)}>
@@ -465,7 +502,7 @@ export function CareerPage({ onBack }: Props) {
       </header>
 
       <nav className="career-tabs">
-        {([['hub', '总览'], ['squad', '阵容'], ['lineup', '首发战术'], ['fixtures', '赛程积分'], ['transfers', '转会'], ['training', '训练'], ['history', '赛季记录']] as const).map(([k, label]) => (
+        {([['hub', '总览'], ['squad', '阵容'], ['lineup', '首发战术'], ['fixtures', '赛程积分'], ['scout', '对手情报'], ['transfers', '转会'], ['training', '训练'], ['stats', '数据榜'], ['history', '赛季记录']] as const).map(([k, label]) => (
           <button type="button" key={k} className={`btn ${tab === k ? 'primary' : 'ghost'}`} onClick={() => setTab(k)}>{label}</button>
         ))}
       </nav>
@@ -484,7 +521,15 @@ export function CareerPage({ onBack }: Props) {
                 {seasonDone ? <h2>赛季结束</h2> : currentFixture ? (
                   <h2>{currentFixture.home} <span className="career-vs">VS</span> {currentFixture.away}</h2>
                 ) : <h2>赛程已全部完成</h2>}
-                <p className="note">当前排名 第 {myRank} 名 · {myRow?.points} 分 · 赛季目标：{save.objective}</p>
+                <p className="note">当前排名 第 {myRank} 名 · {myRow?.points} 分 · 赛季目标：{save.objective}（目标名次 ≤ {save.objectiveTarget ?? 4}）</p>
+                <div className="career-pill-row objective-pills">
+                  {([['争冠', 1], ['争四', 4], ['保级', Math.max(6, save.clubs.length - 2)]] as const).map(([label, target]) => (
+                    <button type="button" key={label} className={`btn ${(save.objectiveTarget ?? 4) === target ? 'primary' : 'ghost'}`}
+                      onClick={() => { const next = { ...save, objectiveTarget: target, objective: label === '争冠' ? '夺得联赛冠军' : label === '争四' ? '进入联赛前四' : '避免降级', updatedAt: new Date().toISOString() }; addNews(next, '董事会目标调整', `新赛季目标设定为：${next.objective}`); persist(next); setMsg(`董事会目标已改为：${next.objective}`); }}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 {lineupIssue && !seasonDone && <p className="latest-note">{lineupIssue}</p>}
                 <div className="career-hero-actions">
                   {!seasonDone && isUserMatch && (
@@ -496,6 +541,7 @@ export function CareerPage({ onBack }: Props) {
                   {!seasonDone && !isUserMatch && <button type="button" className="btn primary" onClick={advanceRound}>模拟本轮</button>}
                   {seasonDone && <button type="button" className="btn primary" onClick={startNewSeason}>开启 {save.season + 1} 赛季</button>}
                   <button type="button" className="btn ghost" onClick={() => setTab('lineup')}>调整首发与战术</button>
+                  <button type="button" className="btn ghost" onClick={() => setTab('scout')}>对手情报与数据</button>
                 </div>
               </div>
               <div className="career-hero-stats">
@@ -556,7 +602,7 @@ export function CareerPage({ onBack }: Props) {
                   <button type="button" key={id} className={`career-player ${starter ? 'starter' : ''} ${inj ? 'injured' : ''}`} onClick={() => setDetail(p)}>
                     <RadarPortrait player={p} />
                     <b>{p.name}</b>
-                    <span>{p.pos} · {p.team}</span>
+                    <span>{p.pos} · {p.team} · {ageOf(id, market)} 岁</span>
                     <span>身价 {marketValue(market?.get(id)?.marketValueEur ?? 0)}{inj ? ` · 伤 ${inj.daysLeft}天` : starter ? ' · 首发' : ''}</span>
                   </button>
                 );
@@ -612,7 +658,7 @@ export function CareerPage({ onBack }: Props) {
                       <RadarPortrait player={p} />
                       <div className="career-transfer-info">
                         <button type="button" className="link" onClick={() => setDetail(p)}>{p.name}</button>
-                        <span className="note">{p.pos} · {p.team} · 身价 {transferBudgetLabel(fee)} · 周薪 {transferBudgetLabel(wage)}</span>
+                        <span className="note">{p.pos} · {ageOf(p.id, market)} 岁 · {p.team} · 身价 {transferBudgetLabel(fee)} · 周薪 {transferBudgetLabel(wage)}</span>
                       </div>
                       <button type="button" className="btn primary" disabled={save.budget < fee || save.wageBill + wage > save.wageBudget || save.squad.length >= 25} onClick={() => buyPlayer(p.id)}>签约</button>
                     </div>
@@ -661,6 +707,140 @@ export function CareerPage({ onBack }: Props) {
             {save.injuries.length === 0 ? <p className="note">无人受伤。</p> : save.injuries.map((i) => (
               <div key={i.playerId} className="career-injury">{byId.get(i.playerId)?.name ?? i.playerId} · {i.type} · 预计 {i.daysLeft} 天</div>
             ))}
+          </section>
+        )}
+
+        {tab === 'scout' && (() => {
+          const opp = currentFixture
+            ? (currentFixture.home === save.teamKey ? currentFixture.away : currentFixture.home)
+            : '';
+          const oppRow = standings.find((s) => s.team === opp);
+          const oppRank = standings.findIndex((s) => s.team === opp) + 1;
+          const oppPlayers = profiles
+            .filter((p) => p.team === opp && p.source !== 'league-estimate')
+            .sort((a, b) => abilityOfSafe(b) - abilityOfSafe(a));
+          const oppFixtures = save.fixtures.filter((f) => f.played && (f.home === opp || f.away === opp)).slice(-3);
+          const h2h = save.fixtures.filter((f) => f.played
+            && ((f.home === save.teamKey && f.away === opp) || (f.away === save.teamKey && f.home === opp)));
+          const myRecent = save.fixtures.filter((f) => f.played
+            && (f.home === save.teamKey || f.away === save.teamKey)).slice(-5);
+          const myGoals = Object.entries(save.goals).filter(([id]) => save.squad.includes(id))
+            .sort((a, b) => b[1] - a[1]).slice(0, 8);
+          const myAssists = Object.entries(save.assists).filter(([id]) => save.squad.includes(id))
+            .sort((a, b) => b[1] - a[1]).slice(0, 8);
+          return (
+            <>
+              <section className="career-card">
+                <h2>下轮对手情报{opp ? ` · ${opp}` : ''}</h2>
+                {!opp ? <p className="note">赛季已结束，无下一场对手。</p> : (
+                  <div className="career-two-col">
+                    <div>
+                      <p>联赛第 {oppRank} 名 · {oppRow?.points ?? 0} 分 · {oppRow?.won}胜{oppRow?.drawn}平{oppRow?.lost}负 · 进 {oppRow?.gf ?? 0} 失 {oppRow?.ga ?? 0}</p>
+                      <h3>核心球员</h3>
+                      <div className="career-scout-list">
+                        {oppPlayers.slice(0, 6).map((p) => (
+                          <button type="button" key={p.id} className="career-scout-row" onClick={() => setDetail(p)}>
+                            <RadarPortrait player={p} />
+                            <b>{p.name}</b>
+                            <span>{p.pos} · 能力 {abilityOfSafe(p)} · {ageOf(p.id, market)} 岁 · {marketValue(market?.get(p.id)?.marketValueEur ?? 0)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h3>近 3 场</h3>
+                      {oppFixtures.length ? oppFixtures.map((f) => (
+                        <div key={f.id} className="career-injury">
+                          R{f.round} {f.home === opp ? '主' : '客'} vs {f.home === opp ? f.away : f.home}：
+                          <b>{f.homeGoals} - {f.awayGoals}</b>
+                        </div>
+                      )) : <p className="note">暂无已赛记录</p>}
+                      <h3>历史交锋</h3>
+                      {h2h.length ? h2h.map((f) => (
+                        <div key={f.id} className="career-injury">
+                          R{f.round} {f.home === save.teamKey ? '主' : '客'} <b>{f.homeGoals} - {f.awayGoals}</b>
+                        </div>
+                      )) : <p className="note">本届尚未交手</p>}
+                    </div>
+                  </div>
+                )}
+              </section>
+              <section className="career-card">
+                <h2>本队近 5 场</h2>
+                {myRecent.length ? myRecent.map((f) => {
+                  const log = (save.matchLog ?? []).find((x) => x.round === f.round && x.home === f.home && x.away === f.away);
+                  const mySide: 0 | 1 = f.home === save.teamKey ? 0 : 1;
+                  const myG = mySide === 0 ? (f.homeGoals ?? 0) : (f.awayGoals ?? 0);
+                  const opG = mySide === 0 ? (f.awayGoals ?? 0) : (f.homeGoals ?? 0);
+                  const mySt = log?.stats ? (mySide === 0 ? log.stats.home : log.stats.away) : null;
+                  const opSt = log?.stats ? (mySide === 0 ? log.stats.away : log.stats.home) : null;
+                  const scorers = (log?.scoredBy ?? []).map((id) => byId.get(id)?.name ?? id);
+                  return (
+                    <div key={f.id} className="career-matchlog">
+                      <b>R{f.round} {f.home === save.teamKey ? '主' : '客'} vs {f.home === save.teamKey ? f.away : f.home}
+                        <span className={myG > opG ? 'up' : myG < opG ? 'down' : ''}> {myG}-{opG}</span>
+                      </b>
+                      {mySt && opSt && <span className="note">射门 {mySt.shots}({mySt.onTarget}) xG {mySt.xg} vs {opSt.shots}({opSt.onTarget}) xG {opSt.xg}</span>}
+                      {scorers.length > 0 && <span className="note">进球：{scorers.join('、')}</span>}
+                    </div>
+                  );
+                }) : <p className="note">暂无比赛记录</p>}
+              </section>
+              <section className="career-card">
+                <h2>队内射手 / 助攻 / 评分</h2>
+                <div className="career-three-col">
+                  <div>
+                    <h3>射手榜</h3>
+                    {myGoals.length ? myGoals.map(([id, n]) => (
+                      <div key={id} className="career-injury">{byId.get(id)?.name ?? id} · <b>{n} 球</b></div>
+                    )) : <p className="note">暂无进球</p>}
+                  </div>
+                  <div>
+                    <h3>助攻榜</h3>
+                    {myAssists.length ? myAssists.map(([id, n]) => (
+                      <div key={id} className="career-injury">{byId.get(id)?.name ?? id} · <b>{n} 助</b></div>
+                    )) : <p className="note">暂无助攻</p>}
+                  </div>
+                  <div>
+                    <h3>场均评分（≥2 场）</h3>
+                    {Object.entries(save.ratings)
+                      .filter(([id]) => save.squad.includes(id) && (save.apps?.[id] ?? 0) >= 2)
+                      .sort((a, b) => b[1] - a[1]).slice(0, 8)
+                      .map(([id, r]) => (
+                        <div key={id} className="career-injury">{byId.get(id)?.name ?? id} · <b>{r.toFixed(1)}</b>（{save.apps?.[id]} 场）</div>
+                      ))}
+                  </div>
+                </div>
+              </section>
+            </>
+          );
+        })()}
+
+        {tab === 'stats' && (
+          <section className="career-card">
+            <h2>赛季数据榜（全联赛）</h2>
+            <div className="career-three-col">
+              <div>
+                <h3>射手榜</h3>
+                {Object.entries(save.goals).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id, n], i) => (
+                  <div key={id} className="career-injury">{i + 1}. {byId.get(id)?.name ?? id} · <b>{n} 球</b></div>
+                ))}
+              </div>
+              <div>
+                <h3>助攻榜</h3>
+                {Object.entries(save.assists).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id, n], i) => (
+                  <div key={id} className="career-injury">{i + 1}. {byId.get(id)?.name ?? id} · <b>{n} 助</b></div>
+                ))}
+              </div>
+              <div>
+                <h3>转会记录</h3>
+                {save.transfers.length ? save.transfers.slice(0, 12).map((t) => (
+                  <div key={t.id} className="career-injury">
+                    {t.kind === 'buy' ? '签入' : '出售'} {t.playerName} · {transferBudgetLabel(t.fee)}
+                  </div>
+                )) : <p className="note">暂无转会</p>}
+              </div>
+            </div>
           </section>
         )}
 

@@ -142,7 +142,14 @@ function nextHealthyReplacement(
  */
 export function recordCareerMatch(
   save: CareerSave,
-  input: { home: string; away: string; homeGoals: number; awayGoals: number; outcome: CareerMatchOutcome },
+  input: {
+    home: string; away: string; homeGoals: number; awayGoals: number;
+    outcome: CareerMatchOutcome;
+    stats?: {
+      home: { shots: number; onTarget: number; xg: number };
+      away: { shots: number; onTarget: number; xg: number };
+    };
+  },
   profiles: RadarProfile[],
   byId: Map<string, RadarProfile>,
 ): CareerSave {
@@ -156,6 +163,17 @@ export function recordCareerMatch(
   fixture.homeGoals = input.homeGoals;
   fixture.awayGoals = input.awayGoals;
   applyResult(next.standings, input.home, input.away, input.homeGoals, input.awayGoals);
+  next.matchLog = [
+    {
+      round: completedRound, home: input.home, away: input.away,
+      homeGoals: input.homeGoals, awayGoals: input.awayGoals,
+      userSide: input.outcome.userSide,
+      scoredBy: input.outcome.goals.map((g) => g.scorerId).filter((x): x is string => !!x),
+      assistedBy: input.outcome.goals.map((g) => g.assistId).filter((x): x is string => !!x),
+      ...(input.stats ? { stats: input.stats } : {}),
+    },
+    ...(next.matchLog ?? []),
+  ].slice(0, 40);
 
   for (const g of input.outcome.goals) {
     if (g.scorerId) next.goals[g.scorerId] = (next.goals[g.scorerId] ?? 0) + 1;
@@ -218,6 +236,7 @@ export function finalizeSeasonIfDone(s: CareerSave, byId: Map<string, RadarProfi
   s.assists = {};
   s.ratings = {};
   s.apps = {};
+  s.matchLog = [];
   advanceInjuries(s, 21);
   s.updatedAt = new Date().toISOString();
 }

@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sourceFromBundle } from '../src/data/radar';
-import { createCareer, normalizeCareerSave } from '../src/game/career';
+import { ageOf, applyTraining, createCareer, normalizeCareerSave } from '../src/game/career';
 import {
   autoStarters, buildInitialSquad, normalizeCareerLineup,
 } from '../src/game/careerLineup';
@@ -97,6 +97,8 @@ for (const e of JSON.parse(readFileSync('public/data/market-values.json', 'utf8'
   }, profiles, byId);
   assert.ok(Object.keys(next.ratings).length > 0, 'player ratings written');
   assert.ok(Object.keys(next.apps ?? {}).length > 0, 'appearances written');
+  assert.equal((next.matchLog ?? []).length, 1, 'match log written');
+  assert.equal(next.matchLog![0].round, save.round, 'match log round');
   assert.ok(next.lineup.starters.every((id) => id && save.squad.includes(id) || next.squad.includes(id)), 'lineup still complete');
   console.log(`3 比赛记录：${Object.keys(next.ratings).length} 人评分、${Object.keys(next.apps ?? {}).length} 人出场`);
 }
@@ -110,6 +112,7 @@ for (const e of JSON.parse(readFileSync('public/data/market-values.json', 'utf8'
   assert.ok(done.history[0].position >= 1 && done.history[0].position <= 10, 'position valid');
   assert.equal(Object.keys(done.goals).length, 0, 'season goals cleared');
   assert.equal(Object.keys(done.ratings).length, 0, 'season ratings cleared');
+  assert.equal((done.matchLog ?? []).length, 0, 'season match log cleared');
   const nextSeason: CareerSave = {
     ...done, season: done.season + 1, round: 1,
     standings: done.standings.map((s) => ({ ...s, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 })),
@@ -150,6 +153,18 @@ for (const e of JSON.parse(readFileSync('public/data/market-values.json', 'utf8'
   const aiRound = next.fixtures.filter((f) => f.round === save.round && (f.home !== save.teamKey && f.away !== save.teamKey));
   assert.ok(aiRound.every((f) => f.played), 'AI fixtures simulated');
   console.log(`6 AI 轮模拟：${aiRound.length} 场 AI 比赛完成，用户本场未结算`);
+}
+
+// 7. 训练确定性 + 年龄
+{
+  const save = createCareer({ teamKey: 'FC Barcelona', manager: '测试', name: '测试', profiles, market });
+  const a = { ...save, attrDeltas: { ...save.attrDeltas } };
+  const b = { ...save, attrDeltas: { ...save.attrDeltas } };
+  applyTraining(a, byId, market); applyTraining(b, byId, market);
+  assert.deepEqual(a.attrDeltas, b.attrDeltas, 'training is deterministic');
+  assert.ok(ageOf(save.squad[0], market) >= 15 && ageOf(save.squad[0], market) <= 42, 'age in valid range');
+  assert.equal(ageOf(save.squad[0], market), ageOf(save.squad[0], market), 'age stable');
+  console.log('7 训练确定性：同存档同状态结果一致，年龄可用');
 }
 
 void posToRole;
